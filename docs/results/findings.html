@@ -97,6 +97,11 @@ already mostly feasible (272/300 and 174/300). SAT assignments stay mostly inval
 <p>The fitted C E5 mixtures shift the same way. In the direct condition their largest weight is on POLARITY, which
 ignores the given assignment: 0.567 [0.435, 0.703] for Qwen3-32B and 0.483 [0.329, 0.644] for Qwen3-14B, with ε at its
 cap. In the thinking condition it is on EXACT: 0.892 [0.810, 0.958] and 0.928 [0.850, 0.989].</p>
+<p>An exploratory member added on 2026-11-30, after seeing these answers, takes most of that direct-condition weight
+when it is in the fit: keep the given values and set every other variable true (docs/TEMPLATES.md). Under the adopted
+noise model, at reduced settings, it takes 0.89 for Qwen3-14B and 0.47 for Qwen3-32B, and POLARITY falls to 0.06 and
+0.25. POLARITY breaks ties to true, so its answers are mostly true too. Read the direct condition's largest component
+as a near-all-true default, not as evidence of polarity scoring. The thinking condition is unaffected.</p>
 <p>The two conditions differ in four ways at once (RUNNER.md, Conditions):</p>
 <ul>
 <li>reasoning on or off;</li>

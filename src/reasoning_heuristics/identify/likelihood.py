@@ -55,7 +55,7 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Protocol
+from typing import Any, Callable, Iterable, Protocol
 
 import numpy as np
 
@@ -93,22 +93,34 @@ class TruncationTable:
         return self.table.get((item["item_id"], label), self.default)
 
 
+ExtraMembers = Callable[[dict[str, Any], Space], dict[str, Pred]]
+
+
 @dataclass
 class ItemModel:
     item: dict[str, Any]
     space: Space
     preds: dict[str, Pred]
     candidates: list[str]  # distinct answers of the available deterministic members
+    extra: list[str] = field(default_factory=list)  # labels added by `extra_members` (not on the item)
 
     @classmethod
-    def build(cls, item: dict[str, Any]) -> "ItemModel":
+    def build(cls, item: dict[str, Any], extra_members: ExtraMembers | None = None) -> "ItemModel":
         space = space_for(item)
         preds = item_preds(item, space)
+        extra: list[str] = []
+        if extra_members is not None:
+            more = extra_members(item, space)
+            clash = sorted(set(more) & set(preds))
+            if clash:
+                raise ValueError(f"{item['item_id']}: extra members {clash} clash with the item's own labels")
+            preds.update(more)
+            extra = list(more)
         cands: list[str] = []
         for p in preds.values():
             if p.kind == "det" and p.key not in cands:
                 cands.append(p.key)
-        return cls(item, space, preds, cands)
+        return cls(item, space, preds, cands, extra)
 
     def q_other_mass(self) -> float:
         """q's mass on the answers that are not candidates (the 'anything else' alternative)."""
@@ -228,17 +240,24 @@ class UnitModel:
     `normal_form` everywhere, unavailability included) cannot be separated by any data; they get
     one column and are reported as one group, named "A = B = ...". A group identical to q on every
     item (e.g. RANDOM (H) on a fewest-colour task) is folded into the unexplained mass.
+
+    **Extra members** (`extra_members`, default none): a function (item, space) -> {label: Pred} whose
+    predictions are added to each item's own, as extra columns after the item's members (the
+    exploratory template overlay, `templates.template_preds`). They do not move the kernel's reach
+    (`_reach` reads the item's own members only), and the strata q keeps empty any one-answer stratum
+    an extra member answers on every item (`point_strata`). Without them nothing changes.
     """
 
     def __init__(self, unit: Unit, model: str = NEAR_MISS, merge_ties: bool = True, labels: list[str] | None = None,
-                 noise: NoiseModel | None = None):
+                 noise: NoiseModel | None = None, extra_members: ExtraMembers | None = None):
         if model not in MODELS:
             raise ValueError(f"likelihood model must be one of {MODELS}")
         self.unit = unit
         self.model = model
         self.noise = noise if noise is not None else NoiseModel()
-        self.items = [ItemModel.build(it) for it in unit.items]
-        self.labels = labels if labels is not None else unit.labels()
+        self.items = [ItemModel.build(it, extra_members) for it in unit.items]
+        self.extra_labels = list(dict.fromkeys(lbl for im in self.items for lbl in im.extra))
+        self.labels = labels if labels is not None else unit.labels() + self.extra_labels
         self.groups = self._groups(merge_ties)
         self._cache: dict[tuple[int, str], tuple] = {}
         if self.noise.cells == "adds-drops" and not all(isinstance(im.space, (BitSpace, FiniteSpace)) for im in self.items):
@@ -259,8 +278,9 @@ class UnitModel:
                 continue
             palette = None
             if not isinstance(sp, BitSpace):
-                blocks = [int(sp.parse(p.key).max()) + 1 for p in im.preds.values() if p.kind == "det" and not sp.is_special(p.key)]
-                blocks += [int(sp.parse(p.sol.keys()[0]).max()) + 1 for p in im.preds.values() if p.kind == "set" and p.sol.size]
+                own = [p for lbl, p in im.preds.items() if lbl not in im.extra]
+                blocks = [int(sp.parse(p.key).max()) + 1 for p in own if p.kind == "det" and not sp.is_special(p.key)]
+                blocks += [int(sp.parse(p.sol.keys()[0]).max()) + 1 for p in own if p.kind == "set" and p.sol.size]
                 palette = (max(blocks) if blocks else sp.n) + 1
             r = max([d for d in range(1, DMAX + 1) if sp.ball_fraction(d, palette) <= REACH_COVER], default=1)
             reach = min(reach, r)
@@ -574,8 +594,33 @@ class UnitModel:
                     keys.append((sp.kind, sp.n, size))
                     group.append(seen[(sp.kind, sp.n)])
                     p0.append(float(d[size]))
-            self._strata = (keys, np.array(group, dtype=np.int64), np.array(p0))
+            g_arr, p_arr = np.array(group, dtype=np.int64), np.array(p0)
+            empty = self.point_strata()
+            if empty:
+                drop = np.array([k in empty for k in keys])
+                p_arr[drop] = 0.0
+                for grp in set(g_arr[drop].tolist()):
+                    p_arr[g_arr == grp] /= p_arr[g_arr == grp].sum()
+            self._strata = (keys, g_arr, p_arr)
         return self._strata
+
+    def point_strata(self) -> set[tuple[str, int, int]]:
+        """One-answer strata (all true, all false, one colour, all distinct) that an extra member answers on
+        every item of their (kind, n): the strata q keeps them empty, so the member carries that constant
+        answer. Otherwise the member's weight and q's mass on the stratum would be one ridge, as tau and an
+        always-UNSAT member's weight are (tau is 0 there, `q_strata`). Empty without extra members."""
+        out: set[tuple[str, int, int]] = set()
+        for lbl in self.extra_labels:
+            by_group: dict[tuple[str, int], set] = defaultdict(set)
+            for im in self.items:
+                sp = im.space
+                if isinstance(sp, FiniteSpace):
+                    continue
+                p = im.preds.get(lbl)
+                s = sp.q_stratum(p.key) if p is not None and p.kind == "det" else None
+                by_group[(sp.kind, sp.n)].add(s if s is not None and sp.log_stratum_size(s) == 0 else None)
+            out |= {(kind, n, ss.pop()) for (kind, n), ss in by_group.items() if len(ss) == 1 and None not in ss}
+        return out
 
     def q_strata(self, obs: list[Observation]) -> QStrata:
         keys, group, p0 = self.strata_index()

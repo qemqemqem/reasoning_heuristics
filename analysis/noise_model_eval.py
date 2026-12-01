@@ -54,6 +54,7 @@ from reasoning_heuristics.identify.mixture import (UNEXPLAINED, _GeneralStepper,
                                                    noise_params)
 from reasoning_heuristics.identify.noise import CANDIDATES, NoiseModel  # noqa: E402
 from reasoning_heuristics.identify.spaces import AD_CELLS, BitSpace, PartitionSpace, trunc_geom  # noqa: E402
+from reasoning_heuristics.identify.templates import template_preds  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "analysis" / "out" / "noise_model"
@@ -74,10 +75,18 @@ def load(runs_root: Path) -> list[tuple[str, str, str]]:
     return [(runs[rid]["item_set"], name, rid) for rid in sorted(runs) for name in P.GATED.get(runs[rid]["item_set"], [])]
 
 
-def unit_model(set_name: str, name: str, noise: NoiseModel) -> UnitModel:
-    um = UnitModel(P._unit(set_name, name), noise=noise)
+def unit_model(set_name: str, name: str, noise: NoiseModel, templates: bool = False) -> UnitModel:
+    """The unit under a noise model; with `templates`, plus the exploratory template members
+    (identify/templates.py, docs/TEMPLATES.md) as extra columns."""
+    um = UnitModel(P._unit(set_name, name), noise=noise, extra_members=template_preds if templates else None)
     P.check_ties(set_name, name, um)
     return um
+
+
+def template_matches(um: UnitModel, obs: list) -> dict[str, int]:
+    """How many observed answers equal each template's answer (a template tied with a member counts too)."""
+    return {lbl: sum(1 for ob in obs if (p := um.pred(ob.item, lbl)).kind == "det" and p.key == ob.key)
+            for lbl in um.extra_labels}
 
 
 def responses(name: str, run_id: str) -> list:
@@ -134,9 +143,9 @@ def n_params(um: UnitModel, T, noise: NoiseModel) -> int:
 
 
 def fit_job(args: tuple) -> dict[str, Any]:
-    set_name, name, run_id, cand, n_boot = args
+    set_name, name, run_id, cand, n_boot, templates = args
     noise = NoiseModel.parse(cand)
-    um = unit_model(set_name, name, noise)
+    um = unit_model(set_name, name, noise, templates)
     seed = P.job_seed("fit", name, run_id)
     rng = np.random.default_rng(seed)
     obs, exc = um.observations(responses(name, run_id))
@@ -170,6 +179,9 @@ def fit_job(args: tuple) -> dict[str, Any]:
     if noise.q == "strata" and T.qs is not None:
         rep["fit"]["tau_free"] = T.qs.tau_free
         rep["fit"]["always_token_columns"] = um.always_token_columns()
+    if templates:
+        rep["templates"] = {"labels": um.extra_labels, "point_strata": sorted(um.point_strata()),
+                            "answers_equal": template_matches(um, obs), "reach": um.reach}
     return P.to_jsonable(rep)
 
 
@@ -182,9 +194,9 @@ def planted_of(rep: dict[str, Any]) -> tuple[dict[str, float], float]:
 def recovery_job(args: tuple) -> dict[str, Any]:
     """Fake models answering the unit's items from one fitted mixture (its noise parameters too), refitted;
     one chunk of replicates. For M0 this is the prelim script's `recovery_job` exactly."""
-    set_name, name, run_id, cand, planted, q, state, reps, n_boot, chunk = args
+    set_name, name, run_id, cand, planted, q, state, reps, n_boot, chunk, templates = args
     noise = NoiseModel.parse(cand)
-    um = unit_model(set_name, name, noise)
+    um = unit_model(set_name, name, noise, templates)
     obs_real, _ = um.observations(responses(name, run_id))
     keep = Counter(ob.item for ob in obs_real)
     if noise.is_default:
@@ -246,7 +258,7 @@ def cmd_fits(a: argparse.Namespace) -> int:
         targets = [t for t in targets if "colouring" not in t[1]]
     ctx = mp.get_context("fork")
     with ctx.Pool(a.workers) as pool:
-        fitted = pool.map(fit_job, [(s, n, r, a.noise, a.n_boot) for s, n, r in targets], chunksize=1)
+        fitted = pool.map(fit_job, [(s, n, r, a.noise, a.n_boot, a.templates) for s, n, r in targets], chunksize=1)
         print(f"[{time.time() - t0:6.0f}s] {len(fitted)} fits", flush=True)
         by = {(f["unit"], f["run_id"]): f for f in fitted}
         jobs = []
@@ -256,7 +268,8 @@ def cmd_fits(a: argparse.Namespace) -> int:
             rep = by[(n, r)]
             planted, q = planted_of(rep)
             rep["planted"] = {"weights": planted, "q": q}
-            jobs += [(s, n, r, a.noise, planted, q, rep["fit"]["state"], per[k], a.recovery_boot, k) for k in range(n_chunks) if per[k]]
+            jobs += [(s, n, r, a.noise, planted, q, rep["fit"]["state"], per[k], a.recovery_boot, k, a.templates)
+                     for k in range(n_chunks) if per[k]]
         chunks = []
         if a.recovery_reps:
             for c in pool.imap_unordered(recovery_job, jobs, chunksize=1):
@@ -274,7 +287,7 @@ def cmd_fits(a: argparse.Namespace) -> int:
             rep["recovery"] = rec
             rep["ppc"] = ppc_verdict(rep, rec)
         out[n][r] = rep
-    doc = {"noise": a.noise, "noise_model": noise.to_json(), "command": " ".join(sys.argv),
+    doc = {"noise": a.noise, "noise_model": noise.to_json(), "command": " ".join(sys.argv), "templates": a.templates,
            "settings": {"n_boot": a.n_boot, "recovery_reps": a.recovery_reps, "recovery_boot": a.recovery_boot,
                         "n_perm": 0, "plant_min": P.PLANT_MIN},
            "git": P.git_state(), "seconds": round(time.time() - t0), "fits": out}
@@ -427,11 +440,15 @@ REPEAT_RUNS = [f"2026-11-18-{s}-{m}" for s in ("pc20", "pc40") for m in
 
 def answer_class(um: UnitModel, i: int, y: str) -> str:
     """'special' (a special token), 'member' (a deterministic member's answer or in a set member's solutions),
-    else 'unmatched'."""
+    else 'unmatched'. Members are the zoo's (the item's own): template members never count, so a template's
+    answer stays 'unmatched' and the classes mean the same with and without templates."""
     if um.items[i].space.is_special(y):
         return "special"
     for g in um.columns:
-        p = um.pred(i, g.members[0])
+        own = [m for m in g.members if m not in um.extra_labels]
+        if not own:
+            continue
+        p = um.pred(i, own[0])
         if p.kind == "det" and p.key == y or p.kind == "set" and p.sol.contains(y):
             return "member"
     return "unmatched"
@@ -451,12 +468,13 @@ def fitted_scenario(um: UnitModel, cand: str, rep: dict[str, Any]) -> Scenario:
 def recurrence_job(args: tuple) -> dict[str, Any]:
     """Per item: the fitted model's probability that two independent draws are the same wrong answer, by the
     first draw's class (Monte Carlo over `pairs` pairs of whole data sets)."""
-    set_name, name, run_id, cand, rep, pairs = args
-    um = unit_model(set_name, name, NoiseModel.parse(cand))
+    set_name, name, run_id, cand, rep, pairs, templates = args
+    um = unit_model(set_name, name, NoiseModel.parse(cand), templates)
     sc = fitted_scenario(um, cand, rep)
     rng = np.random.default_rng(P.job_seed("recurrence", name, run_id, cand))
     n = len(um.items)
     hits = {c: np.zeros(n) for c in ("special", "member", "unmatched")}
+    t_hits = {lbl: np.zeros(n) for lbl in um.extra_labels}  # unmatched repeats that are this template's answer
     cls_cache: dict[tuple[int, str], tuple[bool, str]] = {}
     for _ in range(pairs):
         a, b = simulate(um, sc, rng), simulate(um, sc, rng)
@@ -469,9 +487,17 @@ def recurrence_job(args: tuple) -> dict[str, Any]:
             right, c = cls_cache[k]
             if not right:
                 hits[c][oa.item] += 1
+                if c == "unmatched":
+                    for lbl in t_hits:
+                        p = um.pred(oa.item, lbl)
+                        if p.kind == "det" and p.key == oa.key:
+                            t_hits[lbl][oa.item] += 1
     ids = [it["item_id"] for it in um.unit.items]
-    return {"unit": name, "run_id": run_id, "items": ids, "pairs": pairs,
-            "p_same_wrong": {c: (h / pairs).tolist() for c, h in hits.items()}}
+    out = {"unit": name, "run_id": run_id, "items": ids, "pairs": pairs,
+           "p_same_wrong": {c: (h / pairs).tolist() for c, h in hits.items()}}
+    if templates:
+        out["p_same_wrong_template"] = {lbl: (h / pairs).tolist() for lbl, h in t_hits.items()}
+    return out
 
 
 def cmd_recurrence(a: argparse.Namespace) -> int:
@@ -480,23 +506,31 @@ def cmd_recurrence(a: argparse.Namespace) -> int:
     jobs = []
     for cand in a.noise.split(","):
         if cand == "M0":
+            if a.templates:
+                raise SystemExit("M0 reads the committed fits, which have no templates")
             fits = load_m0_fits()
         else:
-            fits = json.loads((OUT_DIR / f"fits_{cand}.json").read_text())["fits"]
+            fits = json.loads((a.fits_dir / f"fits_{cand}.json").read_text())
+            if bool(fits.get("templates")) != a.templates:
+                raise SystemExit(f"{a.fits_dir / f'fits_{cand}.json'} was fitted with templates={fits.get('templates')}")
+            fits = fits["fits"]
         for s, n, r in targets:
             if n in fits and r in fits[n]:
-                jobs.append((s, n, r, cand, fits[n][r], a.pairs))
+                jobs.append((s, n, r, cand, fits[n][r], a.pairs, a.templates))
     with mp.get_context("fork").Pool(a.workers) as pool:
         res = pool.map(recurrence_job, jobs, chunksize=1)
-        observed = pool.map(observed_job, [(s, n, r, str(a.repeats)) for s, n, r in targets], chunksize=1) if a.repeats else []
+        observed = pool.map(observed_job, [(s, n, r, str(a.repeats), a.templates) for s, n, r in targets],
+                            chunksize=1) if a.repeats else []
     out: dict[str, Any] = defaultdict(lambda: defaultdict(dict))
-    for (s, n, r, cand, _, _), x in zip(jobs, res):
+    for (s, n, r, cand, *_), x in zip(jobs, res):
         out[cand][n][r] = x
     obs_out: dict[str, Any] = defaultdict(dict)
     for (s, n, r), x in zip(targets, observed):
         obs_out[n][r] = x
     doc = {"command": " ".join(sys.argv), "git": P.git_state(), "pairs": a.pairs, "predicted": out,
            "observed": obs_out, "seconds": round(time.time() - t0)}
+    if a.templates:
+        doc["templates"] = True
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(P.to_jsonable(doc), indent=1, sort_keys=True) + "\n")
     print(f"wrote {a.out} ({round(time.time() - t0)} s)")
@@ -514,9 +548,9 @@ def load_m0_fits() -> dict[str, dict[str, Any]]:
     return out
 
 
-def observed_recurrence(repeat_root: Path, name: str, run_id: str, um: UnitModel) -> dict[str, Any]:
+def observed_recurrence(repeat_root: Path, name: str, run_id: str, um: UnitModel, templates: bool = False) -> dict[str, Any]:
     """From a repeat run: per item answered ok (on the channel) in both samples, whether both are wrong and
-    equal, by sample 0's class."""
+    equal, by sample 0's class; with `templates`, also which templates' answers sample 0's answer equals."""
     from reasoning_heuristics.identify.records import from_scored
 
     rid = run_id.replace("2026-11-18-", "2026-11-19-repeat-")
@@ -535,12 +569,15 @@ def observed_recurrence(repeat_root: Path, name: str, run_id: str, um: UnitModel
         i, y0, y1 = obs[0].item, obs[0].key, obs[1].key
         w0, w1 = not agreement.is_correct(um, i, y0), not agreement.is_correct(um, i, y1)
         out[iid] = {"both_wrong": w0 and w1, "same_wrong": w0 and w1 and y0 == y1, "class": answer_class(um, i, y0)}
+        if templates:
+            im = um.items[i]
+            out[iid]["templates"] = sorted(lbl for lbl, p in template_preds(im.item, im.space).items() if p.key == y0)
     return out
 
 
 def observed_job(args: tuple) -> dict[str, Any]:
-    set_name, name, run_id, root = args
-    return observed_recurrence(Path(root), name, run_id, UnitModel(P._unit(set_name, name)))
+    set_name, name, run_id, root, templates = args
+    return observed_recurrence(Path(root), name, run_id, UnitModel(P._unit(set_name, name)), templates)
 
 
 def recurrence_table(paths: list[Path]) -> str:
@@ -625,6 +662,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="bootstrap draws per refit of a fake data set; 0: no refits, the predictive checks only")
     f.add_argument("--workers", type=int, default=3)
     f.add_argument("--only", default=None, help="';'-separated substrings of 'unit run_id' to keep (for timing)")
+    f.add_argument("--templates", action="store_true",
+                   help="add the exploratory template members (identify/templates.py, docs/TEMPLATES.md)")
     f.add_argument("--out", type=Path, required=True)
     d = sub.add_parser("diagnose")
     d.add_argument("--runs-root", type=Path, default=REPO / "data" / "runs")
@@ -640,6 +679,8 @@ def main(argv: list[str] | None = None) -> int:
     rc.add_argument("--out", type=Path, default=OUT_DIR / "recurrence.json")
     rc.add_argument("--repeats", type=Path, default=None,
                     help="a directory holding 2026-11-19-repeat-*/scored.jsonl.gz (PR #51): also the observed recurrence")
+    rc.add_argument("--templates", action="store_true", help="the fits have the template members (fits --templates)")
+    rc.add_argument("--fits-dir", type=Path, default=OUT_DIR, help="where fits_<candidate>.json is")
     rt = sub.add_parser("recurrence-table", help="observed against predicted (from `recurrence` outputs)")
     rt.add_argument("paths", type=Path, nargs="+")
     a = ap.parse_args(argv)
