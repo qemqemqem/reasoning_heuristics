@@ -234,3 +234,13 @@ def test_cycle_rows_are_quick_on_sixteen_vertices():
     assert c[2] > 0 and c[1] == 0
     assert not space.slip(space.encode(PartitionSpace.canon(far)), a)[1].any()
     assert time.time() - t0 < 10
+
+
+def test_templates_doc_tables_match_the_committed_results():
+    """docs/TEMPLATES.md's tables are what analysis/templates_report.py makes from analysis/out/."""
+    import subprocess
+    import sys
+
+    r = subprocess.run([sys.executable, str(ROOT / "analysis" / "templates_report.py"), "--check"], capture_output=True,
+                       text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr

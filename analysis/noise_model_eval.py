@@ -522,7 +522,7 @@ def cmd_recurrence(a: argparse.Namespace) -> int:
         observed = pool.map(observed_job, [(s, n, r, str(a.repeats), a.templates) for s, n, r in targets],
                             chunksize=1) if a.repeats else []
     out: dict[str, Any] = defaultdict(lambda: defaultdict(dict))
-    for (s, n, r, cand, _, _), x in zip(jobs, res):
+    for (s, n, r, cand, *_), x in zip(jobs, res):
         out[cand][n][r] = x
     obs_out: dict[str, Any] = defaultdict(dict)
     for (s, n, r), x in zip(targets, observed):

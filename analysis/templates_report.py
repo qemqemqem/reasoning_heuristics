@@ -50,7 +50,8 @@ def load() -> dict[str, Any]:
                 rec_before.setdefault(u, {}).update(runs)
     rec_after = json.loads((TM / "recurrence_KEQ-r.json").read_text())
     return {"before": before, "after": after_doc["fits"], "rec_before": rec_before,
-            "rec_after": rec_after["predicted"]["KEQ-r"], "observed": rec_after["observed"]}
+            "rec_after": rec_after["predicted"]["KEQ-r"], "observed": rec_after["observed"],
+            "settings": after_doc["settings"], "pairs": rec_after["pairs"]}
 
 
 def rows(data: dict[str, Any]) -> list[tuple[str, str]]:
@@ -112,7 +113,7 @@ def table_direct(data: dict[str, Any]) -> str:
         dl = a["fit"]["loglik"] - b["fit"]["loglik"]
         dp = a["fit"]["n_params"] - b["fit"]["n_params"]
         out.append([SHORT[u], run_label(r), tw, f"{fw(w(b, Q))} → {fw(w(a, Q))}", f"{eps(b)} → {eps(a)}",
-                    moved(b, a), f"{checks(b)} → {checks(a)}", f"+{dl:.0f} (+{dp})"])
+                    moved(b, a), f"{checks(b)} → {checks(a)}", f"{dl:+.0f} ({dp:+d})"])
     return md(["Unit", "Run", "Template weights [95%]", "π₀ (q): KEQ-r → + templates", "ε", "Zoo weights moving ≥ 0.05",
                "Predictive checks failed", "Δ log L (Δ params)"], out)
 
@@ -128,7 +129,7 @@ def table_others(data: dict[str, Any]) -> str:
         tot = sum(x[0] for x, _ in ws if x)
         dl = a["fit"]["loglik"] - b["fit"]["loglik"]
         out.append([SHORT[u], run_label(r), f"{short(top[1])} {fw(top[0])}", f"{tot:.2f}",
-                    f"{w(b, Q)[0]:.2f} → {w(a, Q)[0]:.2f}", moved(b, a, 0.02), f"{checks(b)} → {checks(a)}", f"+{dl:.0f}"])
+                    f"{w(b, Q)[0]:.2f} → {w(a, Q)[0]:.2f}", moved(b, a, 0.02), f"{checks(b)} → {checks(a)}", f"{dl:+.0f}"])
     return md(["Unit", "Run", "Largest template weight [95%]", "All templates", "π₀", "Zoo weights moving ≥ 0.02",
                "Predictive checks failed", "Δ log L"], out)
 
@@ -167,8 +168,17 @@ def table_recurrence(data: dict[str, Any]) -> str:
                "Member's answer repeats: observed / KEQ-r / + templates"], out)
 
 
+def settings_line(data: dict[str, Any]) -> str:
+    st = data["settings"]
+    refit = f"refitted with {st['recovery_boot']} draws each" if st["recovery_boot"] else "not refitted"
+    return (f"With templates: {st['n_boot']} cluster-bootstrap draws per fit, {st['recovery_reps']} fake data sets per fit "
+            f"for the predictive checks ({refit}), {data['pairs']} simulated pairs per item for the recurrence check. "
+            "Without templates (the committed KEQ-r fits): 2000 draws, 100 fake data sets refitted with 200 draws each, "
+            "400 pairs.")
+
+
 def tables(data: dict[str, Any]) -> dict[str, str]:
-    return {"matches": table_matches(data), "direct": table_direct(data), "others": table_others(data),
+    return {"settings": settings_line(data), "matches": table_matches(data), "direct": table_direct(data), "others": table_others(data),
             "recurrence": table_recurrence(data)}
 
 
