@@ -1,5 +1,6 @@
 # The noise-model evaluation (docs/NOISE_MODEL.md), one step after another: bash analysis/noise_model_run.sh <step> ...
-#   diagnose | fits:<cand> | stage0:<cand> | m0check   (each step uses 3 worker processes, niced)
+#   diagnose | fits:<cand> | stage0:<cand> | m0check | templates:<cand> | templates-recurrence:<cand>
+#   (each step uses 3 worker processes, niced)
 # e.g. remote-run start nm-eval -- bash analysis/noise_model_run.sh diagnose fits:KEQ stage0:KEQ
 export OMP_NUM_THREADS=1 PYTHONPATH=src
 OUT=analysis/out/noise_model
@@ -18,6 +19,13 @@ for step in "$@"; do
     # the same fits and predictive checks, without refitting the fake data (no recovery at the estimate)
     checks) nice -n 10 python analysis/noise_model_eval.py fits --noise "$cand" --recovery-boot 0 --workers 3 \
       --out $OUT/fits_$cand.json ;;
+    # the exploratory template members (docs/TEMPLATES.md): the fits and predictive checks with templates, then the
+    # recurrence of wrong answers under those fits against the repeat samples
+    templates) mkdir -p analysis/out/templates
+      nice -n 10 python analysis/noise_model_eval.py fits --noise "$cand" --templates --recovery-boot 0 --workers 3 \
+      --out analysis/out/templates/fits_$cand.json ;;
+    templates-recurrence) nice -n 10 python analysis/noise_model_eval.py recurrence --noise "$cand" --templates \
+      --fits-dir analysis/out/templates --repeats data/runs --workers 3 --out analysis/out/templates/recurrence_$cand.json ;;
     # the reach variants differ from their base only where reach < 6: knapsack (3) and A/H E5 SAT (4)
     fitsbits) nice -n 10 python analysis/noise_model_eval.py fits --noise "$cand" --only "C_E2/knapsack;AH_E5/SAT" \
       --workers 3 --out $OUT/fits_$cand.json ;;
