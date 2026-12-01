@@ -14,6 +14,7 @@ from reasoning_heuristics.identify.fake import Scenario, simulate
 from reasoning_heuristics.identify.likelihood import Observation, UnitModel
 from reasoning_heuristics.identify.mixture import em, fit, noise_params
 from reasoning_heuristics.identify.noise import CANDIDATES
+from reasoning_heuristics.identify.spaces import PartitionSpace
 from reasoning_heuristics.identify.units import load_items, make_units
 from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.problems.knapsack.knapsack import Knapsack
@@ -178,3 +179,58 @@ def test_a_planted_constant_template_is_recovered(dev_units):
     share = np.mean([o.key == um.pred(o.item, lbl).key for o in obs])
     assert abs(share - 0.5) < 0.05 and abs(w[lbl] - share) < 0.01
     assert w[TM.label("ALL-FALSE")] < 0.01
+
+
+# --- the partition kernel for answers with many colours (CYCLE on a fewest-colour task) ----------
+
+
+def test_naming_count_equals_enumeration():
+    """The DP count of colour namings within reach equals listing every naming."""
+    from reasoning_heuristics.identify.spaces import DMAX, _naming_hist, _perms
+
+    rng = np.random.default_rng(13)
+    n = 8
+    for _ in range(40):
+        ry = PartitionSpace.canon(rng.integers(0, rng.integers(1, n + 1), size=n))
+        ra = PartitionSpace.canon(rng.integers(0, rng.integers(1, n + 1), size=n))
+        by, C = int(ry.max()) + 1, int(ra.max()) + 2
+        if by > C:
+            continue
+        O = np.bincount(ry * C + ra, minlength=by * C).reshape(by, C)
+        match = O[np.arange(by)[None, :], _perms(C, by)].sum(1)
+        want = np.bincount(n - match, minlength=n + 1)[: DMAX + 1]
+        assert np.array_equal(_naming_hist(O, np.bincount(ry, minlength=by), DMAX), want)
+
+
+def test_partition_kernel_is_a_pmf_on_the_counting_path(monkeypatch):
+    """With every slip counted by the DP (PERM_LIMIT 0), the kernel from an all-distinct colouring is still
+    a pmf over the partitions, and equals the enumerated one answer by answer."""
+    import itertools
+
+    from reasoning_heuristics.identify import spaces as SP
+
+    space = PartitionSpace([f"v{i}" for i in range(6)], None)
+    keys = sorted({space.encode(space.canon(np.array(c))) for c in itertools.product(range(6), repeat=6)})
+    a = space.encode(np.arange(6))
+    g = SP.trunc_geom(0.5)
+    listed = {y: space.slip(y, a)[1] for y in keys}
+    monkeypatch.setattr(SP, "PERM_LIMIT", 0)
+    counted = {y: space.slip(y, a)[1] for y in keys}
+    assert all(np.allclose(listed[y], counted[y], rtol=1e-12, atol=0) for y in keys)
+    assert abs(sum(float(c @ g) for c in counted.values()) - 1) < 1e-9
+
+
+def test_cycle_rows_are_quick_on_sixteen_vertices():
+    """A 16-vertex all-distinct intended answer: the kernel's rows come back (they would list 17! namings)."""
+    import time
+
+    space = PartitionSpace([f"v{i}" for i in range(16)], None)
+    a = space.encode(np.arange(16))
+    near = np.arange(16)
+    near[[3, 9]] = near[[2, 8]]  # two vertices recoloured into a neighbour's colour
+    far = np.arange(16) % 4
+    t0 = time.time()
+    b0, c = space.slip(space.encode(PartitionSpace.canon(near)), a)
+    assert c[2] > 0 and c[1] == 0
+    assert not space.slip(space.encode(PartitionSpace.canon(far)), a)[1].any()
+    assert time.time() - t0 < 10

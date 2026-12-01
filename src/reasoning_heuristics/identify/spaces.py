@@ -100,6 +100,32 @@ def _perms(C: int, b: int) -> np.ndarray:
     return np.array(list(itertools.permutations(range(C), b)), dtype=np.int64).reshape(-1, b)
 
 
+PERM_LIMIT = 200_000  # above this many injective namings, `PartitionSpace.slip` counts them by `_naming_hist`
+
+
+def _naming_hist(O: np.ndarray, sizes: np.ndarray, dmax: int) -> np.ndarray:
+    """hist[d] for d <= dmax: how many injective namings of y's blocks (rows of the overlap matrix O, block
+    sizes `sizes`) with the colours (columns of O) leave d vertices off their colour in a. Exact, by a DP over
+    the colours whose state is the set of blocks already named and the vertices lost so far (capped at dmax):
+    each colour names one block or none. For intended answers with many colours (e.g. every vertex its own),
+    where enumerating the C! / (C - b)! namings is out of reach."""
+    by, C = O.shape
+    loss = sizes[:, None] - O
+    masks = np.arange(1 << by)
+    free = [masks[(masks >> j) & 1 == 0] for j in range(by)]
+    dp = np.zeros((1 << by, dmax + 1), dtype=np.int64)
+    dp[0, 0] = 1
+    for c in range(C):
+        new = dp.copy()  # colour c names no block
+        for j in range(by):
+            l = int(loss[j, c])
+            if l <= dmax:
+                src = free[j]
+                new[src | (1 << j), l:] += dp[src, : dmax + 1 - l]
+        dp = new
+    return dp[-1]
+
+
 @lru_cache(maxsize=None)
 def _log_bell(n: int) -> float:
     row = [1]
@@ -679,6 +705,13 @@ class PartitionSpace(Space):
         if by > C:
             return 0.0, np.zeros(DMAX + 1)
         O = np.bincount(ry * C + ra, minlength=by * C).reshape(by, C)
+        if math.perm(C, by) > PERM_LIMIT:
+            # too many namings to list (an intended answer with many colours): count the ones within reach
+            reach = min(self.n, DMAX)
+            hist = np.zeros(self.n + 1)
+            if self.n - int(O.max(1).sum()) <= reach:  # else every naming is beyond a slip's reach
+                hist[: reach + 1] = _naming_hist(O, np.bincount(ry, minlength=by), reach)
+            return 0.0, self._coeffs(hist, C)
         P = _perms(C, by)
         match = O[np.arange(by)[None, :], P].sum(1)
         hist = np.bincount(self.n - match, minlength=self.n + 1).astype(float)
