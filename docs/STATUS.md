@@ -4,7 +4,7 @@
 
 ## Summary
 
-The design work, the first stage of generators, the identification engine and the first model runs are done. **Preliminary results are in: [results page](results/2026-11-18-results.html)** (dev split, one sample per item, not pre-registered). About $24 of the $40 budget for 2026-11-17/18 is spent.
+The design work, the first stage of generators, the identification engine and the first model runs are done. **Preliminary results are in: [results page](results/2026-11-18-results.html)** **Overview of how the project fits together (2026-11-30): [report PDF](reports/2026-11-30-overview/report.pdf).** (dev split, one sample per item, not pre-registered). About $24 of the $40 budget for 2026-11-17/18 is spent.
 
 - We have:
   - a literature review;

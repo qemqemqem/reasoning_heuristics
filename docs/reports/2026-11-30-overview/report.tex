@@ -1,0 +1,720 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric,decorations.pathreplacing,matrix}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+% palette (dataviz reference, light mode)
+\definecolor{accent}{HTML}{256ABF}
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{caqua}{HTML}{1BAF7A}
+\definecolor{cyellow}{HTML}{EDA100}
+\definecolor{cviolet}{HTML}{6250D6}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{muted}{HTML}{8A8984}
+\definecolor{rule}{HTML}{D6D5D0}
+\definecolor{wash}{HTML}{F0EFEC}
+\definecolor{lightblue}{HTML}{CDE2FB}
+\definecolor{paleblue}{HTML}{EEF4FC}
+\definecolor{good}{HTML}{0CA30C}
+\definecolor{warn}{HTML}{FAB219}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\tikzset{
+  box/.style={draw=rule, fill=white, rounded corners=3pt, align=center, font=\small, inner sep=5pt, line width=0.6pt},
+  softbox/.style={fill=paleblue, rounded corners=3pt, align=center, font=\small, inner sep=5pt},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.8pt, color=ink2},
+  lbl/.style={font=\footnotesize, color=ink2, align=center},
+  cell/.style={minimum width=6mm, minimum height=6mm, inner sep=0pt, draw=white, line width=1pt},
+}
+
+\newcommand{\keypoint}[1]{%
+  \begin{center}\begin{tikzpicture}
+    \node[fill=paleblue, rounded corners=4pt, inner sep=9pt, text width=0.9\linewidth, align=left, font=\normalsize] {#1};
+  \end{tikzpicture}\end{center}}
+
+\title{\textbf{Heuristics Under Hardness}\\[4pt]\Large How the project fits together}
+\author{Project overview, 30 November 2026\\[2pt]\small Draft prepared by Claude for the project team}
+\date{}
+
+\begin{document}
+\maketitle
+
+\keypoint{%
+\textbf{The project in one paragraph.} When a problem is hard enough, a language model cannot solve it exactly
+with the computation it spends, so it must take shortcuts. We want to know \emph{which} shortcuts (which
+heuristics) models use, and how that changes with model size and with thinking. Heuristics are told apart by
+their fingerprints. On items built so that different heuristics give different wrong answers, a model's wrong
+answer points to the heuristic that made it. When the input is changed in a controlled way, the answer should move
+the way that heuristic predicts. The evidence is organised as \emph{questions} asked of a grid of model responses.
+Each heuristic predicts the answers to some of those questions, and a heuristic's score is the evidence the observed
+answers give for it against its rivals. The machinery is largely built. The grid is still sparse, with mixture fits on
+four of 23 eval units, and the main runs on reasoning models come next.}
+
+\tableofcontents
+\vspace{2mm}
+
+% =====================================================================================
+\section{Why heuristics?}
+
+For problems like satisfiability (SAT), graph colouring and knapsack, the work an exact method needs grows
+exponentially with the size of the problem, in the worst case. A model's budget is finite: a fixed amount of
+computation per token, and a limited number of thinking tokens. Past some size, the \textbf{budget line}, exact
+solving no longer fits. From there on, any answer the model gives must come from a cheaper procedure: a
+\textbf{heuristic} (Figure~\ref{fig:budget}).
+
+Examples of such procedures:
+\begin{itemize}
+  \item colour the vertices of a graph in the order they are listed, each with the first colour that fits;
+  \item set each variable to the sign it has most often;
+  \item pack items by value per unit of weight;
+  \item search for a while, then give up and guess.
+\end{itemize}
+Heuristics are cheap and often right, but each one is wrong in its own characteristic way. That is what makes them
+identifiable.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[paleblue] (0,0) rectangle (4.6,4.2);
+  \fill[wash] (4.6,0) rectangle (9.5,4.2);
+  \draw[-{Stealth[length=5pt]}, color=muted, line width=0.7pt] (0,0) -- (9.8,0) node[below left, lbl] {problem size};
+  \draw[-{Stealth[length=5pt]}, color=muted, line width=0.7pt] (0,0) -- (0,4.5) node[above, lbl] {computation needed};
+  \draw[color=cblue, line width=1.6pt, domain=0.3:6.6, samples=60, smooth] plot (\x, {0.18*exp(0.48*\x)});
+  \node[lbl, color=cblue, anchor=west] at (6.7,4.0) {exact method};
+  \draw[color=corange, line width=1.6pt] (0.3,0.35) -- (9.4,1.25);
+  \node[lbl, color=corange, anchor=west] at (7.2,1.45) {a heuristic};
+  \draw[color=ink, dashed, line width=1pt] (0,2.0) -- (9.5,2.0);
+  \node[lbl, anchor=west, fill=white, inner sep=1.5pt] at (0.15,2.28) {the model's budget};
+  \draw[color=ink2, line width=0.6pt] (4.6,0) -- (4.6,4.2);
+  \node[lbl, rotate=90, anchor=south] at (4.6,3.1) {budget line};
+  \node[lbl, text width=3.8cm] at (2.3,3.35) {\textbf{exact solving fits}\\ errors are slips};
+  \node[lbl, text width=4.2cm] at (7.4,0.45) {\textbf{exact solving does not fit}\\ answers come from heuristics};
+\end{tikzpicture}
+\caption{The budget line. To its left, a model can in principle solve exactly, and its errors are slips. To its
+right, the exact method costs more than the model can spend, so its answers must come from cheaper procedures. More
+thinking raises the budget and moves the line to the right.}
+\label{fig:budget}
+\end{figure}
+
+% =====================================================================================
+\section{How heuristics are told apart}
+
+There are two kinds of fingerprint (Figure~\ref{fig:fingerprint}).
+
+\textbf{What the wrong answers look like.} Most items are chosen so that the candidate heuristics disagree
+\emph{with each other}, not only with the right answer. A wrong answer that equals one heuristic's answer, and no
+other's, points to that heuristic. Over many items, chance matches wash out and systematic ones accumulate.
+
+\textbf{How the answers move.} The same problem is presented in controlled variants: vertices listed in another
+order, names changed, a rule inverted, a dead end added. Each heuristic predicts a particular response to each
+change. A list-order greedy procedure changes its answer when the list order changes; a label-order one does not.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=4mm and 10mm]
+  \node[box, minimum width=2.4cm, minimum height=1.6cm, fill=wash] (item) {\textbf{one item}\\[2pt]\footnotesize a problem\\\footnotesize instance};
+  \node[box, right=14mm of item, yshift=12mm, minimum width=3.1cm] (h1) {heuristic 1 $\rightarrow$ answer \textbf{A}};
+  \node[box, below=3mm of h1, minimum width=3.1cm, draw=corange, line width=1.1pt] (h2) {heuristic 2 $\rightarrow$ answer \textbf{B}};
+  \node[box, below=3mm of h2, minimum width=3.1cm] (h3) {heuristic 3 $\rightarrow$ answer \textbf{C}};
+  \node[box, below=3mm of h3, minimum width=3.1cm, fill=paleblue] (ex) {exact $\rightarrow$ the right answer};
+  \foreach \n in {h1,h2,h3,ex} \draw[arr] (item.east) -- (\n.west);
+  \node[box, right=16mm of h2, minimum width=2.6cm, minimum height=1.1cm, draw=corange, line width=1.1pt] (m) {\textbf{model}\\answers \textbf{B}};
+  \draw[arr, color=corange, <-] (m.west) -- (h2.east) node[midway, above, lbl] {match};
+  \node[lbl, text width=4.6cm, below=10mm of m] (note) {items are built so that heuristics give \emph{different} wrong answers};
+  \begin{scope}[yshift=-4.3cm]
+    \node[box, minimum width=2.4cm, fill=wash] (v1) {item, original};
+    \node[box, right=12mm of v1, minimum width=2.4cm, fill=wash] (v2) {item, \emph{reordered}};
+    \draw[arr] (v1) -- (v2) node[midway, above, lbl] {change};
+    \node[box, right=12mm of v2, text width=6.2cm, align=left, font=\footnotesize] (pred) {%
+      heuristic 1 predicts: answer \textbf{moves}\\
+      heuristic 2 predicts: answer \textbf{stays}\\
+      model: \textbf{stays} $\Rightarrow$ evidence for heuristic 2};
+    \draw[arr] (v2) -- (pred);
+  \end{scope}
+  \node[lbl, anchor=west] at ($(item.north west)+(0,0.95)$) {\textbf{(a) matching wrong answers}};
+  \node[lbl, anchor=west] at ($(v1.north west)+(0,0.45)$) {\textbf{(b) manipulations: how answers move}};
+\end{tikzpicture}
+\caption{The two fingerprints. (a) On a discriminating item, each heuristic gives its own answer, and a wrong answer
+that equals one of them points to that heuristic. (b) Under a controlled change to the input, heuristics predict
+different responses, and the model's response is evidence among them.}
+\label{fig:fingerprint}
+\end{figure}
+
+A model may use several heuristics, sometimes slip while running one, and sometimes answer in ways no listed
+heuristic explains. So the basic analysis is a \textbf{mixture}: it estimates what share of a model's answers each
+heuristic explains, counting near misses of a heuristic's answer as slips, plus an \emph{unexplained} share
+(Figure~\ref{fig:mixture} in Section~\ref{sec:scores}).
+
+% =====================================================================================
+\section{The machinery}
+
+Figure~\ref{fig:pipeline} shows the pipeline from problems to conclusions.
+\begin{enumerate}
+  \item \textbf{Generators} produce items for each eval. Every item records the right answer and \emph{every
+    heuristic's predicted answer}, so a heuristic's predictions are computed once and stored, not estimated.
+  \item \textbf{Models} answer the items in several settings: two sizes in each of two model families, with and
+    without extended thinking, and at different thinking budgets.
+  \item \textbf{Scoring} parses each response and records whether it is right, and which heuristics' answers it
+    equals.
+  \item \textbf{Identification} fits the mixture per eval unit and model setting. It checks that the fitted model
+    reproduces the data, and that the fitting procedure recovers planted answers from simulated models.
+  \item The fits and contrasts answer \textbf{questions}, and questions bear on the project's \textbf{hypotheses}.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=5mm and 4.5mm, every node/.style={font=\small}]
+  \node[box, text width=1.9cm] (g) {\textbf{Generators}\\\footnotesize items for each eval};
+  \node[box, text width=2.1cm, right=of g] (i) {\textbf{Items}\\\footnotesize with every heuristic's answer};
+  \node[box, text width=1.9cm, right=of i] (m) {\textbf{Models}\\\footnotesize $\times$ settings};
+  \node[box, text width=1.9cm, right=of m] (r) {\textbf{Responses}\\\footnotesize scored};
+  \node[box, text width=2.1cm, right=of r] (f) {\textbf{Identification}\\\footnotesize mixtures, checks};
+  \node[box, text width=1.7cm, right=of f, fill=paleblue] (q) {\textbf{Questions}\\\footnotesize and hypotheses};
+  \foreach \a/\b in {g/i,i/m,m/r,r/f,f/q} \draw[arr] (\a) -- (\b);
+  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{warn}{\Large$\bullet$} 10 of 50 evals};
+  \node[lbl, below=2mm of i, text width=2.2cm] {\textcolor{good}{\Large$\bullet$} stored, checked by CI};
+  \node[lbl, below=2mm of m, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} runner, forced answers, budgets};
+  \node[lbl, below=2mm of r, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} scorer};
+  \node[lbl, below=2mm of f, text width=2.2cm] {\textcolor{good}{\Large$\bullet$} engine, noise model, recovery};
+  \node[lbl, below=2mm of q, text width=1.9cm] {\textcolor{warn}{\Large$\bullet$} partly: not yet one model};
+\end{tikzpicture}
+\caption{The pipeline, and where each stage stands (green: built and tested; yellow: partly built). The appendix
+lists what each stage contains.}
+\label{fig:pipeline}
+\end{figure}
+
+% =====================================================================================
+\section{Questions: the unit of evidence}
+
+\subsection{The grid of responses}
+
+Every response sits in a three-dimensional grid (Figure~\ref{fig:grid}):
+\begin{itemize}
+  \item \textbf{eval unit:} one eval on one kind of problem, e.g. ``colouring, with items that separate greedy
+    orders'';
+  \item \textbf{item condition:} a controlled variant of the items within that eval, e.g. original or reordered;
+  \item \textbf{model setting:} a model with a reasoning mode and a thinking budget.
+\end{itemize}
+A cell of the grid holds the responses of one model setting to one condition's items in one eval unit.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x={(0.62cm,0cm)}, y={(0cm,0.62cm)}, z={(0.33cm,0.25cm)}]
+  % front face cells: x = model setting, y = eval unit; depth z = item condition
+  \foreach \z in {3,2,1,0} {
+    \foreach \x in {0,...,5} {
+      \foreach \y in {0,...,4} {
+        \pgfmathsetmacro{\shade}{(\z==0) ? 100 : 0}
+        \ifnum\z=0
+          \filldraw[fill=lightblue, draw=white, line width=0.8pt] (\x,\y,\z) -- ++(1,0,0) -- ++(0,1,0) -- ++(-1,0,0) -- cycle;
+        \fi
+      }
+    }
+  }
+  \foreach \z in {1,2,3} {
+    \foreach \x in {0,...,5} \filldraw[fill=paleblue, draw=white, line width=0.8pt] (\x,5,\z-1) -- ++(1,0,0) -- ++(0,0,1) -- ++(-1,0,0) -- cycle;
+    \foreach \y in {0,...,4} \filldraw[fill=paleblue!70!lightblue, draw=white, line width=0.8pt] (6,\y,\z-1) -- ++(0,1,0) -- ++(0,0,1) -- ++(0,-1,0) -- cycle;
+  }
+  \filldraw[fill=corange, draw=white, line width=0.8pt] (3,2,0) -- ++(1,0,0) -- ++(0,1,0) -- ++(-1,0,0) -- cycle;
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, color=ink2] (0,-0.25,0) -- (6,-0.25,0) node[midway, below=6pt, lbl] {model setting (model $\times$ thinking $\times$ budget)};
+  \draw[decorate, decoration={brace, amplitude=5pt}, color=ink2] (-0.25,0,0) -- (-0.25,5,0) node[midway, left=7pt, lbl, text width=2.2cm] {eval unit\\(eval $\times$ problem)};
+  \draw[decorate, decoration={brace, amplitude=4pt}, color=ink2] (-0.1,5.1,0) -- (-0.1,5.1,3) node[midway, above left=2pt and 0pt, lbl, text width=2.9cm, align=right] {item condition\\(original, reordered, rule inverted, \dots)};
+  \draw[arr, color=corange] (4.6,2.5,0) -- (8.2,4.2,0) node[right, lbl, text width=3.4cm, align=left, color=ink] {\textbf{one cell:} the responses of one model setting to one condition's items in one eval unit};
+\end{tikzpicture}
+\caption{The grid. Each axis is a design choice we control: which evals, which variants of the items, which
+models and settings. Today 10 of the 50 designed evals have items, and nine of them form the 23 eval units
+analysed. Of their 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
+(Section~\ref{sec:where}).}
+\label{fig:grid}
+\end{figure}
+
+\subsection{Four kinds of question}
+
+A \textbf{question} is a measurable statistic of one cell, or a contrast between cells along one axis of the grid.
+There are four kinds (Figure~\ref{fig:questions}):
+\begin{enumerate}
+  \item \textbf{Match} (one cell): how often do the model's wrong answers equal heuristic $h$'s answer?
+  \item \textbf{Manipulation} (cells along the item-condition axis, same model): does the answer move when the input
+    is changed, in the way $h$ predicts?
+  \item \textbf{Setting} (cells along the model-setting axis, same items): does a larger model, or more thinking,
+    change the answers? For example, do larger models do better on this eval, or rely less on surface cues?
+  \item \textbf{Transfer} (cells along the eval axis): does the same family of heuristics dominate across problem
+    types and framings?
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[cellq/.style={minimum width=4.2mm, minimum height=4.2mm, inner sep=0pt, draw=white, line width=0.8pt, fill=wash}]
+  \newcommand{\minigrid}[5]{% #1 x-offset, #2 title, #3 highlighted cells (list of x/y), #4 axis label x, #5 axis label y
+    \begin{scope}[xshift=#1]
+      \foreach \x in {0,...,4} \foreach \y in {0,...,3} \node[cellq] at (\x*0.42, \y*0.42) {};
+      \foreach \x/\y in {#3} \node[cellq, fill=corange] at (\x*0.42, \y*0.42) {};
+      \node[lbl, anchor=north] at (0.84,-0.35) {#4};
+      \node[lbl, anchor=south, rotate=90] at (-0.35,0.63) {#5};
+      \node[font=\small\bfseries, anchor=south] at (0.84,1.65) {#2};
+    \end{scope}}
+  \minigrid{0cm}{match}{2/2}{model setting}{eval unit}
+  \minigrid{3.6cm}{manipulation}{2/2,2/1}{model setting}{condition}
+  \minigrid{7.2cm}{setting}{1/2,3/2}{model setting}{eval unit}
+  \minigrid{10.8cm}{transfer}{2/0,2/2,2/3}{model setting}{eval unit}
+  \node[lbl, text width=3.1cm] at (0.84,-1.6) {``do wrong answers equal $h$'s?''};
+  \node[lbl, text width=3.1cm] at (4.44,-1.6) {``does reordering move the answer?''};
+  \node[lbl, text width=3.1cm] at (8.04,-1.6) {``does more thinking shift heuristics?''};
+  \node[lbl, text width=3.1cm] at (11.64,-1.6) {``is the family the same across problems?''};
+\end{tikzpicture}
+\caption{The four kinds of question, as the cells they use (orange). A match question reads one cell; the other three
+contrast cells along one axis of the grid.}
+\label{fig:questions}
+\end{figure}
+
+\keypoint{%
+\textbf{Two matrices.} Questions are defined on the grid (eval unit $\times$ item condition $\times$ model
+setting). The predictions form a second matrix,
+\emph{questions $\times$ heuristics}, whose entry says what each heuristic predicts for each question, or that it
+predicts nothing. The ``manipulations'' are one kind of question: contrasts along the item-condition axis.}
+
+\subsection{Two layers of prediction}
+
+Not every question is answered by a heuristic directly (Figure~\ref{fig:layers}).
+\begin{itemize}
+  \item A heuristic is a procedure. Running it on the items gives its answers, and running it on two variants of an
+    item shows how its answer moves. So \textbf{heuristics predict match and manipulation questions} directly.
+  \item ``Do larger models do better?'' is not something a heuristic predicts. It is predicted by a
+    \textbf{hypothesis about which heuristics a model uses}, and how that changes with size, thinking or problem
+    type. So \textbf{hypotheses predict setting and transfer questions}.
+  \item Heuristics with a budget parameter, such as search that stops after $b$ steps, bridge the two: more thinking
+    should raise $b$.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+  \node[box, text width=10.2cm, fill=paleblue] (hyp) {\textbf{Hypotheses}\quad e.g.\ ``more thinking shifts models from surface cues to search''};
+  \node[box, text width=10.2cm, below=9mm of hyp] (heu) {\textbf{Heuristics}\quad each a procedure: run it on an item to get its answer};
+  \node[box, text width=10.2cm, below=9mm of heu, fill=wash] (grid) {\textbf{The grid of responses}\quad eval unit $\times$ item condition $\times$ model setting};
+  \draw[arr] (hyp) -- (heu) node[midway, right=2mm, lbl, align=left] {say which heuristics a model uses, and how that\\changes across settings and problems: \textcolor{corange}{\textbf{setting and transfer questions}}};
+  \draw[arr] (heu) -- (grid) node[midway, right=2mm, lbl, align=left] {say what the answers look like and how they\\move: \textcolor{cblue}{\textbf{match and manipulation questions}}};
+\end{tikzpicture}
+\caption{Two layers. Heuristics predict data within a model setting. Hypotheses predict how the use of heuristics
+varies across settings and problems.}
+\label{fig:layers}
+\end{figure}
+
+% =====================================================================================
+\section{From predictions to scores}
+\label{sec:scores}
+
+\subsection{The prediction matrix}
+
+Figure~\ref{fig:predmatrix} shows the shape of the questions $\times$ heuristics matrix. Most entries are empty,
+because most heuristics apply to one kind of problem. The informative entries are the \emph{distinctive} ones,
+where a heuristic predicts something its rivals do not.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \matrix (M) [matrix of nodes, nodes in empty cells,
+    column sep=1pt, row sep=1pt,
+    nodes={minimum height=6.2mm, minimum width=15mm, font=\small, inner sep=1pt, anchor=center},
+    column 1/.style={nodes={minimum width=56mm, align=left, anchor=center, font=\footnotesize, text width=54mm}},
+    column 6/.style={nodes={minimum width=18mm}}]
+  {
+    |[font=\footnotesize\bfseries]| question & |[font=\footnotesize\bfseries]| greedy (list) & |[font=\footnotesize\bfseries]| greedy (label) & |[font=\footnotesize\bfseries]| search & |[font=\footnotesize\bfseries]| default & |[font=\footnotesize\bfseries, fill=paleblue]| observed \\
+    match: wrong colourings equal its answer & |[fill=corange!35]| \checkmark & |[fill=corange!35]| \checkmark & \checkmark & $\cdot$ & |[fill=paleblue]| list $\gg$ label \\
+    manipulation: reorder the list $\Rightarrow$ answer moves & |[fill=corange!35]| moves & |[fill=corange!35]| stays & moves & stays & |[fill=paleblue]| moves \\
+    manipulation: add a dead end $\Rightarrow$ ``impossible'' & yes & yes & no & |[fill=corange!35]| always & |[fill=paleblue]| no change \\
+    setting: more thinking $\Rightarrow$ fewer errors & $\cdot$ & $\cdot$ & |[fill=corange!35]| yes & no & |[fill=paleblue]| yes \\
+    match: wrong SAT answers equal its answer & $\cdot$ & $\cdot$ & \checkmark & \checkmark & |[fill=paleblue]| rarely \\
+  };
+  \draw[color=rule] (M-1-1.south west) -- (M-1-6.south east);
+\end{tikzpicture}
+\caption{The questions $\times$ heuristics matrix. This example is an illustration of its shape, not a
+result. Each entry is a heuristic's prediction, and $\cdot$ means it predicts nothing. Orange marks distinctive
+predictions, where rivals disagree. The last column is what the data show.}
+\label{fig:predmatrix}
+\end{figure}
+
+\subsection{A composite score that is not apples and oranges}
+
+The natural score for a heuristic is: ``it predicts X, Y and Z; how much do we see X, Y and Z?'' That works, given
+four rules (Figure~\ref{fig:ledger}).
+
+\begin{enumerate}
+  \item \textbf{A common currency: evidence.} The raw outcomes are in different units: a share of answers, a shift
+    under reordering, a slope with budget. Averaging them is apples and oranges. Instead, for each question ask how
+    much more probable the observed outcome is if the heuristic is in use than if it is not (its rivals, or noise).
+    The logarithm of that ratio is evidence, measured in bits whatever the question. Bits from different questions
+    are comparable.
+  \item \textbf{Add, don't average.} Independent pieces of evidence add. Averaging would reward a heuristic that is
+    tested on few questions.
+  \item \textbf{Only distinctive predictions count, and they count automatically.} A prediction every rival shares,
+    such as ``accuracy falls as problems get bigger'', has a ratio of 1 and so contributes 0 bits.
+  \item \textbf{Don't count the same answers twice.} Two questions that reuse the same responses are not independent
+    evidence. Either fit them jointly, or let each response serve only one question.
+\end{enumerate}
+
+One subtlety: a model rarely uses one heuristic all the time. A heuristic used on a fifth of the items shows its
+fingerprint at a fifth of full strength, so the score has to be about \emph{how much} it is used, not only whether.
+The mixture handles this: it estimates each heuristic's share (Figure~\ref{fig:mixture}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \node[lbl, anchor=west] at (-0.2,4.25) {\textbf{(a) different statistics} $\rightarrow$ one currency};
+  \node[box, text width=2.5cm, font=\footnotesize] (s1) at (1,3.3) {share of wrong answers\\equal to $h$'s};
+  \node[box, text width=2.5cm, font=\footnotesize] (s2) at (1,2.2) {shift under\\reordering};
+  \node[box, text width=2.5cm, font=\footnotesize] (s3) at (1,1.1) {change with\\thinking budget};
+  \node[box, text width=3.0cm, font=\scriptsize, fill=paleblue] (ev) at (4.55,2.2) {$\log_2 \dfrac{P(\text{outcome} \mid h \text{ used})}{P(\text{outcome} \mid \text{rivals})}$\\[3pt] \footnotesize evidence, in bits};
+  \foreach \s in {s1,s2,s3} \draw[arr] (\s.east) -- (ev.west);
+  \begin{scope}[xshift=8.9cm, yshift=0.4cm]
+    \node[lbl, anchor=west] at (-0.4,3.85) {\textbf{(b) a ledger per heuristic} (illustration)};
+    \draw[color=muted, line width=0.6pt] (0,0) -- (0,3.3);
+    \node[lbl, anchor=north] at (0,0) {0 bits};
+    % heuristic 1
+    \node[lbl, anchor=east] at (-0.1,2.8) {heuristic 1};
+    \fill[cblue] (0,2.6) rectangle (1.6,3.0); \fill[cblue!70] (1.6,2.6) rectangle (2.4,3.0); \fill[cblue!45] (2.4,2.6) rectangle (2.8,3.0);
+    \node[lbl, anchor=west] at (2.9,2.8) {+ 2.8};
+    % heuristic 2
+    \node[lbl, anchor=east] at (-0.1,1.9) {heuristic 2};
+    \fill[cblue] (0,1.9) rectangle (0.9,2.1);
+    \fill[corange] (0.3,1.7) rectangle (0.9,1.9);
+    \node[lbl, anchor=west] at (1.0,1.9) {+ 0.3 (one prediction failed)};
+    % heuristic 3
+    \node[lbl, anchor=east] at (-0.1,1.0) {heuristic 3};
+    \fill[corange] (0,0.8) rectangle (-0.0,1.2);
+    \fill[corange!70] (0,0.8) rectangle (0.05,1.2);
+    \node[lbl, anchor=west] at (0.15,1.0) {$\approx$ 0 (no distinctive prediction)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The composite score as a ledger. (a) Each question's outcome is converted to evidence: how much more
+probable the outcome is under the heuristic than under its rivals. (b) A heuristic's score is the sum of its
+evidence over independent questions. Supported predictions add (blue) and failed ones subtract (orange). The numbers
+are an illustration, not results.}
+\label{fig:ledger}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/mixture_example.pdf}
+\caption{What one fitted cell holds: the share of a model's answers that each family of heuristics explains, plus an
+unexplained share. Real fits on one eval unit, colouring with items that separate greedy orders, under the
+pre-registered noise model. Greedy construction (C1, mostly first fit in the listed order) takes the largest share in
+all four settings shown.}
+\label{fig:mixture}
+\end{figure}
+
+\subsection{How this connects to what is built}
+
+\begin{itemize}
+  \item \textbf{The mixture fit is this procedure, done jointly, for the match questions of one cell.} It computes
+    the evidence for every heuristic at once, with each heuristic's share estimated and slips and noise accounted
+    for.
+  \item \textbf{The full version} is one model over the whole grid, in which each heuristic's share may vary with
+    eval, item condition and model setting. Every question becomes a comparison of that model's parameters, and a
+    heuristic's composite score is its total evidence. This is the hierarchical model in the design. It is not built
+    yet.
+  \item \textbf{A practical path:}
+    \begin{enumerate}
+      \item write the prediction matrix down explicitly (the predicted answers are already stored per item);
+      \item build a scorecard per heuristic: each distinctive prediction marked supported, contradicted or
+        untested, with its evidence;
+      \item sum to family-level composites;
+      \item then fit the hierarchical model.
+    \end{enumerate}
+\end{itemize}
+
+% =====================================================================================
+\section{Where we are}
+\label{sec:where}
+
+\subsection{How full the grid is}
+
+Figure~\ref{fig:coverage} shows the eval-unit by model-setting face of the grid.
+\begin{itemize}
+  \item Of $23 \times 8 = 184$ cells, 175 have answers, but only 24 have mixture fits.
+  \item The fits are on the four eval units where, at pilot sizes, simulated data showed that planted heuristics can
+    be recovered.
+  \item The other units have too few items per condition, or ask for a yes/no decision, where heuristics and noise
+    cannot be separated.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/coverage.pdf}
+\caption{Coverage: eval units (rows; one eval on one kind of problem) by model settings (columns). Numbers are the
+responses collected. Dark cells have mixture fits; light cells have answers only. 10 of the 50 designed evals have
+items so far, and nine of them make up these 23 units.}
+\label{fig:coverage}
+\end{figure}
+
+\subsection{The models}
+
+The four models answer very differently with and without thinking. In every model, accuracy rises steadily with the
+thinking budget (Figure~\ref{fig:models}). That budget dimension is what the budget line predicts, and it is what the
+setting questions will use.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/accuracy.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{figures/budget_sweep.pdf}
+\caption{Left: share correct on the development items, per model setting. Thinking roughly doubles Qwen3's accuracy.
+Right: share correct when a model's thinking is cut at a budget and its answer is forced, on the same items. The last
+point is the model's own answer at its 32k-token cap.}
+\label{fig:models}
+\end{figure}
+
+\subsection{What ``unexplained'' means}
+
+A second sample of every item, in the cheaper settings, tests whether the unexplained answers are noise
+(Figure~\ref{fig:recur}).
+\begin{itemize}
+  \item Noise rarely repeats a long answer; a procedure does.
+  \item For gpt-oss, wrong answers that match a listed heuristic recur, and those that match none mostly do not. So
+    the listed heuristics capture its systematic errors.
+  \item For Qwen3 without thinking, unmatched wrong answers recur too. They are systematic templates that the
+    heuristic list lacks, such as ``every variable true''. Andrew has asked that these be added, as an exploratory
+    contrast, since answers without reasoning are not the primary question.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/recurrence.pdf}
+\caption{How often a wrong answer comes back unchanged in an independent second sample. For gpt-oss, wrong answers
+that match a listed heuristic recur, and the rest behave like noise. For Qwen3 without thinking, the unmatched ones
+recur too: they come from procedures the heuristic list does not yet contain.}
+\label{fig:recur}
+\end{figure}
+
+\subsection{Preliminary observations}
+
+These come from development and pilot items, mostly with one sample per item, and nothing has been pre-registered.
+\begin{itemize}
+  \item In colouring, wrong answers that match any heuristic mostly match greedy colouring in the listed order.
+  \item Accuracy rises steadily with the thinking budget in all four models. Telling gpt-oss-20b its budget changes
+    nothing.
+  \item A mixture of heuristics, near misses and noise passes every check against the data in 11 of 24 fits under
+    the noise model adopted on 19 November, and in 5 under the pre-registered one.
+  \item At high effort, gpt-oss rarely answers wrongly, but it often runs out of tokens. So for the strongest
+    settings, the evidence about heuristics will come from forced answers at a budget.
+\end{itemize}
+
+% =====================================================================================
+\section{What comes next}
+
+\begin{enumerate}
+  \item \textbf{Fill the grid where the primary question lives: reasoning models.}
+    \begin{itemize}
+      \item Generate the remaining evals (10 of 50 so far).
+      \item Raise item counts so that more units become fittable.
+      \item Run the thinking settings with forced answers at a ladder of budgets.
+    \end{itemize}
+  \item \textbf{Write the prediction matrix down} from the stored predictions, and build per-heuristic scorecards.
+  \item \textbf{Build the hierarchical model,} which turns the scorecards into one estimate per heuristic and family,
+    and the setting and transfer questions into comparisons of its parameters.
+  \item \textbf{Decisions for Andrew:}
+    \begin{itemize}
+      \item which evals to generate next;
+      \item whether to spend on more samples per item or on more items;
+      \item the budget for the main runs.
+    \end{itemize}
+\end{enumerate}
+
+% =====================================================================================
+\appendix
+\clearpage
+\section{Glossary}
+
+\begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
+  \item[Eval] A designed experiment that separates particular heuristics, e.g.\ by presenting the same graph in two
+    orders. 50 are designed, grouped into 7 verticals.
+  \item[Vertical] A group of evals built around one family of heuristics, e.g.\ C, ``constructive / greedy''.
+  \item[Eval unit] One eval on one kind of problem (colouring, SAT, knapsack, entailment). The unit of fitting.
+  \item[Item] One problem instance, with its right answer and every heuristic's predicted answer.
+  \item[Item condition (cell)] A controlled variant of an eval's items: original, reordered, rule inverted, with a
+    dead end, and so on.
+  \item[Model setting] A model, its reasoning mode (direct, thinking at low or high effort) and its token budget.
+  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 91 are coded.
+  \item[Family] A group of heuristics that work the same way, e.g.\ C1 greedy, D truncated search.
+  \item[Mixture fit] The estimate, per eval unit and model setting, of the share of answers each heuristic explains.
+    Answers a few positions from a heuristic's answer count as its slips, and the rest is an unexplained share.
+  \item[Noise model] How slips and unexplained answers are modelled. The pre-registered model (M0) and the one
+    adopted on 19 November (KEQ-r) are both kept.
+  \item[Budget line] The problem size past which exact solving no longer fits a model's budget.
+  \item[Forced answer] An answer obtained by cutting the model's thinking at a budget and asking for its answer
+    straight away.
+  \item[Question] A statistic of one cell of the grid, or a contrast between cells along one axis: match,
+    manipulation, setting or transfer.
+  \item[Evidence] The log ratio of how probable an outcome is if a heuristic is in use against if it is not.
+\end{description}
+
+\section{The evals}
+
+Items exist for the evals marked \textbf{\checkmark}. The full designs are in \texttt{docs/verticals/}.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}p{0.6cm}p{10.9cm}c@{}}
+\toprule
+\textbf{Vertical} & & \textbf{Eval} & \textbf{Items}\\\midrule\endhead
+A/H baselines & E1 & Structure-blindness minimal pairs: the right answer flips, every surface cue stays fixed & \checkmark\\
+ & E2 & Hardness-neutral cue moves: the cue moves, the right answer stays & \checkmark\\
+ & E3 & Where accuracy falls off, under finite-size scaling & \\
+ & E4 & Position and order counterbalancing & \\
+ & E5 & Rule inversion with length-matched controls (textbook transfer) & \checkmark\\
+ & E6 & Rarity dose-response: sampling versus search versus misreading & \\
+ & E7 & Error systematicity, perception and noise & \\
+ & E8 & Trace faithfulness and answer commitment & \checkmark\\
+ & E9 & Environment shift in context (is cue reliance adaptive?) & \\\midrule
+B1/G relax & E1 & Propagation-depth ladder (entailment) & \\
+ & E2 & Soundness profile: omission versus commission & \\
+ & E3 & Premise-selection probes & \\
+ & E4 & Critical-constraint localisation (colouring, SAT) & \\
+ & E5 & Cross-link decomposition quads & \\
+ & E6 & Process measures and dynamic-programming cost & \\\midrule
+B4/C4 restrict & E1 & Disjunction gadget: position, order, premise type, format & \checkmark\\
+ & E2 & Conditional four-inference profile & \checkmark\\
+ & E3 & Online capacity: anchored disjunction chains & \\
+ & E4 & Issue-structure minimal pairs & \\
+ & E5 & Abduction and diagnosis & \\
+ & E6 & Constraint problems: phantom constraints, online edge order & \\
+ & E7 & Trace interventions & \\\midrule
+C greedy & E1 & Order source: isomorphic re-orderings & \checkmark\\
+ & E2 & Rule discrimination: minimal pairs that separate greedy rules & \checkmark\\
+ & E3 & Depth-stress gadgets & \checkmark\\
+ & E4 & Threshold knees and item-level co-failure & \\
+ & E5 & Dead ends, false ``impossible'', controlled states & \checkmark\\
+ & E6 & Trace faithfulness and commitment timing & \\\midrule
+D/F search & E1 & Budget-line sweep, with a density arm & \\
+ & E2 & Fitting the search budget $b$; search versus local repair & \\
+ & E3 & Backdoor size $\times$ salience $\times$ budget & \\
+ & E4 & Trap pairs: is backtracking necessary? & \\
+ & E5 & Certificate pairs: can the model certify ``unsatisfiable''? & \\
+ & E6 & Violation profiles: where wrong assignments come from & \\
+ & E7 & Initialisation counterfactuals: seeded candidates & \\
+ & E8 & Truncation, resumption and state corruption & \\\midrule
+E message passing & E1 & Locality and radius & \\
+ & E2 & Soft versus hard second-order evidence & \\
+ & E3 & Computation tree versus ball & \\
+ & E4 & Threshold knees on random 3-SAT & \\
+ & E5 & Per-variable preference calibration & \\
+ & E6 & Decimation: do early commitments shape later ones? & \\\midrule
+I cross-formalism & E1 & Witness fingerprints across four formalisms & \\
+ & E2 & Length ladder & \\
+ & E3 & Translation dial & \\
+ & E4 & Feasibility near the threshold & \\
+ & E5 & Backbone entailment & \\
+ & E6 & Crossed order & \\
+ & E7 & Reverse direction: a SAT-native base & \\
+ & E8 & A logic-native gadget in three logical forms & \\
+\bottomrule
+\end{longtable}}
+
+\section{Heuristic families}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}r@{}}
+\toprule
+\textbf{Family} & \textbf{Idea} & \textbf{Examples} & \textbf{Coded}\\\midrule
+A1 default answer & answer a constant & always ``satisfiable'', always ``impossible'' & 6\\
+A2 surface cue & decide from a surface feature & density, length, position & 10\\
+A3 textbook transfer & solve the familiar version, not the one asked & textbook transfer & 4\\
+B1 propagation & follow forced consequences a few steps & unit propagation, $k$ rounds & 3\\
+B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, ETR & 13\\
+C0 one-shot scoring & set each variable from a statistic & polarity & 4\\
+C1 greedy & build the answer piece by piece, never revise & first fit in list order, ratio packing & 17\\
+C2 adaptive greedy & greedy, choosing the order as it goes & DSATUR, unit clause & 6\\
+C3 random-order greedy & greedy in a random order & random-order first fit & 2\\
+C4 online, bounded state & keep only a few possibilities in mind & online state ($k$) & 2\\
+D truncated search & systematic search, cut off, then a default & DPLL with budget $b$ & 3\\
+E, F local methods & message passing, local repair & local propagation, min-conflicts & 2\\
+H guess or sample & guess, or check a few cases & random, sample $m$ & 7\\
+Nuisance & execution and reading errors, so that they are not credited to heuristics & noisy exact, perception noise & 7\\
+Null & reference answers & exact & 5\\\bottomrule
+\end{tabularx}}
+
+\section{Models, settings and runs}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Models} & gpt-oss-20b and gpt-oss-120b (open-weight reasoning models), Qwen3-14B and Qwen3-32B (hybrid
+thinking models), all through OpenRouter, each pinned to one provider\\
+\textbf{Settings} & gpt-oss: low and high reasoning effort, temperature 1. Qwen3: direct (thinking off, temperature 0.7)
+and thinking (temperature 0.6). Thinking runs have a 32,768-token cap; direct runs 1,024\\
+\textbf{Item tiers} & dev (5 items per cell, 1,270 items); pilot pc20 (20 per cell on C E1, C E2 and A/H E5) and
+pc40 (40 per cell on C E5)\\
+\textbf{Runs} & 19 main runs (7 settings on dev, 6 each on pc20 and pc40); 33 forced-answer passes (acceptance tests, the
+budget sweep at 1k--16k tokens); one budget-notice run; 8 repeat-sample runs\\
+\textbf{Spend} & about \$30 of a \$40 budget for 18--19 November\\\bottomrule
+\end{tabularx}}
+
+\section{Hypotheses and their status}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+& \textbf{Hypothesis} & \textbf{Status (preliminary)}\\\midrule
+H1 & Above the budget line, a few heuristics explain most errors, well above chance & mixed: strong in colouring; many
+wrong answers match no listed heuristic\\
+H2 & Small trained models learn the simplest adequate heuristic & phase 2, not started\\
+H3 & Size and thinking raise the effective search budget, and shift weight from surface heuristics to search &
+accuracy rises with budget (supported); no shift towards search yet in colouring\\
+H4 & A model's dominant family is stable across framings and problems & untested: needs more of the grid\\
+H5 & The heuristic's state is decodable from activations, and steering it moves answers & phase 2, not started\\
+H6 & Cognitive heuristics explain entailment errors better than surface ones & untested: entailment items are at
+ceiling\\\bottomrule
+\end{tabularx}}
+
+\section{The current fits}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/family_weights.pdf}
+\caption{Every fitted cell: each family's share of the answers, for the four fitted eval units and the six pilot
+settings, under the pre-registered noise model. Under the noise model adopted on 19 November, the ``exact'' shares in
+direct-mode colouring fall (0.40 to 0.09 for Qwen3-32B), and the weights on which the findings rest do not change
+(\texttt{docs/NOISE\_MODEL.md}).}
+\end{figure}
+
+\section{Machinery notes}
+
+\begin{description}[style=nextline, itemsep=2pt, font=\normalfont\bfseries]
+  \item[Forced answers] A thinking trace cut at a budget is replayed with the thinking closed, and the model gives
+    its answer directly. Acceptance tests: replaying a full trace reproduces the model's own answer 93--100\% of the
+    time, and 93--96\% of cut traces yield a parseable answer (\texttt{docs/RUNNER.md}).
+  \item[Budget forcing] Traces are cut at 1k--16k tokens with each model's own tokenizer
+    (\texttt{analysis/budget\_sweep.py}).
+  \item[Budget notice] Stating the token budget in the prompt does not change how gpt-oss-20b spends it: 198 against
+    197 of 320 responses ran out of tokens (\texttt{analysis/budget\_notice.py}).
+  \item[Repeat samples] One more sample of every item in eight cheap runs; accuracy did not drift between the two
+    days (\texttt{analysis/repeat\_samples.py}).
+  \item[Noise model] An expert review on 19 November replaced the fixed slip shape, the cap on the slip rate and the
+    uniform background with estimated ones (KEQ-r). The pre-registered model is kept and reported alongside
+    (\texttt{docs/NOISE\_MODEL.md}).
+\end{description}
+
+\section{Reproducing this report}
+
+From the repository root:
+\begin{verbatim}
+python docs/reports/2026-11-30-overview/make_figures.py
+cd docs/reports/2026-11-30-overview && tectonic report.tex
+\end{verbatim}
+The figures are drawn from committed analysis outputs only: \texttt{analysis/out/prelim\_2026\_11\_18.json},
+\texttt{budget\_sweep.json} and \texttt{repeat\_samples.json}. The diagrams are drawn in TikZ in
+\texttt{report.tex}.
+
+\end{document}
