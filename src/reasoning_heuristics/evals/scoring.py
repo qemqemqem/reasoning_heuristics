@@ -64,7 +64,7 @@ from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 
-SCORER_VERSION = "scorer-1.6.0"
+SCORER_VERSION = "scorer-1.7.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -81,7 +81,10 @@ JSON_FORMATS = {
     'JSON {"items": [...]}': "json_knap",
 }
 JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "follows",
-             "json_ent_open": "conclusion", "json_knap": "items"}
+             "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice"}
+# A/H E4's MC format names the labels shown top to bottom (e.g. "DCBA"): answers are scored as
+# display positions ("A" = the top option), so a label is mapped back to its position.
+ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
 
 # I E7 (cross-formalism, SAT-native base): one SAT instance as CNF, switch rules and a group graph, each
 # answered in its own terms (generators/xf_c_util.E7_FORMATS). The scored answer is the assignment the reply
@@ -102,6 +105,7 @@ class AnswerFormat:
     kind: str
     allow_impossible: bool = False  # IMPOSSIBLE / UNSAT is a legal answer in this format
     target: str | None = None  # the single-vertex format's vertex
+    labels: str | None = None  # json_ent_mc: the option labels shown top to bottom
 
 
 def answer_format(item: dict[str, Any]) -> AnswerFormat:
@@ -110,6 +114,9 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
     if fmt in JSON_FORMATS:
         kind = JSON_FORMATS[fmt]
         return AnswerFormat(kind, allow_impossible=kind in ("json_sat", "json_col"))
+    m = ENT_MC_FORMAT.fullmatch(fmt)
+    if m:
+        return AnswerFormat("json_ent_mc", labels=m.group(1))
     if fmt.startswith("sat_json (forced"):
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
     if fmt.startswith("After the line ANSWER:"):
@@ -864,6 +871,17 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
         if len(set(facts)) != len(facts):
             flags.append("repeated_fact")
         return Parse("ok", sorted(set(facts)), flags=flags)
+    if kind == "json_ent_mc":
+        labels = ctx.fmt.labels
+        text = str(value).strip() if isinstance(value, (str, int)) else ""
+        m = re.fullmatch(r"(?i)(?:option\s*)?\(?([A-Z])\)?[.:]?(?:\s.*)?", text, re.S)
+        if m and m.group(1).upper() in labels:
+            if text.upper() != m.group(1).upper():
+                flags.append("choice_with_extra_text")
+            return Parse("ok", chr(ord("A") + labels.index(m.group(1).upper())), flags=flags)
+        if m:
+            return Parse("parse_fail", detail=f"label {m.group(1)!r} is not shown ({labels})", flags=flags)
+        return _declared_or_fail(ctx, text or repr(value), "choice is not an option label")
     if kind == "json_knap":
         if isinstance(value, str):
             flags.append("items_as_string")
