@@ -76,7 +76,17 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         if not isinstance(answer, dict):
             return None
         order = list(task.answer_order or task.graph.vertices)
-        return "ANSWER:\n" + "\n".join(f"{v}: {answer[v]}" for v in order)
+        names = ((item.get("params") or {}).get("answer_map") or {}).get("names") or {}  # I vertical: exam names, long labels
+        return "ANSWER:\n" + "\n".join(f"{names.get(v, v)}: {answer[v]}" for v in order)
+    if k == "ans_true_atoms":  # I vertical: the CNF atoms set true
+        if answer == "IMPOSSIBLE":
+            return "ANSWER:\nUNSAT"
+        if not isinstance(answer, dict):
+            return None
+        atom_of = {(v, c): a for a, (v, c) in item["params"]["answer_map"]["atoms"].items()}
+        if any((v, c) not in atom_of for v, c in answer.items()):
+            return None  # a colour outside 1..k has no atom
+        return "ANSWER:\n" + " ".join(atom_of[(v, answer[v])] for v in task.graph.vertices)
     if k == "ans_sat":
         if answer == "UNSAT":
             return "ANSWER:\nUNSAT"
