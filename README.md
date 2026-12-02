@@ -7,6 +7,8 @@ Many reasoning tasks are NP-hard or coNP-hard in general, and language models an
 - looking for the same heuristics inside open-weight models;
 - situating them in RASP-L.
 
+Reports and results are published at **https://qemqemqem.github.io/reasoning_heuristics/**: the [overview report (PDF)](https://qemqemqem.github.io/reasoning_heuristics/reports/2026-11-30-overview/report.pdf) and the [preliminary results](https://qemqemqem.github.io/reasoning_heuristics/results/2026-11-18-results.html). Their sources are in [docs/reports/](docs/reports/) and [docs/results/](docs/results/).
+
 For where the work stands now, see [docs/STATUS.md](docs/STATUS.md). Start with the design document, [docs/DESIGN.md](docs/DESIGN.md). The literature review behind it is [docs/LITERATURE.md](docs/LITERATURE.md), and [docs/PAPER_SKELETON.md](docs/PAPER_SKELETON.md) sketches the paper we expect to write.
 
 The per-heuristic eval designs and example question libraries are in [docs/verticals/](docs/verticals/) and [data/examples/](data/examples/). The Phase 1 scope and costs are in [docs/SCOPE.md](docs/SCOPE.md).
