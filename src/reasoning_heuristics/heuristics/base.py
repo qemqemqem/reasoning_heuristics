@@ -83,6 +83,7 @@ def _ensure_loaded() -> None:
         coloring, entailment, etr, knapsack, sat, search, tsp,
     )
     from reasoning_heuristics.heuristics import baselines  # noqa: F401  (A/H cue and nuisance members)
+    from reasoning_heuristics.heuristics import mp_a  # noqa: F401  (E E1-E3 message-passing members)
 
     _LOADED = True
 

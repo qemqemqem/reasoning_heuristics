@@ -303,6 +303,20 @@ def target_colour_channel(target: str, set_valued: dict | None = None) -> Channe
                    (), {}, None, {"target": target})
 
 
+def target_value_channel(target: str, set_valued: dict | None = None) -> Channel:
+    """E E1/E2: the truth value an answer gives one target variable, "True" or "False". A full
+    or partial assignment is read at the target; "True" / "False" (distribution keys) read as
+    themselves; any other answer (UNSAT) has no reading and is class other."""
+
+    def key(a: Any) -> str | None:
+        if isinstance(a, dict):
+            v = a.get(target)
+            return None if v is None else ("True" if v else "False")
+        return a if a in ("True", "False") else None
+
+    return Channel("target-value", key, _sets_arg(set_valued), ("True", "False"), {}, None, {"target": target})
+
+
 def channel_from_json(spec: dict[str, Any], task: Any) -> Channel:
     """Rebuild an item's channel from `extra.channel_spec` and its task."""
     sv = {lbl: SetSpec.from_json(s) for lbl, s in spec.get("set_valued", {}).items()}
@@ -316,6 +330,8 @@ def channel_from_json(spec: dict[str, Any], task: Any) -> Channel:
         return target_bit_channel(spec["target"], spec["reference"], sv)
     if name == "target-colour":
         return target_colour_channel(spec["target"], sv)
+    if name == "target-value":
+        return target_value_channel(spec["target"], sv)
     raise ValueError(f"unknown channel {name!r}")
 
 

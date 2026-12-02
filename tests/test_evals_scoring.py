@@ -16,7 +16,7 @@ from reasoning_heuristics.heuristics.tasks import load_task
 from reasoning_heuristics.problems.coloring import graph as G
 
 FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "ans_col", "ans_sat", "ans_knap",
-           "ans_single_colour", "ans_yn", "ans_letter"]
+           "ans_single_colour", "ans_single_value", "ans_yn", "ans_letter"]
 
 
 def score_text(item, content, **kw):
@@ -35,6 +35,8 @@ def independent_class_key(item, answer):
             return None
         return "same" if answer[item["params"]["target"]] == answer[item["params"]["reference_vertex"]] else "different"
     if ch == "target-colour":
+        return str(answer[item["params"]["target"]]) if isinstance(answer, dict) else None
+    if ch == "target-value":
         return str(answer[item["params"]["target"]]) if isinstance(answer, dict) else None
     return answer_key(load_task(item["instance"]).domain, answer)
 
@@ -91,7 +93,7 @@ def test_member_predictions_score_back_to_their_outcome_class(kind):
                 assert rec["outcome_class"] == next(k for k, v in classes.items() if v == "_other")
             # no reading on the channel (IMPOSSIBLE on a bit channel): the match shows on the answer key only
             assert label in (rec["members_matched"] if want is not None else rec["answer_key_matches"])
-            if kind != "ans_single_colour" and not (it["extra"]["channel"] == "decision" and isinstance(ans, str)
+            if kind not in ("ans_single_colour", "ans_single_value") and not (it["extra"]["channel"] == "decision" and isinstance(ans, str)
                                                     and rec["parsed"] != ans):
                 assert rec["answer_key"] == answer_key(load_task(it["instance"]).domain, ans), (it["item_id"], label)
             checked += 1

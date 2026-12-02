@@ -38,7 +38,7 @@ SAT_BACKEND = "cadical153"
 READOUTS: dict[str, tuple[str, ...]] = {
     "coloring_task": ("n_optimal_partitions", "n_colourings_up_to_renaming", "n_partitions_stated",
                       "n_partitions_textbook", "n_completions", "example", "answer"),
-    "sat_task": ("n_solutions", "n_completions", "n_solutions_stated", "n_solutions_textbook"),
+    "sat_task": ("n_solutions", "n_completions", "n_solutions_stated", "n_solutions_textbook", "answer"),
     "entailment_task": ("countermodels", "entailed_under_or", "entailed_under_nor"),
     "knapsack_task": ("optimal_set", "optimal_subsets", "packing_optimal_subsets"),
 }
@@ -258,6 +258,20 @@ def _count_models(n: int, clauses: list[list[int]], fixed: list[int] = ()) -> in
         return total
 
     return rec(cls, len(values))
+
+
+def _target_value(inst: dict[str, Any], n: int, stated: list[list[int]], fixed: list[int]) -> str:
+    """"True" / "False" when every solution gives the asked variable that value, "either" when
+    both values extend to solutions, "UNSAT" when none does (two CaDiCaL calls)."""
+    names = list(inst["cnf"]["var_names"])
+    target = inst.get("target")
+    if target not in names:
+        raise ValueError(f"no asked variable recorded (target {target!r})")
+    t = names.index(target) + 1
+    can_true, can_false = _solve(stated, [*fixed, t]), _solve(stated, [*fixed, -t])
+    if can_true and can_false:
+        return "either"
+    return "True" if can_true else "False" if can_false else "UNSAT"
 
 
 # --- entailment ---------------------------------------------------------------------------------
@@ -554,6 +568,8 @@ def recheck_readouts(instance: dict[str, Any], ground_truth: Any, params: dict[s
         for key in keys:
             if key == "n_completions":
                 compare(key, _count_models(n, stated, fixed))
+            elif key == "answer":  # E E1/E2: the value every solution gives the asked variable
+                compare(key, _target_value(instance, n, stated, fixed))
             elif key == "n_solutions_textbook":
                 compare(key, _count_models(n, written))
             else:  # n_solutions, n_solutions_stated: the stated formula, no fixed values

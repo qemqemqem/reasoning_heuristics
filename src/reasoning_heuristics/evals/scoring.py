@@ -107,6 +107,9 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
             return AnswerFormat("ans_single_colour", target=m.group(1))
+        m = re.search(r"only the value of (\S+): True or False$", fmt)
+        if m:  # E E1/E2: one variable's truth value
+            return AnswerFormat("ans_single_value", target=m.group(1))
         if "`vertex: colour`" in fmt:
             return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt)
         if "UNSAT or `x=T`" in fmt:
@@ -475,6 +478,8 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
         pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
     elif kind == "ans_single_colour":
         pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:{re.escape(ctx.fmt.target)}\s*[:=]\s*)?-?\d+", one)
+    elif kind == "ans_single_value":
+        pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:{re.escape(ctx.fmt.target)}\s*[:=]\s*)?(?:true|false|t|f)", one)
     elif kind == "ans_knap":
         pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:none|(?:(?:{ctx.name_pattern})(?:\s*[,;]\s*|\s+|$))+)", one)
     elif kind in ("ans_col", "ans_sat"):
@@ -525,6 +530,15 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
             return _declared_or_fail(ctx, first, "no colour number")
         flags = ["several_numbers"] if len(set(nums)) > 1 else []
         return Parse("ok", {target: int(nums[0])}, flags=flags)
+    if kind == "ans_single_value":
+        target = ctx.fmt.target
+        rest = re.sub(rf"(?<![\w]){re.escape(target)}(?![\w])", " ", first, flags=re.I)
+        found = re.findall(r"(?i)(?<![\w'’])(true|false|t|f)(?![\w'’])", rest)  # not the t of "don't"
+        if not found:
+            return _declared_or_fail(ctx, first, "no True or False")
+        values = [w.lower() in ("true", "t") for w in found]
+        flags = ["several_values"] if len(set(values)) > 1 else []
+        return Parse("ok", {target: values[0]}, flags=flags)
     if kind == "ans_col":
         return _parse_pairs(ctx, block, value_rx=r"-?\d+", convert=int, negative_word="IMPOSSIBLE", what="vertex")
     if kind == "ans_sat":
@@ -845,6 +859,9 @@ def judge(ctx: ItemContext, ans: Any) -> tuple[bool | None, bool | None, bool | 
             return gt["satisfiable"] is False, None, None
         if ans == "SAT":
             return gt["satisfiable"] is True, None, None
+        if ctx.fmt.kind == "ans_single_value":  # gt answer: "True" / "False" (backbone) or "either" (free)
+            got = "True" if ans[ctx.fmt.target] else "False"
+            return gt["answer"] in ("either", got), None, None
         fixed_ok = all(ans.get(v) == b for v, b in t.fixed)
         valid = fixed_ok and S.satisfies(effective_cnf(t), ans)
         if ctx.decision:
