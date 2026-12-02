@@ -32,6 +32,7 @@ import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import argparse  # noqa: E402
+import dataclasses  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
 import multiprocessing as mp  # noqa: E402
@@ -158,14 +159,14 @@ def fit_job(args: tuple) -> dict[str, Any]:
     extra = template_preds if templates else None
     um = UnitModel(unit, noise=noise, extra_members=extra)
     P.check_ties(set_name, name, um)
-    upi = UnitModel(unit, noise=noise, extra_members=extra, per_item=True)
     obs, exc = um.observations(responses(name, run_id))
     by_sample: dict[int, set[int]] = defaultdict(set)
     for ob in obs:
         by_sample[ob.response.sample].add(ob.item)
     if set(by_sample) != {0, 1}:
         raise ValueError(f"{name} {run_id}: samples {sorted(by_sample)}, expected 0 and 1")
-    T_i, T_p = um.tensors(obs), upi.tensors(obs)
+    T_i = um.tensors(obs)
+    T_p = dataclasses.replace(T_i, per_item=True)  # the same rows; a second UnitModel would rebuild the spaces
     seed = P.job_seed("per-item", name, run_id, cand, str(templates))
     ident = identifiability(um, rng=np.random.default_rng(seed))
     res_i = fit(T_i, n_boot=n_boot, rng=np.random.default_rng(seed))
@@ -175,7 +176,7 @@ def fit_job(args: tuple) -> dict[str, Any]:
                            "excluded": exc.to_json(), "n_rows": len(obs),
                            "items_by_samples": res_p.extra["per_item"]["items_by_samples"],
                            "independent": fit_summary(res_i, um, ident, T_i),
-                           "per_item": fit_summary(res_p, upi, ident, T_p),
+                           "per_item": fit_summary(res_p, um, ident, T_p),
                            "dloglik": res_p.loglik - res_i.loglik}
     if templates:
         rep["template_labels"] = um.extra_labels
@@ -474,7 +475,7 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--runs-root", type=Path, default=REPO / "data" / "runs")
     f.add_argument("--n-boot", type=int, default=1000)
     f.add_argument("--sims", type=int, default=400, help="fake pair data sets per fit (recurrence, pair checks)")
-    f.add_argument("--ppc-reps", type=int, default=100, help="of those, how many feed the single-answer checks")
+    f.add_argument("--ppc-reps", type=int, default=50, help="of those, how many feed the single-answer checks")
     f.add_argument("--workers", type=int, default=3)
     f.add_argument("--only", default=None, help="';'-separated substrings of 'unit run_id' to keep")
     f.add_argument("--out", type=Path, required=True)

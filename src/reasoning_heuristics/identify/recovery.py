@@ -53,6 +53,7 @@ that bound's limit (lambda 0 or 1).
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import math
 import multiprocessing as mp
@@ -815,7 +816,6 @@ def per_item_job(args: tuple) -> dict[str, Any]:
     gen = UnitModel(unit, NEAR_MISS)
     noise = NoiseModel.parse(cfg.get("noise"))
     um_fit = UnitModel(unit, NEAR_MISS, noise=noise, per_item=True)
-    um_ind = UnitModel(unit, NEAR_MISS, noise=noise) if cfg["independent"] else None
     ident, triple = design["ident"], design["triple"]
     if scen == "null_q":
         sc = Scenario("null_q", "null_q", {}, q=1.0, alpha=alpha)
@@ -829,7 +829,8 @@ def per_item_job(args: tuple) -> dict[str, Any]:
     out = []
     for _ in range(reps):
         obs = [o for s in simulate_samples(gen, sc, rng, cfg["samples"]) for o in s]
-        res = fit(um_fit.tensors(obs), n_boot=cfg["boot"], rng=rng, jackknife=True)
+        T = um_fit.tensors(obs)
+        res = fit(T, n_boot=cfg["boot"], rng=rng, jackknife=True)
         tb = res.boot @ Tid.T
         est = Tid @ res.pi
         bl, bh = bca_interval(tb, est, res.jack @ Tid.T)
@@ -837,8 +838,8 @@ def per_item_job(args: tuple) -> dict[str, Any]:
         rep = {"est": est.tolist(), "lo": np.percentile(tb, 2.5, 0).tolist(), "hi": np.percentile(tb, 97.5, 0).tolist(),
                "bca_lo": bl.tolist(), "bca_hi": bh.tolist(), "log_alpha": info["log_alpha"],
                "log_alpha_ci": info["log_alpha_ci"], "eps": res.eps, "converged": res.converged}
-        if um_ind is not None:
-            ri = fit(um_ind.tensors(obs), n_boot=cfg["boot"], rng=rng)
+        if cfg["independent"]:  # the same rows as independent draws
+            ri = fit(dataclasses.replace(T, per_item=False), n_boot=cfg["boot"], rng=rng)
             tbi = ri.boot @ Tid.T
             rep["independent"] = {"est": (Tid @ ri.pi).tolist(), "lo": np.percentile(tbi, 2.5, 0).tolist(),
                                   "hi": np.percentile(tbi, 97.5, 0).tolist(), "eps": ri.eps}

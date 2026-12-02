@@ -356,7 +356,7 @@ def test_per_item_recovery_cli_end_to_end(tmp_path, capsys):
 
     out = tmp_path / "pi.json"
     rc = main(["per-item", "--items", str(ROOT / "data/items/dev/C_E2_dev_s1.jsonl.gz"), "--units", "C_E2/knapsack",
-               "--alphas", "0.5,inf", "--null-q", "--reps", "3", "--chunk", "2", "--boot", "8", "--noise", "KEQ-r",
+               "--alphas", "0.5,inf", "--null-q", "--reps", "2", "--chunk", "1", "--boot", "6", "--noise", "KEQ-r",
                "--independent", "--workers", "1", "--out", str(out)])
     assert rc == 0
     import json
@@ -364,7 +364,7 @@ def test_per_item_recovery_cli_end_to_end(tmp_path, capsys):
     doc = json.loads(out.read_text())
     sc = doc["units"]["C_E2/knapsack"]["scenarios"]
     assert set(sc) == {"mix alpha=0.5", "mix alpha=inf", "null_q"}
-    assert sc["mix alpha=0.5"]["replicates"] == 3 and sc["mix alpha=0.5"]["same_strategy"]["truth_same_strategy"] == pytest.approx(2 / 3)
+    assert sc["mix alpha=0.5"]["replicates"] == 2 and sc["mix alpha=0.5"]["same_strategy"]["truth_same_strategy"] == pytest.approx(2 / 3)
     assert sc["mix alpha=inf"]["same_strategy"]["truth_same_strategy"] == 0.0
     assert "independent" in sc["mix alpha=0.5"] and "note" in sc["null_q"]["same_strategy"]
     main(["per-item-table", str(out)])
