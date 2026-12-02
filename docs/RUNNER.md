@@ -255,13 +255,13 @@ The measured projection counts each truncated response at the 32,768 cap. With a
 
 ## Provider probes and pins (2026-11-17)
 
-Endpoint listings and 62 tiny calls ("What is 17 + 25?") over the SCOPE §1 models cost $0.0055: [data/runs/probes/2026-11-17/PROBES.md](../data/runs/probes/2026-11-17/PROBES.md). Every probed endpoint returned the reasoning text. The pins, and why each was chosen, are in `models.py`:
+Endpoint listings and 62 tiny calls ("What is 17 + 25?") over the SCOPE §1 models cost $0.0055: [data/runs/probes/2026-11-17/PROBES.md](../data/runs/probes/2026-11-17/PROBES.md). Every probed endpoint returned the reasoning text. The pins, and why each was chosen, are in `models.py`. On 2026-12-02 DekaLLM bf16 left OpenRouter (HTTP 404 "no endpoints found"), and gpt-oss moved to the cheapest endpoint with the same weights and precision, DeepInfra bf16 (flex for gpt-oss-20b; gpt-oss-120b has no flex tier), probed by that day's smoke run (`data/runs/2026-12-02-smoke-new-gpt-oss-*-thinking-low-deepinfra`); the 2026-11 runs above ran on DekaLLM:
 
 | Model | Pinned endpoint | Precision | $/M in / out | Max completion | Thinking off |
 |---|---|---|---|---|---|
-| gpt-oss-20b | `dekallm/bf16` | bf16 | 0.029 / 0.14 | 117,964 | rejected on every endpoint (HTTP 400 "Reasoning is mandatory") |
-| gpt-oss-120b | `dekallm/bf16` | bf16 | 0.03 / 0.18 | 117,964 | rejected |
-| Qwen3-32B | `deepinfra/fp8/flex` | fp8 (no bf16 endpoint exists) | 0.064 / 0.224 | 36,864 | honoured: `enabled: false` and `effort: none` give 0 reasoning tokens; `/no_think` leaves an empty think block |
+| gpt-oss-20b | `deepinfra/bf16/flex` since 2026-12-02 (`dekallm/bf16` before) | bf16 | 0.024 / 0.112 (DekaLLM: 0.029 / 0.14) | 117,964 | rejected on every endpoint (HTTP 400 "Reasoning is mandatory") |
+| gpt-oss-120b | `deepinfra/bf16` since 2026-12-02 (`dekallm/bf16` before) | bf16 | 0.037 / 0.17 (DekaLLM: 0.03 / 0.18) | 117,964 | rejected |
+| Qwen3-32B | `deepinfra/fp8/flex` | fp8 (no bf16 endpoint exists) | 0.064 / 0.224 | 36,864 (16,384 on 2026-12-02) | honoured: `enabled: false` and `effort: none` give 0 reasoning tokens; `/no_think` leaves an empty think block |
 | Qwen3-14B | `deepinfra/fp8/flex` | fp8 (or int4 elsewhere) | 0.096 / 0.192 | 36,864 | honoured |
 | Qwen3-30B-A3B | `deepinfra/fp8/flex` | fp8 (only provider) | 0.096 / 0.40 | 36,864 | honoured |
 | DeepSeek-R1-0528 | `siliconflow/fp8` | fp8 (its release precision) | 0.50 / 2.18 | 147,456 | rejected |

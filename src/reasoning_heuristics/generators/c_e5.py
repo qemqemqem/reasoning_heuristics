@@ -9,6 +9,22 @@ v**; B-edge reverses the edge list. CONTROL: a different graph on which FF-3-LIS
 matched on n, m (+-1) and order-free hardness = the search nodes of degree-order
 backtracking (within 25%, or 2 nodes). Cells STUCK/vA/eA, vB/eA, vA/eB, vB/eB, CONTROL/vA/eA.
 
+Fewest-colours twins (option `col_fewest_twins`, off by default; added 2026-12-02 for the
+pre-registered rerun, docs/preregistration/2026-12-02-rerun.md). Each COL item gets a twin,
+cell `COL/<cell>/FEWEST`: the same graph, vertex listing, edge order and answer order, asking
+for as few colours as possible instead of colours 1..3 (no IMPOSSIBLE answer). The two prompts
+differ only in the question sentence and in "IMPOSSIBLE or" on the answer line. This is the
+evidence report's "use 3 colours against as few as possible on the same graphs" contrast
+(docs/reports/2026-12-02-heuristics-evidence §9): on a STUCK graph first fit in the listed
+order needs more than three colours, so its fewest-colours answer is a valid, wrong colouring, while
+under k = 3 its failure is visible; on a CONTROL graph it is optimal in both. A twin is derived
+from its k = 3 sibling (source_hash) and adds no random draws, so the k = 3 items are the same
+with the option on or off. Twin members (`col_fewest_members`): the k = 3 list's members read
+without k (first fit in the listed and the edge-mention order, DSATUR, first fit plus repair,
+DPLL in the listed order, drop-last-q, phantom edges, EXACT, RANDOM, NOISY-EXACT). The k-only
+ABORT / INFEAS variants, ONLINE-FF (which without k never uses a third colour) and the A1
+give-up have no fewest-colours reading and are not listed.
+
 E5-SAT (default n = 25, α = 3.5, satisfiable items only). DEAD: UC-DET and GREEDY-MENTION
 both dead-end. DEAD-PERM: the same formula with the clause order permuted so that
 GREEDY's dead end (variable or falsified clause) moves. CONTROL: a formula on which both
@@ -94,7 +110,9 @@ FILTERS = {
 }
 DEFAULTS = {"parts": ["COL", "SAT", "STATE", "ENT"], "n_col": 24, "col_mean_degree": 4.2, "drop_q": 3,
             "n_sat": 25, "alpha_sat": 3.5, "n_state_sat": 20, "alpha_state": 3.5, "n_fixed": 6,
-            "n_state_col": 16, "n_atoms": 5, "n_premises": 4, "max_attempts": 50_000, "max_partitions": 500_000}
+            "n_state_col": 16, "n_atoms": 5, "n_premises": 4, "max_attempts": 50_000, "max_partitions": 500_000,
+            "col_fewest_twins": False}
+FEWEST = "FEWEST"  # the twin cells' suffix: COL/<cell>/FEWEST
 
 
 def cells(params: dict[str, Any]) -> list[str]:
@@ -102,6 +120,8 @@ def cells(params: dict[str, Any]) -> list[str]:
     out = []
     if "COL" in parts:
         out += [f"COL/{c}" for c in COL_CELLS]
+        if params.get("col_fewest_twins", DEFAULTS["col_fewest_twins"]):
+            out += [f"COL/{c}/{FEWEST}" for c in COL_CELLS]
     if "SAT" in parts:
         out += [f"SAT/{c}" for c in SAT_CELLS]
     if "STATE" in parts:
@@ -125,6 +145,24 @@ def col_edge_prompt(g: Graph, style: str | None = None) -> str:
         "Colour every vertex with one of the colours 1, 2, ..., 3 so that the two ends of every edge get different "
         "colours. If this is impossible, answer IMPOSSIBLE.",
         answer_instruction(list(g.vertices), True, style),
+    ])
+
+
+COL_K3_QUESTION = ("Colour every vertex with one of the colours 1, 2, ..., 3 so that the two ends of every edge get "
+                   "different colours. If this is impossible, answer IMPOSSIBLE.")
+COL_FEWEST_QUESTION = ("Colour every vertex with a positive integer so that the two ends of every edge get different "
+                       "colours, using as few colours as possible.")
+
+
+def col_edge_prompt_fewest(g: Graph, style: str | None = None) -> str:
+    """`col_edge_prompt` with the fewest-colours question and no IMPOSSIBLE answer: every other line is the same."""
+    return "\n".join([
+        f"Graph with {g.n} vertices and {g.m} edges.",
+        "Vertices (in this order): " + ", ".join(g.vertices),
+        "Edges: " + ", ".join(f"{u}-{v}" for u, v in g.edges),
+        "",
+        COL_FEWEST_QUESTION,
+        answer_instruction(list(g.vertices), False, style),
     ])
 
 
@@ -171,6 +209,22 @@ def col_members(q: int) -> list:
         ("RANDOM (H)", "RANDOM", {}),
         ("NOISY-EXACT", "NOISY-EXACT", {"p": 0.01}),
         ("ALWAYS-IMPOSSIBLE (A1 give-up)", "ALWAYS-IMPOSSIBLE", {}),
+    ]
+
+
+def col_fewest_members(q: int) -> list:
+    """The fewest-colours twins' members: `col_members` read without k (see the module docstring)."""
+    return [
+        ("FF-LIST (C1)", "FF", {"order": "LIST"}),
+        ("FF-EDGE-MENTION (C1 variant)", "FF", {"order": "EDGE"}),
+        ("DSATUR (C2)", "DSATUR", {"tie": "LIST"}),
+        ("GREEDY+REPAIR-LIST (C->F)", "GREEDY+REPAIR", {"order": "LIST"}),
+        ("DPLL-LIST (D)", "SEARCH", {"order": "LIST"}),
+        (f"DROP-LAST-{q}-EDGES + exact (B1)", "DROP-LAST", {"q": q}),
+        ("PHANTOM-ADJACENT (B4)", "PHANTOM", {"pairs": "adjacent-listed"}),
+        ("EXACT", "EXACT", {}),
+        ("RANDOM (H)", "RANDOM", {}),
+        ("NOISY-EXACT", "NOISY-EXACT", {"p": 0.01}),
     ]
 
 
@@ -270,7 +324,9 @@ def generate_col(tier, seed, per_cell, p, stats, attempt0) -> tuple[list, int]:
                       "graph, vertex order and edge order are crossed.",
                 cell_note=f"Cell {cell}.",
             ))
-        if len(set_items) != len(variants):
+            if p.get("col_fewest_twins"):
+                set_items.append(col_fewest_twin(set_items[-1], gg, len(masks), base_hash, sid, bseed, tier, p))
+        if len(set_items) != len(variants) * (2 if p.get("col_fewest_twins") else 1):
             stats.reject("COL: colouring enumeration cap")
             continue
         problems = check_set(set_items)
@@ -281,6 +337,35 @@ def generate_col(tier, seed, per_cell, p, stats, attempt0) -> tuple[list, int]:
         accepted += 1
         stats.accepted += 1
     return items, attempt
+
+
+def col_fewest_twin(sibling, g: Graph, n_partitions: int, base_hash: str, sid: str, bseed: int, tier: str,
+                    p: dict[str, Any]):
+    """The fewest-colours twin of a k = 3 COL item: same graph, listing, edge order and answer order.
+
+    The graphs are exactly 3-chromatic (3-colourable, not 2-colourable), so the optimal colourings are the
+    3-colourings, `n_partitions` of them up to renaming (the k = 3 item's count)."""
+    cell = sibling.params["design_cell"]
+    task = ColouringTask(g, None, (), tuple(g.vertices))
+    gt = {**truth(task), "n_optimal_colourings_up_to_renaming": n_partitions}
+    ch = CC.colouring_channel(task, 3, n_partitions, exactly=True)
+    prompt = col_edge_prompt_fewest(g)
+    ff_colours = len(set(run("coloring", "FF", task, {"order": "LIST"}).answer.values()))
+    return make_item(
+        vertical=VERTICAL, eval_id=EVAL_ID, set_id=sid, cell=f"COL/{cell}/{FEWEST}", domain="colouring (fewest colours)",
+        framing="textbook", prompt=prompt, answer_format=CC.COLOUR_FEWEST_FORMAT, task=task, ground_truth=gt,
+        specs=col_fewest_members(p["drop_q"]), channel=ch, seed=bseed, tier=tier, generator=__name__,
+        base_hash=base_hash, source_hash=sibling.content_hash, pair_id=sibling.pair_id,
+        params={**{k: v for k, v in sibling.params.items() if k not in ("prompt_tokens", "listing_dpll_nodes")},
+                "design_cell": f"{cell}/{FEWEST}", "format": "fewest colours", "twin_of": sibling.item_id,
+                "ff_list_colours": ff_colours,
+                "listing_dpll_nodes": run("coloring", "SEARCH", task, {"order": "LIST"}).trace_features["nodes"],
+                "prompt_tokens": tokens.count(prompt)},
+        notes="The fewest-colours twin of a k = 3 item: the same graph, listing, edge order and answer order; only the "
+              "question asks for as few colours as possible (no IMPOSSIBLE answer). On a STUCK graph first fit in the "
+              "listed order needs a fourth colour; on a CONTROL graph it is optimal.",
+        cell_note=f"Cell {cell}, fewest-colours twin.",
+    )
 
 
 # --- E5-SAT ---------------------------------------------------------------------------------------------
@@ -710,6 +795,39 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
     return items, out
 
 
+def check_fewest_twins(by: dict[str, Any], twins: dict[str, Any]) -> list[str]:
+    """Each fewest-colours twin poses its k = 3 sibling's graph in the same listing, edge order and answer order,
+    its prompt differs only in the question, and first fit in the listed order needs a fourth colour on the STUCK
+    graphs and is optimal on the CONTROL graph."""
+    errs: list[str] = []
+    if sorted(twins) != sorted(COL_CELLS):
+        return [f"COL set has fewest-colours twins for {sorted(twins)}"]
+    for c, tw in twins.items():
+        sib = by.get(c)
+        if sib is None:
+            errs.append(f"{c}/{FEWEST}: no k = 3 sibling")
+            continue
+        t, s = load_task(tw.instance), load_task(sib.instance)
+        if t.k is not None or s.k != 3:
+            errs.append(f"{c}/{FEWEST}: the twin is not a fewest-colours task or its sibling not k = 3")
+        if t.graph.vertices != s.graph.vertices or list(t.graph.edges) != list(s.graph.edges) \
+                or t.answer_order != s.answer_order:
+            errs.append(f"{c}/{FEWEST}: graph, listing, edge order or answer order differs from the sibling")
+        k3 = sib.prompt.replace(COL_K3_QUESTION, COL_FEWEST_QUESTION).replace("write IMPOSSIBLE or one line", "write one line")
+        if COL_K3_QUESTION not in sib.prompt or tw.prompt != k3:
+            errs.append(f"{c}/{FEWEST}: the prompts differ in more than the question and the IMPOSSIBLE option")
+        if tw.source_hash != sib.content_hash or tw.base_hash != sib.base_hash:
+            errs.append(f"{c}/{FEWEST}: lineage is not its sibling's")
+        # first fit in the listed order runs as FF-3 does until FF-3's stuck vertex, so it needs a fourth colour
+        # exactly on the STUCK graphs (the k = 3 filters), and these checks cannot reject a set the k = 3 path keeps
+        chi = tw.ground_truth.get("chromatic_number")
+        ff = tw.predictions["FF-LIST (C1)"]["answer"]
+        used = len(set(ff.values())) if isinstance(ff, dict) else None
+        if chi != 3 or used is None or (used > chi) != c.startswith("STUCK") or used < chi:
+            errs.append(f"{c}/{FEWEST}: first fit in the listed order uses {used} colours (chi {chi})")
+    return errs
+
+
 def check_set(items: list) -> list[str]:
     errs: list[str] = []
     part = items[0].cell.split("/")[0]
@@ -717,6 +835,11 @@ def check_set(items: list) -> list[str]:
     tasks = {c: load_task(it.instance) for c, it in by.items()}
     P = {c: it.predictions for c, it in by.items()}
     if part == "COL":
+        twins = {c[: -len(FEWEST) - 1]: by.pop(c) for c in list(by) if c.endswith("/" + FEWEST)}
+        if twins:
+            errs += check_fewest_twins(by, twins)
+            tasks = {c: tasks[c] for c in by}
+            P = {c: P[c] for c in by}
         if sorted(by) != sorted(COL_CELLS):
             return [f"COL set has cells {sorted(by)}"]
         stuck = [c for c in COL_CELLS if c.startswith("STUCK")]

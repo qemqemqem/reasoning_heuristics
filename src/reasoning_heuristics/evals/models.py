@@ -62,6 +62,16 @@ QWEN3_DIRECT_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3
 R1_SAMPLING = {"temperature": 0.6, "top_p": 0.95}  # DeepSeek-R1 model card
 SCOPE = "SCOPE §1 list price (OpenRouter, 2026-11-13)"
 PROBED = "OpenRouter endpoint listing, 2026-11-17 (data/runs/probes/2026-11-17)"
+# DekaLLM bf16, gpt-oss's pin, was removed from OpenRouter (2026-12-02: HTTP 404 "no endpoints found", and absent from
+# /api/v1/models/<slug>/endpoints). The replacements follow the pre-registration's rule (docs/preregistration/
+# 2026-12-02-rerun.md §2.3): the cheapest endpoint with the same weights and precision.
+PROBED_DEC2 = ("OpenRouter endpoint listing, 2026-12-02; probed by the smoke run "
+               "data/runs/2026-12-02-smoke-new-gpt-oss-*-thinking-low-deepinfra")
+DEKALLM_GONE = ("DekaLLM bf16, the pin until 2026-12-02, was removed from OpenRouter that day (HTTP 404 'no endpoints "
+                "found'; absent from the endpoints listing). Replaced by the cheapest endpoint with the same weights and "
+                "precision. The 2026-12-02 smoke run probed it: no failed calls, reasoning tokens reported on every "
+                "response, effort low honoured (median 323 reasoning tokens, as in the pilot), and DeepInfra passes raw "
+                "prompts through (force.py).")
 
 
 def pin(tag: str, quantization: str) -> dict[str, Any]:
@@ -75,19 +85,19 @@ def pin(tag: str, quantization: str) -> dict[str, Any]:
 MODELS: dict[str, ModelConfig] = {
     "openai/gpt-oss-20b": ModelConfig(
         "openai/gpt-oss-20b", Pricing(0.03, 0.13, SCOPE), GPT_OSS_SAMPLING, {"effort": "high"},
-        provider=pin("dekallm/bf16", "bf16"), pinned_price=Pricing(0.029, 0.14, PROBED), context_length=131072,
+        provider=pin("deepinfra/bf16/flex", "bf16"), pinned_price=Pricing(0.024, 0.112, PROBED_DEC2), context_length=131072,
         max_completion_tokens=117964,
         notes="Reasoning cannot be turned off (every endpoint answers HTTP 400 'Reasoning is mandatory' to enabled:false "
-              "and effort:none); effort low is a budget arm, not the direct condition. Pinned to DekaLLM bf16: bf16 holds "
-              "the released MXFP4 expert weights exactly, and it reports reasoning tokens. Not DeepInfra bf16 (HTTP 429 "
-              "rate-limited upstream on all 6 attempts), not AkashML fp4 (reports 0 reasoning tokens alongside reasoning "
-              "text), not the fp8 endpoints (a lossy re-quantisation). Fallback if DekaLLM fails: coreweave/fp4."),
+              "and effort:none); effort low is a budget arm, not the direct condition. Pinned to DeepInfra bf16 flex: bf16 "
+              "holds the released MXFP4 expert weights exactly, and it reports reasoning tokens. " + DEKALLM_GONE + " "
+              "At the 2026-11-17 probe DeepInfra bf16 was rate-limited (HTTP 429 on all 6 attempts); AkashML fp4 reports 0 "
+              "reasoning tokens alongside reasoning text, and the fp8 endpoints are a lossy re-quantisation."),
     "openai/gpt-oss-120b": ModelConfig(
         "openai/gpt-oss-120b", Pricing(0.15, 0.60, SCOPE), GPT_OSS_SAMPLING, {"effort": "high"},
-        provider=pin("dekallm/bf16", "bf16"), pinned_price=Pricing(0.03, 0.18, PROBED), context_length=131072,
+        provider=pin("deepinfra/bf16", "bf16"), pinned_price=Pricing(0.037, 0.17, PROBED_DEC2), context_length=131072,
         max_completion_tokens=117964,
-        notes="Reasoning cannot be turned off. Pinned to DekaLLM bf16, the cheapest bf16 endpoint that answered the probe "
-              "(Crusoe bf16 also did, at $0.25/M; DeepInfra bf16 was degraded, status -5)."),
+        notes="Reasoning cannot be turned off. Pinned to DeepInfra bf16 (it has no flex tier). " + DEKALLM_GONE + " "
+              "At the 2026-11-17 probe DeepInfra bf16 was degraded (status -5) and Crusoe bf16 answered at $0.25/M."),
     "qwen/qwen3-14b": ModelConfig(
         "qwen/qwen3-14b", Pricing(0.12, 0.24, SCOPE), QWEN3_THINKING_SAMPLING, {"effort": "high"},
         QWEN3_DIRECT_SAMPLING, {"enabled": False}, provider=pin("deepinfra/fp8/flex", "fp8"),
@@ -103,7 +113,10 @@ MODELS: dict[str, ModelConfig] = {
               "so fp8 is pinned; Phase 2 should use the official FP8 checkpoint or say how bf16 differs. deepinfra/fp8 "
               "(standard) caps completions at 16,384 and Tenstorrent's context is 20,000, so the flex tier is pinned "
               "(36,864 completion tokens, 40,960 context, cheapest). reasoning {enabled: false} and {effort: none} are "
-              "honoured (0 reasoning tokens) on every endpoint; /no_think leaves an empty think block (1 token)."),
+              "honoured (0 reasoning tokens) on every endpoint; /no_think leaves an empty think block (1 token). "
+              "On 2026-12-02 the flex tier capped completions at 16,384 as well (36,864 at the 2026-11-17 probe), so the "
+              "32k thinking condition would need SiliconFlow fp8 at about 2.5 times the price; Qwen3-32B is not in the "
+              "pre-registered rerun (docs/preregistration/2026-12-02-rerun.md)."),
     "qwen/qwen3-30b-a3b": ModelConfig(
         "qwen/qwen3-30b-a3b", Pricing(0.12, 0.50, SCOPE), QWEN3_THINKING_SAMPLING, {"effort": "high"},
         QWEN3_DIRECT_SAMPLING, {"enabled": False}, provider=pin("deepinfra/fp8/flex", "fp8"),
