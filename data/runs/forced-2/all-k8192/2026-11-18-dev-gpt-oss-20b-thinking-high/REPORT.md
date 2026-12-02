@@ -8,11 +8,11 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 115 (data/items/dev/AH_E1_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz, data/items/dev/AH_E5_dev_s1.jsonl.gz, data/items/dev/AH_E8_dev_s1.jsonl.gz, data/items/dev/B4C4_E1_dev_s1.jsonl.gz, data/items/dev/B4C4_E2_dev_s1.jsonl.gz, data/items/dev/C_E1_dev_s1.jsonl.gz, data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/C_E3_dev_s1.jsonl.gz, data/items/dev/C_E5_dev_s1.jsonl.gz); skipped {'no_trace': 0, 'no_content': 0, 'no_room': 0}.
 - **Status:** complete; 83 responses, 0 failed calls, 0 from cache.
 - **Spend:** $0.0192 API-reported over 1 invocation(s) (last cap $0.20; dry-run estimate $0.02, worst case $0.07).
-- **Code:** git `95999b544d9e2d01e836b4ec922c091cdbb76b48`; scorer `scorer-1.5.2` at `95999b544d9e2d01e836b4ec922c091cdbb76b48`.
+- **Code:** git `95999b544d9e2d01e836b4ec922c091cdbb76b48`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Forced final answers
 
-The responses of `2026-11-18-dev-gpt-oss-20b-thinking-high` that finished with a reasoning trace and an answer, or stopped at the cap with one, each trace cut to its first 8192 tokens by the model's tokenizer (`o200k_harmony`) and the answer forced there (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 115 selected; 0 skipped (no trace); 0 skipped (no content); 0 skipped (no room). Of 83 forced responses, 83 answered and 0 went back to reasoning and stopped at max_tokens again (`truncated` below). 81 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
+The responses of `2026-11-18-dev-gpt-oss-20b-thinking-high` that finished with a reasoning trace and an answer, or stopped at the cap with one, each trace cut to its first 8192 tokens by the model's tokenizer (`o200k_harmony`) and the answer forced there (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 115 selected; 0 skipped (no trace); 0 skipped (no content); 0 skipped (no room). Of 83 forced responses, 83 answered and 0 went back to reasoning and stopped at max_tokens again (`truncated` below). 82 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
 
 - **Routing:** forced calls `{'order': ['deepinfra/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`; the source run `{'order': ['dekallm/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`.
 - **Budget:** 32 of the selected traces were within budget and not sent: their natural answers stand. 83 were cut and sent. `budget.jsonl.gz` has each trace's fate and token counts.
@@ -25,16 +25,16 @@ These records are a stratum of their own. The source run's records stay as they 
 
 Correct is among `ok` responses only; the other categories are never counted as right or wrong (DESIGN §5 rule 5).
 
-| Vertical | Eval | Responses | ok | parse_fail | partial | Correct of ok |
-|---|---|---|---|---|---|---|
-| A/H | E1 | 10 | 10 | 0 | 0 | 2/10 (20%) |
-| A/H | E2 | 10 | 10 | 0 | 0 | 3/10 (30%) |
-| A/H | E5 | 16 | 15 | 0 | 1 | 8/15 (53%) |
-| C | E1 | 10 | 10 | 0 | 0 | 4/10 (40%) |
-| C | E2 | 15 | 14 | 1 | 0 | 3/14 (21%) |
-| C | E3 | 5 | 5 | 0 | 0 | 1/5 (20%) |
-| C | E5 | 17 | 17 | 0 | 0 | 5/17 (29%) |
-| **All** | | **83** | **81** | **1** | **1** | **26/81 (32%)** |
+| Vertical | Eval | Responses | ok | partial | Correct of ok |
+|---|---|---|---|---|---|
+| A/H | E1 | 10 | 10 | 0 | 2/10 (20%) |
+| A/H | E2 | 10 | 10 | 0 | 3/10 (30%) |
+| A/H | E5 | 16 | 15 | 1 | 8/15 (53%) |
+| C | E1 | 10 | 10 | 0 | 4/10 (40%) |
+| C | E2 | 15 | 15 | 0 | 3/15 (20%) |
+| C | E3 | 5 | 5 | 0 | 1/5 (20%) |
+| C | E5 | 17 | 17 | 0 | 5/17 (29%) |
+| **All** | | **83** | **82** | **1** | **26/82 (32%)** |
 
 ## Tokens per response
 
@@ -73,6 +73,8 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `no_answer_marker` | 3 |
 | `fenced_answer_no_marker` | 2 |
 | `text_after_answer` | 1 |
+| `no_answer_label` | 1 |
+| `order_differs_from_requested` | 1 |
 | `latex_unwrapped` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
@@ -80,5 +82,4 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | Item | Category | Detail |
 |---|---|---|
 | `AH-E5-7044bcf4a8-COL-COL_I` | partial | missing 1: Gil |
-| `C-E2-25a935fa9d-KNAP_RATIO-vs-VALUE_PLACEBO` | parse_fail | no answer block |
 

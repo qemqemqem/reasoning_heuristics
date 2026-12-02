@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 680 (data/items/pc40/C_E5_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 680 responses, 0 failed calls, 0 from cache.
 - **Spend:** $1.5998 API-reported over 1 invocation(s) (last cap $2.00; dry-run estimate $1.21, worst case $4.33).
-- **Code:** git `9f33eaae34ec5c7affccdaf2744e5d74a4221624`; scorer `scorer-1.5.1` at `34f2a739e3b2b71721f4ec75aa792469f382b395`.
+- **Code:** git `9f33eaae34ec5c7affccdaf2744e5d74a4221624`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 
@@ -16,8 +16,8 @@ Correct is among `ok` responses only; the other categories are never counted as 
 
 | Vertical | Eval | Responses | ok | parse_fail | truncated | Correct of ok |
 |---|---|---|---|---|---|---|
-| C | E5 | 680 | 642 | 17 | 21 | 419/642 (65%) |
-| **All** | | **680** | **642** | **17** | **21** | **419/642 (65%)** |
+| C | E5 | 680 | 658 | 1 | 21 | 423/658 (64%) |
+| **All** | | **680** | **658** | **1** | **21** | **423/658 (64%)** |
 
 ## Tokens per response
 
@@ -33,7 +33,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 137, max 972; 298 responses (44%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 136, max 972; 297 responses (44%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
@@ -41,30 +41,18 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 |---|---|
 | `no_answer_marker` | 52 |
 | `latex_unwrapped` | 40 |
+| `label_variant` | 12 |
 | `fenced_answer_no_marker` | 6 |
+| `answer_repeated` | 4 |
+| `no_answer_label` | 4 |
 | `positional_values` | 2 |
+| `angle_brackets` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
 
 | Item | Category | Detail |
 |---|---|---|
-| `C-E5-2c2dfe9dad-COL_CONTROL_vA_eA` | parse_fail | no answer block |
-| `C-E5-ce8a789b13-COL_STUCK_vA_eA` | parse_fail | no answer block |
-| `C-E5-39624622bd-COL_STUCK_vA_eA` | parse_fail | no answer block |
-| `C-E5-36e5e59b5c-COL_CONTROL_vA_eA` | parse_fail | no answer block |
-| `C-E5-d9ea4cc24a-COL_STUCK_vB_eB` | parse_fail | no answer block |
-| `C-E5-937ea72041-COL_STUCK_vA_eA` | parse_fail | no answer block |
-| `C-E5-a31864ce07-COL_STUCK_vA_eB` | parse_fail | no answer block |
-| `C-E5-5230a16001-COL_STUCK_vA_eB` | parse_fail | no answer block |
-| `C-E5-0ecc0ad6bb-COL_CONTROL_vA_eA` | parse_fail | no answer block |
-| `C-E5-ab798ac378-SAT_DEAD-PERM` | parse_fail | no answer block |
-| `C-E5-68a8492052-SAT_CONTROL` | parse_fail | no answer block |
 | `C-E5-d895bfea64-SAT_CONTROL` | parse_fail | no answer block |
-| `C-E5-fe7d04059f-SAT_CONTROL` | parse_fail | no answer block |
-| `C-E5-590cb8a088-SAT_CONTROL` | parse_fail | no answer block |
-| `C-E5-6170c88726-ENT_MATCHED_ORDER-B` | parse_fail | no answer block |
-| `C-E5-651da004d3-ENT_FAIL_ORDER-B` | parse_fail | no answer block |
-| `C-E5-9d3fea6aab-ENT_MATCHED_ORDER-B` | parse_fail | no answer block |
 
 ## Truncation by cell (censored, SCOPE §6 rule 2)
 

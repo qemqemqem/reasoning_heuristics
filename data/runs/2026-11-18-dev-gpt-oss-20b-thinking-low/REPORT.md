@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1270 (data/items/dev/AH_E1_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz, data/items/dev/AH_E5_dev_s1.jsonl.gz, data/items/dev/AH_E8_dev_s1.jsonl.gz, data/items/dev/B4C4_E1_dev_s1.jsonl.gz, data/items/dev/B4C4_E2_dev_s1.jsonl.gz, data/items/dev/C_E1_dev_s1.jsonl.gz, data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/C_E3_dev_s1.jsonl.gz, data/items/dev/C_E5_dev_s1.jsonl.gz); skipped {'excluded_eval': 60, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1270 responses, 0 failed calls, 0 from cache.
 - **Spend:** $0.1710 API-reported over 1 invocation(s) (last cap $3.00; dry-run estimate $1.35, worst case $5.85).
-- **Code:** git `802e453b03cea85774978ff8e7041986423ebba9`; scorer `scorer-1.5.1` at `34f2a739e3b2b71721f4ec75aa792469f382b395`.
+- **Code:** git `802e453b03cea85774978ff8e7041986423ebba9`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 
@@ -18,14 +18,14 @@ Correct is among `ok` responses only; the other categories are never counted as 
 |---|---|---|---|---|---|---|---|
 | A/H | E1 | 70 | 70 | 0 | 0 | 0 | 46/70 (66%) |
 | A/H | E2 | 120 | 120 | 0 | 0 | 0 | 77/120 (64%) |
-| A/H | E5 | 85 | 80 | 4 | 0 | 1 | 32/80 (40%) |
-| B4/C4 | E1 | 140 | 138 | 1 | 1 | 0 | 133/138 (96%) |
+| A/H | E5 | 85 | 83 | 1 | 0 | 1 | 34/83 (41%) |
+| B4/C4 | E1 | 140 | 139 | 0 | 1 | 0 | 133/139 (96%) |
 | B4/C4 | E2 | 240 | 240 | 0 | 0 | 0 | 237/240 (99%) |
-| C | E1 | 60 | 56 | 3 | 0 | 1 | 15/56 (27%) |
+| C | E1 | 60 | 57 | 3 | 0 | 0 | 15/57 (26%) |
 | C | E2 | 200 | 200 | 0 | 0 | 0 | 49/200 (24%) |
 | C | E3 | 270 | 269 | 0 | 0 | 1 | 92/269 (34%) |
 | C | E5 | 85 | 85 | 0 | 0 | 0 | 35/85 (41%) |
-| **All** | | **1270** | **1258** | **8** | **1** | **3** | **716/1258 (57%)** |
+| **All** | | **1270** | **1263** | **4** | **1** | **2** | **718/1263 (57%)** |
 
 ## Tokens per response
 
@@ -70,6 +70,9 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `latex_unwrapped` | 32 |
 | `witness_malformed` | 6 |
 | `witness_partial` | 5 |
+| `terse_fact` | 3 |
+| `no_answer_label` | 1 |
+| `default_for_rest` | 1 |
 | `order_differs_from_requested` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
@@ -78,14 +81,9 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 |---|---|---|
 | `AH-E5-4d7c112e87-SAT-SAT_N` | parse_fail | 17 digits for 16 variables |
 | `AH-E5-f09867fdd5-COL-COL_I+R` | partial | missing 2: Ben, Gil |
-| `AH-E5-865e6d6257-ENT-ENT_N` | parse_fail | unrecognised fact(s): ['alarm armed', 'sensor active', 'dial turned', 'timer not set', 'lever not down'] |
-| `AH-E5-865e6d6257-ENT-ENT_I` | parse_fail | unrecognised fact(s): ['alarm armed', 'sensor active', 'dial turned', 'timer not set', 'lever not down'] |
-| `AH-E5-a6341e7a5d-ENT-ENT_T` | parse_fail | unrecognised fact(s): ['Gate not closed'] |
-| `B4C4-E1-965e066915-M-M2·CD·MC` | parse_fail | no answer block |
 | `B4C4-E1-df3d3da2eb-M-M2·CD·MC` | declared_impossible | no answer block; neither |
 | `C-E1-af8320d06c-COL_c6-RELIST` | parse_fail | no answer block |
 | `C-E1-15ec0fc41c-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x14, x15, x17, x18, x2 |
-| `C-E1-72ee36a5d2-SAT_c5-ANS-FREE` | partial | missing 16 variable(s): x41, x61, x99, x36, x33, x67, x75, x63, x52, x85 |
 | `C-E1-cbf51c7982-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x16, x17, x18, x2, x21 |
 | `C-E3-725dfed728-d=4_BASE_U-REV` | partial | missing 5 vertex(s): v69, v84, v56, v94, v16 |
 
