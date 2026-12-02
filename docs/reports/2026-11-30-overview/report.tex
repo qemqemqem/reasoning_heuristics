@@ -524,6 +524,16 @@ models in two families give one strong answer and several weaker ones, ranked he
     some checks against their data), which supports reading it as a property of transformer LLMs on this task rather than
     of one model's training data; across the families the settings differ too, and only two families have been run.
     With thinking off, Qwen3's colourings match no heuristic and are mostly invalid.
+
+    \emph{Which order (exploratory).} On C E2 the listed order is also the order the answer must be written in. On C
+    E1, where the answer is requested in another order (copies c3 and c4), the answers equal to first fit in the answer
+    order and in the listing order number 14 against 0 of 80 for gpt-oss-120b, 9 against 2 of 40 for Qwen3-14B, 4
+    against 3 of 40 for Qwen3-32B and 4 against 4 of 80 for gpt-oss-20b (random-order first fit would give 0.17 or
+    0.08). The reasoning traces' first colouring pass, written before the answer, follows the answer order more often
+    than the listing in every model (39 against 3 of 80 traces for gpt-oss-120b), and most of its choices are first
+    fit (66--92\% of assignments, against 48--55\% for a random colour that fits). So the order is the one the answer is requested in, clearly for
+    gpt-oss-120b, and it is taken up while reasoning. Small cells, one or two samples, analysis chosen after seeing the
+    data.
   \item \textbf{Moderate: greedy knapsack packings, beyond near-optimality.} At low effort, 50 of gpt-oss-120b's 88
     and 57 of gpt-oss-20b's 142 wrong packings equal a greedy rule's, against 33 and 46 expected from near-optimal answers alone.
   \item \textbf{Moderate, one run: the textbook answer under a redefined rule.} Told that ``either A or B'' means
@@ -532,7 +542,9 @@ models in two families give one strong answer and several weaker ones, ranked he
   \item \textbf{A phenomenon without a mechanism: giving up on solvable problems.} Models often call 3-colourable graphs
     impossible, and do so on control graphs where list-order greedy succeeds too (49--93\% in the reasoning runs), so
     most give-ups are not list-order greedy dead ends. With more effort, gpt-oss-20b colours the graphs it had called impossible
-    wherever it finishes.
+    wherever it finishes. The reasoning traces show two routes (exploratory): gpt-oss-20b at low effort mostly answers
+    without trying (182 of 304 IMPOSSIBLE traces on stuck graphs), while gpt-oss-120b and Qwen3 mostly give up after a
+    search that got stuck; a claimed obstruction such as a K4 appears in 14 of 950 traces.
   \item \textbf{Not identified: SAT.} Wrong SAT assignments mostly equal no listed heuristic's answer.
   \item \textbf{More thinking.} At high effort gpt-oss rarely answers wrongly but often runs out of tokens: of the 542
     dev items gpt-oss-20b got wrong at low effort, 190 become correct, 347 run out of tokens and 4 stay wrong. In all
@@ -559,7 +571,10 @@ errors below the budget line as a result that would embarrass it), and expected 
 neither holds on C E2 colouring. Four candidate explanations remain: commitment in the order the answer is written, computational
 simplicity, the way greedy colouring is taught, and stopping at the first valid answer because checking that it is the
 best is expensive. The C E1 items, which change the listing order and the requested answer order independently, and
-the reasoning traces will separate them; that analysis is under way.
+the reasoning traces now bear on them (exploratory). They fit commitment in a broad form, the model organising its
+work in the order it will write the answer, but not in its literal form, since the first-fit pass is done in the
+reasoning before the answer is written. They weaken ``the listed order is the taught algorithm's input'', at least for
+gpt-oss-120b. Simplicity and satisficing are not separated yet.
 
 \textbf{The fits.} A mixture of heuristics, near misses and noise passes every check against the data in 11 of 24
 fits under the noise model adopted on 19 November (10 with the slip rate below its cap), and in 5 under the

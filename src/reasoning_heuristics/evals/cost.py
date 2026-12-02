@@ -39,6 +39,10 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("A/H", "E2", "SAT"): (16000, 60), ("A/H", "E2", "COL"): (12000, 150), ("A/H", "E2", "ENT"): (7000, 10),
     ("A/H", "E5", "SAT"): (10000, 60), ("A/H", "E5", "COL"): (7000, 150), ("A/H", "E5", "ENT"): (7000, 40),
     ("A/H", "E5", "KNAP"): (6000, 30),
+    # A/H E3, E4, E9 (§7 rows; E4's one ENT key averages MC 8,000 and premise-order YN 6,000 over the study's
+    # 1,600 : 900 items); direct sizes as for E1 / E2
+    ("A/H", "E3", "SAT"): (15000, 60), ("A/H", "E3", "COL"): (12000, 150), ("A/H", "E4", "ENT"): (7300, 10),
+    ("A/H", "E9", "SAT"): (15000, 60),
     # docs/verticals/C_constructive.md cost table (BE; ND = no thinking)
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),

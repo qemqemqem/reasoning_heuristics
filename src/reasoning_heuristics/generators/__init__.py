@@ -17,8 +17,11 @@ REGISTRY: dict[tuple[str, str], str] = {
     # A/H baselines
     ("A/H", "E1"): "reasoning_heuristics.generators.ah_e1",
     ("A/H", "E2"): "reasoning_heuristics.generators.ah_e2",
+    ("A/H", "E3"): "reasoning_heuristics.generators.ah_e3",
+    ("A/H", "E4"): "reasoning_heuristics.generators.ah_e4",
     ("A/H", "E5"): "reasoning_heuristics.generators.ah_e5",
     ("A/H", "E8"): "reasoning_heuristics.generators.ah_e8",
+    ("A/H", "E9"): "reasoning_heuristics.generators.ah_e9",
 
     # C constructive
     ("C", "E1"): "reasoning_heuristics.generators.c_e1",

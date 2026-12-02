@@ -1,0 +1,56 @@
+{
+ "vertical": "A/H",
+ "eval_id": "E4",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "MC/split/r0/AD",
+  "MC/split/r0/DA",
+  "MC/split/r1/AD",
+  "MC/split/r1/DA",
+  "MC/split/r2/AD",
+  "MC/split/r2/DA",
+  "MC/split/r3/AD",
+  "MC/split/r3/DA",
+  "MC/swapped/r0/AD",
+  "MC/swapped/r0/DA",
+  "MC/swapped/r1/AD",
+  "MC/swapped/r1/DA",
+  "MC/swapped/r2/AD",
+  "MC/swapped/r2/DA",
+  "MC/swapped/r3/AD",
+  "MC/swapped/r3/DA",
+  "ORDER/FR1R2",
+  "ORDER/FR2R1",
+  "ORDER/R1FR2",
+  "ORDER/R1R2F",
+  "ORDER/R2FR1",
+  "ORDER/R2R1F"
+ ],
+ "generation": {
+  "attempts": 340,
+  "accepted": 3,
+  "rejections": {
+   "MC: (0, 'AD'): B4 MATCH answer X (a contradictory state), not an MC option": 1,
+   "MC: PyETR's conclusion is entailed": 25,
+   "MC: PyETR's conclusion is missing or too long for an option": 155,
+   "MC: PyETR's conclusion matches the atmosphere": 8,
+   "MC: inconsistent premises": 13,
+   "MC: no FIRST candidate": 59,
+   "MC: no correct candidate": 23,
+   "MC: no fourth candidate": 10,
+   "MC: no role tuple meets the constraints": 43
+  }
+ },
+ "path": "data/items/smoke/AH_E4_smoke_s1.jsonl",
+ "validation": {
+  "items": 22,
+  "sets": 3,
+  "items_passed": 22,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
