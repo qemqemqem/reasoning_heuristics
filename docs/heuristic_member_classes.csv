@@ -144,7 +144,7 @@ G,sat,IC,O,Operations research and combinatorial optimisation,coded,"decompose, 
 F,sat,MIN-CONFLICTS-VP,M,Local search and metaheuristics,coded,"min-conflicts repair (Minton et al. 1992), read as violation patterns; listed in B1/G E4, E5"
 Nuisance,sat,PERCEPTION-VP,N,Noise model (not a heuristic),coded,"misreading: constraints lost, more often late ones; read as violation patterns; listed in B1/G E4, E5"
 H,sat,RANDOM-VP,S,Simple baselines,coded,"random answer, read as violation patterns; listed in B1/G E4, E5"
-B4,entailment,CW-DCA,Y,Psychology of reasoning,coded,closed world with domain closure (Reiter 1980): only the named individuals exist; listed under the label CW-MIN; listed in B4/C4 E4
+B4,entailment,CW-DCA,Y,Psychology of reasoning,coded,closed world with domain closure (Reiter 1980): only the named individuals exist; items label it CW-MIN; listed in B4/C4 E4
 B4,entailment,ETR-MONADIC,Y,Psychology of reasoning,coded,"erotetic theory on the monadic fragment, via PyETR 1.0.0 (Koralus 2022); listed in B4/C4 E4"
 A2,coloring,A2-ADDED-SENTENCE,S,Simple baselines,coded,surface cue: more errors whenever an extra sentence is present; listed in B4/C4 E6
 B4,coloring,ADD-CONSTRAINT,R,LLM-specific: recall and context,coded,phantom constraints between co-mentioned entities (cf. Heyman & Zylberberg 2025); listed in B4/C4 E6
