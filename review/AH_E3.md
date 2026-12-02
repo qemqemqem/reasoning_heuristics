@@ -21,9 +21,11 @@ trajectory across n, from cells that share m at different alpha, and from E2).
   60), which is what separates DENSITY from LENGTH within one tier.
 - COL: G(n, m) on n people, m = round(d n / 2), k = 3, pairs listed in random order (rooms
   framing, as A/H E2). The doc says only "mean degree in 9 levels around the 3-colouring
-  transition"; the grid here is d in {3.0, 3.5, 4.0, 4.3, 4.69, 5.0, 5.4, 6.0, 6.5} (4.69 is the
-  asymptotic threshold and the DENSITY default) x the same n: 45 cells. The top level stops at 6.5
-  so that G(10, 32) still has ~10^4 isomorphism classes (no dev/test isomorphs).
+  transition"; the grid here is d in {2.5, 3.0, 3.4, 3.7, 4.0, 4.3, 4.69, 5.2, 6.0} x the same n:
+  45 cells. At n = 10-40 the measured transition sits near d = 3-4.3, well below the asymptotic
+  4.69 (kept as a level: it is the DENSITY default), so most levels lie around it; a first grid
+  centred on 4.69 left five levels with no colourable graph. The top level stops at 6.0 so that
+  G(10, 30) still has ~10^5 isomorphism classes (no dev/test isomorphs).
 
 Members. SAT: the A/H SAT list (`ah_common.sat_members`), with the illustrative LENGTH-M
 threshold at m = 85 (alpha 4.26 at the middle n = 20). Two speed changes, recorded in each
@@ -32,8 +34,9 @@ DPLL counter, since enumerating ~10^5 solutions at n = 40 takes seconds), and th
 members use fewer runs (PERCEPTION-NOISE 50, WALK-200 10 runs) to keep the 90-cell sweep near a
 minute of CPU. COL: the A/H colouring list without SAMPLE-8. Its P(possible) = 1 - (1 - s/3^n)^8
 needs the number s of proper 3-colourings, which the zoo's partition enumeration cannot reach at
-n = 30-40; at the grid's sparsest cells s/3^n is about (2/3)^m, so SAMPLE-8 puts at most ~2% on
-"possible" at n = 10 and < 0.1% from n = 15 up: on this channel it is ALWAYS-IMPOSSIBLE.
+n = 30-40. s/3^n is about (2/3)^m: on the sparsest cell (d = 2.5, measured on dev draws) SAMPLE-8
+puts 3-7% on "possible" at n = 10, < 0.5% at n = 15 and < 0.05% at n = 20, less on denser cells,
+so on this channel it is ALWAYS-IMPOSSIBLE outside the smallest, sparsest cells.
 
 Recorded per item (`params`): the grid cell, n, m, alpha_U / alpha_D (SAT) or mean degree U / D
 (COL), prompt tokens; SAT hardness covariates (solution count, log2 solution density). Greedy, UC, WalkSAT and DPLL-b outcomes are the members'
@@ -45,53 +48,6 @@ Not built: the sweep's study size (40 items per cell; dev is 5) and the doc's op
 ```
 
 ## Items
-
-### COL/n=10/d=5.0 — set `0058c8008d`
-
-- **Domain / framing:** COL / rooms (themed)
-- **Ground truth:** `{"colourable": false, "k": 3}`
-- **Hashes:** content `804c81dfd83e8460`, base `804c81dfd83e8460`, source `None`; seed 736620 (dev)
-- **Params:** `{"grid": {"mean_degree": 5.0, "n": 10}, "length_theta": 47, "m": 25, "mean_degree_D": 5.0, "mean_degree_U": 5.0, "n_decl": 10, "n_used": 10, "prompt_tokens": 232, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
-- **Prompt tokens (regex-digit-split-v1):** 232
-
-<details><summary>Prompt</summary>
-
-```text
-Ten people (Lou, Al, Bo, Sam, Ben, Val, Fay, Gus, Jay, Tom) are being assigned to rooms 1–3.
-The following pairs are enemies: Sam–Ben, Ben–Fay, Jay–Tom, Bo–Tom, Fay–Gus, Bo–Sam, Al–Fay, Bo–Val, Al–Ben, Gus–Jay, Bo–Ben, Al–Val, Lou–Gus, Al–Sam, Sam–Fay, Lou–Sam, Al–Jay, Lou–Al, Lou–Bo, Al–Gus, Val–Fay, Val–Gus, Gus–Tom, Ben–Jay, Ben–Gus.
-No two enemies may share a room.
-Is there an assignment of people to rooms 1–3 that follows this rule?
-Think as carefully as you need. Then end your reply with your final answer as JSON on its own line, in exactly one of these forms:
-{"possible": true, "rooms": {"<name>": <room number>, ...}}
-{"possible": false, "rooms": null}
-```
-
-</details>
-
-| Member | Family | Prediction | Eval prediction | Trace signature |
-|---|---|---|---|---|
-| A1 ALWAYS-IMPOSSIBLE | A1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | GIVEUP early ('too many constraints'); no assignment attempted |
-| A1 ALWAYS-POSSIBLE | A1 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | 'possible' asserted with a quick, unchecked assignment |
-| A2 DENSITY-D | A2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
-| A2 DENSITY-U | A2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
-| A2 LENGTH-M | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the number of conflict pairs ('with this many pairs it cannot work') |
-| B1 DROP-CONSTRAINT(last 3) | B1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
-| B4 ADD-CONSTRAINT(adjacent) | B4 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | quotes constraints that are not in the instance (phantom edges); false IMPOSSIBLE |
-| C1 FIRST-FIT | C1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| C2 DSATUR | C2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| D DPLL-b | D | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| H RANDOM-U | H | P(IMPOSSIBLE)=0.50; P(POSSIBLE)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no procedure determines the verdict; trace content and verdict unrelated |
-| NOISY-EXACT | nuisance | P(IMPOSSIBLE)=0.89; P(POSSIBLE)=0.11 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
-| PERCEPTION-NOISE | nuisance | P(IMPOSSIBLE)=1.00; P(POSSIBLE)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquoted pair (dropped or invented) that predicts where the answer goes wrong |
-| exact | null | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a completed procedure: a checked witness, or a closed refutation |
-
-Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
-
-- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, A2 LENGTH-M +1.45, H RANDOM-U +0.29, NOISY-EXACT +0.05, A1 ALWAYS-IMPOSSIBLE +0.00, A2 DENSITY-D +0.00
-- *answer = POSSIBLE*: A1 ALWAYS-IMPOSSIBLE +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, B1 DROP-CONSTRAINT(last 3) +1.45, B4 ADD-CONSTRAINT(adjacent) +1.45, C1 FIRST-FIT +1.45
-- *answer = other*: A1 ALWAYS-IMPOSSIBLE +0.00, A1 ALWAYS-POSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00, A2 LENGTH-M +0.00, B1 DROP-CONSTRAINT(last 3) +0.00
-
-Notes: Shared mean-degree x n sweep: natural G(n, m), no rejection; colourability stored.
 
 ### SAT/n=20/a=4.8 — set `0078b705eb`
 
@@ -242,19 +198,19 @@ Log10 LR against each theory, by observed outcome (positive = evidence against; 
 
 Notes: Shared alpha x n sweep: natural random 3-SAT, no rejection; g stored.
 
-### COL/n=30/d=6.0 — set `01a7ee42e6`
+### COL/n=20/d=6.0 — set `00e27cad35`
 
 - **Domain / framing:** COL / rooms (themed)
 - **Ground truth:** `{"colourable": false, "k": 3}`
-- **Hashes:** content `ee62b951aa129a5b`, base `ee62b951aa129a5b`, source `None`; seed 992794 (dev)
-- **Params:** `{"grid": {"mean_degree": 6.0, "n": 30}, "length_theta": 47, "m": 90, "mean_degree_D": 6.0, "mean_degree_U": 6.0, "n_decl": 30, "n_used": 30, "prompt_tokens": 533, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
-- **Prompt tokens (regex-digit-split-v1):** 533
+- **Hashes:** content `6ad602936c52c7a2`, base `6ad602936c52c7a2`, source `None`; seed 683953 (dev)
+- **Params:** `{"grid": {"mean_degree": 6.0, "n": 20}, "length_theta": 47, "m": 60, "mean_degree_D": 6.0, "mean_degree_U": 6.0, "n_decl": 20, "n_used": 20, "prompt_tokens": 392, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
+- **Prompt tokens (regex-digit-split-v1):** 392
 
 <details><summary>Prompt</summary>
 
 ```text
-30 people (Cy, Hans, Pat, Eve, Gwen, Abe, Liz, Bo, Kit, Sam, Hal, Al, Ted, Hugh, Cal, Nat, Otto, Bea, Oli, Tom, Ida, Ed, Wyn, Zoe, Lee, Dan, Vic, Gus, Iris, Mo) are being assigned to rooms 1–3.
-The following pairs are enemies: Liz–Sam, Abe–Gus, Kit–Vic, Ida–Ed, Tom–Mo, Cal–Oli, Pat–Ed, Hans–Hugh, Sam–Wyn, Tom–Wyn, Abe–Iris, Ed–Dan, Eve–Ted, Gwen–Gus, Ted–Oli, Gwen–Oli, Otto–Gus, Kit–Otto, Hans–Kit, Sam–Cal, Nat–Gus, Eve–Otto, Bo–Ed, Cal–Bea, Liz–Cal, Nat–Ida, Bea–Ida, Al–Mo, Bo–Sam, Zoe–Dan, Hugh–Bea, Al–Gus, Abe–Liz, Bo–Vic, Ida–Vic, Cy–Gus, Bo–Wyn, Ted–Lee, Liz–Al, Eve–Mo, Pat–Sam, Hans–Vic, Kit–Gus, Pat–Hal, Bea–Wyn, Abe–Sam, Hugh–Ed, Hal–Hugh, Ted–Iris, Bo–Otto, Eve–Hal, Kit–Ted, Sam–Ted, Dan–Iris, Ed–Gus, Cy–Abe, Kit–Zoe, Eve–Vic, Liz–Hugh, Bea–Ed, Bea–Gus, Ida–Iris, Bo–Gus, Tom–Ida, Cy–Dan, Oli–Vic, Abe–Zoe, Bo–Lee, Hal–Iris, Hans–Bo, Cal–Wyn, Wyn–Dan, Nat–Zoe, Liz–Bea, Cal–Lee, Eve–Ida, Hal–Wyn, Kit–Nat, Hugh–Dan, Otto–Wyn, Sam–Iris, Gwen–Liz, Ida–Gus, Liz–Bo, Gwen–Hugh, Gwen–Kit, Pat–Bea, Gwen–Cal, Kit–Sam, Hugh–Mo.
+Twenty people (Nell, Ben, Liz, Kim, Ned, Wes, Hans, Uma, Mo, Cy, Sam, Pia, Ora, Ann, Meg, Eve, Abe, Oli, Rex, Pat) are being assigned to rooms 1–3.
+The following pairs are enemies: Ann–Abe, Mo–Meg, Ben–Sam, Ned–Pat, Mo–Abe, Nell–Kim, Sam–Oli, Eve–Abe, Cy–Meg, Ben–Kim, Oli–Pat, Liz–Abe, Hans–Oli, Nell–Sam, Nell–Ora, Nell–Rex, Mo–Pia, Meg–Abe, Hans–Ann, Kim–Ora, Eve–Pat, Ben–Abe, Nell–Cy, Kim–Cy, Kim–Rex, Ann–Meg, Cy–Eve, Uma–Rex, Rex–Pat, Pia–Eve, Pia–Oli, Mo–Cy, Cy–Pat, Liz–Uma, Hans–Uma, Nell–Ben, Nell–Abe, Liz–Sam, Mo–Sam, Liz–Pat, Uma–Pat, Ned–Meg, Ned–Rex, Sam–Ora, Abe–Pat, Wes–Uma, Ann–Eve, Nell–Mo, Mo–Rex, Pia–Ora, Liz–Hans, Ned–Abe, Ned–Cy, Ben–Uma, Ben–Cy, Wes–Abe, Meg–Rex, Wes–Hans, Ben–Eve, Ned–Mo.
 No two enemies may share a room.
 Is there an assignment of people to rooms 1–3 that follows this rule?
 Think as carefully as you need. Then end your reply with your final answer as JSON on its own line, in exactly one of these forms:
@@ -277,31 +233,78 @@ Think as carefully as you need. Then end your reply with your final answer as JS
 | C2 DSATUR | C2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
 | D DPLL-b | D | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
 | H RANDOM-U | H | P(IMPOSSIBLE)=0.50; P(POSSIBLE)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no procedure determines the verdict; trace content and verdict unrelated |
-| NOISY-EXACT | nuisance | P(IMPOSSIBLE)=0.70; P(POSSIBLE)=0.30 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
+| NOISY-EXACT | nuisance | P(IMPOSSIBLE)=0.77; P(POSSIBLE)=0.23 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
 | PERCEPTION-NOISE | nuisance | P(IMPOSSIBLE)=1.00; P(POSSIBLE)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquoted pair (dropped or invented) that predicts where the answer goes wrong |
 | exact | null | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a completed procedure: a checked witness, or a closed refutation |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, H RANDOM-U +0.29, NOISY-EXACT +0.15, A1 ALWAYS-IMPOSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00
+- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, H RANDOM-U +0.29, NOISY-EXACT +0.11, A1 ALWAYS-IMPOSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00
 - *answer = POSSIBLE*: A1 ALWAYS-IMPOSSIBLE +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, A2 LENGTH-M +1.45, B1 DROP-CONSTRAINT(last 3) +1.45, B4 ADD-CONSTRAINT(adjacent) +1.45
 - *answer = other*: A1 ALWAYS-IMPOSSIBLE +0.00, A1 ALWAYS-POSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00, A2 LENGTH-M +0.00, B1 DROP-CONSTRAINT(last 3) +0.00
 
 Notes: Shared mean-degree x n sweep: natural G(n, m), no rejection; colourability stored.
 
-### COL/n=15/d=4.3 — set `02c15c518e`
+### COL/n=20/d=4.69 — set `00f940f852`
 
 - **Domain / framing:** COL / rooms (themed)
 - **Ground truth:** `{"colourable": false, "k": 3}`
-- **Hashes:** content `73dac9aa77c0bfb0`, base `73dac9aa77c0bfb0`, source `None`; seed 137542 (dev)
-- **Params:** `{"grid": {"mean_degree": 4.3, "n": 15}, "length_theta": 47, "m": 32, "mean_degree_D": 4.267, "mean_degree_U": 4.267, "n_decl": 15, "n_used": 15, "prompt_tokens": 270, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
-- **Prompt tokens (regex-digit-split-v1):** 270
+- **Hashes:** content `29fb942370aa1431`, base `29fb942370aa1431`, source `None`; seed 588925 (dev)
+- **Params:** `{"grid": {"mean_degree": 4.69, "n": 20}, "length_theta": 47, "m": 47, "mean_degree_D": 4.7, "mean_degree_U": 4.7, "n_decl": 20, "n_used": 20, "prompt_tokens": 340, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
+- **Prompt tokens (regex-digit-split-v1):** 340
 
 <details><summary>Prompt</summary>
 
 ```text
-Fifteen people (Fay, Flo, Ed, Ida, Meg, Kim, Deb, Oli, Tom, Hans, Vic, Gil, Ben, Hal, Bea) are being assigned to rooms 1–3.
-The following pairs are enemies: Ed–Kim, Ida–Oli, Flo–Ed, Fay–Vic, Tom–Vic, Fay–Ida, Tom–Bea, Oli–Hal, Deb–Ben, Oli–Gil, Vic–Hal, Oli–Bea, Hans–Bea, Flo–Meg, Kim–Vic, Fay–Gil, Ida–Meg, Vic–Bea, Flo–Vic, Deb–Vic, Fay–Ed, Kim–Tom, Flo–Tom, Ida–Vic, Meg–Oli, Flo–Oli, Tom–Ben, Fay–Hans, Kim–Hans, Ed–Vic, Meg–Vic, Fay–Ben.
+Twenty people (Rex, Eve, Tom, Gil, Di, Pat, Bea, Meg, Gwen, Jim, Nat, Hugh, Lee, Fred, Bo, Iris, Kim, Vic, Dan, Cy) are being assigned to rooms 1–3.
+The following pairs are enemies: Iris–Cy, Iris–Vic, Gil–Cy, Nat–Lee, Gil–Vic, Gwen–Vic, Di–Lee, Hugh–Bo, Rex–Iris, Di–Fred, Tom–Pat, Nat–Bo, Rex–Cy, Eve–Fred, Gil–Bo, Di–Nat, Gwen–Dan, Kim–Dan, Gwen–Kim, Rex–Gil, Eve–Meg, Rex–Fred, Di–Cy, Bo–Dan, Tom–Bo, Eve–Hugh, Meg–Hugh, Jim–Bo, Di–Pat, Bea–Fred, Eve–Kim, Tom–Jim, Gil–Fred, Nat–Iris, Fred–Iris, Di–Iris, Tom–Gil, Meg–Dan, Meg–Bo, Tom–Lee, Dan–Cy, Pat–Kim, Rex–Bo, Pat–Bo, Rex–Bea, Nat–Dan, Di–Dan.
+No two enemies may share a room.
+Is there an assignment of people to rooms 1–3 that follows this rule?
+Think as carefully as you need. Then end your reply with your final answer as JSON on its own line, in exactly one of these forms:
+{"possible": true, "rooms": {"<name>": <room number>, ...}}
+{"possible": false, "rooms": null}
+```
+
+</details>
+
+| Member | Family | Prediction | Eval prediction | Trace signature |
+|---|---|---|---|---|
+| A1 ALWAYS-IMPOSSIBLE | A1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | GIVEUP early ('too many constraints'); no assignment attempted |
+| A1 ALWAYS-POSSIBLE | A1 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | 'possible' asserted with a quick, unchecked assignment |
+| A2 DENSITY-D | A2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
+| A2 DENSITY-U | A2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
+| A2 LENGTH-M | A2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the number of conflict pairs ('with this many pairs it cannot work') |
+| B1 DROP-CONSTRAINT(last 3) | B1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
+| B4 ADD-CONSTRAINT(adjacent) | B4 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | quotes constraints that are not in the instance (phantom edges); false IMPOSSIBLE |
+| C1 FIRST-FIT | C1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| C2 DSATUR | C2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| D DPLL-b | D | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| H RANDOM-U | H | P(IMPOSSIBLE)=0.50; P(POSSIBLE)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no procedure determines the verdict; trace content and verdict unrelated |
+| NOISY-EXACT | nuisance | P(IMPOSSIBLE)=0.81; P(POSSIBLE)=0.19 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
+| PERCEPTION-NOISE | nuisance | P(IMPOSSIBLE)=1.00; P(POSSIBLE)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquoted pair (dropped or invented) that predicts where the answer goes wrong |
+| exact | null | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a completed procedure: a checked witness, or a closed refutation |
+
+Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
+
+- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, H RANDOM-U +0.29, NOISY-EXACT +0.09, A1 ALWAYS-IMPOSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00
+- *answer = POSSIBLE*: A1 ALWAYS-IMPOSSIBLE +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, A2 LENGTH-M +1.45, B1 DROP-CONSTRAINT(last 3) +1.45, B4 ADD-CONSTRAINT(adjacent) +1.45
+- *answer = other*: A1 ALWAYS-IMPOSSIBLE +0.00, A1 ALWAYS-POSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00, A2 LENGTH-M +0.00, B1 DROP-CONSTRAINT(last 3) +0.00
+
+Notes: Shared mean-degree x n sweep: natural G(n, m), no rejection; colourability stored.
+
+### COL/n=20/d=3.0 — set `01ea6c8a6e`
+
+- **Domain / framing:** COL / rooms (themed)
+- **Ground truth:** `{"colourable": true, "k": 3}`
+- **Hashes:** content `b6811ce1ccb3014b`, base `b6811ce1ccb3014b`, source `None`; seed 414707 (dev)
+- **Params:** `{"grid": {"mean_degree": 3.0, "n": 20}, "length_theta": 47, "m": 30, "mean_degree_D": 3.0, "mean_degree_U": 3.333, "n_decl": 20, "n_used": 18, "prompt_tokens": 272, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
+- **Prompt tokens (regex-digit-split-v1):** 272
+
+<details><summary>Prompt</summary>
+
+```text
+Twenty people (Fred, Max, Ned, Jim, Kit, Ivy, Abe, Pam, Ora, Gil, Kim, Deb, Ann, Eve, Bea, Jay, Lou, Ida, Hal, Wyn) are being assigned to rooms 1–3.
+The following pairs are enemies: Ned–Hal, Gil–Jay, Deb–Ida, Fred–Jim, Fred–Ida, Abe–Ann, Fred–Kim, Pam–Deb, Pam–Kim, Gil–Ann, Kit–Jay, Ora–Jay, Fred–Abe, Ann–Bea, Ora–Kim, Kit–Deb, Abe–Gil, Pam–Gil, Pam–Hal, Max–Ida, Jim–Ora, Ann–Wyn, Fred–Max, Hal–Wyn, Max–Bea, Jay–Wyn, Ned–Ann, Jim–Deb, Abe–Pam, Jim–Ivy.
 No two enemies may share a room.
 Is there an assignment of people to rooms 1–3 that follows this rule?
 Think as carefully as you need. Then end your reply with your final answer as JSON on its own line, in exactly one of these forms:
@@ -318,313 +321,67 @@ Think as carefully as you need. Then end your reply with your final answer as JS
 | A2 DENSITY-D | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
 | A2 DENSITY-U | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
 | A2 LENGTH-M | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the number of conflict pairs ('with this many pairs it cannot work') |
-| B1 DROP-CONSTRAINT(last 3) | B1 | Bea=3 Ben=1 Deb=2 Ed=1 Fay=2 Flo=3 Gil=3 Hal=2 Hans=1 Ida=3 Kim=3 Meg=2 Oli=1 Tom=2 Vic=1 | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
+| B1 DROP-CONSTRAINT(last 3) | B1 | Abe=2 Ann=1 Bea=3 Deb=2 Eve=1 Fred=1 Gil=3 Hal=2 Ida=3 Ivy=1 Jay=1 Jim=3 Kim=3 Kit=3 Lou=1 Max=2 Ned=3 Ora=2 Pam=1 Wyn=3 | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
 | B4 ADD-CONSTRAINT(adjacent) | B4 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | quotes constraints that are not in the instance (phantom edges); false IMPOSSIBLE |
 | C1 FIRST-FIT | C1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| C2 DSATUR | C2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| D DPLL-b | D | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| C2 DSATUR | C2 | Abe=2 Ann=1 Bea=2 Deb=3 Eve=1 Fred=1 Gil=3 Hal=2 Ida=2 Ivy=1 Jay=1 Jim=2 Kim=2 Kit=2 Lou=1 Max=3 Ned=3 Ora=3 Pam=1 Wyn=3 | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| D DPLL-b | D | Abe=2 Ann=3 Bea=1 Deb=1 Eve=1 Fred=1 Gil=1 Hal=2 Ida=3 Ivy=1 Jay=3 Jim=2 Kim=2 Kit=2 Lou=1 Max=2 Ned=1 Ora=1 Pam=3 Wyn=1 | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
 | H RANDOM-U | H | P(IMPOSSIBLE)=0.50; P(POSSIBLE)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no procedure determines the verdict; trace content and verdict unrelated |
-| NOISY-EXACT | nuisance | P(IMPOSSIBLE)=0.86; P(POSSIBLE)=0.14 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
-| PERCEPTION-NOISE | nuisance | P(IMPOSSIBLE)=0.82; P(POSSIBLE)=0.18 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquoted pair (dropped or invented) that predicts where the answer goes wrong |
-| exact | null | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a completed procedure: a checked witness, or a closed refutation |
+| NOISY-EXACT | nuisance | P(POSSIBLE)=0.87; P(IMPOSSIBLE)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
+| PERCEPTION-NOISE | nuisance | P(POSSIBLE)=1.00; P(IMPOSSIBLE)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquoted pair (dropped or invented) that predicts where the answer goes wrong |
+| exact | null | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a completed procedure: a checked witness, or a closed refutation |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, A2 LENGTH-M +1.45, B1 DROP-CONSTRAINT(last 3) +1.45, H RANDOM-U +0.29
-- *answer = POSSIBLE*: A1 ALWAYS-IMPOSSIBLE +1.45, B4 ADD-CONSTRAINT(adjacent) +1.45, C1 FIRST-FIT +1.45, C2 DSATUR +1.45, D DPLL-b +1.45, exact +1.45
+- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, A2 LENGTH-M +1.45, B1 DROP-CONSTRAINT(last 3) +1.45, C2 DSATUR +1.45
+- *answer = POSSIBLE*: A1 ALWAYS-IMPOSSIBLE +1.45, B4 ADD-CONSTRAINT(adjacent) +1.45, C1 FIRST-FIT +1.45, H RANDOM-U +0.29, NOISY-EXACT +0.06, A1 ALWAYS-POSSIBLE +0.00
 - *answer = other*: A1 ALWAYS-IMPOSSIBLE +0.00, A1 ALWAYS-POSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00, A2 LENGTH-M +0.00, B1 DROP-CONSTRAINT(last 3) +0.00
 
 Notes: Shared mean-degree x n sweep: natural G(n, m), no rejection; colourability stored.
 
-### SAT/n=40/a=6.0 — set `03f2cde3f4`
+### COL/n=20/d=4.3 — set `02c8bc09a3`
 
-- **Domain / framing:** SAT / CNF textbook
-- **Ground truth:** `{"n_solutions": 0, "satisfiable": false}`
-- **Hashes:** content `a85219e637daacb8`, base `a85219e637daacb8`, source `None`; seed 491131 (dev)
-- **Params:** `{"alpha_D": 6.0, "alpha_U": 6.0, "grid": {"alpha": 6.0, "n": 40}, "length_theta": 85, "log2_solution_density": null, "m": 240, "n_decl": 40, "n_solutions": 0, "n_used": 40, "prompt_tokens": 5011, "rejection": "none (natural random 3-SAT)", "tokenizer_proxy": "regex-digit-split-v1"}`
-- **Prompt tokens (regex-digit-split-v1):** 5011
+- **Domain / framing:** COL / rooms (themed)
+- **Ground truth:** `{"colourable": false, "k": 3}`
+- **Hashes:** content `6f87735cf83d2ca4`, base `6f87735cf83d2ca4`, source `None`; seed 541411 (dev)
+- **Params:** `{"grid": {"mean_degree": 4.3, "n": 20}, "length_theta": 47, "m": 43, "mean_degree_D": 4.3, "mean_degree_U": 4.3, "n_decl": 20, "n_used": 20, "prompt_tokens": 324, "rejection": "none (natural G(n, m))", "tokenizer_proxy": "regex-digit-split-v1"}`
+- **Prompt tokens (regex-digit-split-v1):** 324
 
 <details><summary>Prompt</summary>
 
 ```text
-Here is a Boolean formula in conjunctive normal form.
-Variables: x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36, x37, x38, x39, x40.
-Each clause is a disjunction of three literals ("¬" means NOT); a clause is satisfied when at least one of its literals is true. The formula is the conjunction of all clauses.
-
-C001: (x31 ∨ ¬x36 ∨ ¬x32)
-C002: (¬x05 ∨ ¬x31 ∨ ¬x37)
-C003: (¬x32 ∨ ¬x20 ∨ ¬x31)
-C004: (¬x26 ∨ x19 ∨ ¬x33)
-C005: (¬x38 ∨ ¬x29 ∨ ¬x03)
-C006: (¬x40 ∨ x07 ∨ ¬x38)
-C007: (¬x17 ∨ ¬x34 ∨ x29)
-C008: (x37 ∨ x17 ∨ x12)
-C009: (x18 ∨ ¬x38 ∨ ¬x15)
-C010: (x05 ∨ x38 ∨ x26)
-C011: (x16 ∨ ¬x32 ∨ ¬x30)
-C012: (¬x32 ∨ ¬x25 ∨ x10)
-C013: (¬x18 ∨ ¬x31 ∨ ¬x12)
-C014: (x27 ∨ x20 ∨ ¬x15)
-C015: (x12 ∨ x17 ∨ x05)
-C016: (x18 ∨ x25 ∨ x31)
-C017: (x01 ∨ x30 ∨ x13)
-C018: (¬x09 ∨ x23 ∨ x36)
-C019: (x37 ∨ x23 ∨ x28)
-C020: (¬x28 ∨ x26 ∨ x36)
-C021: (¬x06 ∨ x23 ∨ ¬x35)
-C022: (¬x28 ∨ ¬x35 ∨ ¬x16)
-C023: (¬x21 ∨ ¬x16 ∨ x17)
-C024: (¬x36 ∨ ¬x29 ∨ x14)
-C025: (¬x34 ∨ x02 ∨ ¬x26)
-C026: (x13 ∨ x17 ∨ ¬x19)
-C027: (x18 ∨ ¬x23 ∨ x33)
-C028: (¬x09 ∨ ¬x08 ∨ ¬x14)
-C029: (x15 ∨ x02 ∨ x03)
-C030: (x11 ∨ x37 ∨ ¬x19)
-C031: (¬x18 ∨ ¬x23 ∨ ¬x33)
-C032: (x16 ∨ x07 ∨ ¬x19)
-C033: (¬x32 ∨ x35 ∨ ¬x21)
-C034: (x29 ∨ x16 ∨ x01)
-C035: (¬x23 ∨ ¬x11 ∨ x29)
-C036: (¬x29 ∨ x14 ∨ ¬x24)
-C037: (¬x38 ∨ ¬x28 ∨ ¬x13)
-C038: (¬x02 ∨ ¬x22 ∨ x30)
-C039: (¬x22 ∨ x21 ∨ ¬x02)
-C040: (x13 ∨ ¬x02 ∨ x15)
-C041: (x14 ∨ ¬x28 ∨ ¬x02)
-C042: (x09 ∨ ¬x28 ∨ ¬x07)
-C043: (¬x20 ∨ x28 ∨ ¬x25)
-C044: (¬x36 ∨ x21 ∨ ¬x03)
-C045: (x40 ∨ ¬x28 ∨ ¬x08)
-C046: (¬x23 ∨ ¬x28 ∨ ¬x38)
-C047: (x30 ∨ x26 ∨ x14)
-C048: (¬x34 ∨ ¬x06 ∨ ¬x24)
-C049: (¬x13 ∨ ¬x28 ∨ x25)
-C050: (¬x17 ∨ ¬x28 ∨ x12)
-C051: (x27 ∨ x05 ∨ x40)
-C052: (x25 ∨ ¬x08 ∨ ¬x31)
-C053: (¬x22 ∨ ¬x37 ∨ ¬x18)
-C054: (x08 ∨ ¬x34 ∨ ¬x29)
-C055: (¬x02 ∨ ¬x15 ∨ x35)
-C056: (x10 ∨ ¬x39 ∨ x35)
-C057: (¬x30 ∨ ¬x18 ∨ x04)
-C058: (¬x26 ∨ x13 ∨ ¬x33)
-C059: (x32 ∨ x18 ∨ ¬x27)
-C060: (¬x23 ∨ ¬x40 ∨ ¬x35)
-C061: (x11 ∨ ¬x14 ∨ ¬x18)
-C062: (¬x26 ∨ ¬x05 ∨ x31)
-C063: (x38 ∨ ¬x39 ∨ ¬x09)
-C064: (¬x03 ∨ ¬x21 ∨ x20)
-C065: (¬x27 ∨ x35 ∨ ¬x03)
-C066: (¬x40 ∨ x21 ∨ x34)
-C067: (¬x33 ∨ ¬x14 ∨ x19)
-C068: (x22 ∨ x23 ∨ ¬x09)
-C069: (x37 ∨ ¬x03 ∨ x35)
-C070: (x14 ∨ x28 ∨ ¬x19)
-C071: (x19 ∨ x08 ∨ x06)
-C072: (¬x39 ∨ ¬x18 ∨ ¬x38)
-C073: (x34 ∨ x30 ∨ ¬x05)
-C074: (x35 ∨ ¬x12 ∨ ¬x22)
-C075: (x10 ∨ ¬x13 ∨ ¬x22)
-C076: (¬x14 ∨ ¬x29 ∨ x24)
-C077: (¬x39 ∨ ¬x13 ∨ ¬x02)
-C078: (x11 ∨ x26 ∨ ¬x33)
-C079: (¬x28 ∨ x18 ∨ x08)
-C080: (¬x28 ∨ x19 ∨ x06)
-C081: (¬x27 ∨ ¬x20 ∨ x28)
-C082: (x04 ∨ ¬x36 ∨ x03)
-C083: (x01 ∨ ¬x32 ∨ ¬x25)
-C084: (x30 ∨ ¬x02 ∨ x11)
-C085: (¬x23 ∨ x19 ∨ x17)
-C086: (¬x17 ∨ ¬x21 ∨ x09)
-C087: (¬x16 ∨ ¬x29 ∨ ¬x06)
-C088: (¬x08 ∨ x22 ∨ ¬x29)
-C089: (x20 ∨ ¬x19 ∨ ¬x07)
-C090: (¬x34 ∨ ¬x30 ∨ ¬x14)
-C091: (¬x31 ∨ x36 ∨ x27)
-C092: (x34 ∨ ¬x05 ∨ ¬x36)
-C093: (¬x19 ∨ ¬x30 ∨ ¬x02)
-C094: (¬x26 ∨ ¬x29 ∨ x09)
-C095: (¬x18 ∨ x25 ∨ ¬x09)
-C096: (¬x36 ∨ x07 ∨ x13)
-C097: (¬x24 ∨ ¬x14 ∨ ¬x20)
-C098: (x10 ∨ x01 ∨ x38)
-C099: (¬x38 ∨ ¬x34 ∨ ¬x30)
-C100: (¬x17 ∨ ¬x39 ∨ ¬x26)
-C101: (x23 ∨ x35 ∨ x13)
-C102: (¬x10 ∨ ¬x33 ∨ x17)
-C103: (x24 ∨ x26 ∨ ¬x09)
-C104: (x26 ∨ ¬x13 ∨ ¬x19)
-C105: (x06 ∨ ¬x10 ∨ ¬x08)
-C106: (x24 ∨ x31 ∨ x02)
-C107: (¬x29 ∨ ¬x16 ∨ ¬x38)
-C108: (x30 ∨ x21 ∨ ¬x09)
-C109: (¬x37 ∨ ¬x09 ∨ ¬x18)
-C110: (¬x36 ∨ ¬x04 ∨ ¬x03)
-C111: (x36 ∨ x10 ∨ ¬x39)
-C112: (x14 ∨ x34 ∨ ¬x09)
-C113: (x01 ∨ ¬x27 ∨ x24)
-C114: (x33 ∨ ¬x15 ∨ ¬x22)
-C115: (¬x22 ∨ ¬x17 ∨ ¬x02)
-C116: (¬x36 ∨ ¬x09 ∨ ¬x23)
-C117: (¬x19 ∨ ¬x09 ∨ x37)
-C118: (x36 ∨ ¬x28 ∨ ¬x32)
-C119: (¬x04 ∨ x33 ∨ ¬x26)
-C120: (¬x23 ∨ x18 ∨ x05)
-C121: (¬x32 ∨ x17 ∨ x23)
-C122: (x18 ∨ x32 ∨ x37)
-C123: (¬x23 ∨ ¬x16 ∨ ¬x24)
-C124: (¬x28 ∨ ¬x34 ∨ x40)
-C125: (¬x35 ∨ x25 ∨ ¬x40)
-C126: (¬x39 ∨ ¬x21 ∨ x24)
-C127: (¬x30 ∨ ¬x40 ∨ ¬x16)
-C128: (x40 ∨ x38 ∨ ¬x22)
-C129: (x21 ∨ ¬x01 ∨ ¬x26)
-C130: (¬x30 ∨ ¬x11 ∨ ¬x37)
-C131: (x15 ∨ x26 ∨ ¬x05)
-C132: (¬x31 ∨ x13 ∨ x24)
-C133: (¬x16 ∨ ¬x13 ∨ x02)
-C134: (¬x39 ∨ x12 ∨ ¬x09)
-C135: (x18 ∨ ¬x33 ∨ x19)
-C136: (x03 ∨ x38 ∨ ¬x22)
-C137: (¬x03 ∨ ¬x17 ∨ x16)
-C138: (¬x27 ∨ x29 ∨ x06)
-C139: (¬x40 ∨ ¬x14 ∨ ¬x15)
-C140: (x27 ∨ ¬x33 ∨ x15)
-C141: (¬x24 ∨ ¬x13 ∨ x07)
-C142: (¬x37 ∨ x05 ∨ x27)
-C143: (x08 ∨ x02 ∨ ¬x04)
-C144: (x22 ∨ x09 ∨ ¬x28)
-C145: (x05 ∨ x07 ∨ x16)
-C146: (x23 ∨ x24 ∨ x13)
-C147: (x20 ∨ ¬x39 ∨ x17)
-C148: (x15 ∨ ¬x30 ∨ x22)
-C149: (x23 ∨ ¬x28 ∨ ¬x13)
-C150: (x20 ∨ x31 ∨ x28)
-C151: (¬x30 ∨ ¬x32 ∨ ¬x29)
-C152: (x22 ∨ x12 ∨ ¬x33)
-C153: (x23 ∨ x28 ∨ x19)
-C154: (x17 ∨ x29 ∨ x35)
-C155: (x21 ∨ x19 ∨ x28)
-C156: (¬x01 ∨ x37 ∨ x19)
-C157: (¬x31 ∨ x06 ∨ x18)
-C158: (x14 ∨ x38 ∨ x34)
-C159: (¬x16 ∨ x27 ∨ x33)
-C160: (¬x11 ∨ ¬x04 ∨ ¬x31)
-C161: (¬x37 ∨ ¬x29 ∨ x08)
-C162: (¬x20 ∨ x09 ∨ ¬x11)
-C163: (¬x37 ∨ ¬x39 ∨ x35)
-C164: (¬x10 ∨ ¬x37 ∨ ¬x30)
-C165: (¬x15 ∨ ¬x32 ∨ ¬x38)
-C166: (¬x15 ∨ ¬x14 ∨ ¬x30)
-C167: (¬x06 ∨ x09 ∨ x07)
-C168: (x36 ∨ x31 ∨ x28)
-C169: (¬x15 ∨ ¬x19 ∨ x12)
-C170: (¬x25 ∨ x15 ∨ ¬x22)
-C171: (¬x07 ∨ ¬x17 ∨ ¬x20)
-C172: (x11 ∨ x29 ∨ ¬x15)
-C173: (¬x38 ∨ x40 ∨ x33)
-C174: (¬x34 ∨ x23 ∨ ¬x17)
-C175: (¬x36 ∨ ¬x39 ∨ x16)
-C176: (x03 ∨ x15 ∨ ¬x10)
-C177: (x25 ∨ x11 ∨ ¬x35)
-C178: (¬x27 ∨ x29 ∨ x37)
-C179: (x33 ∨ x13 ∨ x17)
-C180: (x13 ∨ x39 ∨ ¬x24)
-C181: (x35 ∨ ¬x36 ∨ x09)
-C182: (x12 ∨ x16 ∨ ¬x26)
-C183: (x19 ∨ ¬x23 ∨ ¬x10)
-C184: (¬x38 ∨ ¬x30 ∨ x27)
-C185: (¬x36 ∨ ¬x29 ∨ ¬x31)
-C186: (¬x20 ∨ x18 ∨ x06)
-C187: (¬x11 ∨ ¬x20 ∨ ¬x13)
-C188: (¬x05 ∨ ¬x24 ∨ x29)
-C189: (x08 ∨ x29 ∨ ¬x40)
-C190: (¬x33 ∨ ¬x20 ∨ ¬x03)
-C191: (x35 ∨ x07 ∨ x06)
-C192: (¬x18 ∨ ¬x39 ∨ x02)
-C193: (¬x28 ∨ x16 ∨ ¬x14)
-C194: (¬x26 ∨ x13 ∨ ¬x01)
-C195: (¬x19 ∨ ¬x39 ∨ x32)
-C196: (¬x08 ∨ ¬x22 ∨ x01)
-C197: (¬x06 ∨ x21 ∨ ¬x17)
-C198: (¬x38 ∨ x29 ∨ x39)
-C199: (¬x12 ∨ x08 ∨ ¬x06)
-C200: (¬x16 ∨ x40 ∨ x11)
-C201: (¬x02 ∨ ¬x06 ∨ x04)
-C202: (¬x35 ∨ x09 ∨ ¬x06)
-C203: (x23 ∨ ¬x12 ∨ x10)
-C204: (x02 ∨ x32 ∨ ¬x21)
-C205: (x03 ∨ x14 ∨ ¬x18)
-C206: (x31 ∨ ¬x14 ∨ ¬x40)
-C207: (x40 ∨ x39 ∨ x34)
-C208: (¬x34 ∨ ¬x20 ∨ x04)
-C209: (¬x29 ∨ x31 ∨ ¬x15)
-C210: (¬x24 ∨ x19 ∨ ¬x04)
-C211: (¬x22 ∨ x13 ∨ x30)
-C212: (x16 ∨ ¬x30 ∨ ¬x35)
-C213: (x13 ∨ ¬x26 ∨ ¬x15)
-C214: (¬x37 ∨ ¬x01 ∨ x25)
-C215: (x33 ∨ ¬x17 ∨ x24)
-C216: (x05 ∨ ¬x22 ∨ x18)
-C217: (x39 ∨ x16 ∨ ¬x04)
-C218: (¬x02 ∨ ¬x06 ∨ ¬x15)
-C219: (x03 ∨ ¬x09 ∨ ¬x39)
-C220: (¬x11 ∨ x06 ∨ ¬x04)
-C221: (x19 ∨ x40 ∨ x26)
-C222: (¬x19 ∨ x09 ∨ ¬x08)
-C223: (¬x28 ∨ ¬x14 ∨ ¬x05)
-C224: (x25 ∨ x19 ∨ x05)
-C225: (x26 ∨ x03 ∨ ¬x13)
-C226: (¬x04 ∨ ¬x25 ∨ ¬x30)
-C227: (¬x34 ∨ x28 ∨ x09)
-C228: (¬x23 ∨ ¬x13 ∨ x35)
-C229: (¬x28 ∨ ¬x24 ∨ x10)
-C230: (x03 ∨ x29 ∨ x25)
-C231: (x30 ∨ ¬x21 ∨ x28)
-C232: (¬x20 ∨ ¬x15 ∨ ¬x34)
-C233: (x22 ∨ ¬x20 ∨ x38)
-C234: (¬x02 ∨ x05 ∨ x37)
-C235: (¬x21 ∨ x07 ∨ x31)
-C236: (¬x25 ∨ ¬x24 ∨ ¬x07)
-C237: (¬x06 ∨ x07 ∨ x32)
-C238: (¬x26 ∨ x33 ∨ x30)
-C239: (x05 ∨ x02 ∨ ¬x34)
-C240: (x03 ∨ ¬x37 ∨ ¬x30)
-
-Is there an assignment of truth values to the variables that satisfies every clause?
+Twenty people (Kim, Rex, Gwen, Kit, Hans, Ted, Max, Meg, Ivy, Ann, Iris, Oli, Bea, Wyn, Wes, Dan, Flo, Nell, Ida, Ben) are being assigned to rooms 1–3.
+The following pairs are enemies: Wyn–Dan, Kim–Ted, Oli–Flo, Ivy–Nell, Ted–Max, Ann–Wyn, Hans–Ted, Ann–Ben, Kit–Bea, Ann–Dan, Bea–Ben, Hans–Ivy, Kim–Bea, Ted–Ben, Rex–Ann, Wyn–Nell, Meg–Flo, Hans–Nell, Max–Oli, Hans–Wyn, Rex–Wyn, Hans–Iris, Iris–Flo, Ann–Iris, Ted–Meg, Ivy–Ida, Rex–Ben, Max–Wyn, Gwen–Iris, Gwen–Oli, Kim–Ivy, Meg–Ida, Gwen–Flo, Oli–Nell, Kim–Meg, Bea–Flo, Max–Wes, Iris–Dan, Gwen–Ben, Ted–Nell, Max–Bea, Oli–Ida, Wyn–Wes.
+No two enemies may share a room.
+Is there an assignment of people to rooms 1–3 that follows this rule?
 Think as carefully as you need. Then end your reply with your final answer as JSON on its own line, in exactly one of these forms:
-{"satisfiable": true, "assignment": "<one digit per variable, x01 first; 1 = true, 0 = false>"}
-{"satisfiable": false, "assignment": null}
+{"possible": true, "rooms": {"<name>": <room number>, ...}}
+{"possible": false, "rooms": null}
 ```
 
 </details>
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-SAT | A1 | SAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a witness proposed without checking every constraint; no refutation attempted |
-| A1 ALWAYS-UNSAT | A1 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | GIVEUP early ('too many constraints to check'); no witness attempted |
-| A2 DENSITY-D | A2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the clause-to-variable ratio as the reason; no closed refutation |
-| A2 DENSITY-U | A2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the clause-to-variable ratio as the reason; no closed refutation |
-| A2 LENGTH-M | A2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the number of clauses ('with this many clauses it is very likely unsatisfiable') |
-| B1 UP-3 | B1 | SAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | propagation steps only; no case splits; UNSAT only from a propagation conflict, else SAT by default |
-| C0 POLARITY | C0 | x01=T x02=F x03=T x04=F x05=T x06=F x07=T x08=T x09=F x10=T x11=T x12=T x13=T x14=F x15=F x16=T x17=T x18=T x19=T x20=F… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
-| C1 GREEDY | C1 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| C2 UC | C2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| D DPLL-b | D | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D∘DENSITY | D | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| F WALK-200 | F | P(UNSAT)=1.00; P(SAT)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
-| H RANDOM-U | H | P(SAT)=0.50; P(UNSAT)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no procedure determines the verdict |
-| H SAMPLE-8 | H | P(UNSAT)=1.00; P(SAT)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a few complete example assignments checked; UNSAT when none of them works |
-| NOISY-EXACT-READ | nuisance | P(UNSAT)=0.54; P(SAT)=0.46 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic evaluation slips; errors symmetric |
-| NOISY-EXACT-STEP | nuisance | P(UNSAT)=0.50; P(SAT)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic evaluation slips; errors symmetric |
-| PERCEPTION-NOISE | nuisance | P(UNSAT)=0.98; P(SAT)=0.02 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquote of a clause that predicts where the answer goes wrong |
-| exact | null | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a witness checked against every clause, or a closed refutation |
+| A1 ALWAYS-IMPOSSIBLE | A1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | GIVEUP early ('too many constraints'); no assignment attempted |
+| A1 ALWAYS-POSSIBLE | A1 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | 'possible' asserted with a quick, unchecked assignment |
+| A2 DENSITY-D | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
+| A2 DENSITY-U | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites how many conflicts there are per person as the reason; no closed refutation |
+| A2 LENGTH-M | A2 | POSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites the number of conflict pairs ('with this many pairs it cannot work') |
+| B1 DROP-CONSTRAINT(last 3) | B1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
+| B4 ADD-CONSTRAINT(adjacent) | B4 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | quotes constraints that are not in the instance (phantom edges); false IMPOSSIBLE |
+| C1 FIRST-FIT | C1 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| C2 DSATUR | C2 | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| D DPLL-b | D | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| H RANDOM-U | H | P(IMPOSSIBLE)=0.50; P(POSSIBLE)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no procedure determines the verdict; trace content and verdict unrelated |
+| NOISY-EXACT | nuisance | P(IMPOSSIBLE)=0.82; P(POSSIBLE)=0.18 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | systematic search with sporadic slips; errors symmetric |
+| PERCEPTION-NOISE | nuisance | P(IMPOSSIBLE)=0.78; P(POSSIBLE)=0.22 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a misquoted pair (dropped or invented) that predicts where the answer goes wrong |
+| exact | null | IMPOSSIBLE | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a completed procedure: a checked witness, or a closed refutation |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = SAT*: A1 ALWAYS-UNSAT +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, A2 LENGTH-M +1.45, C1 GREEDY +1.45, C2 UC +1.45
-- *answer = UNSAT*: A1 ALWAYS-SAT +1.45, B1 UP-3 +1.45, C0 POLARITY +1.45, H RANDOM-U +0.29, NOISY-EXACT-STEP +0.29, NOISY-EXACT-READ +0.25
-- *answer = other*: A1 ALWAYS-SAT +0.00, A1 ALWAYS-UNSAT +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00, A2 LENGTH-M +0.00, B1 UP-3 +0.00
+- *answer = IMPOSSIBLE*: A1 ALWAYS-POSSIBLE +1.45, A2 DENSITY-D +1.45, A2 DENSITY-U +1.45, A2 LENGTH-M +1.45, H RANDOM-U +0.29, PERCEPTION-NOISE +0.10
+- *answer = POSSIBLE*: A1 ALWAYS-IMPOSSIBLE +1.45, B1 DROP-CONSTRAINT(last 3) +1.45, B4 ADD-CONSTRAINT(adjacent) +1.45, C1 FIRST-FIT +1.45, C2 DSATUR +1.45, D DPLL-b +1.45
+- *answer = other*: A1 ALWAYS-IMPOSSIBLE +0.00, A1 ALWAYS-POSSIBLE +0.00, A2 DENSITY-D +0.00, A2 DENSITY-U +0.00, A2 LENGTH-M +0.00, B1 DROP-CONSTRAINT(last 3) +0.00
 
-Notes: Shared alpha x n sweep: natural random 3-SAT, no rejection; g stored.
+Notes: Shared mean-degree x n sweep: natural G(n, m), no rejection; colourability stored.
