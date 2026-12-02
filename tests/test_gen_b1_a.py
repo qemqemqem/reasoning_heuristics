@@ -256,3 +256,52 @@ def test_e1_split_colours_are_disjoint():
     test, _ = b1_e1.generate("test", 2, per_cell=1, configs=b1_e1.CONFIGS[:2])
     words = lambda its: {U.atom_parts(a)[0] for it in its for a in F.atoms_of([F.from_json(p) for p in it.instance["premises"]])}
     assert words(dev) <= set(U.colours_for("dev")) and words(test) <= set(U.colours_for("test"))
+
+
+# --- E2 -----------------------------------------------------------------------------------------------------
+
+from reasoning_heuristics.generators import b1_e2  # noqa: E402
+
+
+def test_e2_smoke_validates_and_is_deterministic():
+    items, stats = b1_e2.generate("smoke", 3)
+    assert {it.cell for it in items} == set(b1_e2.cells({}))
+    assert run_checks(items, b1_e2.check_set)["failures"] == []
+    again, _ = b1_e2.generate("smoke", 3)
+    assert [json.dumps(i.to_json(), sort_keys=True) for i in items] == [json.dumps(i.to_json(), sort_keys=True) for i in again]
+
+
+def _brute_bstar(task, max_b=4):
+    """b* by brute force over DPLL trees on the whole formula (no component decomposition)."""
+    idx, cnf = M._cnf(task.premises)
+    q = M.query(task)
+    v = idx[q[0]] if q[1] else -idx[q[0]]
+
+    def refutable(cls, t):
+        cls, _ = M.simplify(cls, []) if cls is not None else (None, None)
+        if cls is None:
+            return True
+        if t == 0:
+            return False
+        return any(refutable(M.simplify(cls, [x])[0], t - 1) and refutable(M.simplify(cls, [-x])[0], t - 1)
+                   for x in sorted(M.variables(cls)))
+
+    base = M.simplify(frozenset(frozenset(c) for c in cnf), [-v])[0]
+    return next((b for b in range(max_b + 1) if refutable(base, b)), None)
+
+
+def test_e2_t2_b_star_by_brute_force():
+    items, _ = b1_e2.generate("smoke", 4, units=["T2-b0", "T2-b1", "T2-b2"])
+    for it in items:
+        if it.cell.endswith("·x"):
+            assert _brute_bstar(U.task_of([F.from_json(p) for p in it.instance["premises"]], it.instance["probe"][1])) \
+                == it.params["b_star"] == int(it.params["unit"][-1])
+
+
+def test_e2_t5_probabilities_by_enumeration():
+    items, _ = b1_e2.generate("smoke", 4, units=["T5-p50", "T5-p75", "T5-p90", "T5-p97"])
+    for it in items:
+        task = U.task_of([F.from_json(p) for p in it.instance["premises"]], it.instance["probe"][1])
+        assert _p_brute(task) == pytest.approx(it.params["P_q"])
+        if it.cell.endswith("·x"):
+            assert it.params["P_q"] == pytest.approx(b1_e2.P_BINS[it.params["p_bin"]])
