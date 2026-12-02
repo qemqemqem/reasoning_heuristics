@@ -297,13 +297,24 @@ def test_pinned_routing_and_completion_limit(tmp_path, key):
                   "--cap-usd", "1", "--limit", "1"], client=client(t))
 
 
+def _runnable(item) -> bool:
+    from reasoning_heuristics.evals.scoring import UnsupportedItem, answer_format
+
+    try:
+        answer_format(item)
+    except UnsupportedItem:
+        return False
+    return True
+
+
 def test_dry_run_sends_nothing_and_writes_nothing(tmp_path, capsys):
     args = ["--items", str(ITEMS / "smoke"), "--model", "qwen/qwen3-32b", "--condition", "direct", "--out", str(tmp_path / "d"),
             "--dry-run", "--exclude-eval", "E8"]
     assert run_main(args) == 0
     text = capsys.readouterr().out
-    expected = sum(1 for it in committed_items("smoke") if it["eval_id"] != "E8")  # every vertical's E8 is excluded by tag
-    assert f"| **Total** | | **{expected:,}** |" in text and not (tmp_path / "d").exists()
+    # every vertical's E8 is excluded by tag; specs the scorer refuses as plain prompts (B4/C4 E7) are skipped
+    expected = sum(1 for it in committed_items("smoke") if it["eval_id"] != "E8" and _runnable(it))
+    assert f"| **Total** | | **{expected}** |" in text and not (tmp_path / "d").exists()
 
 
 def test_dry_run_from_a_runs_measured_tokens(tmp_path, key, capsys):

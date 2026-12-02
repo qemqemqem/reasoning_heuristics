@@ -38,13 +38,19 @@ v ≡ u ≡ c* (u ≡ ¬c* when needed so the truth alternates across sets) make
 backbone(c*). The periphery is the chain v ≡ p_1 ≡ ... ≡ p_6 with balanced pendant pairs and a hub
 at p_d (d ∈ {1, 2, 4, 6}): 4 pendant clauses (±p_d or h_k) whose signs give S ∈ {toward the
 truth, neutral (2:2), against}; 4 balancing clauses on fresh degree-1 pairs keep the negation count
-equal across S. Chain order O: the 2d link clauses between v and the hub occupy the same positions
-in both levels, in the order hub→v or v→hub, with the hub's 4 pendants printed next to the hub's
-link (before it under hub→v, after it under v→hub); everything else is shuffled once per set.
+equal across S. Chain order O: an ordered section (the hub's 4 pendants, with the hub variable
+printed first in each, and the 2d chain links between v and the hub) sits in the middle third of
+the list at the same positions in both levels, in the order hub pendants → hub link → ... → v's link
+(hub→v) or the reverse (v→hub). The chain pendants, the chain links beyond the hub and the
+v ≡ u, u ≡ c* links come after it, so v and p_1..p_d are first mentioned inside the section; the
+core and balancing clauses fill the rest, shuffled once per set.
 Cells d × O × S = 24; the base item is (hub→v, neutral) and the other five are derived from it.
 Checked on every set: truth(v) = backbone(c*) in all six items; no unit clause (UP is silent); C0
-POLARITY at v is the same across S; for S toward / against, sign(BP-t at v) follows S for every
-t ≥ d in {1, 2, 3, 4, 6, 8} and at the fixed point.
+POLARITY at v is the same across S (true by construction: v's occurrences never change); for S
+toward / against, sign(BP-t at v) follows S for every t ≥ d in {1, 2, 3, 4, 6, 8} and at the fixed
+point; and C1 behaves per order (design §2.8): GREEDY in mention order answers the hub's direction
+under hub→v, and the same value for every S under v→hub (it fixes v first, from v's tied count).
+`check_set` re-reads the BP and C1 conditions from the stored predictions.
 
 Members: E §2.3's table read on the target's value (`mp_a_util.value_members`): EXACT; E BP-t
 (E1-S: t = 0, 1, 2, 3, 4, 6, ∞; E1-C: 1, 2, 4, 6, ∞), BP-2-CAUSAL, LOCAL-EXACT-r (E1-S: 1, 3;
@@ -131,7 +137,7 @@ def build_sparse(rng, channel: str, d: int, s: bool, p: dict[str, Any]) -> dict[
         b.equivalence("link", ("c", i), ("c", i + 1))
     null_clause = None
     for i in range(L + 1):
-        for k in range(2 if i == 0 else 1):
+        for k in range(3 if i == 0 else 1):  # v carries two pairs more than the other chain variables
             pos_leaf = bool(rng.integers(2))
             neg_leaf = bool(rng.integers(2))
             if i == d and channel == "hard" and k == 0:
@@ -346,23 +352,32 @@ def build_core_set(core: dict[str, Any], d: int, tau: bool, p: dict[str, Any]) -
     balance = [b.add("balance", b.lit(("x", k)), b.lit(("y", k))) for k in range(p["hub_pendants"])]
     neutral_signs = [True, False] * (p["hub_pendants"] // 2)
     neutral_signs = [neutral_signs[int(i)] for i in rng.permutation(len(neutral_signs))]
-    N = len(b.clauses)
+    # Order (both O levels share every position but the section's internal order): a first third of
+    # the core and balancing clauses; then the ordered section (the hub's pendants and the 2d chain
+    # links between v and the hub) interleaved with the middle third; then the chain pendants, the
+    # chain links beyond the hub, the v ≡ u and u ≡ c* links and the last third, shuffled. So v and
+    # p_1..p_d are first mentioned inside the section, in its order, and C1 GREEDY in mention order
+    # meets them hub first (hub→v) or v first (v→hub).
     between = [c for pair in link_ids[:d] for c in pair]  # links between v and the hub, v side first
-    shuffled = [int(x) for x in rng.permutation(N)]
-    rest = [c for c in shuffled if c not in set(between) | set(hub)]
-    slots = sorted(int(x) for x in rng.choice(len(rest) + len(between), size=len(between), replace=False))
+    section = set(between) | set(hub)
+    filler = [i for i, t in enumerate(b.tags) if t in ("core", "balance")]
+    filler = [filler[int(x)] for x in rng.permutation(len(filler))]
+    k1, k2 = len(filler) // 3, 2 * len(filler) // 3
+    post = [i for i in range(len(b.clauses)) if i not in section and b.tags[i] not in ("core", "balance")] + filler[k2:]
+    post = [post[int(x)] for x in rng.permutation(len(post))]
+    mid = filler[k1:k2]
+    slots = set(int(x) for x in rng.choice(len(mid) + len(section), size=len(section), replace=False))
     lit_perm = {i: [int(x) for x in rng.permutation(len(c))] for i, c in enumerate(b.clauses)}
     hub_var = b.var(("p", d))
+    for i in hub:  # the hub variable printed first in its pendants, so its leaves cannot satisfy them first
+        lit_perm[i] = [0, 1]
 
     def order_for(o: str) -> list[int]:
-        seq = list(between[::-1]) if o == "hub→v" else list(between)  # hub→v: the hub's link pair first
-        merged, it_rest, it_seq = [], iter(rest), iter(seq)
-        for pos in range(len(rest) + len(between)):
-            merged.append(next(it_seq) if pos in set(slots) else next(it_rest))
-        hub_link = set(link_ids[d - 1])
-        idx = [k for k, c in enumerate(merged) if c in hub_link]
-        at = min(idx) if o == "hub→v" else max(idx) + 1
-        return merged[:at] + hub + merged[at:]
+        seq = hub + between[::-1] if o == "hub→v" else between + hub
+        merged, it_mid, it_seq = [], iter(mid), iter(seq)
+        for pos in range(len(mid) + len(seq)):
+            merged.append(next(it_seq) if pos in slots else next(it_mid))
+        return filler[:k1] + merged + post
 
     def clauses_for(o: str, strength: str) -> list[tuple[int, ...]]:
         signs = {"toward": [tau] * len(hub), "against": [not tau] * len(hub), "neutral": neutral_signs}[strength]
@@ -440,7 +455,28 @@ def core_set(tier: str, bseed: int, d: int, tau: bool, core: dict[str, Any], p: 
                    "against or neither, and the truth never changes across S."),
             cell_note=f"E1-C hub {d} hops from {target}, chain order {o}, hub evidence {s}.",
         ))
+    problems = c1_by_order(items)  # the C1 filter, read off the items
+    if problems:
+        stats.reject("E1-C: C1 GREEDY does not behave per order")
+        return None
     return items
+
+
+def c1_by_order(items: list) -> list[str]:
+    """Design §2.8 E1-C, "C1 behaves per order": under hub→v GREEDY (mention order) copies the hub
+    down the chain, so it answers the hub's direction (toward / against); under v→hub it fixes v
+    first from v's tied count, so its answer is the same for every S."""
+    errs = []
+    by = {(it.params["order"], it.params["strength"]): it for it in items}
+    target = items[0].params["target"]
+    truth = items[0].ground_truth["answer"] == "True"
+    for s, follows in (("toward", truth), ("against", not truth)):
+        got = by[("hub→v", s)].predictions["C1 GREEDY"]["answer"][target]
+        if got != follows:
+            errs.append(f"hub→v/{s}: C1 GREEDY answers {got}, not the hub's direction")
+    if len({by[("v→hub", s)].predictions["C1 GREEDY"]["answer"][target] for s in STRENGTHS}) != 1:
+        errs.append("v→hub: C1 GREEDY's answer changes with S")
+    return errs
 
 
 # --- driver -------------------------------------------------------------------------------------------------
@@ -566,4 +602,15 @@ def check_set(items: list) -> list[str]:
                 errs.append(f"{s}: the two chain orders are not the same formula")
         if len({tuple(formula[(ORDERS[0], s)]) for s in STRENGTHS}) != 3:
             errs.append("the three hub strengths are not three different formulas")
+        # the generation filters, re-read from the stored predictions
+        truth = items[0].ground_truth["answer"] == "True"
+        for (o, s), it in by.items():
+            if s == "neutral":
+                continue
+            follows = truth if s == "toward" else not truth
+            for lbl in ("E BP-1", "E BP-2", "E BP-4", "E BP-6", "E BP-∞"):
+                t = {"E BP-∞": 99}.get(lbl) or int(lbl.split("-")[1])
+                if t >= d and it.predictions[lbl]["answer"] != {target: follows}:
+                    errs.append(f"{it.cell}: {lbl} does not follow S")
+        errs += c1_by_order(items)
     return errs

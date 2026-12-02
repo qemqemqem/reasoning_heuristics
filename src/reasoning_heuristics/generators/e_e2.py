@@ -272,6 +272,18 @@ def check_set(items: list) -> list[str]:
         twin = tasks[(a, bb, dd, "v-first" if o == "sat-first" else "sat-first")]
         if sorted(map(sorted, tasks[(a, bb, dd, o)].cnf.clauses)) != sorted(map(sorted, twin.cnf.clauses)):
             errs.append(f"{it.cell}: the two orders are not the same formula")
+        # the generation filters, re-read from the stored predictions
+        target = it.params["target"]
+        pr = it.predictions
+        want_b = bb == "pro-T"
+        if any(pr[lbl]["answer"] != {target: want_b} for lbl in ("E BP-1", "E BP-2", "E BP-4")):
+            errs.append(f"{it.cell}: BP-t (t >= 1) does not follow B")
+        bp0 = pr["E BP-0"]["answer"]
+        if (a == "2+2-" and bp0 is not None) or (a != "2+2-" and bp0 != {target: AS[a] > 2}):
+            errs.append(f"{it.cell}: BP-0 does not follow A")
+        greedy = pr["C1 GREEDY"]["answer"][target]
+        if (o == "sat-first" and greedy != want_b) or (o == "v-first" and a != "2+2-" and greedy != (AS[a] > 2)):
+            errs.append(f"{it.cell}: C1 GREEDY does not follow B (sat-first) / A (v-first)")
         cnf = tasks[(a, bb, dd, o)].cnf
         last = {cnf.name(l) for c in cnf.clauses[-4:] for l in c}
         if last != {it.params["target"], it.params["link_var"], it.params["c_star"]}:
