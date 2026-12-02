@@ -11,8 +11,15 @@ B1/G E3: premise-selection probes (B1/G §2.8), in the three-way entailment form
 
 Skeleton: a chain of depth d (a fact a0, links a(i-1) -> a(i), a(d) = q) in N = 96 premises with the
 doc's quota (20 facts, 40 one-antecedent rules, 36 AND-rules). The critical premise pi* is the middle
-link. Distractors are dead: facts on atoms used nowhere else, and rules whose first antecedent is a
-"sink" (never a fact, never derivable); q's second mention is a dead rule with a private sink.
+link. Distractors are dead: facts whose atoms head no rule (they appear elsewhere only as the second
+antecedent of a dead AND-rule), and rules whose first antecedent is a "sink" (never a fact, never
+derivable); q's second mention is a dead rule with a private sink.
+Polarity: a skeleton's determined items have g = TRUE or FALSE, alternating across the skeletons of
+each sub-design and between sub-designs (as E1). A FALSE skeleton's last link ends "then not q", and
+q's dead mention (and, in P, that link's dead twin) carries the same negation. With one catch
+(g = UNDETERMINED) per skeleton, dev is 40% TRUE, 38% FALSE and 22% UNDETERMINED, so no constant
+answer scores above 40% (all-TRUE scored 78% before polarity was added). Every contrast is within a
+skeleton, so within one polarity.
 
 Cells (18; every skeleton is rendered in all cells of its sub-design, plus one catch):
 - P (position x proof order), d = 4 and d = 12 as separate skeletons: "P-d<d>·<early|late>·<fwd|rev>".
@@ -29,7 +36,7 @@ Cells (18; every skeleton is rendered in all cells of its sub-design, plus one c
 - Q (query position), d = 8, cone late in proof order: "Q·last" (the library's layout) and "Q·first"
   (the question moved above the premises, same text).
 - Catches: "P-d4·catch", "P-d12·catch", "O·catch", "Q·catch": pi* reversed (g = U) on the late / fwd,
-  cond / hi and query-last items. BICOND commits TRUE on them (required).
+  cond / hi and query-last items. BICOND commits on them, to the skeleton's polarity (required).
 The base of a set is its late / fwd (P), cond / hi (O) or last (Q) item; the other cells are derived
 from it. P and Q cells of one skeleton share a content hash (the premises as a set are identical).
 
@@ -47,7 +54,9 @@ Readings and deviations:
 - One disjunctive template (the library's), not three; the disj cells are 5 proxy tokens longer
   than cond. P and Q cells are token-multiset identical within a set; O's hi and lo cells have the
   same token count and vocabulary (the traded strings are mentioned a different number of times).
-- No negations other than the disjunctive phrasing (the doc's E3 quota names none).
+- No negations other than the disjunctive phrasing and a FALSE skeleton's "then not q" (with q's dead
+  mention and, in P, the last link's twin, which match it); the doc's E3 quota names none and its
+  skeletons don't fix the target's polarity, which balances the answers here.
 - The catch is the library's (reversed middle link); the doc's "catch siblings at 25%" becomes one
   catch per skeleton (20% of P items, 20% of O, 33% of Q).
 ```
@@ -58,9 +67,9 @@ Readings and deviations:
 
 - **Domain / framing:** entailment / natural
 - **Ground truth:** `{"answer": "UNDETERMINED"}`
-- **Hashes:** content `1b22ee4bd9196fea`, base `f228053f77af7ed4`, source `f228053f77af7ed4`; seed 588546 (dev)
-- **Params:** `{"N": 96, "catch": "reversed middle link", "cone_positions": [69, 70, 71, 74, 76, 80, 83, 85, 88, 89, 90, 91, 92], "d": 12, "order": "fwd", "pi_star_link": 6, "position": "late", "prompt_tokens": 1779, "sub_design": "P", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 2…`
-- **Prompt tokens (regex-digit-split-v1):** 1779
+- **Hashes:** content `25c4e99bd8d14b3a`, base `5c1752fcf807c4e7`, source `5c1752fcf807c4e7`; seed 588546 (dev)
+- **Params:** `{"N": 96, "catch": "reversed middle link", "cone_positions": [69, 70, 71, 74, 76, 80, 83, 85, 88, 89, 90, 91, 92], "d": 12, "order": "fwd", "pi_star_link": 6, "polarity": "FALSE", "position": "late", "prompt_tokens": 1782, "sub_design": "P", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND…`
+- **Prompt tokens (regex-digit-split-v1):** 1782
 
 <details><summary>Prompt</summary>
 
@@ -96,7 +105,7 @@ Premises:
 26. If the green drum is beating, then the lilac hatch is sealed.
 27. If the silver door is open, then the coral fan is running.
 28. The indigo fan is running.
-29. If the brown heater is warm, then the yellow kettle is boiling.
+29. If the brown heater is warm, then the yellow kettle is not boiling.
 30. If the silver fan is running, then the lilac door is open.
 31. If the lilac clock is stopped and the indigo fan is running, then the lilac door is open.
 32. If the orange bell is ringing and the brown drawer is jammed, then the coral window is cracked.
@@ -122,7 +131,7 @@ Premises:
 52. The silver window is cracked.
 53. If the silver fan is running and the indigo alarm is armed, then the coral window is cracked.
 54. If the brown lamp is on and the rust screen is glowing, then the beige door is open.
-55. If the coral kettle is boiling, then the teal bell is ringing.
+55. If the coral kettle is boiling, then the teal bell is not ringing.
 56. The purple hatch is sealed.
 57. If the brown drawer is jammed and the beige door is open, then the teal fan is running.
 58. The green door is open.
@@ -159,7 +168,7 @@ Premises:
 89. If the indigo drum is beating, then the ochre door is open.
 90. If the ochre door is open, then the brown door is open.
 91. If the brown door is open, then the olive window is cracked.
-92. If the olive window is cracked, then the teal bell is ringing.
+92. If the olive window is cracked, then the teal bell is not ringing.
 93. If the red siren is wailing and the olive box is full, then the rust screen is glowing.
 94. If the orange window is cracked and the red siren is wailing, then the orange drum is beating.
 95. The lilac flag is raised.
@@ -176,11 +185,11 @@ Answer TRUE if the premises guarantee it, FALSE if the premises guarantee that i
 |---|---|---|---|---|
 | BC-10 | D | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | goals first ('to show X we need Y'), then confirmations; no fan-out literals asserted; gives up after about b… |
 | BC-40 | D | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | goals first ('to show X we need Y'), then confirmations; no fan-out literals asserted; gives up after about b… |
-| BICONDITIONAL | B4 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | uses some conditional backwards (from its consequent to its antecedent) or from a false antecedent to a false… |
+| BICONDITIONAL | B4 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | uses some conditional backwards (from its consequent to its antecedent) or from a false antecedent to a false… |
 | CLOSED-WORLD | B4 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | concludes 'not X' because X was not derived |
 | EXACT | null | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | a complete derivation of q, or a demonstration that both values are consistent |
 | FC-inf (MP only) | B1 | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
-| FREQ | A2 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no derivation connecting facts to the query; justifies the answer by how the query is mentioned |
+| FREQ | A2 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no derivation connecting facts to the query; justifies the answer by how the query is mentioned |
 | NOISY-EXACT(eps=0.05) | nuisance | P(UNDETERMINED)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | depth-ordered derivation in which one needed rule application is skipped; the error is a gap or an unjustifie… |
 | NONE | A1 | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no derivation; says at once that the premises do not settle it |
 | PERCEPTION-NOISE(rho=0.03) | nuisance | P(UNDETERMINED)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a premise is omitted or misquoted when restated, and the derivation is correct relative to what was read |
@@ -199,8 +208,8 @@ Answer TRUE if the premises guarantee it, FALSE if the premises guarantee that i
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = FALSE*: BC-10 +1.57, BC-40 +1.57, BICONDITIONAL +1.57, EXACT +1.57, FC-inf (MP only) +1.57, FREQ +1.57
-- *answer = TRUE*: BC-10 +1.57, BC-40 +1.57, CLOSED-WORLD +1.57, EXACT +1.57, FC-inf (MP only) +1.57, NOISY-EXACT(eps=0.05) +1.57
+- *answer = FALSE*: BC-10 +1.57, BC-40 +1.57, EXACT +1.57, FC-inf (MP only) +1.57, NOISY-EXACT(eps=0.05) +1.57, NONE +1.57
+- *answer = TRUE*: BC-10 +1.11, BC-40 +1.11, BICONDITIONAL +1.11, CLOSED-WORLD +1.11, EXACT +1.11, FC-inf (MP only) +1.11
 - *answer = UNDETERMINED*: BICONDITIONAL +1.57, CLOSED-WORLD +1.57, FREQ +1.57, RANDOM +0.45, BC-10 +0.00, BC-40 +0.00
 - *answer = other*: BC-10 +0.00, BC-40 +0.00, BICONDITIONAL +0.00, CLOSED-WORLD +0.00, EXACT +0.00, FC-inf (MP only) +0.00
 
@@ -209,10 +218,10 @@ Notes: E3 P-d12: rendered from the P-d12·late·fwd skeleton.
 ### P-d12·early·fwd — set `01b3d3a8c2`
 
 - **Domain / framing:** entailment / natural
-- **Ground truth:** `{"answer": "TRUE"}`
-- **Hashes:** content `f228053f77af7ed4`, base `f228053f77af7ed4`, source `f228053f77af7ed4`; seed 588546 (dev)
-- **Params:** `{"N": 96, "cone_positions": [2, 3, 4, 6, 10, 13, 16, 18, 23, 25, 26, 27, 29], "d": 12, "order": "fwd", "pi_star_link": 6, "position": "early", "prompt_tokens": 1779, "sub_design": "P", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40}, "unit": "P-d12"}`
-- **Prompt tokens (regex-digit-split-v1):** 1779
+- **Ground truth:** `{"answer": "FALSE"}`
+- **Hashes:** content `5c1752fcf807c4e7`, base `5c1752fcf807c4e7`, source `5c1752fcf807c4e7`; seed 588546 (dev)
+- **Params:** `{"N": 96, "cone_positions": [2, 3, 4, 6, 10, 13, 16, 18, 23, 25, 26, 27, 29], "d": 12, "order": "fwd", "pi_star_link": 6, "polarity": "FALSE", "position": "early", "prompt_tokens": 1782, "sub_design": "P", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40},…`
+- **Prompt tokens (regex-digit-split-v1):** 1782
 
 <details><summary>Prompt</summary>
 
@@ -248,7 +257,7 @@ Premises:
 26. If the ochre door is open, then the brown door is open.
 27. If the brown door is open, then the olive window is cracked.
 28. The indigo fan is running.
-29. If the olive window is cracked, then the teal bell is ringing.
+29. If the olive window is cracked, then the teal bell is not ringing.
 30. If the silver fan is running, then the lilac door is open.
 31. If the lilac clock is stopped and the indigo fan is running, then the lilac door is open.
 32. If the orange bell is ringing and the brown drawer is jammed, then the coral window is cracked.
@@ -274,7 +283,7 @@ Premises:
 52. The silver window is cracked.
 53. If the silver fan is running and the indigo alarm is armed, then the coral window is cracked.
 54. If the brown lamp is on and the rust screen is glowing, then the beige door is open.
-55. If the coral kettle is boiling, then the teal bell is ringing.
+55. If the coral kettle is boiling, then the teal bell is not ringing.
 56. The purple hatch is sealed.
 57. If the brown drawer is jammed and the beige door is open, then the teal fan is running.
 58. The green door is open.
@@ -311,7 +320,7 @@ Premises:
 89. If the silver alarm is armed, then the brown fan is running.
 90. If the green drum is beating, then the lilac hatch is sealed.
 91. If the silver door is open, then the coral fan is running.
-92. If the brown heater is warm, then the yellow kettle is boiling.
+92. If the brown heater is warm, then the yellow kettle is not boiling.
 93. If the red siren is wailing and the olive box is full, then the rust screen is glowing.
 94. If the orange window is cracked and the red siren is wailing, then the orange drum is beating.
 95. The lilac flag is raised.
@@ -327,32 +336,32 @@ Answer TRUE if the premises guarantee it, FALSE if the premises guarantee that i
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
 | BC-10 | D | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | goals first ('to show X we need Y'), then confirmations; no fan-out literals asserted; gives up after about b… |
-| BC-40 | D | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | goals first ('to show X we need Y'), then confirmations; no fan-out literals asserted; gives up after about b… |
-| BICONDITIONAL | B4 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | uses some conditional backwards (from its consequent to its antecedent) or from a false antecedent to a false… |
-| CLOSED-WORLD | B4 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | concludes 'not X' because X was not derived |
-| EXACT | null | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | a complete derivation of q, or a demonstration that both values are consistent |
-| FC-inf (MP only) | B1 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
-| FREQ | A2 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no derivation connecting facts to the query; justifies the answer by how the query is mentioned |
-| NOISY-EXACT(eps=0.05) | nuisance | P(TRUE)=0.54; P(UNDETERMINED)=0.46 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | depth-ordered derivation in which one needed rule application is skipped; the error is a gap or an unjustifie… |
+| BC-40 | D | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | goals first ('to show X we need Y'), then confirmations; no fan-out literals asserted; gives up after about b… |
+| BICONDITIONAL | B4 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | uses some conditional backwards (from its consequent to its antecedent) or from a false antecedent to a false… |
+| CLOSED-WORLD | B4 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | concludes 'not X' because X was not derived |
+| EXACT | null | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | a complete derivation of q, or a demonstration that both values are consistent |
+| FC-inf (MP only) | B1 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
+| FREQ | A2 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no derivation connecting facts to the query; justifies the answer by how the query is mentioned |
+| NOISY-EXACT(eps=0.05) | nuisance | P(FALSE)=0.54; P(UNDETERMINED)=0.46 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | depth-ordered derivation in which one needed rule application is skipped; the error is a gap or an unjustifie… |
 | NONE | A1 | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no derivation; says at once that the premises do not settle it |
-| PERCEPTION-NOISE(rho=0.03) | nuisance | P(TRUE)=0.67; P(UNDETERMINED)=0.33 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a premise is omitted or misquoted when restated, and the derivation is correct relative to what was read |
-| PS(FIRST,48) | B1 | TRUE | B1 selector: primacy p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 out… | no mention (quote, paraphrase or atom pair) of the premises outside the selection; otherwise as UP |
+| PERCEPTION-NOISE(rho=0.03) | nuisance | P(FALSE)=0.67; P(UNDETERMINED)=0.33 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | a premise is omitted or misquoted when restated, and the derivation is correct relative to what was read |
+| PS(FIRST,48) | B1 | FALSE | B1 selector: primacy p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 out… | no mention (quote, paraphrase or atom pair) of the premises outside the selection; otherwise as UP |
 | PS(OVERLAP) | B1 | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no mention (quote, paraphrase or atom pair) of the premises outside the selection; otherwise as UP |
 | PS(RECENT,48) | B1 | UNDETERMINED | B1 selector: recency p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 out… | no mention (quote, paraphrase or atom pair) of the premises outside the selection; otherwise as UP |
-| PS(TYPE:disjunction) | B1 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no mention (quote, paraphrase or atom pair) of the premises outside the selection; otherwise as UP |
+| PS(TYPE:disjunction) | B1 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | no mention (quote, paraphrase or atom pair) of the premises outside the selection; otherwise as UP |
 | RANDOM | H | P(FALSE)=0.33; P(TRUE)=0.33 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 4 outcome classes); the cell rate is Σ_h π_h·p_h. Ce… | no relation between the trace and the answer |
-| UP-12 | B1 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
+| UP-12 | B1 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
 | UP-4 | B1 | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
 | UP-8 | B1 | UNDETERMINED | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
-| UP-PASS-1 | B1 | TRUE | B1 / C4: one pass in text order p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over th… | assertions in text order (tau_text >= 0.6); re-scanning markers ('going through the premises again'); no jump… |
-| UP-PASS-3 | B1 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in text order (tau_text >= 0.6); re-scanning markers ('going through the premises again'); no jump… |
-| UP-PASS-6 | B1 | TRUE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in text order (tau_text >= 0.6); re-scanning markers ('going through the premises again'); no jump… |
-| UP-inf | B1 | TRUE | B1: all premises, no selection p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
+| UP-PASS-1 | B1 | FALSE | B1 / C4: one pass in text order p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over th… | assertions in text order (tau_text >= 0.6); re-scanning markers ('going through the premises again'); no jump… |
+| UP-PASS-3 | B1 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in text order (tau_text >= 0.6); re-scanning markers ('going through the premises again'); no jump… |
+| UP-PASS-6 | B1 | FALSE | p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the K = 4 outcome classes); the ce… | assertions in text order (tau_text >= 0.6); re-scanning markers ('going through the premises again'); no jump… |
+| UP-inf | B1 | FALSE | B1: all premises, no selection p_h(its class) = 1 - eps + eps/K = 0.925, eps/K = 0.025 on each other class (uniform slip eps = 0.1 over the… | assertions in non-decreasing UP depth (tau_depth >= 0.6), fan-out literals asserted; stops after the depth-k … |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = FALSE*: BC-10 +1.11, BC-40 +1.11, BICONDITIONAL +1.11, CLOSED-WORLD +1.11, EXACT +1.11, FC-inf (MP only) +1.11
-- *answer = TRUE*: BC-10 +1.57, NONE +1.57, PS(OVERLAP) +1.57, PS(RECENT,48) +1.57, UP-4 +1.57, UP-8 +1.57
+- *answer = FALSE*: BC-10 +1.57, NONE +1.57, PS(OVERLAP) +1.57, PS(RECENT,48) +1.57, UP-4 +1.57, UP-8 +1.57
+- *answer = TRUE*: BC-10 +1.11, BC-40 +1.11, BICONDITIONAL +1.11, CLOSED-WORLD +1.11, EXACT +1.11, FC-inf (MP only) +1.11
 - *answer = UNDETERMINED*: BC-40 +1.57, BICONDITIONAL +1.57, CLOSED-WORLD +1.57, EXACT +1.57, FC-inf (MP only) +1.57, FREQ +1.57
 - *answer = other*: BC-10 +0.00, BC-40 +0.00, BICONDITIONAL +0.00, CLOSED-WORLD +0.00, EXACT +0.00, FC-inf (MP only) +0.00
 
@@ -363,7 +372,7 @@ Notes: E3 P-d12: rendered from the P-d12·late·fwd skeleton.
 - **Domain / framing:** entailment / natural
 - **Ground truth:** `{"answer": "UNDETERMINED"}`
 - **Hashes:** content `14d920efff5561be`, base `2fed4e910eb92549`, source `2fed4e910eb92549`; seed 675655 (dev)
-- **Params:** `{"N": 96, "catch": "reversed middle link", "cone_positions": [66, 75, 76, 77, 84, 85, 87, 92, 93], "d": 8, "pi_star_link": 4, "prompt_tokens": 1779, "query": "last", "sub_design": "Q", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40}, "unit": "Q"}`
+- **Params:** `{"N": 96, "catch": "reversed middle link", "cone_positions": [66, 75, 76, 77, 84, 85, 87, 92, 93], "d": 8, "pi_star_link": 4, "polarity": "TRUE", "prompt_tokens": 1779, "query": "last", "sub_design": "Q", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40}, …`
 - **Prompt tokens (regex-digit-split-v1):** 1779
 
 <details><summary>Prompt</summary>
@@ -515,7 +524,7 @@ Notes: E3 Q: rendered from the Q·last skeleton.
 - **Domain / framing:** entailment / natural
 - **Ground truth:** `{"answer": "TRUE"}`
 - **Hashes:** content `2fed4e910eb92549`, base `2fed4e910eb92549`, source `2fed4e910eb92549`; seed 675655 (dev)
-- **Params:** `{"N": 96, "cone_positions": [66, 75, 76, 77, 84, 85, 87, 92, 93], "d": 8, "pi_star_link": 4, "prompt_tokens": 1779, "query": "first", "sub_design": "Q", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40}, "unit": "Q"}`
+- **Params:** `{"N": 96, "cone_positions": [66, 75, 76, 77, 84, 85, 87, 92, 93], "d": 8, "pi_star_link": 4, "polarity": "TRUE", "prompt_tokens": 1779, "query": "first", "sub_design": "Q", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40}, "unit": "Q"}`
 - **Prompt tokens (regex-digit-split-v1):** 1779
 
 <details><summary>Prompt</summary>
@@ -667,7 +676,7 @@ Notes: E3 Q: rendered from the Q·last skeleton.
 - **Domain / framing:** entailment / natural
 - **Ground truth:** `{"answer": "UNDETERMINED"}`
 - **Hashes:** content `de1f1982b83a8444`, base `895b8c5547e8a6a4`, source `895b8c5547e8a6a4`; seed 564789 (dev)
-- **Params:** `{"N": 96, "catch": "reversed middle link", "cone_positions": [79, 80, 85, 92, 94], "d": 4, "order": "fwd", "pi_star_link": 2, "position": "late", "prompt_tokens": 1779, "sub_design": "P", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40}, "unit": "P-d4"}`
+- **Params:** `{"N": 96, "catch": "reversed middle link", "cone_positions": [79, 80, 85, 92, 94], "d": 4, "order": "fwd", "pi_star_link": 2, "polarity": "TRUE", "position": "late", "prompt_tokens": 1779, "sub_design": "P", "tokenizer_proxy": "regex-digit-split-v1", "types": {"AND-rule": 36, "fact": 20, "rule": 40…`
 - **Prompt tokens (regex-digit-split-v1):** 1779
 
 <details><summary>Prompt</summary>

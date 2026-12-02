@@ -1077,7 +1077,7 @@
    "smoke": {
     "items": 14,
     "bases": 3,
-    "attempts": 26,
+    "attempts": 59,
     "coverage": {
      "designed_cells": 14,
      "covered": 14,
@@ -1098,7 +1098,7 @@
    "dev": {
     "items": 70,
     "bases": 15,
-    "attempts": 54,
+    "attempts": 61,
     "coverage": {
      "designed_cells": 14,
      "covered": 14,
@@ -1381,42 +1381,42 @@
   "eval_id": "E5",
   "tiers": {
    "smoke": {
-    "items": 22,
+    "items": 23,
     "bases": 4,
     "attempts": 7,
     "coverage": {
-     "designed_cells": 22,
-     "covered": 22,
+     "designed_cells": 23,
+     "covered": 23,
      "missing": [],
      "undesigned_cells": [],
      "min_per_cell": 1,
      "max_per_cell": 1
     },
     "validation": {
-     "items": 22,
+     "items": 23,
      "sets": 4,
-     "items_passed": 22,
+     "items_passed": 23,
      "pass_rate": 1.0,
      "failures": [],
      "lineage_known_gaps": {}
     }
    },
    "dev": {
-    "items": 110,
+    "items": 115,
     "bases": 20,
     "attempts": 21,
     "coverage": {
-     "designed_cells": 22,
-     "covered": 22,
+     "designed_cells": 23,
+     "covered": 23,
      "missing": [],
      "undesigned_cells": [],
      "min_per_cell": 5,
      "max_per_cell": 5
     },
     "validation": {
-     "items": 110,
+     "items": 115,
      "sets": 20,
-     "items_passed": 110,
+     "items_passed": 115,
      "pass_rate": 1.0,
      "failures": [],
      "lineage_known_gaps": {}
@@ -1425,7 +1425,7 @@
   },
   "leakage_failures": [],
   "smoke_dev_shared_bases": 0,
-  "test_items_checked": 22
+  "test_items_checked": 23
  },
  {
   "vertical": "B1/G",
@@ -1888,96 +1888,45 @@
  },
  {
   "vertical": "D/F",
-  "eval_id": "E10",
+  "eval_id": "E9",
   "tiers": {
    "smoke": {
-    "items": 12,
-    "bases": 1,
-    "attempts": 2,
+    "items": 9,
+    "bases": 3,
+    "attempts": 722,
     "coverage": {
-     "designed_cells": 12,
-     "covered": 12,
+     "designed_cells": 9,
+     "covered": 9,
      "missing": [],
      "undesigned_cells": [],
      "min_per_cell": 1,
      "max_per_cell": 1
     },
     "validation": {
-     "items": 12,
-     "sets": 1,
-     "items_passed": 12,
+     "items": 9,
+     "sets": 3,
+     "items_passed": 9,
      "pass_rate": 1.0,
      "failures": [],
      "lineage_known_gaps": {}
     }
    },
    "dev": {
-    "items": 60,
-    "bases": 5,
-    "attempts": 6,
+    "items": 45,
+    "bases": 15,
+    "attempts": 2887,
     "coverage": {
-     "designed_cells": 12,
-     "covered": 12,
+     "designed_cells": 9,
+     "covered": 9,
      "missing": [],
      "undesigned_cells": [],
      "min_per_cell": 5,
      "max_per_cell": 5
     },
     "validation": {
-     "items": 60,
-     "sets": 5,
-     "items_passed": 60,
-     "pass_rate": 1.0,
-     "failures": [],
-     "lineage_known_gaps": {}
-    }
-   }
-  },
-  "leakage_failures": [],
-  "smoke_dev_shared_bases": 0,
-  "test_items_checked": 12
- },
- {
-  "vertical": "D/F",
-  "eval_id": "E11",
-  "tiers": {
-   "smoke": {
-    "items": 27,
-    "bases": 6,
-    "attempts": 20,
-    "coverage": {
-     "designed_cells": 27,
-     "covered": 27,
-     "missing": [],
-     "undesigned_cells": [],
-     "min_per_cell": 1,
-     "max_per_cell": 1
-    },
-    "validation": {
-     "items": 27,
-     "sets": 6,
-     "items_passed": 27,
-     "pass_rate": 1.0,
-     "failures": [],
-     "lineage_known_gaps": {}
-    }
-   },
-   "dev": {
-    "items": 135,
-    "bases": 30,
-    "attempts": 64,
-    "coverage": {
-     "designed_cells": 27,
-     "covered": 27,
-     "missing": [],
-     "undesigned_cells": [],
-     "min_per_cell": 5,
-     "max_per_cell": 5
-    },
-    "validation": {
-     "items": 135,
-     "sets": 30,
-     "items_passed": 135,
+     "items": 45,
+     "sets": 15,
+     "items_passed": 45,
      "pass_rate": 1.0,
      "failures": [],
      "lineage_known_gaps": {}
@@ -2454,7 +2403,7 @@
    "smoke": {
     "items": 20,
     "bases": 4,
-    "attempts": 45,
+    "attempts": 26,
     "coverage": {
      "designed_cells": 20,
      "covered": 20,
@@ -2475,7 +2424,7 @@
    "dev": {
     "items": 100,
     "bases": 20,
-    "attempts": 686,
+    "attempts": 305,
     "coverage": {
      "designed_cells": 20,
      "covered": 20,
@@ -2505,7 +2454,7 @@
    "smoke": {
     "items": 16,
     "bases": 3,
-    "attempts": 6,
+    "attempts": 8,
     "coverage": {
      "designed_cells": 16,
      "covered": 16,
@@ -2526,7 +2475,7 @@
    "dev": {
     "items": 80,
     "bases": 15,
-    "attempts": 30,
+    "attempts": 23,
     "coverage": {
      "designed_cells": 16,
      "covered": 16,
@@ -2556,7 +2505,7 @@
    "smoke": {
     "items": 3,
     "bases": 1,
-    "attempts": 115,
+    "attempts": 4,
     "coverage": {
      "designed_cells": 3,
      "covered": 3,
@@ -2577,7 +2526,7 @@
    "dev": {
     "items": 15,
     "bases": 5,
-    "attempts": 488,
+    "attempts": 258,
     "coverage": {
      "designed_cells": 3,
      "covered": 3,

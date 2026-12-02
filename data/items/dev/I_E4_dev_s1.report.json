@@ -28,19 +28,19 @@
   "c-twin/L"
  ],
  "generation": {
-  "attempts": 686,
+  "attempts": 305,
   "accepted": 20,
   "rejections": {
-   "cell a1 already full": 81,
-   "cell a2 already full": 79,
-   "cell c already full": 66,
-   "no cell signature": 440
+   "cell a1 already full": 31,
+   "cell a2 already full": 32,
+   "cell c already full": 22,
+   "no cell signature": 200
   },
   "signatures_seen_per_cell": {
-   "a1": 86,
-   "a2": 84,
+   "a1": 36,
+   "a2": 37,
    "b": 5,
-   "c": 71
+   "c": 27
   }
  },
  "path": "data/items/dev/I_E4_dev_s1.jsonl",

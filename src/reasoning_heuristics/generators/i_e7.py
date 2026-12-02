@@ -9,7 +9,7 @@ three encodings with clause order and literal order kept (`xf_c_util.render_e7`)
 
     C        CNF over x1..x8; answer: the variables set to true, or UNSAT
     L-SW     "At least one of these is true: switch 3 is on, switch 5 is off, ..."; answer: the
-             switches that are on, or NO
+             switches that are on, or IMPOSSIBLE
     G-GROUP  Karp's group graph without triangle edges (one group of three vertices per clause, an
              edge between complementary literal occurrences, three-digit labels u100-u999):
              "pick exactly one vertex from each group, no two picked vertices joined"; answer: one
@@ -17,8 +17,8 @@ three encodings with clause order and literal order kept (`xf_c_util.render_e7`)
 
 Cells (by computed signature, I §2.6 E7) x encoding = 2 x 3 = 6:
 - r1: the group/clause-driven members PICK-FIRST, MCG and GUC-DET dead-end; the variable-driven
-  UC-DET and GREEDY-MENTION succeed, and POLARITY's assignment satisfies the formula.
-- r2: the reverse (POLARITY's assignment falsifies a clause).
+  UC-DET, GREEDY-MENTION and POLARITY succeed (POLARITY's assignment satisfies the formula).
+- r2: the reverse (POLARITY's assignment falsifies a clause, so POLARITY -ABORT says NO).
 A set is one base: its C item is the base, L-SW and G-GROUP derive from it. The three are one
 task (identical content hash and member predictions, asserted), so a change in answers across
 encodings is a change of weights, not of predictions. `params.transported` lists the members
@@ -32,9 +32,10 @@ Witness-level fingerprints are not a channel here: the three formats state diffe
 (a full assignment on C and L-SW; one literal per group on G-GROUP, which leaves variables
 unstated), so they cannot be compared across encodings answer for answer.
 
-Members (labels in the C vertical's style): POLARITY (C0), GREEDY-MENTION (C1), UC-DET and
-GUC-DET (C2), the group-native PICK-FIRST, PICK-MINDEG (C1) and MCG (C2) added for E7
-(`heuristics/xf_c.py`), EXACT, RANDOM (H) and the A1 give-up ALWAYS-UNSAT (the doc's ALWAYS-NO).
+Members (labels as in I E1-E6): POLARITY (C0), GREEDY-MENTION (C1), UC-DET and GUC-DET (C2), the
+group-native PICK-FIRST, PICK-MINDEG (C1) and MCG (C2) added for E7 (`heuristics/xf_c.py`), EXACT,
+RANDOM (H) and the A1 give-up ALWAYS-UNSAT (the doc's ALWAYS-NO). POLARITY and GREEDY-MENTION are
+read -ABORT, as everywhere in the I vertical: a falsified clause answers UNSAT.
 
 Readings of the doc, and findings:
 - Cell signature. The doc's design names six members in the signature; the library script's
@@ -44,9 +45,13 @@ Readings of the doc, and findings:
   about 15 r1 and 15 r2 bases per 1,000 draws (core filter: 178 and 22). `signature="core"` is
   the script's filter. The doc's coincidence "MCG = GUC-DET = PICK-FIRST on both cells" therefore
   holds by construction under "full".
-- POLARITY never aborts in the zoo (C0 returns its assignment unchecked), so on this decision
-  channel it claims SAT in both cells; in r2 its witness fails, which the scorer's `valid` flag
-  records. The library's scratch POLARITY checked its assignment and answered NO instead.
+- POLARITY is `XF-POLARITY`, the zoo's C0 POLARITY read -ABORT (the library's scratch POLARITY and
+  I E1-E6's CNF-POLARITY): its assignment is checked and a falsified clause answers UNSAT, so it says
+  NO in r2, with the other variable-driven members. (Built first with the zoo's POLARITY, which never
+  aborts and so claimed SAT in both cells; aligned in the second pass, 2026-12-02. The cells are
+  unchanged: "POLARITY succeeds" and "its assignment satisfies" are the same test.)
+- L-SW's negative answer is IMPOSSIBLE, as the English and graph encodings of I E1-E6 say (the
+  library's L-SW said NO; aligned in the second pass): only the CNF says UNSAT.
 - PICK-MINDEG is not part of the signature; it succeeds on some bases of each cell and fails on
   others (`params.decisions` records it).
 - Selection on members' behaviour (SCOPE §6 rule 6): both cells are defined by named members'
@@ -77,13 +82,14 @@ SALT = "I-E7-3sat"
 FORMALISM = {"C": "cnf", "L-SW": "logic", "G-GROUP": "graph"}
 
 GROUP_DRIVEN = ("PICK-FIRST (C1)", "MCG (C2)", "GUC-DET (C2)")
-VARIABLE_DRIVEN = ("UC-DET (C2)", "GREEDY-MENTION")
+VARIABLE_DRIVEN = ("UC-DET (C2)", "GREEDY-MENTION (C1)", "POLARITY (C0)")
+CORE_VARIABLE_DRIVEN = ("UC-DET (C2)", "GREEDY-MENTION (C1)")  # the library script's filter
 GROUP_NATIVE = ("PICK-FIRST (C1)", "PICK-MINDEG (C1)", "MCG (C2)")
-CNF_NATIVE = ("POLARITY (C0)", "GREEDY-MENTION", "UC-DET (C2)", "GUC-DET (C2)")
+CNF_NATIVE = ("POLARITY (C0)", "GREEDY-MENTION (C1)", "UC-DET (C2)", "GUC-DET (C2)")
 
 MEMBERS: list[tuple[str, str, dict[str, Any]]] = [
-    ("POLARITY (C0)", "POLARITY", {}),
-    ("GREEDY-MENTION", "GREEDY", {"order": "MENTION", "mode": "ABORT"}),
+    ("POLARITY (C0)", "XF-POLARITY", {}),
+    ("GREEDY-MENTION (C1)", "GREEDY", {"order": "MENTION", "mode": "ABORT"}),
     ("UC-DET (C2)", "UC", {}),
     ("GUC-DET (C2)", "GUC", {}),
     ("PICK-FIRST (C1)", "PICK-FIRST", {}),
@@ -116,28 +122,25 @@ def decision(answer: Any) -> str:
 
 
 def signature(cnf: S.CNF, how: str = "full") -> tuple[str | None, dict[str, Any]]:
-    """The base's cell (r1, r2 or None) and every member's decision on it."""
-    task = SatTask(cnf)
-    dec = {lbl: decision(run("sat", name, task, p).answer) for lbl, name, p in MEMBERS
-           if lbl not in ("EXACT", "RANDOM (H)", "ALWAYS-UNSAT (A1 give-up)", "POLARITY (C0)")}
-    pol_valid = S.satisfies(cnf, run("sat", "POLARITY", task, {}).answer)
-    dec["POLARITY (C0) witness"] = "valid" if pol_valid else "invalid"
-    group = GROUP_DRIVEN if how == "full" else ("PICK-FIRST (C1)",)
-    variable_ok = all(dec[m] == "SAT" for m in VARIABLE_DRIVEN) and (pol_valid or how == "core")
-    variable_fail = all(dec[m] == "UNSAT" for m in VARIABLE_DRIVEN) and (not pol_valid or how == "core")
+    """The base's cell (r1, r2 or None) and every deterministic member's decision on it."""
     if how not in ("full", "core"):
         raise ValueError(f"signature {how!r}: full | core")
-    if all(dec[m] == "UNSAT" for m in group) and variable_ok:
+    task = SatTask(cnf)
+    dec = {lbl: decision(run("sat", name, task, p).answer) for lbl, name, p in MEMBERS
+           if lbl not in ("EXACT", "RANDOM (H)", "ALWAYS-UNSAT (A1 give-up)")}
+    group = GROUP_DRIVEN if how == "full" else ("PICK-FIRST (C1)",)
+    variable = VARIABLE_DRIVEN if how == "full" else CORE_VARIABLE_DRIVEN
+    if all(dec[m] == "UNSAT" for m in group) and all(dec[m] == "SAT" for m in variable):
         return "r1", dec
-    if all(dec[m] == "SAT" for m in group) and variable_fail:
+    if all(dec[m] == "SAT" for m in group) and all(dec[m] == "UNSAT" for m in variable):
         return "r2", dec
     return None, dec
 
 
 def filters_text(how: str) -> str:
     if how == "full":
-        return ("r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREEDY-MENTION succeed; POLARITY's assignment satisfies. "
-                "r2: the reverse. Satisfiable bases only.")
+        return ("r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREEDY-MENTION and POLARITY (-ABORT: its assignment "
+                "satisfies) succeed. r2: the reverse. Satisfiable bases only.")
     return "r1: PICK-FIRST dead-ends; UC-DET, GREEDY-MENTION succeed. r2: the reverse. Satisfiable bases only."
 
 

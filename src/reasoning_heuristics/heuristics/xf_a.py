@@ -41,7 +41,14 @@ Members (registry name, family; the I doc's names in brackets):
 - DROP-LAST-LIST (B1) [DROP-LAST-1]: drop the last q edges, solve exactly with the lexicographic
   search (D/F `SEARCH` in listing order), read the colouring on the full graph (it may be
   improper there). I §1.5: on the canonical instance, dropping the last statement of C or L
-  removes one colour of the last edge, which with no precolouring gives the same answer.
+  removes one colour of the last edge, which with no precolouring gives the same answer. It is in
+  the LIST family only when that colouring gives the dropped edge's ends different colours (it is
+  then the lexicographically first colouring of the full graph too); otherwise it is improper.
+- IN-ORDER:<member> (the member's own family) [graph members on a crossed-order encoding, I E6]:
+  FF, LF, DSATUR, SEARCH and DROP-LAST-LIST run on the task's graph listed in the encoding's own
+  orders (`params["cnf"]`: the vertex order its clauses first mention and its conflict-block edge
+  order), the graph a translation of that encoding rebuilds (I §1.5, "transported"). Labels,
+  colours and the requested answer order are unchanged, so the answer colours the same vertices.
 
 Answers are colourings in listing order or "IMPOSSIBLE". A satisfying assignment always decodes to
 a proper colouring; a member answer that decodes to no colouring is an error (fail fast), except
@@ -55,7 +62,8 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import Any
 
-from reasoning_heuristics.heuristics.base import Prediction, member, run
+from reasoning_heuristics.heuristics import search  # noqa: F401  (registers SEARCH, wrapped by IN-ORDER below)
+from reasoning_heuristics.heuristics.base import REGISTRY, Prediction, member, run
 from reasoning_heuristics.heuristics.coloring import effective_graph
 from reasoning_heuristics.heuristics.sat import clause_state
 from reasoning_heuristics.heuristics.tasks import ColouringTask, SatTask
@@ -420,3 +428,49 @@ def drop_last_list(task: ColouringTask, params: dict[str, Any]) -> Prediction:
     conflicts = [] if isinstance(pred.answer, str) else [f"{u}-{v}" for u, v in g.edges if pred.answer[u] == pred.answer[v]]
     return Prediction(pred.answer, {"dropped": [f"{u}-{v}" for u, v in g.edges[len(kept):]], "conflicts": conflicts,
                                     "nodes": pred.trace_features.get("nodes")})
+
+
+# --- an encoding's own vertex order (crossed-order encodings, I E6) -----------------------------------------
+
+
+def xord_edges(g: Graph, order: list[str]) -> list[list[str]]:
+    """The edge list of an encoding that lists the vertices in `order`: each edge's earlier-listed endpoint
+    first, sorted by the endpoints' positions in `order` (the library's crossed-order conflict block)."""
+    pos = {v: i for i, v in enumerate(order)}
+    oriented = [(u, v) if pos[u] < pos[v] else (v, u) for u, v in g.edges]
+    return [list(e) for e in sorted(oriented, key=lambda e: (pos[e[0]], pos[e[1]]))]
+
+
+def relisted(task: ColouringTask, spec: dict[str, Any]) -> ColouringTask:
+    """The task's graph listed in an encoding's orders: `spec["vertex_order"]` and `spec["edge_order"]`
+    (default: `xord_edges`), each edge's earlier-listed endpoint first. Labels, k, fixed colours and the
+    requested answer order are the task's."""
+    if task.complement or task.target is not None:
+        raise ValueError("relisting is defined for plain k-colouring tasks")
+    g = task.graph
+    vo = list(spec["vertex_order"])
+    eo = spec.get("edge_order") or xord_edges(g, vo)
+    if sorted(vo) != sorted(g.vertices) or {frozenset(e) for e in eo} != {frozenset(e) for e in g.edges} or len(eo) != g.m:
+        raise ValueError("the encoding's vertex / edge order is not a permutation of the task's")
+    pos = {v: i for i, v in enumerate(vo)}
+    edges = tuple((a, b) if pos[a] < pos[b] else (b, a) for a, b in eo)
+    return ColouringTask(Graph(tuple(vo), edges), task.k, task.fixed, task.answer_order)
+
+
+IN_ORDER_INNER = {"FF": "C1", "LF": "C1", "DSATUR": "C2", "SEARCH": "D", "DROP-LAST-LIST": "B1"}
+
+
+def _in_order(inner: str):
+    def fn(task: ColouringTask, params: dict[str, Any]) -> Prediction:
+        spec = params.get("cnf") or {}
+        if "vertex_order" not in spec:
+            raise ValueError(f"IN-ORDER:{inner} needs the encoding's vertex order (params['cnf']['vertex_order'])")
+        pred = run(D, inner, relisted(task, spec), {k: v for k, v in params.items() if k != "cnf"})
+        return Prediction(pred.answer, dict(pred.trace_features), pred.distribution)
+
+    return fn
+
+
+for _name, _family in IN_ORDER_INNER.items():
+    member(f"IN-ORDER:{_name}", _family, D, REGISTRY[(D, _name)].cot + " [transported: run on the graph the encoding "
+           "states, listed in its own first-mention order]")(_in_order(_name))

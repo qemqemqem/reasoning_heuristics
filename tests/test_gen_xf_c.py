@@ -120,8 +120,10 @@ def test_e7_cells_are_the_designed_signatures(e7_items):
         assert all(dec[m] == group for m in i_e7.GROUP_DRIVEN)
         assert all(dec[m] == variable for m in i_e7.VARIABLE_DRIVEN)
         cnf = load_task(it.instance).cnf
-        pol = it.predictions["POLARITY (C0)"]["answer"]
-        assert all(any(pol[cnf.name(l)] == (l > 0) for l in c) for c in cnf.clauses) == (r == "r1")
+        pol = it.predictions["POLARITY (C0)"]["answer"]  # read -ABORT, as in I E1-E6: UNSAT when its assignment fails
+        zoo = run("sat", "POLARITY", load_task(it.instance), {}).answer
+        assert all(any(zoo[cnf.name(l)] == (l > 0) for l in c) for c in cnf.clauses) == (r == "r1")
+        assert pol == (zoo if r == "r1" else "UNSAT")
         assert it.params["transported"] == list(i_e7.CNF_NATIVE if it.params["encoding"] == "G-GROUP" else i_e7.GROUP_NATIVE)
 
 
@@ -239,7 +241,9 @@ def test_true_vars_and_switches(e7_items):
     rec = score(sw, "ANSWER: " + ", ".join(str(names.index(v) + 1) for v in on) + ".")
     assert rec["parsed"] == ans and rec["valid"] is True
     assert score(c, "ANSWER: UNSAT")["parsed"] == "UNSAT"
-    assert score(sw, "ANSWER: NO")["parsed"] == "UNSAT"
+    assert score(sw, "ANSWER: IMPOSSIBLE")["parsed"] == "UNSAT" and "IMPOSSIBLE or" in sw.answer_format
+    rec = score(sw, "ANSWER: NO")  # the library's negative word, no longer the format's: still the negative answer
+    assert rec["parsed"] == "UNSAT" and "negative_word_of_another_format" in rec["flags"]
     assert score(sw, "ANSWER: none")["parsed"] == {v: False for v in names}
     assert score(sw, "ANSWER: No switches are on")["parsed"] == {v: False for v in names}
     rec = score(sw, "ANSWER: 2 9")

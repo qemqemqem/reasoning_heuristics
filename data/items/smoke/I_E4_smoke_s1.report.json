@@ -28,19 +28,19 @@
   "c-twin/L"
  ],
  "generation": {
-  "attempts": 45,
+  "attempts": 26,
   "accepted": 4,
   "rejections": {
-   "cell a1 already full": 6,
-   "cell a2 already full": 3,
-   "cell c already full": 2,
-   "no cell signature": 30
+   "cell a1 already full": 3,
+   "cell a2 already full": 1,
+   "cell c already full": 1,
+   "no cell signature": 17
   },
   "signatures_seen_per_cell": {
-   "a1": 7,
-   "a2": 4,
+   "a1": 4,
+   "a2": 2,
    "b": 1,
-   "c": 3
+   "c": 2
   }
  },
  "path": "data/items/smoke/I_E4_smoke_s1.jsonl",

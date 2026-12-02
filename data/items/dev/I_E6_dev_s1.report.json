@@ -6,17 +6,17 @@
  "per_cell": 5,
  "params": {},
  "cells": [
-  "G",
   "C-XORD",
-  "L-XORD"
+  "L-XORD",
+  "L-XORD-OUT"
  ],
  "generation": {
-  "attempts": 488,
+  "attempts": 258,
   "accepted": 5,
   "rejections": {
-   "FF-LIST, FF-LABEL or UC-DET fails": 327,
-   "fingerprints not valid and distinct": 96,
-   "not colourable": 60
+   "FF-LIST, FF-LABEL or UC-DET dead-ends": 181,
+   "not 3-colourable": 22,
+   "the six fingerprints are not valid and pairwise distinct": 50
   }
  },
  "path": "data/items/dev/I_E6_dev_s1.jsonl",

@@ -164,6 +164,66 @@ def test_e6c_twins_against_brute_force():
         assert (len(closed) > 0) == (it.params["twin"] == "B")
 
 
+# --- E6c: Schaefer's tractable classes -------------------------------------------------------------
+
+
+def _relation(clause):
+    """The satisfying tuples of a clause over its own switches, in order."""
+    return {bits for bits in itertools.product((0, 1), repeat=len(clause))
+            if any((b == 1) == (l > 0) for b, l in zip(bits, clause))}
+
+
+CLOSED = {  # each class's defining closure property (Schaefer 1978), in U.SCHAEFER_CLASSES order
+    "0-valid": lambda R, n: (0,) * n in R,
+    "1-valid": lambda R, n: (1,) * n in R,
+    "Horn": lambda R, n: all(tuple(x & y for x, y in zip(s, t)) in R for s in R for t in R),
+    "dual-Horn": lambda R, n: all(tuple(x | y for x, y in zip(s, t)) in R for s in R for t in R),
+    "2-CNF": lambda R, n: all(tuple(int(x + y + z >= 2) for x, y, z in zip(s, t, u)) in R
+                              for s in R for t in R for u in R),
+    "affine": lambda R, n: all(tuple(x ^ y ^ z for x, y, z in zip(s, t, u)) in R for s in R for t in R for u in R),
+}
+
+
+def test_schaefer_classes_match_their_closure_definitions():
+    """Every clause over one to three distinct switches, in every polarity: the syntactic test equals
+    the closure property (constants, AND, OR, majority, x^y^z) that defines the class."""
+    for n in (1, 2, 3):
+        for signs in itertools.product((1, -1), repeat=n):
+            clause = tuple(s * (i + 1) for i, s in enumerate(signs))
+            R = _relation(clause)
+            assert U.schaefer_classes([clause]) == [c for c, closed in CLOSED.items() if closed(R, n)], clause
+
+
+def test_propagated_groups():
+    # x1 off; if x2 then x1 (so x2 off); at least one of x2, x3, x4; x3 and x4 not both on; if x5 then x6
+    clauses = [(-1,), (-2, 1), (2, 3, 4), (-3, -4), (-5, 6)]
+    groups = U.propagated_groups(clauses)
+    assert groups == [[(3, 4), (-3, -4)], [(-5, 6)]]
+    assert [U.schaefer_classes(g) for g in groups] == [["2-CNF"], ["0-valid", "1-valid", "Horn", "dual-Horn", "2-CNF"]]
+    assert U.schaefer_classes(clauses) == [] and not U.outside_tractable_classes(clauses)
+    assert U.outside_tractable_classes([(2, 3, 4), (-3, -4), (-2, 5)])
+    with pytest.raises(ValueError):
+        U.propagated_groups([(-1,), (1,)])
+
+
+def test_e6c_panels_are_outside_the_tractable_classes():
+    """The library's panels (the doc's first rule mix) are dual-Horn; generated panels add 'not both'
+    rules and stay outside every class after unit propagation, on both paths."""
+    from reasoning_heuristics.heuristics.tasks import load_task
+
+    for r in _lib("E6c"):
+        lib = _lib_panel(r)
+        assert "dual-Horn" in U.schaefer_classes(lib.clauses)
+        assert "dual-Horn" in U.independent_polytime_classes(SatTask(lib).to_json())["panel"]
+    assert U.rule_text(CNF(("Amber", "Brass"), ((-1, -2),)), (-1, -2)) == "The Amber and Brass switches are not both on."
+    items, _ = b4_e6.generate("smoke", 4, arms=["E6c"])
+    for it in items:
+        assert U.outside_tractable_classes(load_task(it.instance).cnf.clauses)
+        classes = U.independent_polytime_classes(it.instance)
+        assert classes["panel"] == [] and [] in classes["after_propagation"]
+        assert any(rule.endswith("are not both on.") for rule in it.params["rules"])
+
+
 def test_e6_refuses_small_colouring_sizes():
     with pytest.raises(ValueError):
         b4_e6.generate("smoke", 1, sizes_a=[8])

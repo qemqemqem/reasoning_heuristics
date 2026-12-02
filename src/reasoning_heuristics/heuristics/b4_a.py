@@ -1,4 +1,5 @@
-"""B4/C4 members for the monadic fragment of E4 (issue-structure minimal pairs).
+"""B4/C4 members for the monadic fragment of E4 (issue-structure minimal pairs), and E5's
+MM-S1-ALT (at the end): mental models with alternative causes kept as separate models.
 
 E4's quantified premises are stored as propositional groundings, so the validators' and the
 zoo's exact machinery reads them unchanged (`EntailmentTask`):
@@ -26,6 +27,15 @@ Members that need the quantified sentences read them back from that grounding
                  the label CW-MIN so its weight pools with CW-MIN's, as the library does): only the
                  named individuals exist, so every witness atom is false; exact entailment from there (X if that
                  is contradictory).
+
+E5 (any propositional premises):
+
+    MM-S1-ALT    MM-S1 (entailment.py's port, unchanged) after reading conditionals that share a
+                 consequent as one conditional with a disjunctive antecedent ("if A then E", "if B
+                 then E" -> "if A or B then E": cases [A E], [B E], [A B E] and the implicit
+                 model). That is the suppression account the B4/C4 doc's E5 table follows; the port
+                 itself conjoins the two rules into [A B E]. Equal to MM-S1 when no two
+                 conditionals share a consequent.
 """
 
 from __future__ import annotations
@@ -34,7 +44,9 @@ import re
 from typing import Any
 
 from reasoning_heuristics.heuristics.base import Prediction, member
-from reasoning_heuristics.heuristics.entailment import answer_from_premises
+from reasoning_heuristics.heuristics.entailment import (IMPLICIT, answer_from_premises, answer_from_states, cat_lits,
+                                                         conjoin_models, consistent, describe, effective_premises,
+                                                         is_categorical, mm_initial)
 from reasoning_heuristics.heuristics.etr import yn_verdict
 from reasoning_heuristics.heuristics.tasks import EntailmentTask
 from reasoning_heuristics.problems.entailment import formula as F
@@ -133,3 +145,54 @@ def cw_dca(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
     witness = [a for a in atoms if _split(a)[0] not in named]
     prem = list(task.premises) + [F.lit(a, False) for a in witness]
     return Prediction(answer_from_premises(task, prem), {"absent": witness})
+
+
+# --- E5: mental models with alternative causes as separate models -------------------------------
+
+
+def merge_alternative_causes(premises: list[F.Formula]) -> list[F.Formula]:
+    """Conditionals that share a categorical consequent, read as one conditional with a disjunctive
+    antecedent ("if A then E", "if B then E" -> "if A or B then E"), placed where the first of them
+    stands; every other premise is kept as stated, in order."""
+    groups: dict[str, list[int]] = {}
+    for i, p in enumerate(premises):
+        if p[0] == "if" and is_categorical(p[2]):
+            groups.setdefault(repr(F.canonical(p[2])), []).append(i)
+    out = []
+    for i, p in enumerate(premises):
+        same = groups.get(repr(F.canonical(p[2]))) if p[0] == "if" and is_categorical(p[2]) else None
+        if same and len(same) > 1:
+            if i == same[0]:
+                out.append(("if", ("or", tuple(premises[j][1] for j in same)), p[2]))
+            continue
+        out.append(p)
+    return out
+
+
+def _alt_initial(p: F.Formula) -> tuple[list, bool]:
+    """Initial models of a merged conditional "if A or B then E": each initial model of the
+    disjunctive antecedent ([A], [B], [A B]) with E, plus the implicit model. Anything else as MM-S1
+    (`mm_initial`)."""
+    if p[0] == "if" and p[1][0] == "or":
+        head = frozenset(cat_lits(p[2]))
+        return [m | head for m in mm_initial(p[1])[0] if consistent(m | head)], True
+    return mm_initial(p)
+
+
+@member("MM-S1-ALT", "B4", D, "two rules with the same effect held as alternative causes ('if A or B then E'): separate "
+        "cases for A and for B; the effect then leaves 'A or B' but neither cause alone")
+def mm_s1_alt(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
+    """MM-S1 (initial models, conjoined in presentation order by the zoo's `conjoin_models`) after
+    `merge_alternative_causes`. Where no two conditionals share a consequent it is MM-S1."""
+    premises = merge_alternative_causes(effective_premises(task))
+    combined: list | None = None
+    for p in premises:
+        ms, imp = _alt_initial(p)
+        models = list(ms) + ([IMPLICIT] if imp else [])
+        combined = models if combined is None else conjoin_models(combined, models)
+    combined = combined or []
+    states = [m for m in combined if m != IMPLICIT]
+    implicit = IMPLICIT in combined
+    merged = [[F.render(a, False) for a in p[1][1]] for p in premises if p[0] == "if" and p[1][0] == "or"]
+    return Prediction(answer_from_states(task, states, implicit),
+                      {"merged_antecedents": merged, "models": describe(states), "implicit": implicit})
