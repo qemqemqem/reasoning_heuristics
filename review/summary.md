@@ -34,7 +34,7 @@ only to check dev-vs-test leakage; it is not committed.
 | B1/G E2 | 28 | 140 | 65 (65) | 28/28 | 5–5 | 100% | 100% | none |
 | B1/G E3 | 18 | 90 | 20 (20) | 18/18 | 5–5 | 100% | 100% | none |
 | B1/G E4 | 23 | 115 | 20 (23) | 23/23 | 5–5 | 100% | 100% | none |
-| B1/G E5 | 22 | 110 | 20 (21) | 22/22 | 5–5 | 100% | 100% | none |
+| B1/G E5 | 23 | 115 | 20 (21) | 23/23 | 5–5 | 100% | 100% | none |
 | B1/G E6 | 4 | 20 | 10 (83) | 4/4 | 5–5 | 100% | 100% | none |
 | D/F E1 | 33 | 165 | 100 (105) | 33/33 | 5–5 | 100% | 100% | none |
 | D/F E2 | 8 | 40 | 40 (276) | 8/8 | 5–5 | 100% | 100% | none |
@@ -60,7 +60,7 @@ only to check dev-vs-test leakage; it is not committed.
 | I E7 | 6 | 30 | 10 (395) | 6/6 | 5–5 | 100% | 100% | none |
 | I E8 | 12 | 60 | 5 (5) | 12/12 | 5–5 | 100% | 100% | none |
 
-**Totals:** 1226 smoke items and 6130 dev items across 52 evals.
+**Totals:** 1227 smoke items and 6135 dev items across 52 evals.
 
 ## Items that failed validation
 
