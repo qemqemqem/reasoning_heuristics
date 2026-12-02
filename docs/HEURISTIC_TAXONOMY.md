@@ -2,7 +2,7 @@
 
 *2026-12-01. For appendix C of the overview report ([report.tex](reports/2026-11-30-overview/report.tex), "Heuristic families"). The data files are [heuristic_classes.csv](heuristic_classes.csv) (one row per family and class) and [heuristic_member_classes.csv](heuristic_member_classes.csv) (one row per member). The exploratory checks in §5 come from [analysis/taxonomy_checks.py](../analysis/taxonomy_checks.py); its output is [analysis/out/taxonomy_checks.txt](../analysis/out/taxonomy_checks.txt). No API calls were made.*
 
-*Counts updated on 2026-12-02, after the generators for every eval (D/F E10 and E11 in #83) and the second-pass fixes (#86–#88): the summary's class counts, §2 and §3 count the zoo on main, 267 coded members. The review itself (§4–§7) was made on 2026-12-01, when 91 members were coded, and its comparisons with "coded members" are with those 91. [analysis/member_class_check.py](../analysis/member_class_check.py) checks the two CSVs against the registry and the committed items (`tests/test_member_classes.py` runs it).*
+*Counts updated on 2026-12-02, after the generators for every eval (D/F E10 and E11 in #83) and the second-pass fixes (#86–#88): the summary's class counts, §2 and §3 count the zoo on main, 267 coded members (268 with `ETR-CNF`, added with the erotetic family B4e on 2026-12-02, §3.3). The review itself (§4–§7) was made on 2026-12-01, when 91 members were coded, and its comparisons with "coded members" are with those 91. [analysis/member_class_check.py](../analysis/member_class_check.py) checks the two CSVs against the registry and the committed items (`tests/test_member_classes.py` runs it).*
 
 **Andrew's request (2026-12-01):** "My understanding is that heuristics from NP-hard problems come from different families of NP-hard problems. So for example, cut and branch algorithms come from graph theory. Many of the heuristics there are what I would call stupid heuristics, like default answer or random answer. I want you to update appendix C with a column for what class of heuristic it is, where random and default are in like the Simple family, and Graph Theory might be another family. Have a subagent do research and make sure we aren't missing sophisticated heuristic families. If we find more heuristics, add more evals to cover them."
 
@@ -21,10 +21,11 @@ One correction to the example: branch and cut comes from integer programming, i.
   - Psychology of reasoning;
   - not heuristics: noise models and the exact reference.
 - **Classes cut across the zoo's families.** The families (A1 … I) group procedures by mechanism, so one family can span several classes. C1 greedy is operations research on knapsack and TSP, graph theory on colouring, and SAT solving on clauses. The CSV therefore has one row per family and class.
-- **Of the 229 coded heuristics** (267 members less 28 noise models and 10 exact references; on 2026-12-01, before the generators for every eval, 79 of 91). A member is one registry entry, and one procedure can have several: one per domain, per answer format with its own form (`UP-k`, `UP-k-OPEN`, `UP-k/value`), or per generator branch that coded its own version (`DFA-DPLL`, `dfb:DPLL-b`).
+- **Alternative dropping (the erotetic theory) is a family of its own, B4e (added 2026-12-02; §3.3, §3.4).** Andrew's ICLR 2026 paper found that stronger LLMs make more of the fallacies the erotetic theory (ETR) predicts, which he reads as reasoners dropping alternatives as a heuristic. B4e holds the five ETR members. Since 2026-12-02 they also cover the open format, A/H E5's redefined "either … or" and SAT clause lists, and they are computed post hoc where items do not list them. Across domains, ETR's match-driven dropping maps onto the order-driven dropping the zoo already has: first fit, one-pass clause greedy and greedy packing. Only clause lists give the match-driven kind a distinct form, and on the committed random 3-SAT items that form says "unsatisfiable" almost always. §3.4 relates the family to the evidence report, as a hypothesis.
+- **Of the 230 coded heuristics** (268 members less 28 noise models and 10 exact references; on 2026-12-01, before the generators for every eval, 79 of 91). A member is one registry entry, and one procedure can have several: one per domain, per answer format with its own form (`UP-k`, `UP-k-OPEN`, `UP-k/value`), or per generator branch that coded its own version (`DFA-DPLL`, `dfb:DPLL-b`).
   - 61 are Simple: defaults, cues, random answers, guess-and-check;
   - 54 come from logic and SAT solving;
-  - 30 from the psychology of reasoning;
+  - 31 from the psychology of reasoning;
   - 21 from local search;
   - 18 from operations research;
   - 16 from message passing;
@@ -74,7 +75,7 @@ The list of traditions came from these references, not from our families.
 | O | **Operations research and combinatorial optimisation** | Optimise an objective: ratio greedy, LP bounds, branch and bound, dynamic programming, construction heuristics with guarantees | Knapsack, TSP, scheduling, integer programming | Dantzig 1957; Land & Doig 1960; Bellman 1957; Nemhauser & Wolsey 1988; Kellerer, Pferschy & Pisinger 2004; Williamson & Shmoys 2011 | 18 |
 | M | **Local search and metaheuristics** | Hold a complete candidate and improve it by small moves, with noise, memory or a population | MAX-SAT and SAT, colouring, TSP, scheduling | Croes 1958; Kirkpatrick, Gelatt & Vecchi 1983; Glover 1986; Minton et al. 1992; Selman, Kautz & Cohen 1994; Hoos & Stützle 2004; Blum & Roli 2003 | 21 |
 | P | **Message passing** (statistical physics and probabilistic inference) | Each variable repeatedly updates a belief from its neighbours' messages, then decides, optionally fixing variables one at a time | Random SAT and CSPs near thresholds; inference in graphical models | Pearl 1988; Mézard, Parisi & Zecchina 2002; Braunstein, Mézard & Zecchina 2005; Mézard & Montanari 2009 | 16 (0 on 2026-12-01) |
-| Y | **Psychology of reasoning** | Procedures proposed to explain human deduction: partial model sets, matching, interpretive readings, bounded working memory | Propositional and syllogistic entailment, conditional inference | Johnson-Laird 1983; Johnson-Laird & Savary 1999; Evans 1998; Stenning & van Lambalgen 2008; Koralus & Mascarenhas 2013; Koralus 2022 | 30 |
+| Y | **Psychology of reasoning** | Procedures proposed to explain human deduction: partial model sets, matching, interpretive readings, bounded working memory | Propositional and syllogistic entailment, conditional inference | Johnson-Laird 1983; Johnson-Laird & Savary 1999; Evans 1998; Stenning & van Lambalgen 2008; Koralus & Mascarenhas 2013; Koralus 2022 | 31 |
 | N | *Noise models (not heuristics)* | An exact procedure corrupted by slips or misreading | — | Zoo design (DESIGN O3) | 28 |
 | X | *Reference (exact)* | The correct answer | — | — | 10 |
 
@@ -88,7 +89,7 @@ Boundary notes:
 
 ### 3.1 Families
 
-This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry members, and the counts sum to 267. Members added with the generators of 2026-12-01/02 are marked "added 2026-12-02". The overview report's appendix C gives one row per family, with these counts. `graph` is the registry family of `dfe:CERT` (D/F E11), which is not one of the zoo's families (PAPER_SKELETON Table 4); its rows keep the registry's code.
+This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry members, and the counts sum to 268. Members added with the generators of 2026-12-01/02 are marked "added 2026-12-02". The overview report's appendix C gives one row per family, with these counts. `graph` is the registry family of `dfe:CERT` (D/F E11), which is not one of the zoo's families (PAPER_SKELETON Table 4); its rows keep the registry's code.
 
 | Family | Class | Coded | Members |
 |---|---|---|---|
@@ -97,7 +98,8 @@ This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry 
 | A3 textbook transfer | LLM-specific | 6 | TT (4 domains); added 2026-12-02: RECALL (colouring, knapsack) |
 | B1 propagation | Logic/SAT | 13 | UP-k (SAT and entailment); added 2026-12-02: UP-k-OPEN, UP-k/R, UP-PASS-p, UP-REFUTE-k, UP-k/value, UP+DEFAULT, dfb:UP-DEFAULT (with failed-literal probing), RES-w,k, PREMISE-SUBSET, PREMISE-SUBSET/TFU, EQ-CONTRACT+POL/value |
 | B1 propagation | LLM-specific | 5 | DROP-LAST (colouring); added 2026-12-02: DROP (colouring, SAT), DROP-LAST-LIST, IN-ORDER:DROP-LAST-LIST |
-| B4 restriction | Psychology | 25 | FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p; added 2026-12-02: BICOND/TFU, FIRST/TFU, ETR/TFU, CLOSED-WORLD, DROP-CONJUNCT, CW-DCA, ETR-MONADIC, MM-S1-ALT, BICOND-SAT, LOGIC-BICOND, LOGIC-FIRST, XF-BICOND, XF-FIRST |
+| B4 restriction | Psychology | 21 | FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G; added 2026-12-02: BICOND/TFU, FIRST/TFU, CLOSED-WORLD, DROP-CONJUNCT, CW-DCA, MM-S1-ALT, BICOND-SAT, LOGIC-BICOND, LOGIC-FIRST, XF-BICOND, XF-FIRST |
+| **B4e alternative dropping (erotetic theory)** | Psychology | 5 | ETR-default, ETR-1p; added 2026-12-02: ETR/TFU, ETR-MONADIC, ETR-CNF (SAT; not on committed items, computed post hoc). The family is mapped across domains in §3.3 |
 | B4 restriction | LLM-specific | 2 | PHANTOM (colouring); added 2026-12-02: ADD-CONSTRAINT (colouring) |
 | C0 one-shot scoring | Logic/SAT | 6 | POLARITY, JW, MOMS, PURE+DEFAULT; added 2026-12-02: CNF-POLARITY, XF-POLARITY |
 | C1 greedy | Operations research | 10 | INPUT-FIT, RATIO-SKIP, RATIO-PREFIX, VALUE, LARGEST-FIT, DIFF, RATIO+BEST-SINGLE (knapsack); NN-FIRST, NN-LABEL0, NN-BEST (TSP) |
@@ -125,11 +127,11 @@ This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry 
 | Nuisance execution and reading errors | Noise model | 28 | NOISY-EXACT (3 domains), NOISY-EXACT-DEC, PERCEPTION-NOISE (3 domains); added 2026-12-02: their channel forms NOISY-EXACT-OPEN, NOISY-EXACT/omit, NOISY-EXACT-W, NOISY-EXACT-WITNESS, NOISY-EXACT/value, NOISY-EXACT/decision, dfb:NOISY-EXACT, dfe:NOISY-EXACT, PERCEPTION-NOISE-OPEN, PERCEPTION-NOISE/drop, PERCEPTION-NOISE-W (colouring, SAT), PERCEPTION-NOISE/value, PERCEPTION-NOISE/decision, PERCEPTION-VP (colouring, SAT), XF-PERCEPTION-NOISE (colouring); and HALLUC-CONSTRAINT, DFA-NOISY-DPLL, dfb:VERIFY-MISREAD, SECOND-BEST |
 | Null reference answers | Reference | 10 | EXACT (5 domains); added 2026-12-02: EXACT/TFU, EXACT/value, XF-EXACT, dfb:EXACT-CORE, dfb:VERIFY |
 
-**If the appendix needs one class per family,** use the class with the most members: A1, A2, H and I Simple; A3 LLM-specific; B1, C0, C2 and D Logic/SAT; B4 and C4 Psychology; C1 and G Operations research; C3 Graph theory (a 1–1 tie; random-order greedy is mainly studied on graph problems); the obstruction certificate (registry family `graph`) Graph theory (a 1–1 tie; its counting form on SAT comes from proof complexity); E Message passing; F Local search. Splitting C1–C4 is more accurate.
+**If the appendix needs one class per family,** use the class with the most members: A1, A2, H and I Simple; A3 LLM-specific; B1, C0, C2 and D Logic/SAT; B4, B4e and C4 Psychology; C1 and G Operations research; C3 Graph theory (a 1–1 tie; random-order greedy is mainly studied on graph problems); the obstruction certificate (registry family `graph`) Graph theory (a 1–1 tie; its counting form on SAT comes from proof complexity); E Message passing; F Local search. Splitting C1–C4 is more accurate.
 
 ### 3.2 Members, with their origins
 
-[heuristic_member_classes.csv](heuristic_member_classes.csv) lists every member: the 267 coded ones, the 7 exploratory templates ([TEMPLATES.md](TEMPLATES.md)) and the 10 members designed in the verticals but not coded. Each row has its class and a short origin note. The origins that most need care:
+[heuristic_member_classes.csv](heuristic_member_classes.csv) lists every member: the 268 coded ones, the 7 exploratory templates ([TEMPLATES.md](TEMPLATES.md)) and the 10 members designed in the verticals but not coded. Each row has its class and a short origin note. The origins that most need care:
 
 - **SAT branching scores.**
   - Jeroslow–Wang is from Jeroslow & Wang (1990).
@@ -154,6 +156,167 @@ This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry 
 - **Closed-world readings.**
   - `CW-COMP` is Clark's (1978) completion from logic programming. `CW-MIN` is McCarthy's (1980) circumscription. The closed-world assumption itself is Reiter's (1978).
   - They are classed under Psychology because the zoo uses them as models of human reasoning, as Stenning & van Lambalgen (2008) do.
+
+### 3.3 The erotetic family B4e: alternative dropping across domains
+
+*Added 2026-12-02. The code is `heuristics/etr.py` (and `ETR/TFU` in `b1_a.py`, `ETR-MONADIC` in `b4_a.py`), the post-hoc overlay `identify/etr_overlay.py`, and the audit `analysis/etr_audit.py`. Its outputs are `analysis/out/etr_audit_items.txt`, `etr_audit_smoke.txt` and `etr_audit_pilot.txt`. No API calls.*
+
+**Andrew's request (2026-12-02):** "We should also add the erotetic theory to the list of heuristics. That's what my ICLR paper found. It suggests that reasoners incorrectly drop alternatives as a heuristic. We should put this in the mix."
+
+**The paper.** Richardson, Kearns, Moss, Wang-Maścianica & Koralus, "Theory-Grounded Evaluation of Human-Like Fallacy Patterns in LLM Reasoning" (ICLR 2026, arXiv 2506.11128; the project follows on from it, DESIGN.md).
+- It generated items with PyETR, the implementation of the erotetic theory of reasoning (ETR: Koralus & Mascarenhas 2013; Koralus 2022), and tested 38 models on 383 of them.
+- The share of wrong answers that are ETR's predicted fallacies rose with capability (Chatbot Arena Elo, ρ = 0.36), while accuracy did not.
+- Reversing the premise order cut those fallacies for many models (T3 §B4).
+
+**The mechanism.** ETR holds what the premises leave open as a question with alternatives. Each new premise is first used to *answer* that question, then merged in. PyETR's Update (Koralus 2022, Def. 4.34) does this in two steps:
+- its answer step keeps only the alternatives that share the most atoms with the premise (atomic answer, Def. 5.12);
+- Merge then adds the premise to each kept alternative.
+
+Contradictions are filtered only at the end (the falsum factor), and the default procedures retry once with the premises reversed. So a disjunction's question counts as settled as soon as a premise matches one alternative, and the dropped alternatives are not reconsidered. The errors this produces:
+- *commission*: illusory inferences, e.g. "Either A and B, or C and D. B. So A?" Yes;
+- *a false "nothing follows"*: when the kept alternatives collapse into contradiction, nothing follows, and on a SAT question the answer is "unsatisfiable".
+
+**Family, not class.** Classes record where a procedure comes from (§1). ETR comes from the psychology of reasoning (class Y), like mental models, so its class does not change. Families record mechanism. The zoo had ETR inside B4, restriction of the model set (report F), with registry family `B4/C4` (premise-at-a-time update). B4e makes it a visible sub-family: restriction *by match*. B4's other members restrict by position (`FIRST`), by the principle of truth (`MM`) or by reinterpretation (`BICOND`, `CW`). The registry family stays `B4/C4`; only the CSVs' family code changes.
+
+**Members.**
+
+| Member | Domain | What it computes | Where it predicts |
+|---|---|---|---|
+| `ETR-default` | entailment | PyETR's default procedures: "does it follow" (yes/no; asked of each literal in the open format) and "what follows" (MC); conditionals as R1 or R2. Added 2026-12-02: the open format, and A/H E5's redefined "either … or", read as the prompt defines it or (`reading: textbook`) as the usual inclusive "or" | listed: A/H E1, E2, E4, E6; C E5; B4/C4 E1, E2, E3, E5, E7; I E8. Post hoc: A/H E5, A/H E7, and A/H E1's two items over 8 atoms |
+| `ETR-1p` | entailment | one pass, no reversed retry | listed: A/H E4; C E5; B4/C4 E1, E2, E3, E5, E7; I E8. Post hoc: A/H E5, E7 |
+| `ETR/TFU` | entailment, three-way | "does it follow" asked of q, then of not-q; a one-pass option added 2026-12-02 | listed: B1/G E2 except the T2-b3/b4 cells. Post hoc: B1/G E1, E3, E5 and those cells (PyETR takes about 0.2 s an item on T2-b3 and 1–2 s on T2-b4: slow for generation, fine post hoc) |
+| `ETR-MONADIC` | entailment, monadic | PyETR on quantified views, with or without the issue map | listed: B4/C4 E4 (its labels `ETR-default`, `ETR-1p` and `ETR-noissue` all run this member) |
+| `ETR-CNF` | SAT | the basic step (Def. 4.47) over the clauses read as "either … or" views; a reimplementation of PyETR's algebra for these views, checked state for state against PyETR (PyETR itself does not finish on the zoo's formulas); `mode` "filter" and "absorb" are sensitivity variants | post hoc: every SAT item scored on the decision or answer channel |
+
+`MATCH-L`, `MATCH-A` and `MATCH-atom` stay in B4. Their origin is Evans's matching (1998), but they compute the same selection as ETR's answer step, restricted to one categorical premise against one disjunction, and they tie with ETR on most B4/C4 E1 items (below).
+
+**Where it is still not computed.** B4/C4 E3's exclusive chains with m ≥ 12 (PyETR runs past 90 s an item), I E5's colouring logic (I §0.2 fact 5), and ETR-CNF on formulas where it would hold more than 50,000 alternatives at once (n/c by that rule: 417 of the 2,205 dev and pilot SAT items, mostly in C E4, D/F E1, D/F E11, E E3 and E E4).
+
+**Mapping across domains.** There are two ways to drop alternatives. ETR's way is the first:
+
+| Domain | Match-driven (erotetic): keep the alternatives the next information matches | Order-driven: keep the first alternative in some order |
+|---|---|---|
+| Entailment | `ETR-default`, `ETR-1p`, `ETR/TFU`, `ETR-MONADIC` (B4e); `MATCH-L`, `MATCH-A`, `MATCH-atom` (B4) | `FIRST`, `FIRST/TFU`, `XF-FIRST`, `LOGIC-FIRST` (B4); `ONL(k)` (C4: at most k alternatives kept) |
+| SAT | `ETR-CNF` (B4e) | `ONLINE-CLAUSE` (C4: each unsatisfied clause settled by its first open literal, never revisited); `C1-GREEDY-SAT`, `GREEDY` (C1; with mode ABORT, C E5's `GREEDY-MENTION-ABORT`: stop at the first dead end); `UC` (C2: DPLL without backtracking) |
+| Colouring | none: the constraints only forbid shared colours, so no later statement matches a colour alternative | `FF` in the listed or the answer order (C1: "which colour?" settled by the first that fits); `FF` with mode ABORT (C E5's `FF-3-LIST-ABORT`: stop at the first vertex with no colour left); `ONLINE-FF` (C4) |
+| Knapsack | none: no later statement bears on an item's take-or-leave alternative | `INPUT-FIT`, `RATIO-SKIP`, `RATIO-PREFIX`, `VALUE`, `LARGEST-FIT` (C1) |
+
+**The search-domain verdict: mostly a re-description.** "At a choice point, take one alternative and treat it as settled, with no reconsideration" describes members the zoo already has:
+- "colour A or B" settled by the first answer is first fit;
+- dropping a clause's other literals once one is chosen is `ONLINE-CLAUSE` (by clauses), `C1-GREEDY-SAT` (by variables) or `UC` (with propagation: DPLL without backtracking);
+- stopping at the first dead end is `FF` with mode ABORT.
+
+They are mapped above, not duplicated.
+
+What is specific to ETR is the selection rule: keep the alternative that later information matches. That has a form of its own only where later information can match an alternative, which means clause lists, and `ETR-CNF` implements it. On the committed random 3-SAT items it answers UNSAT on nearly every formula, satisfiable or not (table below). Two things drive this. Each clause keeps only the alternatives that already contain one of its literals, and on dense random formulas that soon leaves none that can be completed. And in the theory's own bookkeeping the contradictory alternatives hold the most literals, so they match later clauses best and win the answer step. The variants that drop contradictions at each step, or also leave a satisfied alternative unchanged, do almost as badly, so the first reason is enough. A three-clause example: "x1 or x2; x1 or x3; not x1" is satisfiable (x2, x3), but the second clause drops the x2 alternative and the third refutes what is left. So on these items it predicts the same answers as the constant give-up `ALWAYS-UNSAT` wherever that member is listed. It parts from it only on a few structured formulas (B4/C4 E6's switch panels, E E5 and E6) and on units that list no give-up member (A/H E5's SAT arm). It is a distinct procedure that the committed SAT items cannot identify; §3.4 says what items would.
+
+**The audit.**
+
+`analysis/out/etr_audit_items.txt` has every item file. Below are the dev tier and the pilot sets; the smoke tier agrees. "Unique" means no listed member outside ETR gives an answer the item's scoring channel files with ETR's (the scorer's own matching). "Nearest" is the member that gives ETR's answer on the most items.
+
+*ETR predictions listed on the items:*
+
+| Eval | Member (item label) | Items | Unique | Nearest member: ties |
+|---|---|---|---|---|
+| A/H E1 | ETR-default | 18 (2 n/c) | 0 | NONE: 12 |
+| A/H E2 | ETR-default | 40 | 0 | PRIMACY: 37 |
+| A/H E4 | ETR-default; ETR-1p (yes/no items) | 110; 30 | 0; 0 | LENGTH-LONG: 72; ALWAYS-YES: all 30 |
+| A/H E6 | ETR-default | 50 | 0 | exact: 43 |
+| C E5 | ETR-default, ETR-1p (R1) | 20; pc40 160 | 0 | FIRST: 18; NONE: 134 and 137 |
+| B4/C4 E1 | ETR-default; ETR-1p | 140 | 4; 4 | MATCH-A: 70; MATCH-L: 90 |
+| B4/C4 E2 | ETR-default; ETR-1p; the R2 forms | 240 | 0 | EXACT: all 240; EXACT: 215; MM-G: 215, EXACT: 190 |
+| B4/C4 E3 | ETR-default; ETR-1p | 240 (60 n/c) | 0 | FIRST: 150; FIRST: 210 |
+| B4/C4 E4 | ETR-MONADIC as `ETR-default`, `ETR-1p`, `ETR-noissue` | 60 | 0 | MATCH-A: 40; EXACT: 50; EXACT: all 60 |
+| B4/C4 E5 | ETR-default, ETR-1p; the R2 forms | 180 | 0 | EXACT: all 180; PRIMACY: 140, 155 |
+| B4/C4 E7 | ETR-default, ETR-1p; the R2 forms | 55; 25 | 0 | MATCH-A: 43; MM-G: all 25 |
+| B1/G E2 | ETR/TFU | 120 (20 n/c) | 2 | UP-inf: 98 |
+| I E8 | ETR-default, ETR-1p | 60 | 0 | ONL(2): 55 |
+
+- **Few unique answers:** only 10 listed predictions differ from every other member's: 4 for each procedure on B4/C4 E1's disjunction gadget, and 2 on B1/G E2.
+- **Ties, but rarely the same member everywhere:** on every other item some member gives ETR's answer, yet usually no single member does so on every item. MATCH-A gives ETR-default's answer on 70 of the 140 B4/C4 E1 items and differs on the other 70, so a fit across items can still separate the two. The disjunction gadget is built to separate them (B4/C4 §2.5 E1).
+- **Not identifiable at all where one member matches everywhere:** B4/C4 E2's and E5's default procedure and E4's no-issue form equal EXACT, E7's R2 forms equal MM-G, and A/H E4's one-pass form equals ALWAYS-YES. On those items ETR is a name, not a separate prediction.
+
+*ETR computed post hoc on items that do not list it (the overlay):*
+
+| Eval | Member | Items | Unique (all wrong) | Nearest member: ties |
+|---|---|---|---|---|
+| A/H E5 | ETR-default | 100 (pc20 80, dev 20) | 40 | exact: 52 |
+| A/H E5 | ETR, textbook reading | 100 | 56 | A3 TT[exact]: 36 |
+| A/H E5 | ETR-1p | 100 | 24 | exact: 60 |
+| A/H E7 | ETR-default; ETR-1p | 25 | 13; 9 | NONE: 11; 13 |
+| A/H E1 (items over 8 atoms) | ETR-default | 2 | 0 | NONE: both |
+| B1/G E1 | ETR/TFU, default and one pass | 230 | 0 | NONE: all 230 |
+| B1/G E2, cells T2-b3/b4 | ETR/TFU | 20 | 0 | BC-10: all 20 |
+| B1/G E2 | ETR/TFU one pass | 140 | 2 | UP-inf: 116 |
+| B1/G E3 | ETR/TFU; one pass | 90 | 0 | EXACT: all 90; UP-PASS-1: all 90 |
+| B1/G E5 | ETR/TFU, both | 25 | 0 | BC-10: all 25 |
+
+- **The open-format evals are where ETR is most distinct.** On A/H E5 ETR-default gives an answer no listed member gives on 40 of 100 items, the textbook reading on 56, and every such answer is wrong.
+  - These are illusory literals. For example, two premises "either A, or B" and "either A, or C" make ETR keep only the A alternative of the first.
+  - With the textbook reading, ETR's answer differs from A3 TT[exact] on 64 of 100 items. On the frozen pre-registration set it differs on 57 of the 80 I items and on 57 of the 80 I+R items.
+- **On the three-way B1/G evals ETR adds nothing new.** The rule lists are long and in no proof order, and PyETR fires a conditional only if its antecedent is already held when the conditional is read, with one reversed retry. So on B1/G E1 it derives nothing on any determined item and answers UNDETERMINED on all 230, like NONE. With only the 3 premises of one item's proof it answers TRUE; adding one unrelated fact as the first premise is enough to break it. On E3 and E5 it ties with one member everywhere (EXACT, UP-PASS-1 or BC-10).
+
+*ETR-CNF on SAT items (post hoc; dev and pilot tiers):*
+
+| Variant | Satisfiable formulas: UNSAT / SAT / n/c | Unsatisfiable: UNSAT / SAT / n/c |
+|---|---|---|
+| the theory's bookkeeping (the overlay's form), default procedure | 1,396 / 10 / 259 | 382 / 0 / 158 |
+| the same, one pass | 1,473 / 10 / 182 | 431 / 0 / 109 |
+| contradictions dropped at every step | 1,422 / 85 / 158 | 442 / 0 / 98 |
+| also satisfied alternatives kept unchanged | 1,386 / 264 / 15 | 523 / 0 / 17 |
+
+- **What it answers:** on the 1,406 satisfiable formulas where it is computed, ETR-CNF says UNSAT on 1,396. Its 10 SAT answers are on B4/C4 E6's switch panels (6), E E6 (3) and E E5 (1). It is never wrong on an unsatisfiable formula, since every alternative it keeps holds a literal of every clause.
+- **What it ties with:** wherever a listed member answers UNSAT throughout (ALWAYS-UNSAT, or a member that gives up at a dead end or over budget), ETR-CNF gives that member's answer on every item: A/H E1–E3, E6, E7, E9; C E1, E2, E4, E5; D/F E1–E5, E7, E10, E11; E E3, E4; I E7.
+- **Where it is unique:** only on units that list no give-up member (A/H E5's SAT arm, D/F E8's base cell) and on 2 of E E6's 5 items.
+- **Where it is n/c:** the big formulas, mostly in C E4, D/F E1, D/F E11, E E3 and E E4.
+
+**Named but not computed (before 2026-12-02).** These are places where the designs named ETR but no item carried an ETR prediction:
+- **A/H E5:** the A/H design (§2.6 E5) says "B4 `FIRST`/`ETR` are computed under both readings", but the generator lists FIRST only. ETR is now computed post hoc, under both readings.
+- **A/H E7:** it lists the B4 members FIRST and MATCH but not ETR, although the A/H design computes ETR beside FIRST and MATCH wherever it lists B4 ("PyETR for `ETR`", §2.6 E1). ETR is now post hoc.
+- **B1/G E1, E3, E5:** the B1/G design lists "ETR (PyETR)" among its competitors (§0.5). Only E2 lists it, and not on the T2-b3/b4 cells, which the generator skipped as slow. All are now post hoc.
+- **A/H E1, E2:** no ETR row on entailment items over 8 atoms (2 dev items, both in E1). Now post hoc.
+- **The I vertical:** its member table has ETR as native on logic encodings, but every colouring set is `n/c` (I §0.2 fact 5). I E1–E6 say "not listed: ETR", and the cross-formalism library writes `'ETR': 'n/c'`. Still not computed, except I E8, which lists it.
+- **B4/C4 E3's exclusive chains with m ≥ 12:** still `n/c`.
+- **A naming caution:** B4/C4 E4's item labels `ETR-default`, `ETR-1p` and `ETR-noissue` all run `ETR-MONADIC`, with different params. They are real PyETR, not the propositional members of the same names.
+
+**How to use the overlay.** It never writes an item file, so it runs on the committed sets and on the frozen pre-registration set alike. The pre-registration names it as an exploratory analysis of A/H E5: `ETR-default`, `ETR-1p` and the textbook reading, reported beside A3 `TT[exact]`, with H4 unchanged.
+- **In a fit:** `UnitModel(units["AH_E5/ENT"], noise=..., extra_members=etr_preds)`. To add the templates as well: `extra_members=lambda item, space: {**template_preds(item, space), **etr_preds(item, space)}`.
+- **From the shell:** `python -m reasoning_heuristics.identify.etr_overlay FILE ... --out OUT.jsonl` writes the answers as JSON lines.
+- **Details:** the module's docstring has both calls. Labels end in "(ETR overlay)", so they never collide with an item's own.
+- **Listing the members on items instead:** this needs only the generator specs, but it changes every listed item's bytes. Each item gains prediction rows, and new outcome classes appear wherever ETR's answer is new. For A/H E5 that would break the pre-registration's frozen digests, so it was not done.
+
+### 3.4 Alternative dropping and the evidence report: a hypothesis
+
+*Added 2026-12-02. A hypothesis, written after the evidence report and the smoke runs, not a finding and not pre-registered.*
+
+**The claim.** The evidence report's construction findings ([report](reports/2026-12-02-heuristics-evidence/report.pdf), §3, §6 and the theory section) look like order-driven alternative dropping:
+
+- **first fit in the listed order** (colouring): each vertex's question "which colour?" is settled by the first colour that fits, and never reopened;
+- **keeping the first pass**: gpt-oss at low effort mostly writes down its first colouring, and Qwen3 often ends on first fit's colouring after revising;
+- **giving up even where greedy succeeds** (C E5's controls draw IMPOSSIBLE in 49–93% of the reasoning runs).
+
+ETR's dropping is match-driven: the alternative kept is the one the next premise matches. So "dropping alternatives is one general heuristic", Andrew's reading of the ICLR 2026 paper, joins two things the zoo keeps apart: the commitment the colouring and packing data show, and the selection by match that the entailment fallacies show. Both drop alternatives; they differ in which one survives. If they are one heuristic, a model's tendency to commit early in construction should come with a tendency to drop by match in entailment, across models, efforts and the thinking switch. That is the cross-domain prediction, and it is untested.
+
+**What would tell it apart from "writing order is solving order"** (the report's explanation (a): the model builds the answer in the order it will write it):
+
+1. **Selection by match where the orders agree.** In entailment ETR picks the alternative a later premise matches, whatever order the answer is written in. Its illusory conclusions on A/H E5 and E7 (§3.3) are specific literals that no order rule predicts. Wrong answers equal to those literals, and not to FIRST's, would favour match-driven dropping. Writing order predicts no such literals.
+2. **Premise order, with the answer order fixed.** ETR-1p and MATCH-L drop only when the matching premise comes after the disjunction. PyETR's default procedure retries in reversed order, so it predicts no reversal effect on yes/no questions and one on what-follows questions (B4/C4 E1, F × O; T3 P8). Writing order predicts an effect of the requested answer order and none of premise order.
+3. **A construction design with a matching cue** (not built). Colouring constraints only forbid, so nothing in C E1–E5 can match a colour. List-colouring statements would supply the cue: "Ann can only take room 2 or 3", then later "Ben is in room 3 and never shares with Ann". Erotetic dropping settles Ann's question by the mentioned room, while first fit in the answer order takes the lowest room left. The SAT analogue orders clauses so that the first literal of an open clause (ONLINE-CLAUSE) differs from the literal a later clause confirms (ETR-CNF). Vary the requested answer order independently, as C E1 does.
+
+**What would tell it apart from a cheap stopping rule** ("not found yet, so impossible": the report's reading of the give-ups):
+
+1. **Give-ups that follow the dropping outcome.** Dropping predicts "impossible", "unsatisfiable" or "nothing follows" only where the kept alternatives collapse. That depends on the item: it should be absent where dropping succeeds. A stopping rule predicts give-ups that track size and effort instead. In colouring the two are already separated in one direction: erotetic dropping there is first fit, and C E5's controls, where first fit succeeds, draw give-ups too. That counts against dropping, as it counts against FF-3-LIST-ABORT, as the source of those give-ups.
+2. **SAT needs new items.** On the committed random 3-SAT items ETR-CNF says UNSAT almost always (§3.3), so there it predicts the same answers as a constant give-up. Separating them needs matched formulas of equal size and density whose clause orders let erotetic dropping succeed on one and collapse on the other. A stopping rule predicts equal give-up rates on the two.
+3. **Effort.** Dropping is a property of the procedure. More effort helps only if it brings reconsideration, which the traces would show as reopened alternatives. A stopping rule moves with the budget directly. The report's effort contrast (gpt-oss-20b solves at high effort the graphs it called impossible at low effort) fits both, so it does not separate them.
+
+**What the data say so far** (descriptive, small n).
+
+- **Smoke runs of the new evals** (2026-12-02: gpt-oss-20b and gpt-oss-120b at low effort, Qwen3-14B with thinking; read as scored with scorer-1.14.0 in the smoke-new-evals worktree; `analysis/out/etr_audit_smoke.txt`):
+  - **Entailment:** on items where an ETR member predicts, 20, 15 and 16 answers are wrong, of 240, 242 and 242 ok. Of those wrong answers, 16, 14 and 15 equal an ETR prediction, but none equals ETR's and no other member's: the matches are B1/G "undetermined" answers that NONE, the bounded propagators and others give too.
+  - **SAT:** 47, 30 and 23 wrong answers equal ETR-CNF's, all false UNSATs that ALWAYS-UNSAT shares.
+  - The smoke runs do not include A/H E5 or B4/C4 E1–E2. Nearly all entailment answers on the ETR-listed items are correct (A/H E4, B4/C4 E3–E5, I E8), so there are few chances to show a fallacy.
+- **Pilot runs** (`analysis/out/etr_audit_pilot.txt`): on A/H E5 entailment, ETR's answer, and no other member's, appears only in Qwen3's direct condition: 4 of 67 wrong answers for Qwen3-14B and 9 of 72 for Qwen3-32B. They fall on 3 bases, and one base gives 8 of the 13, in all four framings and from both models; the repeat samples give them again. The reasoning runs give none.
+- **Taken together,** these data neither support nor contradict the hypothesis. The tests above need items built for them, most of all the matching-cue construction design and the matched SAT pairs.
 
 ---
 
