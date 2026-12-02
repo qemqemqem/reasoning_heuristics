@@ -1,8 +1,9 @@
-# Hand codes, written while reading each trace in full (show.py), before looking at the parser's output for it.
+# Hand codes, written while reading each trace in full, before looking at the parser's output for it.
 # seq: the vertices in the order the first pass first assigns them (a pass ends where the trace restarts from scratch)
 # allff: every assignment in the first pass is the lowest colour not on an already-coloured neighbour (by the graph)
 # rev: any colour changed or restart anywhere in the trace
-# final: the answer equals the last complete colouring written in the trace (None: no complete colouring in it)
+# final: the answer equals the last complete colouring written in the trace (None: no complete colouring in it);
+#   check.py compares it with the parser's answer_reached_in_trace (the answer equals any complete colouring reached)
 HAND = {
  0: dict(seq="v80 v73 v18 v77 v46 v44 v87 v78 v41 v75 v82 v99 v94 v81 v24 v92", allff=False, rev=True, final=True),
  1: dict(seq="v49 v87 v63 v78 v47 v57 v22 v91 v97 v27 v73 v80 v10 v31 v43 v54", allff=True, rev=False, final=True),

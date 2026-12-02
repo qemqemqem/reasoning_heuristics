@@ -1,5 +1,5 @@
-# Hand codes for the fresh validation sample (fresh.json), written before running the parser on these traces.
-# Same definitions as hand.py. Index 1 is excluded: it is a trace read while developing the parser.
+# Hand codes for the fresh validation sample (trace_parser_fresh_sample.json), written before running the parser on these traces.
+# Same definitions as hand_dev.py. Index 1 is excluded: it is a trace read while developing the parser.
 HAND = {
  0: dict(seq="v63 v53 v38 v19 v40 v50 v57 v18 v93 v24 v17 v76 v60 v62 v89 v15", allff=False, rev=False, final=True),
  2: dict(seq="v62 v44 v40 v17 v10 v57 v35 v26 v58 v48 v81 v14 v43 v85 v50", allff=False, rev=False, final=None),

@@ -1,4 +1,4 @@
-# Hand codes for the give-up sample (giveup.json): the reason a trace gives for answering IMPOSSIBLE, and whether it
+# Hand codes for the give-up sample (giveup_sample.json): the reason a trace gives for answering IMPOSSIBLE, and whether it
 # states that the graph is not 3-colourable. Written before running the LLM coder.
 # reason: stuck_search (tried to build a colouring, could not finish, answered IMPOSSIBLE) / structural_claim (asserts a
 # specific structure rules out 3 colours: K4, a vertex adjacent to a triangle, odd wheel) / counting_claim (edge or degree
