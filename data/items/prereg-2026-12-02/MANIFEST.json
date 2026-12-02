@@ -229,7 +229,7 @@
    "eval": "E5",
    "tier": "dev",
    "seed": 20261202,
-   "per_cell": 84,
+   "per_cell": 120,
    "params": {
     "domains": [
      "ENT"
@@ -248,22 +248,22 @@
    "hypotheses": [
     "H4"
    ],
-   "command": "python -m reasoning_heuristics.generate --vertical A/H --eval E5 --tier dev --seed 20261202 --per-cell 84 --set domains='[\"ENT\"]'",
+   "command": "python -m reasoning_heuristics.generate --vertical A/H --eval E5 --tier dev --seed 20261202 --per-cell 120 --set domains='[\"ENT\"]'",
    "generated": {
-    "items": 336,
-    "sets": 84,
-    "attempts": 84,
-    "jsonl_sha256": "17f958dba267400fe88ff6cb2cf495cbd3121068f7f45a637fc42dcdc4184b75",
+    "items": 480,
+    "sets": 120,
+    "attempts": 120,
+    "jsonl_sha256": "3265d3d03cc93d7295d1619e3597816ad91c06b02ed66afbcc26da83043693f0",
     "validation": {
-     "items": 336,
-     "items_passed": 336,
+     "items": 480,
+     "items_passed": 480,
      "pass_rate": 1.0
     },
     "seconds": {
-     "generation": 1.7,
-     "generation_cpu": 1.7,
-     "validation": 9.8,
-     "validation_cpu": 9.6
+     "generation": 2.6,
+     "generation_cpu": 2.5,
+     "validation": 10.6,
+     "validation_cpu": 10.6
     }
    },
    "kept": {
@@ -277,16 +277,74 @@
    },
    "dropped_for_freshness": {
     "failed_freshness": [
+     "AH-E5-0359fed296-ENT-ENT_I",
+     "AH-E5-0359fed296-ENT-ENT_I+R",
+     "AH-E5-1c8c7dc539-ENT-ENT_I",
+     "AH-E5-1c8c7dc539-ENT-ENT_I+R",
+     "AH-E5-2347fdc928-ENT-ENT_I",
+     "AH-E5-2347fdc928-ENT-ENT_I+R",
+     "AH-E5-2a4b1185d4-ENT-ENT_I",
+     "AH-E5-2a4b1185d4-ENT-ENT_I+R",
+     "AH-E5-31a7ac8ed9-ENT-ENT_I",
+     "AH-E5-31a7ac8ed9-ENT-ENT_I+R",
+     "AH-E5-344982f50d-ENT-ENT_I",
+     "AH-E5-344982f50d-ENT-ENT_I+R",
+     "AH-E5-41a5676ad0-ENT-ENT_I",
+     "AH-E5-41a5676ad0-ENT-ENT_I+R",
+     "AH-E5-446d2c18e7-ENT-ENT_I",
+     "AH-E5-446d2c18e7-ENT-ENT_I+R",
+     "AH-E5-474d4740dc-ENT-ENT_I",
+     "AH-E5-474d4740dc-ENT-ENT_I+R",
+     "AH-E5-5e8c34ef50-ENT-ENT_I",
+     "AH-E5-5e8c34ef50-ENT-ENT_I+R",
+     "AH-E5-6244769288-ENT-ENT_I",
+     "AH-E5-6244769288-ENT-ENT_I+R",
+     "AH-E5-66b6a61539-ENT-ENT_I",
+     "AH-E5-66b6a61539-ENT-ENT_I+R",
+     "AH-E5-7586c780cf-ENT-ENT_I",
+     "AH-E5-7586c780cf-ENT-ENT_I+R",
+     "AH-E5-7d03294846-ENT-ENT_I",
+     "AH-E5-7d03294846-ENT-ENT_I+R",
+     "AH-E5-8561dce91b-ENT-ENT_I",
+     "AH-E5-8561dce91b-ENT-ENT_I+R",
+     "AH-E5-896d766abb-ENT-ENT_I",
+     "AH-E5-896d766abb-ENT-ENT_I+R",
+     "AH-E5-926a4eabf0-ENT-ENT_I",
+     "AH-E5-926a4eabf0-ENT-ENT_I+R",
      "AH-E5-a4523c8be3-ENT-ENT_I",
-     "AH-E5-a4523c8be3-ENT-ENT_I+R"
+     "AH-E5-a4523c8be3-ENT-ENT_I+R",
+     "AH-E5-a61c1a2766-ENT-ENT_I",
+     "AH-E5-a61c1a2766-ENT-ENT_I+R",
+     "AH-E5-b5e9e322fd-ENT-ENT_I",
+     "AH-E5-b5e9e322fd-ENT-ENT_I+R",
+     "AH-E5-d1ecaa0ead-ENT-ENT_I",
+     "AH-E5-d1ecaa0ead-ENT-ENT_I+R",
+     "AH-E5-f8d407dbba-ENT-ENT_I",
+     "AH-E5-f8d407dbba-ENT-ENT_I+R",
+     "AH-E5-facf332c70-ENT-ENT_I",
+     "AH-E5-facf332c70-ENT-ENT_I+R"
     ],
     "spare_sets_not_kept": [
-     "2347fdc928-ENT",
-     "a2b99cded6-ENT",
-     "cac258ed5c-ENT"
+     "0365147030-ENT",
+     "08c6acf702-ENT",
+     "2eca80f29c-ENT",
+     "4938e2f225-ENT",
+     "6b2910bba4-ENT",
+     "6da3533265-ENT",
+     "71d53ff565-ENT",
+     "87edf2a1c5-ENT",
+     "a0970b8595-ENT",
+     "aa06841165-ENT",
+     "b0da4e197b-ENT",
+     "b327d6b8ff-ENT",
+     "b6679449bb-ENT",
+     "bae3fb9d9d-ENT",
+     "cf09cf96d4-ENT",
+     "ec1585439a-ENT",
+     "fc02a17ba3-ENT"
     ]
    },
-   "sha256": "d2f693e07023536ac179d3b7d3e7d8e4cf3f46faeb3a2b606b68be27220484fa"
+   "sha256": "b8b6174a2830a69b78d47a570da91708f8e7d5b2f41fd2917896eb39dd3ad1e1"
   },
   "C_E5-COL": {
    "file": "C_E5-COL_dev_s20261202.jsonl.gz",
@@ -391,7 +449,10 @@
    "content_hash_sent_to_a_model": [],
    "prompt_hash_sent_to_a_model": [],
    "base_seed_of_a_committed_set": [],
-   "hash_collisions_among_new_items": []
+   "hash_collisions_among_new_items": [],
+   "entailment_equivalent_to_committed_under_renaming_and_negation": [],
+   "entailment_equivalent_to_an_earlier_new_set": [],
+   "problem_isomorphic_to_an_earlier_new_set": []
   },
   "passed": true,
   "first_check": {
@@ -406,24 +467,354 @@
       "item_id": "AH-E5-a4523c8be3-ENT-ENT_I+R",
       "check": "leakage",
       "message": "formula instance isomorphic to dev item AH-E5-94a645090c-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-8561dce91b-ENT-ENT_I",
+      "check": "leakage",
+      "message": "formula instance isomorphic to dev item AH-E5-78b62ef1b1-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-8561dce91b-ENT-ENT_I+R",
+      "check": "leakage",
+      "message": "formula instance isomorphic to dev item AH-E5-78b62ef1b1-ENT-ENT_I"
      }
     ],
     "content_hash_in_committed_sets": [],
     "content_hash_sent_to_a_model": [],
     "prompt_hash_sent_to_a_model": [],
     "base_seed_of_a_committed_set": [],
-    "hash_collisions_among_new_items": []
+    "hash_collisions_among_new_items": [],
+    "entailment_equivalent_to_committed_under_renaming_and_negation": [
+     {
+      "item_id": "AH-E5-344982f50d-ENT-ENT_I",
+      "equivalent_to": "AH-E5-c97eb98969-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-344982f50d-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-c97eb98969-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-a61c1a2766-ENT-ENT_I",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-a61c1a2766-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-b5e9e322fd-ENT-ENT_I",
+      "equivalent_to": "AH-E5-94a645090c-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-b5e9e322fd-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-94a645090c-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-0359fed296-ENT-ENT_I",
+      "equivalent_to": "AH-E5-9e5f62b0b9-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-0359fed296-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-9e5f62b0b9-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-2a4b1185d4-ENT-ENT_I",
+      "equivalent_to": "AH-E5-fea9ce5136-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-2a4b1185d4-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-fea9ce5136-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-6244769288-ENT-ENT_I",
+      "equivalent_to": "AH-E5-c97eb98969-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-6244769288-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-c97eb98969-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-474d4740dc-ENT-ENT_I",
+      "equivalent_to": "AH-E5-94a645090c-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-474d4740dc-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-94a645090c-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-a4523c8be3-ENT-ENT_I",
+      "equivalent_to": "AH-E5-94a645090c-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-a4523c8be3-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-94a645090c-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-facf332c70-ENT-ENT_I",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-facf332c70-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-1c8c7dc539-ENT-ENT_I",
+      "equivalent_to": "AH-E5-9e5f62b0b9-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-1c8c7dc539-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-9e5f62b0b9-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-8561dce91b-ENT-ENT_I",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-8561dce91b-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-31a7ac8ed9-ENT-ENT_I",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     },
+     {
+      "item_id": "AH-E5-31a7ac8ed9-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-78b62ef1b1-ENT-ENT_T"
+     }
+    ],
+    "entailment_equivalent_to_an_earlier_new_set": [
+     {
+      "item_id": "AH-E5-41a5676ad0-ENT-ENT_I",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-41a5676ad0-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-6244769288-ENT-ENT_I",
+      "equivalent_to": "AH-E5-344982f50d-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-6244769288-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-344982f50d-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-896d766abb-ENT-ENT_I",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-896d766abb-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-f8d407dbba-ENT-ENT_I",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-f8d407dbba-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-474d4740dc-ENT-ENT_I",
+      "equivalent_to": "AH-E5-b5e9e322fd-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-474d4740dc-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-b5e9e322fd-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-7d03294846-ENT-ENT_I",
+      "equivalent_to": "AH-E5-5a924133fc-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-7d03294846-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-5a924133fc-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-a4523c8be3-ENT-ENT_I",
+      "equivalent_to": "AH-E5-b5e9e322fd-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-a4523c8be3-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-b5e9e322fd-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-d1ecaa0ead-ENT-ENT_I",
+      "equivalent_to": "AH-E5-383824b136-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-d1ecaa0ead-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-383824b136-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-926a4eabf0-ENT-ENT_I",
+      "equivalent_to": "AH-E5-383824b136-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-926a4eabf0-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-383824b136-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-facf332c70-ENT-ENT_I",
+      "equivalent_to": "AH-E5-a61c1a2766-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-facf332c70-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-a61c1a2766-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-66b6a61539-ENT-ENT_I",
+      "equivalent_to": "AH-E5-a41814958c-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-66b6a61539-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-a41814958c-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-1c8c7dc539-ENT-ENT_I",
+      "equivalent_to": "AH-E5-0359fed296-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-1c8c7dc539-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-0359fed296-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-2347fdc928-ENT-ENT_I",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-2347fdc928-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-8561dce91b-ENT-ENT_I",
+      "equivalent_to": "AH-E5-a61c1a2766-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-8561dce91b-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-a61c1a2766-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-5e8c34ef50-ENT-ENT_I",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-5e8c34ef50-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-7586c780cf-ENT-ENT_I",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-7586c780cf-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-8b08535445-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-446d2c18e7-ENT-ENT_I",
+      "equivalent_to": "AH-E5-a41814958c-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-446d2c18e7-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-a41814958c-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-31a7ac8ed9-ENT-ENT_I",
+      "equivalent_to": "AH-E5-a61c1a2766-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-31a7ac8ed9-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-a61c1a2766-ENT-ENT_I"
+     }
+    ],
+    "problem_isomorphic_to_an_earlier_new_set": [
+     {
+      "item_id": "AH-E5-926a4eabf0-ENT-ENT_I",
+      "equivalent_to": "AH-E5-383824b136-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-926a4eabf0-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-383824b136-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-5e8c34ef50-ENT-ENT_I",
+      "equivalent_to": "AH-E5-41a5676ad0-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-5e8c34ef50-ENT-ENT_I+R",
+      "equivalent_to": "AH-E5-41a5676ad0-ENT-ENT_I"
+     }
+    ]
    },
    "dropped": {
     "AH_E5-ENT": {
      "failed_freshness": [
+      "AH-E5-0359fed296-ENT-ENT_I",
+      "AH-E5-0359fed296-ENT-ENT_I+R",
+      "AH-E5-1c8c7dc539-ENT-ENT_I",
+      "AH-E5-1c8c7dc539-ENT-ENT_I+R",
+      "AH-E5-2347fdc928-ENT-ENT_I",
+      "AH-E5-2347fdc928-ENT-ENT_I+R",
+      "AH-E5-2a4b1185d4-ENT-ENT_I",
+      "AH-E5-2a4b1185d4-ENT-ENT_I+R",
+      "AH-E5-31a7ac8ed9-ENT-ENT_I",
+      "AH-E5-31a7ac8ed9-ENT-ENT_I+R",
+      "AH-E5-344982f50d-ENT-ENT_I",
+      "AH-E5-344982f50d-ENT-ENT_I+R",
+      "AH-E5-41a5676ad0-ENT-ENT_I",
+      "AH-E5-41a5676ad0-ENT-ENT_I+R",
+      "AH-E5-446d2c18e7-ENT-ENT_I",
+      "AH-E5-446d2c18e7-ENT-ENT_I+R",
+      "AH-E5-474d4740dc-ENT-ENT_I",
+      "AH-E5-474d4740dc-ENT-ENT_I+R",
+      "AH-E5-5e8c34ef50-ENT-ENT_I",
+      "AH-E5-5e8c34ef50-ENT-ENT_I+R",
+      "AH-E5-6244769288-ENT-ENT_I",
+      "AH-E5-6244769288-ENT-ENT_I+R",
+      "AH-E5-66b6a61539-ENT-ENT_I",
+      "AH-E5-66b6a61539-ENT-ENT_I+R",
+      "AH-E5-7586c780cf-ENT-ENT_I",
+      "AH-E5-7586c780cf-ENT-ENT_I+R",
+      "AH-E5-7d03294846-ENT-ENT_I",
+      "AH-E5-7d03294846-ENT-ENT_I+R",
+      "AH-E5-8561dce91b-ENT-ENT_I",
+      "AH-E5-8561dce91b-ENT-ENT_I+R",
+      "AH-E5-896d766abb-ENT-ENT_I",
+      "AH-E5-896d766abb-ENT-ENT_I+R",
+      "AH-E5-926a4eabf0-ENT-ENT_I",
+      "AH-E5-926a4eabf0-ENT-ENT_I+R",
       "AH-E5-a4523c8be3-ENT-ENT_I",
-      "AH-E5-a4523c8be3-ENT-ENT_I+R"
+      "AH-E5-a4523c8be3-ENT-ENT_I+R",
+      "AH-E5-a61c1a2766-ENT-ENT_I",
+      "AH-E5-a61c1a2766-ENT-ENT_I+R",
+      "AH-E5-b5e9e322fd-ENT-ENT_I",
+      "AH-E5-b5e9e322fd-ENT-ENT_I+R",
+      "AH-E5-d1ecaa0ead-ENT-ENT_I",
+      "AH-E5-d1ecaa0ead-ENT-ENT_I+R",
+      "AH-E5-f8d407dbba-ENT-ENT_I",
+      "AH-E5-f8d407dbba-ENT-ENT_I+R",
+      "AH-E5-facf332c70-ENT-ENT_I",
+      "AH-E5-facf332c70-ENT-ENT_I+R"
      ],
      "spare_sets_not_kept": [
-      "2347fdc928-ENT",
-      "a2b99cded6-ENT",
-      "cac258ed5c-ENT"
+      "0365147030-ENT",
+      "08c6acf702-ENT",
+      "2eca80f29c-ENT",
+      "4938e2f225-ENT",
+      "6b2910bba4-ENT",
+      "6da3533265-ENT",
+      "71d53ff565-ENT",
+      "87edf2a1c5-ENT",
+      "a0970b8595-ENT",
+      "aa06841165-ENT",
+      "b0da4e197b-ENT",
+      "b327d6b8ff-ENT",
+      "b6679449bb-ENT",
+      "bae3fb9d9d-ENT",
+      "cf09cf96d4-ENT",
+      "ec1585439a-ENT",
+      "fc02a17ba3-ENT"
      ]
     }
    }
@@ -431,8 +822,8 @@
  },
  "item_list": {
   "file": "ITEMS.tsv",
-  "sha256": "480b9a16abca80e189432562c3dfb5f2617697ac5f5b796e117defbab46aaaee",
+  "sha256": "424771c69aab8cfc07f0741990b8a9efef0eb761e94a2f1435f638fbed141f3f",
   "items": 1782
  },
- "digest": "75c271a75880b30ebf69099ced0a0dabcfb3715eda99d678487f42ef9c701c60"
+ "digest": "070796af83f6bdf7908c07893788611398e131ad21b6d5187540d5cec6f669f9"
 }
