@@ -9,7 +9,7 @@ systematic-search cost eta decorrelated from rho?
   literals, the rest "either ... or" with 2-3 disjuncts of 1-2 literals), every atom
   mentioned, |Mod(P)| in {16, 32}, and six conclusions, each a two-literal disjunction with
   exactly one negated literal (so form, polarity and word count are constant; the order of the
-  two literals is random), none of them a premise:
+  two literals is random), none of them a premise, all with FREQ in one band [f, f + 1]:
       rho = 0 (entailed), 1/16, 1/8, 1/4, 1/2, and a top level in [5/8, 7/8] (closest to 3/4).
   The entailed conclusion avoids a stated fact as a disjunct when the premise set allows.
   For every candidate conclusion the generator computes
@@ -24,12 +24,18 @@ systematic-search cost eta decorrelated from rho?
   Selection (§2.8): a pool of `pool_factor` (5) x the target number of premise sets is drawn;
   up to `per_level` (3) candidates are kept per level; sets and one candidate per level are
   then chosen greedily to minimise the largest |corr(rho, x)| over the selected non-entailed
-  items, x in {kappa, eta, ETR} (the doc's three). A batch of >= 5 sets (dev and up) must reach
-  |corr| < 0.1 for all three or generation fails; a smoke batch (one set, five non-entailed
+  items, x in {kappa, eta, ETR, FREQ} (the doc's three, plus the FREQ cue; coordinate descent
+  follows the greedy pass, and random restarts while the target is missed). PyETR is slow
+  (~40 ms a call), so stage 1 selects on kappa, eta and FREQ and runs PyETR on the selected
+  conclusions only; if a target is then missed, stage 2 runs it on every candidate of the
+  chosen sets and re-picks their conclusions on all four, and stage 3 does so over the whole
+  pool (`selection_stage`). If the pool still misses, it grows by per_cell sets at a time, up
+  to `max_pool_factor` (10) x the target. A batch of >= 5 sets (dev and up) must reach
+  |corr| < 0.1 for all four or generation fails; a smoke batch (one set, five non-entailed
   items) gets the best the pool allows, and `met` says whether it reached the target. The
-  achieved correlations, FREQ's included, are in the generation stats (`decorrelation`). A
-  variable that is constant over the batch (ETR is often "does not follow" throughout) has
-  correlation 0 by definition.
+  achieved correlations are in the generation stats (`decorrelation`). A variable that is
+  constant over the batch (ETR is often "does not follow" throughout) has correlation 0 by
+  definition.
 - ENT-2x2 kappa sets (cells ENT-2x2/rho=1/16/kappa=lo|hi, ENT-2x2/rho=1/2/kappa=lo|hi). One
   set = one premise set (same family) and two conclusions at the same rho, one with
   kappa <= 0.05 and one with kappa >= 0.20; the set's rho alternates 1/16, 1/2 across sets.
@@ -59,11 +65,13 @@ Readings of the doc and deviations (also in the PR):
   pooled over the generated batch, so it holds per generated set file (smoke: 5 items).
 - eta counts models in truth-table order (the zoo's D member for entailment, CASE-SPLIT), not
   DPLL nodes: on 7 atoms the two orders agree on which counter-model comes first.
-- psi-cue matching: form, polarity and word count are constant by construction. FREQ is
-  recorded and its correlation with rho reported, not controlled: adding it to the objective
-  left all four near |0.2-0.3| at dev size (FREQ and rho are naturally anti-correlated: a
-  frequent positive literal makes not-a or b true in more models). Overlaps with the first,
-  last and categorical premise are recorded, not matched.
+- psi-cue matching: form, polarity and word count are constant by construction; FREQ f(C) is
+  matched within each set to a band [f, f + 1] (exact matching is possible in 14% of premise
+  sets, a width-1 band in 62%; measured over 111 sets), and decorrelated from rho across the
+  batch like kappa, eta and ETR: FREQ and rho are naturally anti-correlated (a frequent
+  positive literal makes not-a or b true in more models; |corr| 0.3-0.5 at dev size when only
+  the band is imposed). Overlaps with the first, last and categorical premise are recorded,
+  not matched.
 - Decorrelation within one set is not achievable at smoke size: with five non-entailed items,
   the best of a 5-10-set pool left |corr(rho, eta)| ~ 0.29 (the first counter-model of a
   rho = 3/4 conclusion is always early), so smoke batches report rather than enforce it.
@@ -110,8 +118,7 @@ NON_ENTAILED = LEVELS[1:]
 KAPPA_LO, KAPPA_HI = 0.05, 0.20
 K2_RHOS = {"rho=1/16": 1 / 16, "rho=1/2": 1 / 2}
 DECORRELATE = ("kappa", "eta", "etr", "freq")
-ENFORCED = ("kappa", "eta", "etr")  # the doc's three; FREQ is reported (decorrelating it too costs the other three)
-OBJECTIVE = [DECORRELATE.index(v) for v in ENFORCED]
+ENFORCED = ("kappa", "eta", "etr", "freq")  # the doc's three, and FREQ (a psi-cue the doc asks to hold flat)
 MAX_ABS_CORR = 0.1
 ENFORCE_MIN_SETS = 5  # below this many rho-sets (smoke: one set, five non-entailed items) the target is reported, not enforced
 
@@ -190,6 +197,7 @@ class PremiseSet:
     order: list[str]  # atoms in first-mention order
     n_models: int
     n_flips: int
+    freq_band: tuple[int, int] | None = None
     levels: dict[str, list[Cand]] = field(default_factory=dict)
 
 
@@ -262,7 +270,14 @@ def rho_set(rng, bseed: int, prem_range, tries: int, per_level: int) -> PremiseS
             by.setdefault(lv, []).append(c)
     if any(lv not in by for lv in LEVELS):
         return None
-    ps = PremiseSet(bseed, prem, order, int(mask.sum()), n_flips)
+    # psi-cue matching on FREQ: every conclusion of the set has f(C) in one band [f, f + 1]
+    bands = [f for f in range(0, 1 + max(c.freq for v in by.values() for c in v))
+             if all(any(f <= c.freq <= f + 1 for c in by[lv]) for lv in LEVELS)]
+    if not bands:
+        return None
+    f0 = bands[int(rng.integers(len(bands)))]
+    by = {lv: [c for c in v if f0 <= c.freq <= f0 + 1] for lv, v in by.items()}
+    ps = PremiseSet(bseed, prem, order, int(mask.sum()), n_flips, freq_band=(f0, f0 + 1))
     facts = {l for p in prem if is_categorical(p) for l in F.literals(p)}
     for lv in LEVELS:
         pool = [by[lv][i] for i in rng.permutation(len(by[lv]))]
@@ -271,10 +286,13 @@ def rho_set(rng, bseed: int, prem_range, tries: int, per_level: int) -> PremiseS
         if lv == "rho=0":  # prefer an entailed conclusion that does not contain a stated fact
             pool.sort(key=lambda c: any(l in facts for l in F.literals(c.c)))
         ps.levels[lv] = pool[:per_level]
-        for c in ps.levels[lv]:
-            if lv != "rho=0":
-                c.etr = etr_endorses(prem, c.c)
     return ps
+
+
+def fill_etr(ps: PremiseSet, cands) -> None:
+    for c in cands:
+        if c.etr is None:
+            c.etr = etr_endorses(ps.premises, c.c)
 
 
 # --- greedy decorrelation ----------------------------------------------------------------------------
@@ -329,16 +347,19 @@ def _combo_arrays(ps: PremiseSet, max_combos: int, rng) -> tuple[list[tuple[int,
     if len(combos) > max_combos:
         combos = [combos[i] for i in sorted(rng.choice(len(combos), size=max_combos, replace=False))]
     rho = np.array([[ps.levels[lv][i].rho for lv, i in zip(NON_ENTAILED, cb)] for cb in combos])
-    x = np.array([[[getattr(ps.levels[lv][i], v) for v in DECORRELATE] for lv, i in zip(NON_ENTAILED, cb)] for cb in combos],
+    # ETR not computed yet (stage 1 of the selection) enters as 0 and is not in that stage's objective
+    x = np.array([[[getattr(ps.levels[lv][i], v) or 0 for v in DECORRELATE] for lv, i in zip(NON_ENTAILED, cb)] for cb in combos],
                  dtype=float)
     return combos, rho, x
 
 
-def select(pool: list[PremiseSet], target: int, max_combos: int, rng,
-           passes: int = 10) -> list[tuple[PremiseSet, dict[str, Cand]]]:
-    """Greedy: add the (premise set, one candidate per level) that keeps the largest |corr| over
-    ENFORCED lowest; then coordinate descent: re-choose each slot given the others, until no slot
-    improves (at most `passes` rounds)."""
+def select(pool: list[PremiseSet], target: int, max_combos: int, rng, objective: tuple[str, ...] = ENFORCED,
+           passes: int = 10, restarts: int = 20) -> list[tuple[PremiseSet, dict[str, Cand]]]:
+    """Choose `target` premise sets and one candidate per level so that the largest |corr(rho, x)|
+    over `objective` is low: a greedy pass, then coordinate descent (re-choose each slot given
+    the others until none improves, at most `passes` rounds); while the target is missed, up to
+    `restarts` more descents from random starts (drawn from `rng`), keeping the best."""
+    obj = [DECORRELATE.index(v) for v in objective]
     arrays = [_combo_arrays(ps, max_combos, rng) for ps in pool]
 
     def best_given(slots: list[tuple[int, int]]) -> tuple[float, int, int]:
@@ -350,28 +371,38 @@ def select(pool: list[PremiseSet], target: int, max_combos: int, rng,
         for pi, (_, rho, x) in enumerate(arrays):
             if pi in taken:
                 continue
-            score = sums.corr_with(rho, x)[:, OBJECTIVE].max(axis=1)
+            score = sums.corr_with(rho, x)[:, obj].max(axis=1)
             ci = int(np.argmin(score))
             if best is None or score[ci] < best[0] - 1e-12:
                 best = (float(score[ci]), pi, ci)
         return best
 
-    slots: list[tuple[int, int]] = []
+    def descend(slots: list[tuple[int, int]]) -> tuple[float, list[tuple[int, int]]]:
+        for _ in range(passes):
+            changed = False
+            for j in range(len(slots)):
+                score, pi, ci = best_given(slots[:j] + slots[j + 1:])  # slot j's own set is a candidate again
+                if (pi, ci) != slots[j] and score < _objective(slots, arrays, obj) - 1e-9:
+                    slots[j] = (pi, ci)
+                    changed = True
+            if not changed:
+                break
+        return _objective(slots, arrays, obj), slots
+
+    greedy: list[tuple[int, int]] = []
     for _ in range(target):
-        _, pi, ci = best_given(slots)
-        slots.append((pi, ci))
-    for _ in range(passes):
-        changed = False
-        for j in range(len(slots)):
-            rest = slots[:j] + slots[j + 1:]
-            score, pi, ci = best_given(rest)  # slot j's own set is a candidate again
-            if (pi, ci) != slots[j] and score < _objective(slots, arrays) - 1e-9:
-                slots[j] = (pi, ci)
-                changed = True
-        if not changed:
+        _, pi, ci = best_given(greedy)
+        greedy.append((pi, ci))
+    best_score, best_slots = descend(greedy)
+    for _ in range(restarts):
+        if best_score < MAX_ABS_CORR:
             break
+        start = [(int(pi), int(rng.integers(len(arrays[pi][0])))) for pi in rng.choice(len(pool), size=target, replace=False)]
+        score, slots = descend(start)
+        if score < best_score - 1e-12:
+            best_score, best_slots = score, slots
     chosen = []
-    for pi, ci in slots:
+    for pi, ci in best_slots:
         ps, combos = pool[pi], arrays[pi][0]
         pick = {lv: ps.levels[lv][i] for lv, i in zip(NON_ENTAILED, combos[ci])}
         pick["rho=0"] = ps.levels["rho=0"][0]
@@ -379,10 +410,28 @@ def select(pool: list[PremiseSet], target: int, max_combos: int, rng,
     return chosen
 
 
-def _objective(slots: list[tuple[int, int]], arrays) -> float:
+def select_decorrelated(pool: list[PremiseSet], target: int, max_combos: int, rng) -> tuple[list, dict[str, float], int]:
+    """The ETR-economical selection: stage 1 selects on kappa, eta and FREQ and runs PyETR on the
+    chosen conclusions only; if a target is missed, stage 2 runs it on every candidate of the
+    chosen sets and re-picks their conclusions on all four, and stage 3 does so over the pool."""
+    chosen = select(pool, target, max_combos, rng, objective=tuple(v for v in ENFORCED if v != "etr"))
+    for ps, pick in chosen:
+        fill_etr(ps, [c for lv, c in pick.items() if lv != "rho=0"])
+    decor, stage = decorrelation(chosen), 1
+    for stage_pool in ([ps for ps, _ in chosen], pool):
+        if all(abs(decor[v]) < MAX_ABS_CORR for v in ENFORCED) or target < ENFORCE_MIN_SETS:
+            break
+        for ps in stage_pool:
+            fill_etr(ps, [c for lv in NON_ENTAILED for c in ps.levels[lv]])
+        chosen = select(stage_pool, target, max_combos, rng, objective=ENFORCED)
+        decor, stage = decorrelation(chosen), stage + 1
+    return chosen, decor, stage
+
+
+def _objective(slots: list[tuple[int, int]], arrays, obj: list[int]) -> float:
     rho = np.concatenate([arrays[pi][1][ci] for pi, ci in slots])
     x = np.concatenate([arrays[pi][2][ci] for pi, ci in slots])
-    return max(abs(corr(list(rho), list(x[:, v]))) for v in OBJECTIVE)
+    return max(abs(corr(list(rho), list(x[:, v]))) for v in obj)
 
 
 def decorrelation(chosen) -> dict[str, float]:
@@ -428,7 +477,7 @@ def rho_set_items(ps: PremiseSet, pick: dict[str, Cand], tier: str) -> list:
     set_id = f"{set_hash(ps.bseed, 'ENT')}-ENT"
     base_hash = content_hash(EntailmentTask(ps.premises, pick["rho=0"].c, "YN"))
     return [_ent_item(ps=ps, cand=pick[lv], cell=f"ENT/{lv}", set_id=set_id, base_hash=base_hash, is_base=lv == "rho=0",
-                      tier=tier, kind="rho", extra_params={"level": lv})
+                      tier=tier, kind="rho", extra_params={"level": lv, "freq_band": list(ps.freq_band)})
             for lv in LEVELS]
 
 
@@ -496,6 +545,7 @@ def sat_item(cnf, s: int, bseed: int, tier: str, walk_runs: int):
 
 def generate(tier: str, seed: int, per_cell: int | None = None, domains: list[str] | None = None,
              prem_range: list[int] = (4, 5), set_tries: int = 400, per_level: int = 3, pool_factor: int = 5,
+             max_pool_factor: int = 10,
              max_combos: int = 243, pair_tries: int = 2000, walk_runs: int = 30,
              max_attempts: int = 2000) -> tuple[list, dict]:
     """per_cell counts items per cell: per_cell rho-sets (one item in each rho cell); per_cell
@@ -518,25 +568,34 @@ def generate(tier: str, seed: int, per_cell: int | None = None, domains: list[st
         if domain == "ENT":
             pool: list[PremiseSet] = []
             tried = 0
-            while len(pool) < pool_factor * per_cell:
-                tried += 1
-                if tried > max_attempts:
-                    raise RuntimeError(f"A/H E6 ENT: pool {len(pool)}/{pool_factor * per_cell} after {max_attempts} attempts")
-                bseed = next_seed()
-                ps = rho_set(rng_for(bseed, "AH-E6-RHO"), bseed, prem_range, set_tries, per_level)
-                if ps is None:
-                    stats.reject("ENT: no premise set with all six rho levels from this seed")
-                    continue
-                pool.append(ps)
-            chosen = select(pool, per_cell, max_combos, rng_for(base_seed(tier, seed, 0), "AH-E6-SELECT"))
-            decor = decorrelation(chosen)
+
+            def grow(pool: list[PremiseSet], size: int) -> None:
+                nonlocal tried
+                while len(pool) < size:
+                    tried += 1
+                    if tried > max_attempts:
+                        raise RuntimeError(f"A/H E6 ENT: pool {len(pool)}/{size} after {max_attempts} attempts")
+                    bseed = next_seed()
+                    ps = rho_set(rng_for(bseed, "AH-E6-RHO"), bseed, prem_range, set_tries, per_level)
+                    if ps is None:
+                        stats.reject("ENT: no premise set with all six rho levels in one FREQ band from this seed")
+                        continue
+                    pool.append(ps)
+
+            grow(pool, pool_factor * per_cell)
+            sel_rng = rng_for(base_seed(tier, seed, 0), "AH-E6-SELECT")
+            while True:
+                chosen, decor, stage = select_decorrelated(pool, per_cell, max_combos, sel_rng)
+                bad = {v: decor[v] for v in ENFORCED if abs(decor[v]) >= MAX_ABS_CORR}
+                if not bad or per_cell < ENFORCE_MIN_SETS or len(pool) >= max_pool_factor * per_cell:
+                    break
+                grow(pool, len(pool) + per_cell)  # the pool misses the target: draw per_cell more sets
             extra["decorrelation"] = {"pool": len(pool), "selected": len(chosen), "non_entailed_items": 5 * len(chosen),
-                                      "corr_rho_with": decor, "enforced": list(ENFORCED), "max_abs": MAX_ABS_CORR}
-            bad = {v: decor[v] for v in ENFORCED if abs(decor[v]) >= MAX_ABS_CORR}
-            extra["decorrelation"]["met"] = not bad
-            if bad and len(chosen) >= ENFORCE_MIN_SETS:
-                raise RuntimeError(f"A/H E6 ENT: greedy selection left |corr(rho, x)| >= {MAX_ABS_CORR}: {bad} "
-                                   f"(pool {len(pool)}); raise pool_factor or per_level")
+                                      "corr_rho_with": decor, "enforced": list(ENFORCED), "max_abs": MAX_ABS_CORR,
+                                      "selection_stage": stage, "met": not bad}
+            if bad and per_cell >= ENFORCE_MIN_SETS:
+                raise RuntimeError(f"A/H E6 ENT: selection left |corr(rho, x)| >= {MAX_ABS_CORR}: {bad} "
+                                   f"(pool {len(pool)}); raise max_pool_factor or per_level")
             for ps, pick in chosen:
                 set_items = rho_set_items(ps, pick, tier)
                 problems = check_set(set_items) + [f"{it.cell} does not discriminate" for it in set_items if not A.discriminates(it)]
@@ -679,6 +738,9 @@ def check_set(items: list) -> list[str]:
     if kind == "rho":
         if [it.cell for it in items] != [f"ENT/{lv}" for lv in LEVELS]:
             errs.append(f"cells {[it.cell for it in items]}")
+        freqs = [it.params["freq"] for it in items]
+        if max(freqs) - min(freqs) > 1:
+            errs.append(f"FREQ not matched within +-1: {freqs}")
     else:
         if len(items) != 2 or {it.params["kappa_cell"] for it in items} != {"lo", "hi"}:
             return errs + ["a 2x2 set is one kappa-lo and one kappa-hi conclusion"]
