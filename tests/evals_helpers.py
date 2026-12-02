@@ -56,6 +56,18 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
             return '{"satisfiable": true, "assignment": null}' if item["extra"]["channel"] == "decision" else None
         bits = "".join("1" if answer[v] else "0" for v in task.cnf.var_names)
         return json.dumps({"satisfiable": True, "assignment": bits})
+    if k == "json_sat_core":  # D/F E5: an UNSAT class is written with a core of that class
+        if answer == "UNSAT":
+            return '{"satisfiable": false}'
+        if answer == "UNSAT/valid-core":
+            return json.dumps({"satisfiable": False, "core": item["ground_truth"]["core"]})
+        if answer == "UNSAT/invalid-core":
+            return json.dumps({"satisfiable": False, "core": ["C1"]})  # one 3-clause is always satisfiable
+        if not isinstance(answer, dict):
+            return None
+        return json.dumps({"satisfiable": True, "assignment": " ".join(f"{v}={int(answer[v])}" for v in task.cnf.var_names)})
+    if k == "json_violated":  # D/F E6 probes
+        return json.dumps({"violated": [] if answer == "NONE" else [int(c[1:]) for c in answer.split(",")]})
     if k == "json_col":
         if answer == "IMPOSSIBLE":
             return '{"possible": false, "rooms": null}'
