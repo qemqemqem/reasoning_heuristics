@@ -41,7 +41,7 @@ The design work, generators for every designed eval (2026-12-02), the identifica
 | Identification engine (mixture fit with a slip model) | Built: cluster bootstrap with percentile and BCa intervals, permutation baselines, error agreement (#17, #24) | `src/reasoning_heuristics/identify/` |
 | Recovery harness (fake models with planted mixtures) | Built and run on every unit at 5, 10, 20 and 40 items per cell (#24, #27). The gates pass, with both nulls, only on C E2 colouring and A/H E5 SAT at 20 and 40, and on A/H E5 colouring and C E5 SAT with a given state at 40; knapsack's mixture passes at 20 and 40 | [RECOVERY.md](RECOVERY.md) |
 | Trace pipeline (codebook, parsers, LLM coder, faithfulness probes) | Started: a rule-based parser for colouring traces and an LLM coder for the reasons given before IMPOSSIBLE (#72). The faithfulness probes exist as specs (A/H E8, B4/C4 E7, C E6, D/F E8) and wait for runner support | SCOPE §4 item 6, [TRACES.md](TRACES.md) |
-| Model runs | Smoke, dev and pilot runs done for gpt-oss-20b, gpt-oss-120b, Qwen3-14B and Qwen3-32B (#15, #18–#31, #34), on the ten Stage 1 evals; every run scored with scorer-1.5.1 (#32, #34). None yet on the 44 evals added on 2026-12-02. About $24 spent | `data/runs/`, `data/runs/LEDGER.md` |
+| Model runs | Smoke, dev and pilot runs done for gpt-oss-20b, gpt-oss-120b, Qwen3-14B and Qwen3-32B (#15, #18–#31, #34), on the ten Stage 1 evals; every run scored with scorer-1.5.1 (#32, #34). None yet on the 44 evals added on 2026-12-02. About $29 spent in all, every call listed in the ledger | `data/runs/`, `data/runs/LEDGER.md` |
 | Analysis and results page | Fits, predictive checks (including a distance-profile check), error agreement against permutation chance, descriptive counts, and a self-contained HTML page with hand-written claims | `analysis/prelim_2026_11_18.py`, `analysis/results_page.py`, [results page](results/2026-11-18-results.html), [findings](results/findings.html) |
 | Phase 2 (mechanistic interpretability) | Gated on behavioural evidence | SCOPE §8 |
 
@@ -83,7 +83,7 @@ The [results page](results/2026-11-18-results.html) has the numbers, intervals, 
 2. **Review the items.** Rebuild the review page from the regenerated items, then mark the 50 items keep, fix or drop. The marks become generator changes, not edits to single items. The 44 evals added on 2026-12-02 need the same review.
 3. ~~Build the runner.~~ Done (#8): a thin custom OpenRouter runner, as SCOPE §4 specifies, with thinking and direct conditions and one versioned scorer.
 4. ~~Build the identification engine and recovery harness.~~ Done (#17, #24, #27); see RECOVERY.md for where the gates pass.
-5. ~~First runs.~~ Done: smoke, dev and pilot runs (#15, #18–#31, #34), with preliminary results (#28, #29 and the results page). Still to do: calibrate sizes so the hardest cell scores 40–80%, and freeze. Decide the noise model first (Open decisions).
+5. ~~First runs.~~ Done: smoke, dev and pilot runs (#15, #18–#31, #34), with preliminary results (#28, #29 and the results page). Still to do: calibrate sizes so the hardest cell scores 40–80%, and freeze. The noise model is decided: KEQ-r (2026-11-19, #50; Open decisions).
 6. **Pilot and power analysis.** The Stage 2 generators (SCOPE §5) are built (2026-12-02).
 
 ## Open decisions
