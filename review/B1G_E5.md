@@ -43,7 +43,7 @@ Members: EXACT; IC-GRAPH (planted parts), IC-TEXT (the rendered paragraphs: the 
 decomposition on INT), IC-ALIGN; DROP(LAST, m = c) (the "Also" addendum on CLU); the E4 roster
 (DROP(LAST / FIRST / LONG), FIRST-FIT-cap, DSATUR-cap, DPLL-b, CYCLIC, ...; GREEDY-cap etc. on
 SAT). ENT: EXACT, IC-TEXT, IC-FACTS, UP-inf (B1, k = 20), NONE (A1).
-Scoring channel: `violations` on COL / SAT (as E4), the yes/no answer on ENT.
+Scoring channel: `violations` on COL / SAT (as E4), the yes/no decision on ENT.
 
 Rejections (doc): no endpoint-degree signature realising all three cells; FIRST-FIT-cap /
 GREEDY-cap predicting IC-GRAPH's answer on an SC item.

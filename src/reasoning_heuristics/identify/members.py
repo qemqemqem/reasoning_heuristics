@@ -163,7 +163,12 @@ def sat_solutions(cnf: Any, names: list[str], fixed: dict[str, bool]) -> Callabl
 def knapsack_solutions(names: list[str], values: list[int], weights: list[int], capacity: int, covering: bool) -> list[str]:
     n = len(names)
     if n > 22:
-        raise OverflowError("knapsack too large for brute force")
+        if covering or n > 40:
+            raise OverflowError("knapsack too large for brute force")
+        # packing, 23-40 items (B1/G E6 has n = 24): every optimal subset by meet in the middle
+        from reasoning_heuristics.validate.independent import _optimal_subsets_mitm
+
+        return [",".join(sub) for sub in _optimal_subsets_mitm(names, values, weights, capacity)[1]]
     best, sols = None, []
     for mask in range(1 << n):
         w = sum(weights[i] for i in range(n) if mask >> i & 1)
