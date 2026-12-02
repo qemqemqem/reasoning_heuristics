@@ -47,11 +47,18 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/I_cross_formalism.md §5 (BE). COL pools the graph tasks of G, S and L (E4: 8k, 8k, 15k; E6: G 5k,
+    # L-XORD 12k) and every E5 encoding (G/S 5k, C/L 10k); SAT is C. Direct: the answer's size
+    ("I", "E4", "COL"): (10300, 100), ("I", "E4", "SAT"): (15000, 220),
+    ("I", "E5", "COL"): (7500, 5),
+    ("I", "E6", "COL"): (8500, 100), ("I", "E6", "SAT"): (12000, 220),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "I": "docs/verticals/I_cross_formalism.md §5 compute budget (BE, pooled over the encodings sharing a kind); direct "
+         "sizes assumed from the answer",
 }
 
 
