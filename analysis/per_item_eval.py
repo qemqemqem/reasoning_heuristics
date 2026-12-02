@@ -483,14 +483,9 @@ def table_observed(path: Path) -> str:
 
 def settings_line(docs: dict[str, Any]) -> str:
     s = docs["plain_doc"]["settings"]
-    rec = [json.loads(p.read_text()) for p in RECOVERY if p.exists()]
-    line = (f"Fits: both samples, {s['n_boot']} cluster-bootstrap draws per fit; {s['sims']} fake pair data sets per fit "
+    assert docs["templates_doc"]["settings"] == s, "the fits with and without templates were run with different settings"
+    return (f"Settings: both samples, {s['n_boot']} cluster-bootstrap draws per fit; {s['sims']} fake pair data sets per fit "
             f"for the recurrence and the pair checks, the first {s['ppc_reps']} of them for the single-answer checks.")
-    if rec:
-        c = rec[0]["config"]
-        line += (f" Recovery: {c['reps']} replicates per planted scenario, {c['samples']} samples per item, "
-                 f"{c['boot']} bootstrap draws per fit, fitted with {c['noise']}.")
-    return line
 
 
 def tables() -> dict[str, str]:

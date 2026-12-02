@@ -2,7 +2,15 @@
 
 *2026-12-01. An option for the mixture fits, off by default: a model's repeated samples of one item share a strategy distribution instead of being independent draws. The code is `mixture._PerItemStepper` (the likelihood and its EM), behind `UnitModel(per_item=True)`; `fake.simulate_samples` draws repeated samples from it; `python -m reasoning_heuristics.identify.recovery per-item` is its recovery harness; `analysis/per_item_eval.py` fits it to the repeat runs. The numbers are in [analysis/out/per_item/](../analysis/out/per_item/), and the tables below come from `python analysis/per_item_eval.py tables`. No committed result changes: every fit, table and page is as it was, and the code's default path reproduces the committed numbers exactly (§2.4).*
 
-SUMMARY
+**Summary.**
+
+- **The model.** On each item a strategy distribution θ ~ Dirichlet(α π) over the members and q; each sample picks its strategy from θ and answers through the slip model, slips independent per sample. The likelihood is computed exactly (a Pólya urn summed over set partitions of the samples). α → ∞ is the current model, α → 0 one strategy per item, and one sample per item is the current likelihood exactly. α is estimated on a log scale by the same EM, with a cluster-bootstrap interval. The tests (§3) check every limit and the closed forms.
+- **Recovery with two samples per item at pilot sizes (§4).** RECOVERY_SUMMARY
+- **The repeat runs (§5).** Qwen3 in the direct condition keeps its strategy per item: two samples share a strategy draw with probability λ = 1/(1 + α) of 0.45–1.00 on colouring, knapsack and C E5, and the per-item likelihood gains 16–127 log-likelihood units for one parameter. gpt-oss at low effort mostly redraws (λ 0–0.26, gains of 12 at most).
+- **Recurrence, before → after.** Members' wrong answers recur on 99 items: 34 expected with independent draws, 62 per item, and for gpt-oss 32 → 57 against 60 observed. Answers that match no member recur on 637 items: 19 → 24 expected, because q (and a slip) draws afresh for every sample. With template members, the templates' answers recur on 124 items: 58 → 88 expected, and on A/H E5 SAT the per-item fits reproduce them (41 observed, 22 → 38.5 for Qwen3-14B).
+- **What is left (§5.2).** Repeated near misses (309 of Qwen3's 316 repeated unmatched knapsack answers are within three items of a member) and exact repeats of members that usually slip (C E5's all-true assignment: 41 observed, 20 expected): execution is fixed per item, not just the choice of procedure. A slip shared by the samples of a table is the next extension. Far answers that recur (87 of Qwen3-14B's 117 repeated colourings are more than six vertices from every member) are members the zoo lacks.
+- **The weights hardly move** (§5.3): no weight moves by more than 0.03 on 13 of 16 fits (15 with templates); the exceptions are Qwen3-32B's direct knapsack (RATIO+BEST-SINGLE 0.55 → 0.43) and Qwen3-14B's direct C E5 without templates (POLARITY 0.43 → 0.38). The intervals do not widen. **No finding changes** (§6).
+- **Compute.** Everything heavy ran on the agent box, which was shared and loaded, so the settings are lighter than the committed analyses': COMPUTE_NOTE
 
 ## 1. Why
 
@@ -35,7 +43,7 @@ a sum over the Bell(N) set partitions of the samples (2 for N = 2, 15 for N = 4;
 
 **q is a strategy like the members.** An item whose strategy is q draws its samples from q independently. So q never repeats an answer by itself: the per-item model can say that the items where a model goes off the zoo are the same items in both samples, but not that it gives the same off-zoo answer twice. Only a deterministic member (a zoo member or a template) makes an exact repeat likely.
 
-**Slips are independent per sample** (decided here, the default and the only option built). Given a strategy, each sample slips, or not, on its own, and lands on its own near miss. The alternative, one slip per table, would make a member's near misses repeat exactly; it is not built, because a slip that recurs is better read as a procedure of its own, and the data below say whether the residue of repeated near misses is large enough to need it (§5).
+**Slips are independent per sample** (decided here, the default and the only option built). Given a strategy, each sample slips, or not, on its own, and lands on its own near miss. This keeps the slip model exactly the one the independent fit uses, so the two likelihoods differ only in how strategies are drawn, and α measures that alone. The alternative, slips shared by the samples of a table (both exact or both slipped, and a slipped table landing on one near miss), would make a member's near misses and its exact answer repeat. It is not built here; §5.2 shows that the residue it would address is large in Qwen3's direct condition, so it is the natural next extension.
 
 ### 2.2 Estimation
 
@@ -70,7 +78,7 @@ The general EM's update was split into an E-step and an M-step method with the s
 
 ## 4. Recovery at pilot sizes with two samples per item
 
-The Stage 0 design (NOISE_MODEL §4.3) with repeats: on the four gated units at their pilot sizes (pc20: C E2 colouring and knapsack, A/H E5 SAT; pc40: C E5 SAT with the state given), the planted 60/30/10 triple of RECOVERY.md answers every item twice under the pre-registered noise (ε = 0.1, ρ = 0.3, uniform q), the two samples' strategies drawn per item at α = 0.3, 3, 30 and ∞ (λ = 0.77, 0.25, 0.03, 0), and pure q. Each replicate is fitted with the per-item likelihood under KEQ-r, and with independent draws on the same data. The weights get RECOVERY.md's gates (|bias| ≤ 0.05 on every identified quantity, coverage ≥ 0.9 on every planted one, median width ≤ 0.2); α gets the same thresholds on the λ scale.
+The Stage 0 design (NOISE_MODEL §4.3) with repeats: on the four gated units at their pilot sizes (pc20: C E2 colouring and knapsack, A/H E5 SAT; pc40: C E5 SAT with the state given), the planted 60/30/10 triple of RECOVERY.md answers every item twice under the pre-registered noise (ε = 0.1, ρ = 0.3, uniform q), the two samples' strategies drawn per item at α = 0.3, 3, 30 and ∞ (λ = 0.77, 0.25, 0.03, 0), and pure q. Each replicate is fitted with the per-item likelihood under KEQ-r (100 bootstrap draws, percentile intervals), and with independent draws on the same data. The weights get RECOVERY.md's gates (|bias| ≤ 0.05 on every identified quantity, coverage ≥ 0.9 on every planted one, median width ≤ 0.2); α gets the same thresholds on the λ scale, an interval with an end at α's bound running on to that bound's limit. 60 replicates per scenario (Stage 0 ran 100); colouring, by far the slowest unit (about 2.5 minutes per replicate on the loaded box), ran 30 replicates of α = 0.3, α = ∞ and pure q only, without the independent refits.
 
 <!-- BEGIN pi:recovery -->
 <!-- END pi:recovery -->
@@ -89,7 +97,10 @@ Each of the 16 gated (unit, run) pairs of the eight repeat runs is fitted on bot
 <!-- BEGIN pi:alpha -->
 <!-- END pi:alpha -->
 
-ALPHA_PROSE
+- **Qwen3 in the direct condition keeps its strategy per item.** Two samples share a strategy draw with probability λ = 0.45–1.00 on its colouring, knapsack and C E5 fits, and the per-item likelihood gains 16–127 log-likelihood units there for one parameter (Qwen3-32B knapsack puts α at its lower bound: one strategy per item). On A/H E5 SAT α is at its lower bound too, but π₀ is 0.97–0.98 there and the gain is 1–4 units: almost everything is q, and q's samples are independent whatever α is, so λ only describes the few answers that are not q's.
+- **gpt-oss at low effort mostly redraws.** λ is 0.21–0.26 on gpt-oss-120b colouring and both knapsack fits (gains of 12 units), and 0–0.14 elsewhere with gains under 3; on four of its eight fits the interval reaches λ = 0 (α = ∞, independent draws).
+- **The intervals are wide** where items are few or π₀ is large (C E5, 120 items: λ [0.44, 0.77] for Qwen3-32B), as the recovery runs predict (§4).
+- **With template members** the picture for Qwen3's SAT fits changes, because a template is a deterministic member whose answer can repeat. On A/H E5 SAT, Qwen3-14B goes from α at its bound with π₀ ≈ 1 to λ = 0.32 [0.17, 0.44] with the templates carrying the answers (gain +16); on C E5 SAT λ is 0.82 and 0.63. Colouring and knapsack are unchanged (CYCLE takes 0.17–0.18 of Qwen3-14B's colourings, and λ there falls from 0.90 to 0.63).
 
 ### 5.2 Recurrence: predicted against observed
 
@@ -98,14 +109,19 @@ Items whose two answers are the same wrong answer, by sample 0's class (as in NO
 <!-- BEGIN pi:recurrence -->
 <!-- END pi:recurrence -->
 
-RECURRENCE_PROSE
+- **Stickiness alone barely moves the repeats of answers no member gives.** Over Qwen3's eight direct fits, 598 items repeat such an answer; the independent fits expect 16, the per-item fits 21. That is by construction: an unmatched answer is q's or a slip's, and both draw afresh for every sample, so the per-item model can put both samples of an item on q but cannot make them the same answer.
+- **Members' own answers repeat more, and for gpt-oss about as often as observed.** Over gpt-oss's eight fits, 60 items repeat a member's wrong answer; the independent fits expect 32, the per-item fits 57. Identical answers, right or wrong, go from 340 to 389 against 465 observed. For Qwen3 direct the per-item fits expect 5.6 member repeats against 39 (independent: 2.1): its members slip at ε = 0.84–1.0, so even a member kept for both samples rarely gives its exact answer twice.
+- **Special tokens** (gpt-oss's UNSAT on A/H E5 and C E5): 23 observed, 14 → 16 expected.
+- **With template members it moves where templates match.** The templates' own answers recur on 120 of Qwen3's items (124 with gpt-oss's four). The independent fits with templates expect 56 of them, which is TEMPLATES.md's 57 again; the per-item fits expect 86. On A/H E5 SAT the per-item fits reproduce them: 41 observed, 22.0 → 38.5 expected (Qwen3-14B), 15 observed, 9.8 → 12.9 (Qwen3-32B), and these two fits pass every pair check. CYCLE on Qwen3-14B's colourings goes from 4.5 to 13.4 against 21. On C E5 SAT it does not move: Qwen3-14B repeats the all-true assignment on 41 items, and the fits expect 19.6 and 20.3, because ALL-TRUE slips at ε = 0.57 there and two samples that both use it give its exact answer only (1 − ε)² ≈ 0.18 of the time, kept or not.
 
 Where the repeated unmatched answers lie (`per_item_eval.py observed`, data only): within reach of a slipping member's slip under KEQ-r, so that a slip both samples share could produce them, and the distance to the nearest zoo member.
 
 <!-- BEGIN pi:observed -->
 <!-- END pi:observed -->
 
-OBSERVED_PROSE
+The repeated near misses are the rest of the gap. Of Qwen3's 316 repeated unmatched knapsack answers, 309 are within the reach of a slipping member's slip (one to three items from a member's packing: under-filled greedy packings); so are 63 of the 66 on C E5, Qwen3-14B. With slips independent per sample, two samples land on the same near miss only by chance. On colouring it is different: 87 of Qwen3-14B's 117 repeated colourings are more than six vertices from every member, answers no member and no slip produces (TEMPLATES' CYCLE covers 21 of them).
+
+So the data split the residue in two. Answers far from every member that recur are members the zoo lacks; nothing in the noise model or the strategy model makes q repeat, and it should not. Answers near a member that recur, and members' exact answers recurring at the rate gpt-oss shows and Qwen3 exceeds, say that the execution is fixed per item too, not just the choice of procedure: a model that slips on an item slips the same way again. That is a slip shared by the samples that share a strategy, the alternative §2.1 left out; it is the next extension if the direct condition's residue matters.
 
 ### 5.3 How the weights move
 
@@ -119,7 +135,7 @@ With template members:
 <!-- BEGIN pi:weights-templates -->
 <!-- END pi:weights-templates -->
 
-WEIGHTS_PROSE
+The weights barely move. On 13 of the 16 fits (15 with templates) no weight moves by more than 0.03, and on a third, Qwen3-14B's colourings, only π₀ does (0.94 → 0.90). The two exceptions are Qwen3's direct fits where most answers are near misses that recur: Qwen3-32B knapsack (RATIO+BEST-SINGLE 0.55 → 0.43, DIFF 0.13 → 0.18, π₀ 0.11 → 0.16, with α at its lower bound) and Qwen3-14B C E5 without templates (POLARITY 0.43 → 0.38, DPLL 0.03 → 0.12, π₀ 0.33 → 0.28; with templates ALL-TRUE takes 0.94 → 0.92 and POLARITY 0.04 → 0.05). The intervals do not widen either: the cluster bootstrap already resamples an item's two samples together, so the independent fit's intervals were already honest about the dependence between them as far as the weights go (and the recovery runs say the same, §4). The slip rate moves by at most 0.02, except on Qwen3-14B's colourings with templates (0.31 → 0.39).
 
 ### 5.4 Predictive checks
 
@@ -128,11 +144,17 @@ The single-answer checks (exact, beyond reach, special token, distance profile) 
 <!-- BEGIN pi:ppc -->
 <!-- END pi:ppc -->
 
-PPC_PROSE
+- **The pair checks are new, and almost every fit fails them, independent or per-item:** without templates 2 of 16 pass under either likelihood (C E5, gpt-oss), with templates 2 independent and 4 per-item (adding Qwen3's two A/H E5 fits). The unmatched repeats fail on 12 of 16 fits under both likelihoods (10 per-item with templates). The member repeats fail on 5 independent fits and 3 per-item ones (6 and 2 with templates): stickiness is what members need.
+- **The single-answer checks are about the marginal distribution, which the per-item model leaves almost where it was:** 7 of 16 fits pass them independent, 6 per-item (11 and 10 with templates). The per-item fits fail "exact" on two C E5 fits that pass it independently: with α free, the fit trades a little of the marginal for the pairs.
 
 ## 6. What changes for the findings
 
-FINDINGS_PROSE
+Nothing committed changes: every result, table and page reproduces, and the option is off.
+
+- **The findings page's fitted weights** (claim 2: EXACT in C E5's thinking condition, POLARITY in its direct condition) are untouched where it matters. The thinking condition has no repeats, so the per-item likelihood is the current one there. In the direct condition POLARITY moves 0.43 → 0.38 (Qwen3-14B) and 0.63 → 0.60 (Qwen3-32B) between the two-sample independent and per-item fits, inside its interval; with templates it stays at 0.04–0.05 and 0.27–0.29. The claim's caveat (a near-all-true default) stands as written.
+- **Claim 4 and NOISE_MODEL §4.7, the recurrence of the direct condition's wrong answers:** the per-item likelihood shows strategy choice is per item, strongly for Qwen3 direct (λ 0.45–1.00 on colouring, knapsack and C E5, gains of 16–127 log-likelihood units) and weakly for gpt-oss at low effort (λ 0–0.26). With a template that names the procedure it reproduces the recurrence (A/H E5); without one it cannot, because q's answers do not repeat. What still recurs beyond it is near misses (knapsack: 309 of 316 within three items of a member) and exact answers of members that usually slip (C E5's ALL-TRUE): execution, not just choice, is fixed per item. Read the §4.7 gap as "missing members plus per-item execution", not as noise.
+- **gpt-oss's member answers recur (31–48% on the findings page) about as a per-item strategy predicts:** 57 expected against 60 observed over its eight fits, with λ ≈ 0.2–0.26 where there is signal and the same weights. That is evidence that its members describe procedures it follows item by item.
+- **For the analysis plan:** with one sample per item, nothing changes and nothing can. With repeats, fit the per-item likelihood alongside the independent one and report α: it is a new descriptive statistic (how fixed a model's strategy is per item), and the weights and their intervals agree with the independent fit's. More repeats per item, not more items, are what identify α and what would test a shared-slip extension.
 
 ## 7. Limits
 
@@ -145,19 +167,16 @@ FINDINGS_PROSE
 
 ## Reproduce
 
-Everything heavy runs on the agent box (`remote-run`), three worker processes, niced; `analysis/per_item_run.sh` holds the steps.
+Everything heavy runs on the agent box (`remote-run`), three worker processes, niced; `analysis/per_item_run.sh` holds the steps. What was run, in order (the box was shared and loaded on 2026-12-01/02, so colouring's recovery is reduced, §4):
 
 ```bash
-# the 16 fits, independent and per-item, with recurrence and predictive checks (without and with templates)
-remote-run start per-item -- bash analysis/per_item_run.sh fits fits-templates recovery-pc20 recovery-pc40
+remote-run start per-item -- bash analysis/per_item_run.sh fits fits-templates recovery-pc40 recovery-pc20-ah \
+    recovery-pc20-knapsack recovery-pc20-colouring
 remote-run fetch per-item analysis/out/per_item
-# or one step by hand
-OMP_NUM_THREADS=1 python analysis/per_item_eval.py fits --noise KEQ-r --workers 3 --out analysis/out/per_item/fits_KEQ-r.json
-OMP_NUM_THREADS=1 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 --label pc20 \
-    --units 'C_E2/colouring;C_E2/knapsack;AH_E5/SAT' --alphas 0.3,3,30,inf --null-q --reps 100 --boot 100 \
-    --noise KEQ-r --independent --workers 3 --out analysis/out/per_item/recovery_pc20_KEQ-r.json
+# the observed repeats' distances (data only, a minute)
+python analysis/per_item_eval.py observed
 # this page's tables
-python analysis/per_item_eval.py tables --write-doc     # or --check
+python analysis/per_item_eval.py tables --write-doc     # or --check (a test runs it)
 ```
 
-In code: `UnitModel(unit, noise=CANDIDATES["KEQ-r"], per_item=True)`, then `fit(um.tensors(obs))`; α is in `res.extra["per_item"]`.
+One step by hand, e.g. `OMP_NUM_THREADS=1 python analysis/per_item_eval.py fits --noise KEQ-r --ppc-reps 30 --workers 3 --out analysis/out/per_item/fits_KEQ-r.json`. In code: `UnitModel(unit, noise=CANDIDATES["KEQ-r"], per_item=True)`, then `fit(um.tensors(obs))`; α is in `res.extra["per_item"]`.
