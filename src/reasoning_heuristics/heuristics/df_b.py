@@ -604,6 +604,8 @@ def noisy_exact_member(task: SatTask, params: dict[str, Any]) -> Prediction:
     trace = {"p": p, "work": tr["work"], "P(exact)": round(q, 6)}
     if status == "SAT":
         return Prediction(None, trace, {"_exact": q, "UNSAT": (1 - q) / 2, "_other": (1 - q) / 2})
+    if params.get("core"):  # E5: the exact answer is UNSAT with a valid core; a slip is an infeasible SAT claim
+        return Prediction(None, trace, {VALID: q, "_other": 1 - q})
     return Prediction(None, trace, {"_exact": q, "_other": 1 - q})
 
 
