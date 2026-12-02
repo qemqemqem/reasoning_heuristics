@@ -317,6 +317,16 @@ def test_dry_run_sends_nothing_and_writes_nothing(tmp_path, capsys):
     assert f"| **Total** | | **{expected}** |" in text and not (tmp_path / "d").exists()
 
 
+def test_three_way_items_share_one_direct_answer_size():
+    """B1/G E5's entailment arm moved to E1-E3's three-way format (#86) but was still priced at the old YES / NO size
+    of 5 direct output tokens; every three-way item now assumes E1-E3's 15."""
+    from reasoning_heuristics.evals.scoring import TFU_FORMAT
+
+    keys = {(it["vertical"], it["eval_id"], C.kind_of(it)) for it in committed_items("smoke") if it["answer_format"] == TFU_FORMAT}
+    assert ("B1/G", "E5", "ENT") in keys and len(keys) == 4
+    assert {C.OUTPUT_TOKENS[k][1] for k in keys} == {15}
+
+
 def test_dry_run_from_a_runs_measured_tokens(tmp_path, key, capsys):
     run(tmp_path, FakeTransport(), limit=4)  # every fake response reports 1,200 completion tokens
     capsys.readouterr()
