@@ -52,8 +52,9 @@ TINY = 1e-300
 LOG_ALPHA_MIN, LOG_ALPHA_MAX = math.log(1e-3), math.log(1e4)
 MAX_SAMPLES = 6  # samples per item the per-item likelihood sums over (Bell(6) = 203 set partitions)
 # a per-item point estimate starts log alpha at each of these and keeps the best likelihood: the likelihood can have
-# more than one local optimum (C E5, Qwen3-14B direct, both samples: EM from log alpha <= 2 stops at alpha's lower
-# bound, 0.8 log-likelihood units below the optimum at log alpha = -4.5 that starts from 3 and from 6 to 9 reach)
+# more than one local optimum (C E5, Qwen3-14B direct, both samples: EM started at log alpha = -6, ..., 9 stops at
+# alpha's lower bound from 11 of the 16 starts, 0.8 log-likelihood units below the optimum at log alpha = -4.5 that the
+# starts 3 and 6 to 9 reach)
 ALPHA_STARTS = (-4.0, 0.0, 4.0, 8.0)
 
 
