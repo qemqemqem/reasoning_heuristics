@@ -77,6 +77,11 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
     # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
     ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
+    # docs/verticals/I_cross_formalism.md §5 (BE). COL pools the graph tasks of G, S and L (E4: 8k, 8k, 15k; E6: G 5k,
+    # L-XORD 12k) and every E5 encoding (G/S 5k, C/L 10k); SAT is C. Direct: the answer's size
+    ("I", "E4", "COL"): (10300, 100), ("I", "E4", "SAT"): (15000, 220),
+    ("I", "E5", "COL"): (7500, 5),
+    ("I", "E6", "COL"): (8500, 100), ("I", "E6", "SAT"): (12000, 220),
     # docs/verticals/I_cross_formalism.md cost table (BE; E7 is 8,000 on C and L-SW and 12,000 on G-GROUP, averaged
     # over the three encodings); direct: our assumption from the answer's size
     ("I", "E7", "SAT"): (9300, 80), ("I", "E8", "ENT"): (1500, 10),
@@ -87,7 +92,8 @@ SOURCES = {
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
     "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT; E4-E6 direct sizes assumed from the answer)",
     "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; E6 probes at CoT-2k); direct assumed from E1's row and the answer size",
-    "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes assumed",
+    "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings; E4-E6 pooled over "
+         "the encodings sharing a kind); direct sizes assumed from the answer",
 }
 
 
