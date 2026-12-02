@@ -43,6 +43,7 @@ Members (registry names; the items show the doc's names):
   weights rounded down to multiples of delta; its answer can overshoot the capacity.
 - `IC-TEXT` (G, entailment): unit propagation inside each rendered section; nothing derived in
   one section is used in another. `facts` = True is IC-FACTS*: given facts are known everywhere.
+  Yes/no items (YES iff some section derives the probe) or three-way items (TRUE / FALSE / UNDETERMINED).
   `sections` lists the 0-based premise index where each section starts (presentation, passed as
   a parameter because it is not part of the premises' content).
 """
@@ -546,8 +547,13 @@ def _propagate(clauses: list[frozenset], known: dict[str, bool]) -> dict[str, bo
 
 @member("IC-TEXT", "G", ENT, "reasons inside each section separately; a literal derived in one section is never used in another (IC-FACTS: stated facts are shared)")
 def ic_text(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
-    if task.fmt != "YN":
-        raise ValueError("IC-TEXT: yes/no items only")
+    """YES when some section derives the probe, else NO. In the three-way format (B1/G E5 since
+    2026-12-02): TRUE / FALSE when some section derives the probe literal / its negation (the first
+    such section decides), else UNDETERMINED."""
+    if task.fmt not in ("YN", "TFU"):
+        raise ValueError("IC-TEXT: yes/no or three-way items only")
+    if task.fmt == "TFU" and (task.probe is None or task.probe[0] != "lit"):
+        raise ValueError("IC-TEXT: a three-way item needs a literal probe")
     premises = effective_premises(task)
     starts = sorted(set([0] + list(params.get("sections", []))))
     bounds = list(zip(starts, starts[1:] + [len(premises)]))
@@ -563,7 +569,12 @@ def ic_text(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
         clauses = [c for p in premises[lo:hi] for c in F.clauses_of(p)]
         known = _propagate(clauses, facts)
         derived_in.append(known)
-        if holds_in_state(task.probe, frozenset(known.items())):
+        if task.fmt == "TFU":
+            atom, positive = task.probe[1], task.probe[2]
+            if atom in known:
+                return Prediction("TRUE" if known[atom] == positive else "FALSE",
+                                  {"sections": len(bounds), "found_in_section": len(derived_in)})
+        elif holds_in_state(task.probe, frozenset(known.items())):
             return Prediction("YES", {"sections": len(bounds), "found_in_section": len(derived_in)})
-    return Prediction("NO", {"sections": len(bounds), "found_in_section": None})
+    return Prediction("UNDETERMINED" if task.fmt == "TFU" else "NO", {"sections": len(bounds), "found_in_section": None})
 

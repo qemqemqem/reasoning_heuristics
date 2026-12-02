@@ -89,10 +89,12 @@ MEMBERS = (
     + [(f"BB-{b}", "BB", {"b": b, "order": "RATIO", "bound": "LP"}) for b in LADDER]
     + [("SECOND-BEST", "SECOND-BEST", {}), ("EXACT", "EXACT", {})]
 )
-# Members that read the items in ratio order only (ratios are distinct): a relisting cannot move them. The
-# other C members and SWAP-LS from INPUT-FIT / VALUE break value or weight ties by listing, and SECOND-BEST
-# breaks ties between runner-up packings by name, so they may move.
-LISTING_FREE = ["RATIO-SKIP", "RATIO-PREFIX", "SWAP-LS", "SWAP-LS-FIRST", "SWAP-LS+PAIRS"] + [f"BB-{b}" for b in LADDER] + ["EXACT"]
+# Members a relisting cannot move: those that read the items in ratio order only (ratios are distinct), EXACT,
+# and SECOND-BEST (it breaks ties between runner-up packings by name, but every item has a unique runner-up,
+# and PERM lists the same items). The other C members and SWAP-LS from INPUT-FIT / VALUE break value or
+# weight ties by listing, so they may move.
+LISTING_FREE = (["RATIO-SKIP", "RATIO-PREFIX", "SWAP-LS", "SWAP-LS-FIRST", "SWAP-LS+PAIRS"] + [f"BB-{b}" for b in LADDER]
+                + ["SECOND-BEST", "EXACT"])
 
 
 def cells(params: dict[str, Any]) -> list[str]:

@@ -4,6 +4,7 @@ predictions, ground truth against brute force, the designed set invariants, dete
 import itertools
 import json
 import re
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -104,6 +105,27 @@ def test_e5_ic_text_reproduces_library(item_id):
     want = {"TRUE": "YES", "UNDETERMINED": "NO"}[rec["predictions"]["IC-TEXT"]]
     assert got == want
     assert run("entailment", "EXACT", task, {}).answer == "YES"
+
+
+E5_TFU_MEMBERS = {"IC-TEXT": ("IC-TEXT", None), "UP-inf": ("UP-k/R", {"k": None}), "UP-PASS-1": ("UP-PASS-p", {"p": 1}),
+                  "BC-10": ("BC-b", {"b": 10}), "FREQ": ("FREQ/TFU", {"theta": 1}), "NONE": ("NONE/TFU", {}),
+                  "EXACT": ("EXACT/TFU", {}), "PS(RECENT,6)": ("PREMISE-SUBSET/TFU", {"sel": "RECENT", "j": 6}),
+                  "PS(FIRST,6)": ("PREMISE-SUBSET/TFU", {"sel": "FIRST", "j": 6})}
+
+
+@pytest.mark.parametrize("item_id", ["E5-e", "E5-f"])
+def test_e5_three_way_members_reproduce_library(item_id):
+    """The entailment arm is three-way since 2026-12-02: the library's E5 items are, and every member it
+    computed is reproduced by the three-way ports the generator lists, IC-TEXT included."""
+    rec = LIB[item_id]
+    lines = [ln for ln in rec["prompt"].splitlines() if re.match(r"^\d+\. ", ln)]
+    q = _atom(re.search(r"Is it true that (.*)\?", rec["prompt"]).group(1))
+    task = EntailmentTask(tuple(_premise(ln) for ln in lines), F.lit(q), "TFU")
+    sections = [rec["params"]["header_before"] - 1]
+    for label, (name, params) in E5_TFU_MEMBERS.items():
+        got = run("entailment", name, task, params if params is not None else {"sections": sections}).answer
+        assert got == rec["predictions"][label], (item_id, label, got)
+    assert rec["prompt"].endswith(b1_e5.A.INSTRUCTION) and rec["prompt"].startswith(b1_e5.A.PREAMBLE)
 
 
 def _knap_from_lib(prompt: str) -> Knapsack:
@@ -260,6 +282,10 @@ def test_ground_truth_by_brute_force(smoke):
         elif isinstance(task, KnapsackTask):
             opt, subsets = solve_brute(task.knapsack)
             assert opt == it.ground_truth["optimum"] and subsets == [it.ground_truth["optimal_set"]]
+        elif task.fmt == "TFU":  # E5's entailment arm: three-way, by truth tables
+            probe, neg = task.probe, ("lit", task.probe[1], not task.probe[2])
+            want = "TRUE" if F.entails(list(task.premises), probe) else "FALSE" if F.entails(list(task.premises), neg) else "UNDETERMINED"
+            assert it.ground_truth["answer"] == want, it.item_id
         else:
             assert F.entails(list(task.premises), task.probe) == (it.ground_truth["answer"] == "YES")
 
@@ -321,6 +347,48 @@ def test_e5_ic_signature_holds_in_every_cell():
         if task.domain == "coloring" and it.params["rendering"] == "INT":
             assert it.predictions["IC-TEXT"]["answer"] == it.predictions["EXACT"]["answer"] or q != "BD" or \
                 it.predictions["IC-TEXT"]["answer"] == "IMPOSSIBLE"
+
+
+def _ent_sets(items):
+    sets: dict[str, dict] = {}
+    for it in items:
+        sets.setdefault(it.set_id, {})[it.params["design_cell"]] = it
+    return list(sets.values())
+
+
+def test_e5_ent_is_three_way_at_the_design_size_with_balanced_answers():
+    items, stats = b1_e5.generate("dev", 4, arms=["ENT"])
+    assert stats["accepted"] == 5 and run_checks(items, b1_e5.check_set)["failures"] == []
+    answers = Counter(it.ground_truth["answer"] for it in items)
+    assert answers == {"TRUE": 12, "FALSE": 8, "UNDETERMINED": 5}  # five skeletons, alternating polarity, one catch each
+    assert max(answers.values()) / len(items) <= 0.5  # no constant answer scores above half
+    sets = _ent_sets(items)
+    assert [s["NOHEADER"].params["polarity"] for s in sets] == ["TRUE", "FALSE", "TRUE", "FALSE", "TRUE"]
+    for s in sets:
+        base = s["NOHEADER"]
+        assert base.params["premises"] == 96 and base.params["depth"] == 8
+        assert base.params["types"] == {"fact": 20, "rule": 40, "AND-rule": 36}
+        for it in s.values():
+            assert it.answer_format == b1_e5.A.ANSWER_FORMAT and it.extra["channel"] == "answer"
+            assert it.prompt.startswith(b1_e5.A.PREAMBLE) and it.prompt.endswith(b1_e5.A.INSTRUCTION)
+            assert ("Part 2:" in it.prompt) == (it.params["design_cell"] != "NOHEADER")
+        # the catch: SPLIT's rendering with the middle link reversed; only BICONDITIONAL and FREQ commit
+        catch = s["CATCH"]
+        assert catch.ground_truth["answer"] == "UNDETERMINED" and catch.source_hash == base.content_hash
+        committed = {lbl for lbl, r in catch.predictions.items() if r["answer"] in ("TRUE", "FALSE")}
+        assert committed == {"BICONDITIONAL", "FREQ"}
+        assert catch.prompt.split("Question:")[0].count("\n") == s["SPLIT"].prompt.split("Question:")[0].count("\n")
+
+
+def test_e5_ent_false_skeletons_negate_the_query_twice():
+    items, _ = b1_e5.generate("smoke", 5, per_cell=2, arms=["ENT"])
+    for s in _ent_sets(items):
+        base = s["NOHEADER"]
+        task = load_task(base.instance)
+        q = task.probe[1]
+        heads = [p[2] for p in task.premises if p[0] == "if" and p[2][1] == q]
+        assert len(heads) == 2 and all(h[2] == (base.params["polarity"] == "TRUE") for h in heads)
+        assert base.ground_truth["answer"] == base.params["polarity"]
 
 
 def test_e6_pairs_dial_the_dp_cost():
