@@ -302,7 +302,10 @@ def test_dry_run_sends_nothing_and_writes_nothing(tmp_path, capsys):
             "--dry-run", "--exclude-eval", "E8"]
     assert run_main(args) == 0
     text = capsys.readouterr().out
-    assert "| **Total** | | **254** |" in text and not (tmp_path / "d").exists()
+    from evals_helpers import committed_items  # every committed smoke item outside E8, however many evals exist
+
+    n = sum(1 for it in committed_items("smoke") if it["eval_id"] != "E8")
+    assert f"| **Total** | | **{n:,}** |" in text and not (tmp_path / "d").exists()
 
 
 def test_dry_run_from_a_runs_measured_tokens(tmp_path, key, capsys):

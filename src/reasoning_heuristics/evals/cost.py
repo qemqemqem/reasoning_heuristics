@@ -47,11 +47,16 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/E_message_passing.md §5 (think-hi priors; direct: a one-word or one-key JSON answer). E1 blends
+    # E1-S (6,000) and E1-C (22,000) by their dev-batch item counts; E3 thinking runs use the think-8k figure.
+    ("E", "E1", "SAT"): (10000, 4), ("E", "E2", "SAT"): (22000, 4),
+    ("E", "E3", "COL"): (2500, 8), ("E", "E3", "SAT"): (2500, 8),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "E": "docs/verticals/E_message_passing.md §5 compute budget (think-hi priors; E1 blends E1-S and E1-C)",
 }
 
 

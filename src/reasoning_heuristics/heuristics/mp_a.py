@@ -769,6 +769,7 @@ def e_in_d_value(task: SatTask, params: dict[str, Any]) -> Prediction:
 # --- F, H, nulls, cues --------------------------------------------------------------------------------
 
 
+@lru_cache(maxsize=CACHE)  # seeded, so a rerun on an equal formula is the same result
 def walk_values(cnf: CNF, v: int, flips: int, runs: int, p: float, seed: int) -> tuple[int, int]:
     """WalkSAT/SKC runs from uniform random starts (k = flips); returns (runs ending with v True,
     runs that satisfied the formula). The falsified clause is picked uniformly; a variable of it
@@ -868,9 +869,14 @@ def perception_noise_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     cnf = _require_plain(task)
     runs = params.get("runs", 30)
     readout = params.get("readout", "marginal")  # "answer": a misread that frees the target gives the coin
-    rng = np.random.default_rng(params.get("seed", 0))
+    dist, unsat = _misread_dist(cnf, _target(task) + 1, runs, readout, params.get("seed", 0))
+    return Prediction(None, {"runs": runs, "unsat_misreads": unsat}, dict(dist))
+
+
+@lru_cache(maxsize=CACHE)  # seeded, so a rerun on an equal formula is the same result
+def _misread_dist(cnf: CNF, v: int, runs: int, readout: str, seed: int) -> tuple[tuple[tuple[str, float], ...], int]:
+    rng = np.random.default_rng(seed)
     slots = [(i, k) for i, c in enumerate(cnf.clauses) for k in range(len(c))]
-    v = _target(task) + 1
     pt = unsat = 0.0
     for _ in range(runs):
         i, k = slots[int(rng.integers(len(slots)))]
@@ -885,7 +891,7 @@ def perception_noise_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     dist = {"True": pt / runs, "False": (runs - unsat - pt) / runs}
     if unsat:
         dist["_other"] = unsat / runs
-    return Prediction(None, {"runs": runs, "unsat_misreads": int(unsat)}, dist)
+    return tuple(dist.items()), int(unsat)
 
 
 @member("RANDOM/value", "H", SAT, "uninformative trace; answer unrelated to any designed factor", deterministic=False)
