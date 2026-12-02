@@ -123,6 +123,20 @@ def test_decimation_never_returns_an_invalid_assignment():
                 assert a == "UNSAT"
 
 
+def test_walk_fast_matches_walk_run():
+    from reasoning_heuristics.heuristics.sat import walk_run
+
+    rng = np.random.default_rng(4)
+    for k in range(30):
+        n = 16
+        cnf = U.named(U.random_clauses(n, int(4.3 * n), [3], rng), [f"v{i:02d}" for i in range(n)])
+        start = {v: bool(rng.integers(2)) for v in range(1, n + 1)}
+        pick = "FIRST" if k % 3 == 0 else "RANDOM"
+        a = M.walk_fast(cnf, start, 120, 0.5, pick, np.random.default_rng(k))
+        b, _ = walk_run(cnf, start, 120, 0.5, pick, np.random.default_rng(k))
+        assert a == b
+
+
 def test_e4_library_alpha_3_profile():
     """E4/alpha3.0 (n = 12): violated clauses of BP-inf+round, BP-DEC-MAX, GREEDY; UC and GUC dead-end."""
     rec = lib("E4/alpha3.0")
@@ -224,3 +238,21 @@ def test_dev_and_test_names_are_disjoint():
     assert all(v in U.TEST_POOL for it in items for v in it.instance["cnf"]["var_names"])
     dev, _ = e_e6.generate("smoke", 1, n=14)
     assert check_leakage(dev + items) == []
+
+
+def test_object_form_answers_parse_and_score(smoke_sets):
+    """The prompts ask for the assignment as a JSON object in alphabetical order: it parses (sat_json),
+    and a member's answer written that way lands in that member's outcome class."""
+    from reasoning_heuristics.evals.scoring import ResponseView, score_response
+
+    items, _ = smoke_sets[e_e4]
+    it = next(x for x in items if x.cell.endswith("/SAT")).to_json()
+    label, pred = next((k, p) for k, p in it["predictions"].items() if k == "E BP-DEC-MAX-2")
+    names = it["instance"]["cnf"]["var_names"]
+    if isinstance(pred["answer"], dict):
+        body = json.dumps({"satisfiable": True, "assignment": {v: pred["answer"][v] for v in names}})
+    else:
+        body = json.dumps({"satisfiable": False, "assignment": None})
+    view = ResponseView(content="Working...\n" + body, reasoning=None, finish_reason="stop")
+    rec = score_response(it, view)
+    assert rec["category"] == "ok" and label in rec["members_matched"], rec

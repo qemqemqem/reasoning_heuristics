@@ -38,7 +38,7 @@ import numpy as np
 
 from reasoning_heuristics.heuristics.answers import assignment_key
 from reasoning_heuristics.heuristics.base import Prediction, member
-from reasoning_heuristics.heuristics.sat import effective_cnf, walk_run
+from reasoning_heuristics.heuristics.sat import effective_cnf
 from reasoning_heuristics.heuristics.tasks import SatTask
 from reasoning_heuristics.problems.coloring.graph import label_key
 from reasoning_heuristics.problems.sat import cnf as S
@@ -102,6 +102,13 @@ class FactorGraph:
         own_row = np.where(self.es == 1, self.n, 0) + self.ev
         self.own_flat = own_row * self.D + self.vpos
         self.other_row = np.where(self.es == 1, 0, self.n) + self.ev
+        # scratch buffers for the BP inner loop (the sentinel slot E stays 1.0)
+        self._fbuf = np.ones(self.E + 1)
+        self._G = np.empty((2 * self.n, self.D))
+        self._pre = np.empty((2 * self.n, self.D))
+        self._suf = np.empty((2 * self.n, self.D))
+        self._pre[:, 0] = 1.0
+        self._suf[:, -1] = 1.0
 
     # --- helpers -----------------------------------------------------------------------------
     #
@@ -111,20 +118,24 @@ class FactorGraph:
     def clause_excl(self, x: np.ndarray) -> np.ndarray:
         """For each edge e = (a, i): the product of x over the other edges of a (slot order)."""
         xe = np.append(x, 1.0)
-        acc = xe[self.cother[0]]
+        acc = xe.take(self.cother[0])
         for k in range(1, self.cother.shape[0]):
-            acc = acc * xe[self.cother[k]]
+            acc *= xe.take(self.cother[k])
         return acc
 
     def bp_cavities(self, f: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """BP's variable side: for each edge, (the cavity weight of the value falsifying its literal,
         the full weight of the other value)."""
-        G = np.append(f, 1.0)[self.vidx2]
-        pre = np.ones_like(G)
-        pre[:, 1:] = np.cumprod(G[:, :-1], axis=1)
+        fb = self._fbuf
+        fb[: self.E] = f
+        G = np.take(fb, self.vidx2, out=self._G)
+        pre, suf = self._pre, self._suf
+        if self.D > 1:
+            np.cumprod(G[:, :-1], axis=1, out=pre[:, 1:])
+            np.cumprod(G[:, :0:-1], axis=1, out=suf[:, -2::-1])
         full = pre[:, -1] * G[:, -1]
-        cav = (pre * _suffix(G)).ravel()
-        return cav[self.own_flat], full[self.other_row]
+        cav = (pre * suf).ravel()
+        return cav.take(self.own_flat), full.take(self.other_row)
 
     def var_products(self, f: np.ndarray, sign: int) -> tuple[np.ndarray, np.ndarray]:
         """Products of f over each variable's edges with the given sign: (cavity per edge excluding
@@ -247,7 +258,7 @@ def _bp(fg: FactorGraph, t: int | None, fixed: dict[int, bool], damping: float) 
         out["damped"] = False
         return out
     out = run(damping, None)
-    out["damped"] = False
+    out["damped"] = damping > 0
     if not out["converged"] and damping == 0.0:
         out = run(0.5, None)
         out["damped"] = True
@@ -455,9 +466,10 @@ class _Fail(Exception):
     pass
 
 
-def _bp_chooser(cnf: CNF, fg: FactorGraph, t: int | None, rule: str, order: list[int], rank: dict[int, int], stats: dict):
+def _bp_chooser(cnf: CNF, fg: FactorGraph, t: int | None, rule: str, order: list[int], rank: dict[int, int], stats: dict,
+                damping: float = 0.0):
     def choose(values: dict[int, bool]) -> tuple[int, bool]:
-        res = bp(fg, t, values)
+        res = bp(fg, t, values, damping if t is None else 0.0)
         stats["bp_runs"] += 1
         stats["damped"] += int(res["damped"])
         stats["unconverged"] += int(not res["converged"])
@@ -479,13 +491,15 @@ def _bp_chooser(cnf: CNF, fg: FactorGraph, t: int | None, rule: str, order: list
 def bp_dec(task: SatTask, params: dict[str, Any]) -> Prediction:
     """E §1.3 BP-DEC-MAX / BP-DEC-OUT: rule MAX (argmax |β|, ties name order) or OUT (the next
     variable in the answer order); t = t_dec (None = ∞); UP after every fix; FAIL -> UNSAT
-    (pre-registered; `fail="ROUND"` completes the partial assignment by R-assign instead)."""
+    (pre-registered). `damping` > 0 runs every BP-∞ damped from the start (no undamped first try):
+    the fixed points are the same, and where undamped BP does not converge the §1.3 rule ends in
+    a damped run anyway, so it only saves the wasted undamped rounds."""
     cnf = effective_cnf(task)
     fg = factor_graph(cnf)
     rank = _name_rank(cnf)
     order = answer_order(task, cnf)
     stats = {"bp_runs": 0, "damped": 0, "unconverged": 0}
-    choose = _bp_chooser(cnf, fg, params.get("t"), params.get("rule", "MAX"), order, rank, stats)
+    choose = _bp_chooser(cnf, fg, params.get("t"), params.get("rule", "MAX"), order, rank, stats, params.get("damping", 0.0))
     values, trace = decimate(cnf, _start(task, cnf), choose, rank, params.get("up", True))
     trace.update(stats)
     if values is None:
@@ -508,7 +522,7 @@ def sp_dec(task: SatTask, params: dict[str, Any]) -> Prediction:
     stats = {"sp_runs": 0, "sp_fixes": 0, "handover_step": None, "handover_why": None, "bp_runs": 0, "damped": 0,
              "unconverged": 0}
     state = {"eta": None, "handed": False}
-    bp_choose = _bp_chooser(cnf, fg, None, "MAX", answer_order(task, cnf), rank, stats)
+    bp_choose = _bp_chooser(cnf, fg, None, "MAX", answer_order(task, cnf), rank, stats, params.get("damping", 0.0))
 
     def choose(values: dict[int, bool]) -> tuple[int, bool]:
         if not state["handed"]:
@@ -612,9 +626,55 @@ def dpll_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     return Prediction(a, trace)
 
 
+def walk_fast(cnf: CNF, values: dict[int, bool], flips: int, p: float, pick: str, rng: np.random.Generator) -> dict[int, bool]:
+    """`sat.walk_run` (D/F `WALK-k`) with the falsified clauses kept incrementally: the same moves
+    and the same random draws, so the same final assignment (tests check it against walk_run)."""
+    vals = dict(values)
+    occ: dict[int, list[tuple[int, bool]]] = {v: [] for v in range(1, cnf.n + 1)}
+    for i, c in enumerate(cnf.clauses):
+        for l in c:
+            occ[abs(l)].append((i, l > 0))
+    true_count = [sum(1 for l in c if vals[abs(l)] == (l > 0)) for c in cnf.clauses]
+    falsified = {i for i, t in enumerate(true_count) if t == 0}
+    vars_of = [list(dict.fromkeys(abs(l) for l in c)) for c in cnf.clauses]
+
+    def breaks(u: int) -> int:
+        mine: dict[int, int] = {}
+        for i, positive in occ[u]:
+            if vals[u] == positive:
+                mine[i] = mine.get(i, 0) + 1
+        return sum(1 for i, k in mine.items() if true_count[i] == k)
+
+    for _ in range(flips):
+        if not falsified:
+            break
+        order = sorted(falsified)
+        ci = order[0] if pick == "FIRST" else order[int(rng.integers(len(order)))]
+        c = cnf.clauses[ci]
+        us = vars_of[ci]
+        bs = [breaks(u) for u in us]
+        if 0 in bs:
+            u = us[bs.index(0)]
+        elif rng.random() < p:
+            u = abs(c[int(rng.integers(len(c)))])
+        else:
+            u = us[bs.index(min(bs))]
+        for i, positive in occ[u]:
+            if vals[u] == positive:
+                true_count[i] -= 1
+                if true_count[i] == 0:
+                    falsified.add(i)
+            else:
+                if true_count[i] == 0:
+                    falsified.discard(i)
+                true_count[i] += 1
+        vals[u] = not vals[u]
+    return vals
+
+
 @member("WALK-ASSIGN", "F", D, "a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT", deterministic=False)
 def walk_assign(task: SatTask, params: dict[str, Any]) -> Prediction:
-    """WalkSAT/SKC (`sat.walk_run`, D/F `WALK-k`) from `runs` seeded uniformly random starts, k =
+    """WalkSAT/SKC (`sat.walk_run`'s moves, via `walk_fast`; D/F `WALK-k`) from `runs` seeded uniformly random starts, k =
     `flips`; the prediction is the distribution of the final assignments (solutions and near
     misses alike). It never answers UNSAT."""
     cnf = effective_cnf(task)
@@ -629,7 +689,7 @@ def walk_assign(task: SatTask, params: dict[str, Any]) -> Prediction:
     viol_total = 0
     for _ in range(runs):
         vals = {v: bool(rng.integers(2)) for v in range(1, cnf.n + 1)}
-        vals, _ = walk_run(cnf, vals, flips, p, pick, rng)
+        vals = walk_fast(cnf, vals, flips, p, pick, rng)
         a = S.to_assignment(cnf, vals)
         nv = len(S.falsified_clauses(cnf, a))
         solved += nv == 0

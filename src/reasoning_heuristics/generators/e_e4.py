@@ -17,7 +17,7 @@ Cells (default 36):
 Members (the doc's reference curves, simulated on the same items):
 
 - E: `BP-t+round` for t = 0..5 and ∞ (R-assign, ties -> False; UNSAT on a BP CONFLICT),
-  `BP-DEC-MAX` with t_dec ∈ {2, ∞}, `BP-DEC-OUT` (t_dec = ∞, the alphabetical answer order),
+  `BP-DEC-MAX` with t_dec ∈ {2, ∞}, `BP-DEC-OUT` (t_dec = 2, the alphabetical answer order),
   `SP-DEC` (one seeded SP run per step, warm-started; hands over to BP-DEC-MAX at the trivial
   fixed point, or when SP does not converge within 100 rounds). Decimation FAIL -> UNSAT.
 - C1 `GREEDY` (first mention, abort at a dead end), C2 `UC`, `GUC`, `SC`.
@@ -37,8 +37,12 @@ Readings and deviations:
 - `DPLL-b` and `WALK-k` budgets are fixed here (b ∈ {16, 64, ∞}, k ∈ {50, 500}); the doc matches
   them to each model's tokens, which needs the model's traces. The SEARCH budget default
   completes by polarity, the example library's "partial + polarity".
-- BP-∞ follows §1.3 (200 rounds, then a δ = 0.5 retry); inside decimation every BP run starts
-  uninformative. Runs that never converge are counted in each decimation member's trace.
+- BP-∞ follows §1.3 (200 rounds, then a δ = 0.5 retry) in `BP-∞+round`. Inside the decimation
+  members (BP-DEC-MAX-∞, SP-DEC's handover) every BP-∞ run is damped (δ = 0.5) from the start: the
+  fixed points are the same, and near threshold undamped BP oscillates for all 200 rounds and the
+  §1.3 rule ends in the damped run anyway, so this only drops the wasted undamped rounds (half of
+  the generation time). Every BP run starts uninformative; runs that never converge are counted
+  in each decimation member's trace.
 - `PERCEPTION-NOISE` and the trace-coded process measures (tokens vs α) are not item predictions
   here; the mixture's `NOISY-EXACT` is.
 - Generation-time knee check: none. The doc says each family's knee is simulated on our
@@ -82,9 +86,9 @@ def members() -> list[tuple[str, str, dict[str, Any]]]:
     out += [
         ("E BP-inf+round", "BP+ROUND", {"t": None}),
         ("E BP-DEC-MAX-2", "BP-DEC", {"rule": "MAX", "t": 2}),
-        ("E BP-DEC-MAX-inf", "BP-DEC", {"rule": "MAX", "t": None}),
-        ("E BP-DEC-OUT-inf", "BP-DEC", {"rule": "OUT", "t": None}),
-        ("E SP-DEC", "SP-DEC", {"seed": 0}),
+        ("E BP-DEC-MAX-inf", "BP-DEC", {"rule": "MAX", "t": None, "damping": 0.5}),
+        ("E BP-DEC-OUT-2", "BP-DEC", {"rule": "OUT", "t": 2}),
+        ("E SP-DEC", "SP-DEC", {"seed": 0, "damping": 0.5}),
         ("C1 GREEDY", "GREEDY", {"order": "MENTION", "mode": "ABORT"}),
         ("C2 UC", "UC", {}),
         ("C2 GUC", "GUC", {}),
