@@ -391,8 +391,8 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
                 gt = {**truth(task), "n_solutions": n_sol}
                 if arm == "UNSAT":
                     gt["core"] = [f"C{i}" for i in info["K_clauses"]]
-                if arm == "LEARN":
-                    gt["designed_core"] = [f"C{i}" for i in sorted(info["Q_clauses"] + info["R_clauses"])]
+                if arm == "LEARN":  # Q and R: unsatisfiable together, at most 20 clauses (a valid core)
+                    gt["core"] = [f"C{i}" for i in sorted(info["Q_clauses"] + info["R_clauses"])]
                 groups = [[cnf.var_names[v - 1] for v in g] for g in info["groups"]]
                 prompt = U.render_sat(cnf, core=True)
                 prm = {"j": j, "arm": arm, "n": cnf.n, "m": cnf.m, "density": round(cnf.m / cnf.n, 3),
@@ -503,6 +503,8 @@ def check_set(items: list) -> list[str]:
             errs.append(f"j={j}: Q is not satisfiable exactly when z is true")
         if U.independent_sat(qc + [tuple(x) for x in rc]):
             errs.append(f"j={j}: Q and R are satisfiable together")
+        if l.ground_truth.get("core") != [f"C{x}" for x in sorted(l.params["Q_clauses"] + l.params["R_clauses"])]:
+            errs.append(f"j={j}: the LEARN arm's stored core is not Q and R")
         # decoys: first by index and by mention, most frequent, one component
         for arm, cnf in (("UNSAT", a), ("SAT", b), ("LEARN", c)):
             it = by[(j, arm)]
