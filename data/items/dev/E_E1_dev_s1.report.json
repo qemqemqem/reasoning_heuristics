@@ -104,12 +104,13 @@
   "C/d=6/v→hub/against"
  ],
  "generation": {
-  "attempts": 377,
+  "attempts": 378,
   "accepted": 120,
   "rejections": {
    "E1-C core UNSAT": 66,
    "E1-C core backbone too small": 76,
-   "E1-C no BP-uninformative backbone variable": 115
+   "E1-C no BP-uninformative backbone variable": 115,
+   "E1-C: C1 GREEDY does not behave per order": 1
   }
  },
  "path": "data/items/dev/E_E1_dev_s1.jsonl",

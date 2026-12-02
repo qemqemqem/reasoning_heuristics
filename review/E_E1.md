@@ -47,13 +47,19 @@ v ≡ u ≡ c* (u ≡ ¬c* when needed so the truth alternates across sets) make
 backbone(c*). The periphery is the chain v ≡ p_1 ≡ ... ≡ p_6 with balanced pendant pairs and a hub
 at p_d (d ∈ {1, 2, 4, 6}): 4 pendant clauses (±p_d or h_k) whose signs give S ∈ {toward the
 truth, neutral (2:2), against}; 4 balancing clauses on fresh degree-1 pairs keep the negation count
-equal across S. Chain order O: the 2d link clauses between v and the hub occupy the same positions
-in both levels, in the order hub→v or v→hub, with the hub's 4 pendants printed next to the hub's
-link (before it under hub→v, after it under v→hub); everything else is shuffled once per set.
+equal across S. Chain order O: an ordered section (the hub's 4 pendants, with the hub variable
+printed first in each, and the 2d chain links between v and the hub) sits in the middle third of
+the list at the same positions in both levels, in the order hub pendants → hub link → ... → v's link
+(hub→v) or the reverse (v→hub). The chain pendants, the chain links beyond the hub and the
+v ≡ u, u ≡ c* links come after it, so v and p_1..p_d are first mentioned inside the section; the
+core and balancing clauses fill the rest, shuffled once per set.
 Cells d × O × S = 24; the base item is (hub→v, neutral) and the other five are derived from it.
 Checked on every set: truth(v) = backbone(c*) in all six items; no unit clause (UP is silent); C0
-POLARITY at v is the same across S; for S toward / against, sign(BP-t at v) follows S for every
-t ≥ d in {1, 2, 3, 4, 6, 8} and at the fixed point.
+POLARITY at v is the same across S (true by construction: v's occurrences never change); for S
+toward / against, sign(BP-t at v) follows S for every t ≥ d in {1, 2, 3, 4, 6, 8} and at the fixed
+point; and C1 behaves per order (design §2.8): GREEDY in mention order answers the hub's direction
+under hub→v, and the same value for every S under v→hub (it fixes v first, from v's tied count).
+`check_set` re-reads the BP and C1 conditions from the stored predictions.
 
 Members: E §2.3's table read on the target's value (`mp_a_util.value_members`): EXACT; E BP-t
 (E1-S: t = 0, 1, 2, 3, 4, 6, ∞; E1-C: 1, 2, 4, 6, ∞), BP-2-CAUSAL, LOCAL-EXACT-r (E1-S: 1, 3;
@@ -84,9 +90,9 @@ answer option), and the thinking-budget conditions (runner conditions, not items
 ### C/d=4/hub→v/against — set `052850d27d`
 
 - **Domain / framing:** sat / CNF words
-- **Ground truth:** `{"answer": "False", "check": "the backbone value of the target", "satisfiable": true}`
-- **Hashes:** content `71e75eacdb2f517b`, base `9502f99014ebdd84`, source `9502f99014ebdd84`; seed 383031 (dev)
-- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": 0.278794, "3": -0.307163, "4": 0.998865, "5": 0.994687, "6": 1.0, "7": 1.0, "8": 1.0, "inf": 1.0}, "c_star": "camp", "c_star_bias": 0.232566, "core": {"alpha": 4.1051, "backbone_size": 30, "m": 131, "n": 32}, "d": 4, "filters": ["core satisf…`
+- **Ground truth:** `{"answer": "True", "check": "the backbone value of the target", "satisfiable": true}`
+- **Hashes:** content `c4eca16ac8e2cedd`, base `b8f2346f3485915c`, source `b8f2346f3485915c`; seed 383031 (dev)
+- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": -0.278794, "3": 0.307163, "4": -0.998865, "5": -0.994687, "6": -1.0, "7": -1.0, "8": -1.0, "inf": -1.0}, "c_star": "ring", "c_star_bias": 0.232566, "core": {"alpha": 4.1051, "backbone_size": 30, "m": 131, "n": 32}, "d": 4, "filters": ["core …`
 - **Prompt tokens (regex-digit-split-v1):** 1965
 
 <details><summary>Prompt</summary>
@@ -95,175 +101,175 @@ answer option), and the thinking-budget conditions (runner conditions, not items
 Below is a Boolean formula in conjunctive normal form. Each numbered line is a clause; a clause is satisfied when at least one of its literals is true, and "not x" is the negation of variable x.
 
 Clauses:
-1. (drum or nest or belt)
-2. (not egg or not bee or not gem)
-3. (not farm or not sun or not shoe)
-4. (roof or band or not bee)
-5. (bee or coat or flute)
-6. (moon or not mug or cook)
-7. (not coat or mug or roof)
-8. (field or stone or coin)
-9. (not wood or desk or not box)
-10. (bee or not cook or not egg)
-11. (not yard or not bee or not moon)
-12. (not belt or not stone or not wall)
-13. (moon or not stone or crab)
-14. (corn or camp or crab)
-15. (not bee or not spoon or not wall)
-16. (not quilt or jet)
-17. (not belt or not shoe or not zoo)
-18. (not band or cook or not drum)
-19. (gem or wood or belt)
-20. (belt or not shoe or not wood)
-21. (mug or not gem or camp)
-22. (not egg or not corn or not coin)
-23. (not moon or not dog or field)
-24. (not wheat or quilt)
-25. (not camp or mug or field)
-26. (mill or not sink)
-27. (not wood or coin or not gem)
-28. (zoo or not desk or not stone)
-29. (not dog or box or not wall)
-30. (not wood or belt or camp)
-31. (bay or not ball)
-32. (cook or not farm or not coin)
-33. (not coat or moon or not flute)
-34. (not wing or not moon or cook)
-35. (camp or not pipe)
-36. (crab or not flute or coin)
-37. (cook or not camp or spoon)
-38. (farm or not desk or corn)
-39. (not coin or camp or box)
-40. (nest or not gem or band)
-41. (not farm or not flute or not sun)
-42. (rock or not pipe)
-43. (farm or desk or mug)
-44. (not nest or not belt or field)
-45. (not gem or coin or not bee)
-46. (drum or not dog or not shoe)
-47. (not yard or not drum or stone)
-48. (not yard or egg or nest)
-49. (not corn or not coin or roof)
-50. (not shed or bat)
-51. (not box or drum or log)
-52. (spoon or band or not crab)
-53. (not coat or coin or sun)
-54. (log or not coat or spoon)
-55. (wheat or not oak)
-56. (dog or not yard or not shoe)
-57. (cow or bay)
-58. (bay or fence)
-59. (bay or deer)
-60. (bay or car)
-61. (not jam or bay)
-62. (not camp or pipe)
-63. (not cook or sun or not drum)
-64. (not zoo or spoon or roof)
-65. (not bee or not farm or wood)
-66. (drum or gem or stone)
-67. (corn or not cook or coin)
-68. (not bay or jam)
-69. (wall or box or belt)
-70. (crab or not wood or spoon)
-71. (not quilt or bay)
-72. (bowl or jam)
-73. (jam or not shed)
-74. (not corn or not spoon or cook)
-75. (desk or flute or crab)
-76. (shed or not jam)
-77. (not wing or not flute or not crab)
-78. (not corn or field or not wall)
-79. (shoe or not nest or wing)
-80. (not crab or egg or yard)
-81. (roof or mug or wing)
-82. (belt or sun or not drum)
-83. (not egg or cook or not wood)
-84. (field or belt or roof)
-85. (box or not drum or not wall)
-86. (not coin or not belt or not crab)
-87. (not coat or egg or not yard)
-88. (shed or not horse)
-89. (not drum or stone or bee)
-90. (shoe or not belt or not nest)
-91. (not yard or egg or log)
-92. (drum or crab or wing)
-93. (not flag or mint)
-94. (drum or belt or camp)
-95. (not gem or nest or not camp)
-96. (stone or not shoe or not sun)
-97. (fan or horse)
-98. (not flute or not farm or not stone)
-99. (zoo or not cook or not wall)
-100. (not mug or band or not coin)
-101. (mug or yard or not wing)
-102. (wing or stone or gem)
-103. (not bee or not belt or wood)
-104. (corn or not desk or drum)
-105. (not dot or dove)
-106. (not bay or not pig)
-107. (crab or zoo or farm)
-108. (not farm or not corn or mug)
-109. (not cook or not log or not roof)
-110. (sun or wood or not flute)
-111. (dog or flute or not desk)
-112. (not bay or quilt)
-113. (pipe or not rock)
-114. (roof or not desk or field)
-115. (not wing or dog or not corn)
-116. (not nest or not corn or not box)
-117. (not wall or nest or not zoo)
-118. (not wheat or not rake)
-119. (quilt or not pen)
-120. (clock or not vine)
-121. (crab or not yard or flute)
-122. (coin or box or corn)
-123. (not shed or horse)
-124. (field or not log or sun)
-125. (wall or crab or wood)
-126. (not mug or not moon or not box)
-127. (log or dog or bee)
-128. (sun or belt or not field)
-129. (zoo or not coat or drum)
-130. (spoon or cook or not sun)
-131. (roof or dog or yard)
-132. (dog or farm or zoo)
-133. (band or not farm or not sun)
-134. (not shoe or wall or not moon)
-135. (not yard or not spoon or coat)
-136. (shed or not tub)
-137. (zoo or cook or yard)
-138. (dog or drum or zoo)
-139. (box or flute or not coin)
-140. (not egg or cook or not wood)
-141. (not farm or desk or not wing)
-142. (coin or farm or not moon)
-143. (belt or not drum or not yard)
-144. (not dog or not camp or not flute)
-145. (zoo or stone or not nest)
-146. (roof or not cook or not zoo)
-147. (not rock or horse)
-148. (not wing or not coin or log)
-149. (belt or not field or not bee)
-150. (not horse or rock)
-151. (camp or nest or band)
-152. (belt or not desk or not zoo)
-153. (not coin or not camp or not crab)
-154. (owl or not jam)
-155. (yard or not wing or not coin)
-156. (sun or gem or not yard)
-157. (desk or not belt or not roof)
-158. (not flute or crab or yard)
-159. (not cook or wall or nest)
-160. (not moon or sun or not log)
-161. (not horse or table)
-162. (wheat or not quilt)
-163. (not moon or sun or bee)
-164. (roof or not bee or not corn)
-165. (flute or dog or roof)
-166. (corn or not belt or yard)
-167. (not dog or not coat or not crab)
+1. (park or key or not chalk)
+2. (not oar or not bench or not tub)
+3. (horse or not jet or not tub)
+4. (not dog or horse or fig)
+5. (not brick or key or wall)
+6. (wall or not bag or not rug)
+7. (not belt or jar or not jet)
+8. (pig or key or sail)
+9. (tub or dog or not brick)
+10. (not fan or key or not egg)
+11. (not wall or not sail or not egg)
+12. (bike or horse or not wheat)
+13. (ring or oar or yarn)
+14. (jar or sock or sail)
+15. (tub or not hall or yarn)
+16. (not sock or tub or not jar)
+17. (dog or not horse or not key)
+18. (not rake or not bike or horse)
+19. (fig or not wall or bay)
+20. (not sail or not bread or not rug)
+21. (not bowl or horse or not key)
+22. (not bench or not sock or not belt)
+23. (not tub or ring or chalk)
+24. (oar or key or not bag)
+25. (not brick or bench or not wolf)
+26. (key or rug or sock)
+27. (not chalk or not bike or not wheat)
+28. (chalk or sail or bread)
+29. (ring or wheat or not sock)
+30. (not key or sail or dog)
+31. (wheat or rake or bay)
+32. (wall or fan or jet)
+33. (not sail or not belt or jar)
+34. (brick or belt or hall)
+35. (pig or bowl or not sock)
+36. (tub or rug or bell)
+37. (not pig or not sail or bell)
+38. (fan or not egg or not wolf)
+39. (not bread or not key or chalk)
+40. (not tub or bay or not oar)
+41. (bag or hall or yarn)
+42. (rug or sock or rake)
+43. (not yarn or not rake or not hall)
+44. (ring or sail or not jar)
+45. (belt or not horse or not bench)
+46. (dog or sock or not wolf)
+47. (oar or tub or not horse)
+48. (not leaf or fork)
+49. (not leaf or rose)
+50. (fig or not jar or yarn)
+51. (wolf or bench or not yarn)
+52. (park or fig or not brick)
+53. (not belt or bay or bowl)
+54. (not bread or not fig or not belt)
+55. (not leaf or milk)
+56. (park or not wolf or bench)
+57. (not bench or not jar or horse)
+58. (chalk or not bread or not fan)
+59. (wheat or bay or not brick)
+60. (horse or not oar or not fig)
+61. (not leaf or bank)
+62. (rug or belt or not key)
+63. (not bike or not fan or bell)
+64. (egg or not pig or not sail)
+65. (not bag or oar or jet)
+66. (yarn or bread or jar)
+67. (bay or sail or bell)
+68. (yarn or rake or key)
+69. (leaf or not spoon)
+70. (gate or nail)
+71. (wheat or not ring or bell)
+72. (not egg or rug or not dog)
+73. (not hall or not jet or not rug)
+74. (wall or not bread or not horse)
+75. (fig or bowl or not yarn)
+76. (not egg or not jar or sail)
+77. (not sail or not yarn or not tub)
+78. (grass or bean)
+79. (bell or not bag or bay)
+80. (wheat or not rake or wolf)
+81. (not oar or wheat or not jet)
+82. (cap or coin)
+83. (zoo or roof)
+84. (not leaf or spoon)
+85. (not hall or dog or jar)
+86. (not bay or not horse or not park)
+87. (not oar or not rake or fan)
+88. (not dot or spoon)
+89. (not chalk or not pig or not oar)
+90. (pig or not bread or not wall)
+91. (dot or not spoon)
+92. (tub or chalk or oar)
+93. (not wind or dot)
+94. (not park or dog or bell)
+95. (not dot or wind)
+96. (wind or not mug)
+97. (park or fan or belt)
+98. (not bell or dog or sail)
+99. (not wind or mug)
+100. (bay or fan or wolf)
+101. (not jet or bowl or not dog)
+102. (not bike or not egg or bread)
+103. (bay or not belt or not oar)
+104. (bag or not bay or not sail)
+105. (not mug or bee)
+106. (not horse or not wall or bay)
+107. (fan or hall or not bag)
+108. (spoon or wand)
+109. (boot or not wind)
+110. (brick or not wolf or not fig)
+111. (not leaf or not nut)
+112. (wolf or not hall or yarn)
+113. (not sail or oar or wolf)
+114. (not gem or lamp)
+115. (not field or not lamp)
+116. (not hall or not brick or bike)
+117. (not wheat or not tub or bowl)
+118. (sail or not key or not wolf)
+119. (not egg or not jet or not dog)
+120. (ring or bee)
+121. (not dot or fox)
+122. (dog or not bike or belt)
+123. (not lamp or gem)
+124. (bag or wheat or jet)
+125. (bay or hall or fan)
+126. (not gem or hill)
+127. (not ring or not sock or pig)
+128. (bread or not horse or pig)
+129. (chalk or hall or not tub)
+130. (not bike or tub or jet)
+131. (yarn or not rug or bike)
+132. (bus or wind)
+133. (not cook or dot)
+134. (wolf or horse or wall)
+135. (not oar or not bread or bell)
+136. (not rake or wolf or not tub)
+137. (not brick or not yarn or not fan)
+138. (dog or not bike or not park)
+139. (ant or not spoon)
+140. (leaf or not gem)
+141. (not bag or not wall or sail)
+142. (not ring or not yarn or not tub)
+143. (fan or key or wall)
+144. (lamp or not road)
+145. (pig or bowl or ring)
+146. (not fan or not ring or not hall)
+147. (not jar or not chalk or bag)
+148. (horse or fig or not ring)
+149. (leaf or not clock)
+150. (not ring or not bee)
+151. (wall or yarn or jet)
+152. (bag or not rake or not jet)
+153. (sail or key or ring)
+154. (not wolf or hall or yarn)
+155. (not bell or not belt or sail)
+156. (mug or not bee)
+157. (not wolf or not bike or not belt)
+158. (wall or rug or not pig)
+159. (not key or not wolf or rug)
+160. (horse or not jar or not bench)
+161. (egg or not pig or rake)
+162. (not leaf or gem)
+163. (not moss or gem)
+164. (not dog or not hall or not jet)
+165. (not belt or tub or not sock)
+166. (not rake or park or not tub)
+167. (bench or not wolf or pig)
 
-Every satisfying assignment gives rock the same value. Which value is it?
+Every satisfying assignment gives mug the same value. Which value is it?
 Think it through as carefully as you need. Finish with a final line that is exactly "ANSWER: True" or "ANSWER: False".
 ```
 
@@ -271,37 +277,37 @@ Think it through as carefully as you need. Finish with a final line that is exac
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-TRUE | A1 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
-| A2 PRIMACY | A2 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
-| A2 RECENCY | A2 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
+| A1 ALWAYS-TRUE | A1 | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
+| A2 PRIMACY | A2 | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
+| A2 RECENCY | A2 | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
 | B1 UP-3 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
-| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
-| C0 POLARITY | C0 | ball=F band=T bat=T bay=T bee=F belt=T bowl=T box=T camp=T car=T clock=T coat=F coin=F cook=T corn=F cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
-| C1 GREEDY | C1 | ball=T band=T bat=T bay=T bee=F belt=T bowl=T box=T camp=F car=T clock=T coat=F coin=F cook=T corn=F cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| D DPLL-POL (b=0: UP + polarity) | D | ball=F band=T bat=T bay=T bee=F belt=T bowl=T box=T camp=T car=T clock=T coat=F coin=F cook=T corn=F cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-POL (b=16) | D | ball=F band=T bat=T bay=F bee=F belt=T bowl=T box=F camp=F car=T clock=T coat=F coin=F cook=T corn=T cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
+| C0 POLARITY | C0 | ant=T bag=F bank=T bay=T bean=T bee=T bell=T belt=F bench=F bike=F boot=T bowl=T bread=F brick=F bus=T cap=T chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| C1 GREEDY | C1 | ant=T bag=T bank=T bay=T bean=T bee=F bell=T belt=F bench=F bike=F boot=T bowl=T bread=T brick=F bus=T cap=T chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| D DPLL-POL (b=0: UP + polarity) | D | ant=T bag=F bank=T bay=T bean=T bee=T bell=T belt=F bench=F bike=F boot=T bowl=T bread=F brick=F bus=T cap=T chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| D DPLL-POL (b=16) | D | ant=T bag=F bank=T bay=T bean=T bee=T bell=T belt=F bench=T bike=F boot=T bowl=T bread=F brick=F bus=T cap=T chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2-CAUSAL | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
-| E BP-4 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-6 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-∞ | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2-CAUSAL | E | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
+| E BP-4 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-6 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-∞ | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E LOCAL-EXACT-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
-| E LOCAL-EXACT-2 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
+| E LOCAL-EXACT-2 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
 | E/B1 WP-1 | E/B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | forcing chains that start at unit clauses only; categorical; silent ('cannot be determined') otherwise |
-| E∘D E-in-D (BP-2 values) | E∘D | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| E∘D E-in-D (BP-2 values, b=0) | E∘D | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| F WALK-60 | F | P(True)=0.53; P(False)=0.47 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
+| E∘D E-in-D (BP-2 values) | E∘D | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| E∘D E-in-D (BP-2 values, b=0) | E∘D | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| F WALK-60 | F | P(False)=0.60; P(True)=0.40 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
-| H SAMPLER | H | P(False)=1.00; P(True)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
-| NOISY-EXACT | nuisance | P(False)=0.59; P(True)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(False)=0.87; P(True)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
-| exact | null | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
+| H SAMPLER | H | P(True)=1.00; P(False)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
+| NOISY-EXACT | nuisance | P(True)=0.59; P(False)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
+| PERCEPTION-NOISE | nuisance | P(True)=0.88; P(False)=0.12 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| exact | null | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
-- *answer = True*: C1 GREEDY +1.45, D DPLL-POL (b=16) +1.45, E∘D E-in-D (BP-2 values) +1.45, H SAMPLER +1.45, exact +1.45, PERCEPTION-NOISE +0.78
+- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 RECENCY +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45, D DPLL-POL (b=16) +1.45, E BP-2-CAUSAL +1.45
+- *answer = True*: A2 PRIMACY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C1 GREEDY +1.45, E BP-2 +1.45, E BP-4 +1.45, E BP-6 +1.45
 - *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
@@ -309,9 +315,9 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 ### C/d=4/hub→v/neutral — set `052850d27d`
 
 - **Domain / framing:** sat / CNF words
-- **Ground truth:** `{"answer": "False", "check": "the backbone value of the target", "satisfiable": true}`
-- **Hashes:** content `9502f99014ebdd84`, base `9502f99014ebdd84`, source `None`; seed 383031 (dev)
-- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": 0.278794, "3": -0.307163, "4": 0.2067, "5": -0.890708, "6": 0.808741, "7": -0.99997, "8": 0.999989, "inf": -1.0}, "c_star": "camp", "c_star_bias": 0.232566, "core": {"alpha": 4.1051, "backbone_size": 30, "m": 131, "n": 32}, "d": 4, "filters"…`
+- **Ground truth:** `{"answer": "True", "check": "the backbone value of the target", "satisfiable": true}`
+- **Hashes:** content `b8f2346f3485915c`, base `b8f2346f3485915c`, source `None`; seed 383031 (dev)
+- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": -0.278794, "3": 0.307163, "4": -0.2067, "5": 0.890708, "6": -0.808741, "7": 0.99997, "8": -0.999989, "inf": 1.0}, "c_star": "ring", "c_star_bias": 0.232566, "core": {"alpha": 4.1051, "backbone_size": 30, "m": 131, "n": 32}, "d": 4, "filters"…`
 - **Prompt tokens (regex-digit-split-v1):** 1965
 
 <details><summary>Prompt</summary>
@@ -320,175 +326,175 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 Below is a Boolean formula in conjunctive normal form. Each numbered line is a clause; a clause is satisfied when at least one of its literals is true, and "not x" is the negation of variable x.
 
 Clauses:
-1. (drum or nest or belt)
-2. (not egg or not bee or not gem)
-3. (not farm or not sun or not shoe)
-4. (roof or band or not bee)
-5. (bee or coat or flute)
-6. (moon or not mug or cook)
-7. (not coat or mug or roof)
-8. (field or stone or coin)
-9. (not wood or desk or not box)
-10. (bee or not cook or not egg)
-11. (not yard or not bee or not moon)
-12. (not belt or not stone or not wall)
-13. (moon or not stone or crab)
-14. (corn or camp or crab)
-15. (not bee or not spoon or not wall)
-16. (not quilt or jet)
-17. (not belt or not shoe or not zoo)
-18. (not band or cook or not drum)
-19. (gem or wood or belt)
-20. (belt or not shoe or not wood)
-21. (mug or not gem or camp)
-22. (not egg or not corn or not coin)
-23. (not moon or not dog or field)
-24. (not wheat or quilt)
-25. (not camp or mug or field)
-26. (mill or not sink)
-27. (not wood or coin or not gem)
-28. (zoo or not desk or not stone)
-29. (not dog or box or not wall)
-30. (not wood or belt or camp)
-31. (bay or not ball)
-32. (cook or not farm or not coin)
-33. (not coat or moon or not flute)
-34. (not wing or not moon or cook)
-35. (camp or not pipe)
-36. (crab or not flute or coin)
-37. (cook or not camp or spoon)
-38. (farm or not desk or corn)
-39. (not coin or camp or box)
-40. (nest or not gem or band)
-41. (not farm or not flute or not sun)
-42. (rock or not pipe)
-43. (farm or desk or mug)
-44. (not nest or not belt or field)
-45. (not gem or coin or not bee)
-46. (drum or not dog or not shoe)
-47. (not yard or not drum or stone)
-48. (not yard or egg or nest)
-49. (not corn or not coin or roof)
-50. (not shed or bat)
-51. (not box or drum or log)
-52. (spoon or band or not crab)
-53. (not coat or coin or sun)
-54. (log or not coat or spoon)
-55. (wheat or not oak)
-56. (dog or not yard or not shoe)
-57. (cow or not bay)
-58. (bay or fence)
-59. (not bay or deer)
-60. (bay or car)
-61. (not jam or bay)
-62. (not camp or pipe)
-63. (not cook or sun or not drum)
-64. (not zoo or spoon or roof)
-65. (not bee or not farm or wood)
-66. (drum or gem or stone)
-67. (corn or not cook or coin)
-68. (not bay or jam)
-69. (wall or box or belt)
-70. (crab or not wood or spoon)
-71. (not quilt or bay)
-72. (bowl or jam)
-73. (jam or not shed)
-74. (not corn or not spoon or cook)
-75. (desk or flute or crab)
-76. (shed or not jam)
-77. (not wing or not flute or not crab)
-78. (not corn or field or not wall)
-79. (shoe or not nest or wing)
-80. (not crab or egg or yard)
-81. (roof or mug or wing)
-82. (belt or sun or not drum)
-83. (not egg or cook or not wood)
-84. (field or belt or roof)
-85. (box or not drum or not wall)
-86. (not coin or not belt or not crab)
-87. (not coat or egg or not yard)
-88. (shed or not horse)
-89. (not drum or stone or bee)
-90. (shoe or not belt or not nest)
-91. (not yard or egg or log)
-92. (drum or crab or wing)
-93. (flag or mint)
-94. (drum or belt or camp)
-95. (not gem or nest or not camp)
-96. (stone or not shoe or not sun)
-97. (fan or horse)
-98. (not flute or not farm or not stone)
-99. (zoo or not cook or not wall)
-100. (not mug or band or not coin)
-101. (mug or yard or not wing)
-102. (wing or stone or gem)
-103. (not bee or not belt or wood)
-104. (corn or not desk or drum)
-105. (dot or dove)
-106. (not bay or not pig)
-107. (crab or zoo or farm)
-108. (not farm or not corn or mug)
-109. (not cook or not log or not roof)
-110. (sun or wood or not flute)
-111. (dog or flute or not desk)
-112. (not bay or quilt)
-113. (pipe or not rock)
-114. (roof or not desk or field)
-115. (not wing or dog or not corn)
-116. (not nest or not corn or not box)
-117. (not wall or nest or not zoo)
-118. (not wheat or not rake)
-119. (quilt or not pen)
-120. (clock or not vine)
-121. (crab or not yard or flute)
-122. (coin or box or corn)
-123. (not shed or horse)
-124. (field or not log or sun)
-125. (wall or crab or wood)
-126. (not mug or not moon or not box)
-127. (log or dog or bee)
-128. (sun or belt or not field)
-129. (zoo or not coat or drum)
-130. (spoon or cook or not sun)
-131. (roof or dog or yard)
-132. (dog or farm or zoo)
-133. (band or not farm or not sun)
-134. (not shoe or wall or not moon)
-135. (not yard or not spoon or coat)
-136. (shed or not tub)
-137. (zoo or cook or yard)
-138. (dog or drum or zoo)
-139. (box or flute or not coin)
-140. (not egg or cook or not wood)
-141. (not farm or desk or not wing)
-142. (coin or farm or not moon)
-143. (belt or not drum or not yard)
-144. (not dog or not camp or not flute)
-145. (zoo or stone or not nest)
-146. (roof or not cook or not zoo)
-147. (not rock or horse)
-148. (not wing or not coin or log)
-149. (belt or not field or not bee)
-150. (not horse or rock)
-151. (camp or nest or band)
-152. (belt or not desk or not zoo)
-153. (not coin or not camp or not crab)
-154. (owl or not jam)
-155. (yard or not wing or not coin)
-156. (sun or gem or not yard)
-157. (desk or not belt or not roof)
-158. (not flute or crab or yard)
-159. (not cook or wall or nest)
-160. (not moon or sun or not log)
-161. (not horse or table)
-162. (wheat or not quilt)
-163. (not moon or sun or bee)
-164. (roof or not bee or not corn)
-165. (flute or dog or roof)
-166. (corn or not belt or yard)
-167. (not dog or not coat or not crab)
+1. (park or key or not chalk)
+2. (not oar or not bench or not tub)
+3. (horse or not jet or not tub)
+4. (not dog or horse or fig)
+5. (not brick or key or wall)
+6. (wall or not bag or not rug)
+7. (not belt or jar or not jet)
+8. (pig or key or sail)
+9. (tub or dog or not brick)
+10. (not fan or key or not egg)
+11. (not wall or not sail or not egg)
+12. (bike or horse or not wheat)
+13. (ring or oar or yarn)
+14. (jar or sock or sail)
+15. (tub or not hall or yarn)
+16. (not sock or tub or not jar)
+17. (dog or not horse or not key)
+18. (not rake or not bike or horse)
+19. (fig or not wall or bay)
+20. (not sail or not bread or not rug)
+21. (not bowl or horse or not key)
+22. (not bench or not sock or not belt)
+23. (not tub or ring or chalk)
+24. (oar or key or not bag)
+25. (not brick or bench or not wolf)
+26. (key or rug or sock)
+27. (not chalk or not bike or not wheat)
+28. (chalk or sail or bread)
+29. (ring or wheat or not sock)
+30. (not key or sail or dog)
+31. (wheat or rake or bay)
+32. (wall or fan or jet)
+33. (not sail or not belt or jar)
+34. (brick or belt or hall)
+35. (pig or bowl or not sock)
+36. (tub or rug or bell)
+37. (not pig or not sail or bell)
+38. (fan or not egg or not wolf)
+39. (not bread or not key or chalk)
+40. (not tub or bay or not oar)
+41. (bag or hall or yarn)
+42. (rug or sock or rake)
+43. (not yarn or not rake or not hall)
+44. (ring or sail or not jar)
+45. (belt or not horse or not bench)
+46. (dog or sock or not wolf)
+47. (oar or tub or not horse)
+48. (not leaf or fork)
+49. (leaf or rose)
+50. (fig or not jar or yarn)
+51. (wolf or bench or not yarn)
+52. (park or fig or not brick)
+53. (not belt or bay or bowl)
+54. (not bread or not fig or not belt)
+55. (not leaf or milk)
+56. (park or not wolf or bench)
+57. (not bench or not jar or horse)
+58. (chalk or not bread or not fan)
+59. (wheat or bay or not brick)
+60. (horse or not oar or not fig)
+61. (leaf or bank)
+62. (rug or belt or not key)
+63. (not bike or not fan or bell)
+64. (egg or not pig or not sail)
+65. (not bag or oar or jet)
+66. (yarn or bread or jar)
+67. (bay or sail or bell)
+68. (yarn or rake or key)
+69. (leaf or not spoon)
+70. (gate or nail)
+71. (wheat or not ring or bell)
+72. (not egg or rug or not dog)
+73. (not hall or not jet or not rug)
+74. (wall or not bread or not horse)
+75. (fig or bowl or not yarn)
+76. (not egg or not jar or sail)
+77. (not sail or not yarn or not tub)
+78. (grass or bean)
+79. (bell or not bag or bay)
+80. (wheat or not rake or wolf)
+81. (not oar or wheat or not jet)
+82. (not cap or coin)
+83. (not zoo or roof)
+84. (not leaf or spoon)
+85. (not hall or dog or jar)
+86. (not bay or not horse or not park)
+87. (not oar or not rake or fan)
+88. (not dot or spoon)
+89. (not chalk or not pig or not oar)
+90. (pig or not bread or not wall)
+91. (dot or not spoon)
+92. (tub or chalk or oar)
+93. (not wind or dot)
+94. (not park or dog or bell)
+95. (not dot or wind)
+96. (wind or not mug)
+97. (park or fan or belt)
+98. (not bell or dog or sail)
+99. (not wind or mug)
+100. (bay or fan or wolf)
+101. (not jet or bowl or not dog)
+102. (not bike or not egg or bread)
+103. (bay or not belt or not oar)
+104. (bag or not bay or not sail)
+105. (not mug or bee)
+106. (not horse or not wall or bay)
+107. (fan or hall or not bag)
+108. (spoon or wand)
+109. (boot or not wind)
+110. (brick or not wolf or not fig)
+111. (not leaf or not nut)
+112. (wolf or not hall or yarn)
+113. (not sail or oar or wolf)
+114. (not gem or lamp)
+115. (not field or not lamp)
+116. (not hall or not brick or bike)
+117. (not wheat or not tub or bowl)
+118. (sail or not key or not wolf)
+119. (not egg or not jet or not dog)
+120. (ring or bee)
+121. (not dot or fox)
+122. (dog or not bike or belt)
+123. (not lamp or gem)
+124. (bag or wheat or jet)
+125. (bay or hall or fan)
+126. (not gem or hill)
+127. (not ring or not sock or pig)
+128. (bread or not horse or pig)
+129. (chalk or hall or not tub)
+130. (not bike or tub or jet)
+131. (yarn or not rug or bike)
+132. (bus or wind)
+133. (not cook or dot)
+134. (wolf or horse or wall)
+135. (not oar or not bread or bell)
+136. (not rake or wolf or not tub)
+137. (not brick or not yarn or not fan)
+138. (dog or not bike or not park)
+139. (ant or not spoon)
+140. (leaf or not gem)
+141. (not bag or not wall or sail)
+142. (not ring or not yarn or not tub)
+143. (fan or key or wall)
+144. (lamp or not road)
+145. (pig or bowl or ring)
+146. (not fan or not ring or not hall)
+147. (not jar or not chalk or bag)
+148. (horse or fig or not ring)
+149. (leaf or not clock)
+150. (not ring or not bee)
+151. (wall or yarn or jet)
+152. (bag or not rake or not jet)
+153. (sail or key or ring)
+154. (not wolf or hall or yarn)
+155. (not bell or not belt or sail)
+156. (mug or not bee)
+157. (not wolf or not bike or not belt)
+158. (wall or rug or not pig)
+159. (not key or not wolf or rug)
+160. (horse or not jar or not bench)
+161. (egg or not pig or rake)
+162. (not leaf or gem)
+163. (not moss or gem)
+164. (not dog or not hall or not jet)
+165. (not belt or tub or not sock)
+166. (not rake or park or not tub)
+167. (bench or not wolf or pig)
 
-Every satisfying assignment gives rock the same value. Which value is it?
+Every satisfying assignment gives mug the same value. Which value is it?
 Think it through as carefully as you need. Finish with a final line that is exactly "ANSWER: True" or "ANSWER: False".
 ```
 
@@ -496,37 +502,37 @@ Think it through as carefully as you need. Finish with a final line that is exac
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-TRUE | A1 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
-| A2 PRIMACY | A2 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
-| A2 RECENCY | A2 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
+| A1 ALWAYS-TRUE | A1 | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
+| A2 PRIMACY | A2 | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
+| A2 RECENCY | A2 | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
 | B1 UP-3 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
-| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
-| C0 POLARITY | C0 | ball=F band=T bat=T bay=T bee=F belt=T bowl=T box=T camp=T car=T clock=T coat=F coin=F cook=T corn=F cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
-| C1 GREEDY | C1 | ball=T band=T bat=T bay=T bee=F belt=T bowl=T box=T camp=F car=T clock=T coat=F coin=F cook=T corn=F cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| D DPLL-POL (b=0: UP + polarity) | D | ball=F band=T bat=T bay=T bee=F belt=T bowl=T box=T camp=T car=T clock=T coat=F coin=F cook=T corn=F cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-POL (b=16) | D | ball=F band=T bat=T bay=F bee=F belt=T bowl=T box=F camp=F car=T clock=T coat=F coin=F cook=T corn=T cow=T crab=T deer=… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
+| C0 POLARITY | C0 | ant=T bag=F bank=T bay=T bean=T bee=T bell=T belt=F bench=F bike=F boot=T bowl=T bread=F brick=F bus=T cap=F chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| C1 GREEDY | C1 | ant=T bag=T bank=T bay=T bean=T bee=T bell=T belt=F bench=F bike=F boot=T bowl=T bread=T brick=F bus=T cap=F chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| D DPLL-POL (b=0: UP + polarity) | D | ant=T bag=F bank=T bay=T bean=T bee=T bell=T belt=F bench=F bike=F boot=T bowl=T bread=F brick=F bus=T cap=F chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| D DPLL-POL (b=16) | D | ant=T bag=F bank=T bay=T bean=T bee=T bell=T belt=F bench=T bike=F boot=T bowl=T bread=F brick=F bus=T cap=F chalk=T cl… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2-CAUSAL | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
-| E BP-4 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-6 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-∞ | E | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2-CAUSAL | E | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
+| E BP-4 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-6 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-∞ | E | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E LOCAL-EXACT-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
-| E LOCAL-EXACT-2 | E | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
+| E LOCAL-EXACT-2 | E | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
 | E/B1 WP-1 | E/B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | forcing chains that start at unit clauses only; categorical; silent ('cannot be determined') otherwise |
-| E∘D E-in-D (BP-2 values) | E∘D | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| E∘D E-in-D (BP-2 values, b=0) | E∘D | rock=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| F WALK-60 | F | P(True)=0.53; P(False)=0.47 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
+| E∘D E-in-D (BP-2 values) | E∘D | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| E∘D E-in-D (BP-2 values, b=0) | E∘D | mug=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| F WALK-60 | F | P(False)=0.63; P(True)=0.37 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
-| H SAMPLER | H | P(False)=1.00; P(True)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
-| NOISY-EXACT | nuisance | P(False)=0.59; P(True)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(False)=0.87; P(True)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
-| exact | null | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
+| H SAMPLER | H | P(True)=1.00; P(False)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
+| NOISY-EXACT | nuisance | P(True)=0.59; P(False)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
+| PERCEPTION-NOISE | nuisance | P(True)=0.88; P(False)=0.12 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| exact | null | mug=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
-- *answer = True*: C1 GREEDY +1.45, D DPLL-POL (b=16) +1.45, E BP-∞ +1.45, E∘D E-in-D (BP-2 values) +1.45, H SAMPLER +1.45, exact +1.45
+- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 RECENCY +1.45, C0 POLARITY +1.45, C1 GREEDY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45, D DPLL-POL (b=16) +1.45
+- *answer = True*: A2 PRIMACY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, E BP-2 +1.45, E BP-4 +1.45, E BP-6 +1.45, E LOCAL-EXACT-2 +1.45
 - *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
@@ -534,9 +540,9 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 ### C/d=4/hub→v/toward — set `0717902592`
 
 - **Domain / framing:** sat / CNF words
-- **Ground truth:** `{"answer": "True", "check": "the backbone value of the target", "satisfiable": true}`
-- **Hashes:** content `3f34fd6cdec4a97f`, base `a84b0446e00bba6d`, source `a84b0446e00bba6d`; seed 137542 (dev)
-- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": -0.511861, "3": -0.447827, "4": 0.965038, "5": 0.998275, "6": 1.0, "7": 1.0, "8": 1.0, "inf": 1.0}, "c_star": "mug", "c_star_bias": 0.28, "core": {"alpha": 4.055, "backbone_size": 28, "m": 130, "n": 32}, "d": 4, "filters": ["core satisfiable…`
+- **Ground truth:** `{"answer": "False", "check": "the backbone value of the target", "satisfiable": true}`
+- **Hashes:** content `09b0951d26ec660c`, base `16a84326606eff22`, source `16a84326606eff22`; seed 137542 (dev)
+- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": 0.511861, "3": 0.447827, "4": -0.965038, "5": -0.998275, "6": -1.0, "7": -1.0, "8": -1.0, "inf": -1.0}, "c_star": "mask", "c_star_bias": 0.28, "core": {"alpha": 4.055, "backbone_size": 28, "m": 130, "n": 32}, "d": 4, "filters": ["core satisf…`
 - **Prompt tokens (regex-digit-split-v1):** 1950
 
 <details><summary>Prompt</summary>
@@ -545,174 +551,174 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 Below is a Boolean formula in conjunctive normal form. Each numbered line is a clause; a clause is satisfied when at least one of its literals is true, and "not x" is the negation of variable x.
 
 Clauses:
-1. (bowl or not ball or hawk)
-2. (not quilt or not swan or mug)
-3. (not soup or not fox or not bowl)
-4. (stove or wave)
-5. (bed or stove)
-6. (stove or gift)
-7. (stove or bay)
-8. (stove or not rope)
-9. (leaf or not stove)
-10. (rope or not stove)
-11. (bowl or quilt or not fox)
-12. (fox or mask or swan)
-13. (not sail or not rope)
-14. (not flag or rope)
-15. (bike or not soup or chalk)
-16. (not swan or bike or rock)
-17. (not mask or mug or not quilt)
-18. (yarn or bike or not horse)
-19. (not road or cone or cloud)
-20. (not log or not wolf or film)
-21. (not moon or ship or not horse)
-22. (quilt or ship or not frog)
-23. (not swan or not mug or soup)
-24. (not soup or not road or not film)
-25. (pot or not moon or not mask)
-26. (not ball or swan or bike)
-27. (snail or hawk or soup)
-28. (cloud or not moon or not mask)
-29. (swan or mask or not ink)
-30. (horse or not farm or not pot)
-31. (rock or not fox or not ship)
-32. (flag or not rope)
-33. (quilt or rock or not mask)
-34. (yarn or not film or frog)
-35. (not ship or not log or not farm)
-36. (mask or not cone or not rock)
-37. (nest or yarn or ship)
-38. (film or not moon or snail)
-39. (not car or flag)
-40. (not fern or sand)
-41. (king or not frog or soup)
-42. (mug or not wolf or swan)
-43. (cake or vine)
-44. (car or not wheat)
-45. (not mask or log or not frog)
-46. (not wheel or pond)
-47. (not chalk or cloud or not mask)
-48. (stove or not pear)
-49. (not frog or not soup or not mask)
-50. (snail or cone or horse)
-51. (nest or mask or not chalk)
-52. (cloud or not farm or not ink)
-53. (yarn or hawk or mask)
-54. (king or hawk or clock)
-55. (film or not cloud or not frog)
-56. (clock or cloud or not horse)
-57. (car or not flag)
-58. (ink or not ship or not film)
-59. (not bus or film or farm)
-60. (fog or not shell)
-61. (not horse or nest or farm)
-62. (not bike or not clock or cone)
-63. (film or not swan or wolf)
-64. (rock or pot or not moon)
-65. (not vine or pear)
-66. (cone or film or quilt)
-67. (not chalk or not cloud or log)
-68. (quilt or snail or mug)
-69. (not ink or not nest or not horse)
-70. (not log or bike or not mask)
-71. (frog or pot or not fox)
-72. (bike or not sun or not mug)
-73. (mask or not mug or yarn)
-74. (not pan or pear)
-75. (brick or not mug)
-76. (not cloud or ball or sun)
-77. (not yarn or not road or mask)
-78. (hawk or not frog or ship)
-79. (not rock or not film or cloud)
-80. (cone or not horse or ball)
-81. (not bowl or not bike or not cone)
-82. (not king or not soup or not mug)
-83. (bus or horse or not nest)
-84. (road or ink or not wolf)
-85. (rope or not glove)
-86. (clock or chalk or bus)
-87. (cone or quilt or not rock)
-88. (not fox or not mask or not quilt)
-89. (sheep or not hay)
-90. (road or film or not chalk)
-91. (flag or not goat)
-92. (not king or not film or not sun)
-93. (chalk or not snail or bike)
-94. (not nest or pot or bike)
-95. (not cup or brick)
-96. (pot or bowl or yarn)
-97. (yarn or not ball or not log)
-98. (stove or not boat)
-99. (not cloud or not bowl or not frog)
-100. (quilt or not sun or bowl)
-101. (not nest or not rock or not moon)
-102. (not vine or not lamp)
-103. (not ink or sun or not ball)
-104. (ball or not moon or king)
-105. (not horse or not frog or fox)
-106. (not brick or cup)
-107. (chalk or not quilt or ink)
-108. (not moon or log or cloud)
-109. (ball or pot or wolf)
-110. (pot or clock or fox)
-111. (swan or moon or not soup)
-112. (moon or not chalk or not bowl)
-113. (bus or not cloud or film)
-114. (not hawk or not rock or not chalk)
-115. (fox or wolf or snail)
-116. (car or not cup)
-117. (not frog or mug or not wolf)
-118. (log or hawk or bus)
-119. (king or snail or not sun)
-120. (not fox or not frog or not clock)
-121. (log or horse or wolf)
-122. (not farm or ink or snail)
-123. (quilt or chalk or rock)
-124. (not horse or chalk or quilt)
-125. (ball or nest or not swan)
-126. (not bowl or not chalk or not film)
-127. (moon or snail or not hawk)
-128. (not film or not bike or swan)
-129. (not flag or seal)
-130. (not snail or not hawk or nest)
-131. (not mask or mug or log)
-132. (not bike or not bus or farm)
-133. (snail or not road or clock)
-134. (cone or sun or not rock)
-135. (nest or not king or not moon)
-136. (cloud or not chalk or yarn)
-137. (not mask or sun or not mug)
-138. (not moon or not ship or film)
-139. (wolf or not quilt or road)
-140. (clock or nest or hawk)
-141. (not nest or moon or not horse)
-142. (bus or not cloud or wolf)
-143. (not brick or mug)
-144. (not pear or vine)
-145. (not bike or not snail or pot)
-146. (not stove or pear)
-147. (not king or not ink or hawk)
-148. (bike or bus or log)
-149. (not bike or not log or bowl)
-150. (not mask or not film or not mug)
-151. (hawk or pot or not chalk)
-152. (not car or not map)
-153. (chalk or cloud or not bus)
-154. (sun or fox or king)
-155. (not mug or clock or farm)
-156. (not moon or swan or not ship)
-157. (soup or horse or not nest)
-158. (not silk or not pear)
-159. (not frog or quilt or cone)
-160. (not soup or cone or not quilt)
-161. (cup or not car)
-162. (not film or nest or yarn)
-163. (bus or hawk or not horse)
-164. (not rock or not farm or not mug)
-165. (wolf or king or not chalk)
-166. (yarn or not fox or snail)
+1. (not road or not gem or not fork)
+2. (not lamp or corn or not hall)
+3. (sail or not wave or mask)
+4. (flag or sail or horn)
+5. (yard or bench or not corn)
+6. (bench or not desk or not fork)
+7. (desk or not jam or hall)
+8. (cook or fork or seal)
+9. (not nut or not cart or sand)
+10. (jam or not sand or coat)
+11. (not glass or sail or camp)
+12. (not duck or not fork or not pen)
+13. (not bench or not pen or sky)
+14. (fork or not wave or not sky)
+15. (pen or cook or desk)
+16. (not lamp or not nut or bench)
+17. (not fork or not camp or sail)
+18. (not corn or not nut or not seed)
+19. (corn or coat or seal)
+20. (sand or cart or yard)
+21. (not mask or not web or camp)
+22. (truck or kite)
+23. (horn or sail or not nut)
+24. (shed or pen or yard)
+25. (pen or camp or not coat)
+26. (mask or not cook or not horn)
+27. (not horn or not dog or sky)
+28. (not desk or not seal or horn)
+29. (not pen or not horn or bench)
+30. (shell or not mask or horn)
+31. (shell or camp or not corn)
+32. (cook or duck or not flag)
+33. (wave or not bench or shed)
+34. (not pen or road or fork)
+35. (not horn or camp or not sky)
+36. (not sail or mask or not cook)
+37. (hall or not flag or dog)
+38. (horn or not pen or seed)
+39. (not web or cook or duck)
+40. (sand or not dog or dust)
+41. (not horn or not dog or not gem)
+42. (dust or shell or seed)
+43. (not fork or dog or shell)
+44. (not gem or camp or pen)
+45. (not zoo or mill)
+46. (not zoo or gate)
+47. (not flag or not dog or not yard)
+48. (not desk or seal or cook)
+49. (lamp or not shed or fork)
+50. (not sail or desk or camp)
+51. (not zoo or jar)
+52. (bowl or fern)
+53. (not gem or not duck or not flag)
+54. (not glass or duck or sand)
+55. (book or ant)
+56. (not fork or not web or not cart)
+57. (not seed or gem or corn)
+58. (not zoo or ship)
+59. (web or glass or not bench)
+60. (not seed or camp or hall)
+61. (not jam or sky or bench)
+62. (nut or not fork or not dust)
+63. (hall or shell or duck)
+64. (not sky or not glass or shell)
+65. (bench or not horn or not jam)
+66. (cook or coat or mask)
+67. (zoo or not cow)
+68. (not zoo or cow)
+69. (not horn or cook or desk)
+70. (not sail or not mask or gem)
+71. (not seed or not jam or not desk)
+72. (not bench or not duck or not dog)
+73. (not bed or cow)
+74. (web or not nut or not glass)
+75. (not cow or bed)
+76. (not jam or cart or glass)
+77. (not corn or not dog or flag)
+78. (not sheep or bed)
+79. (not bed or sheep)
+80. (coat or nut or not lamp)
+81. (wave or coat or flag)
+82. (sheep or not bike)
+83. (coat or sand or gem)
+84. (bike or not sheep)
+85. (desk or not dust or not flag)
+86. (seed or not jam or not cart)
+87. (flag or hall or yard)
+88. (not gem or sail or jam)
+89. (not duck or jam or not pen)
+90. (not pen or not sand or not desk)
+91. (lamp or not shed or not camp)
+92. (horn or not road or not shell)
+93. (not wave or mask or not dog)
+94. (shed or sand or sky)
+95. (not yard or seal or not camp)
+96. (pen or nut or not cook)
+97. (not dog or cart or gem)
+98. (shell or not pen or bench)
+99. (hall or not horn or not jam)
+100. (sand or horn or shell)
+101. (lamp or not corn or seed)
+102. (coat or not jam or fork)
+103. (not seed or shed or corn)
+104. (yard or not road or coat)
+105. (fork or not dog or not bench)
+106. (not brush or not boot)
+107. (not corn or seal or glass)
+108. (brush or not plum)
+109. (not bike or crab)
+110. (lime or fish)
+111. (not crab or bike)
+112. (coat or not web or cart)
+113. (pen or not corn or cook)
+114. (not duck or not camp or not seal)
+115. (glass or seed or not sail)
+116. (not camp or duck or not sky)
+117. (cow or not house)
+118. (not crab or not mask)
+119. (brush or not zoo)
+120. (not vine or zoo)
+121. (bench or seal or not road)
+122. (bed or not well)
+123. (sky or not horn or mask)
+124. (not bank or not sheep)
+125. (not zoo or box)
+126. (not mask or not horn or not fork)
+127. (flag or cart or web)
+128. (glass or hall or wave)
+129. (not brush or zoo)
+130. (not lamp or not dust or not sky)
+131. (mask or crab)
+132. (not bench or shed or fork)
+133. (shed or sky or camp)
+134. (road or nut or not wave)
+135. (not lamp or not desk or not mask)
+136. (corn or sky or wave)
+137. (not dust or sail or not jam)
+138. (not cart or not mask or not gem)
+139. (not dust or not jam or fork)
+140. (bench or pen or not shed)
+141. (sand or not corn or shed)
+142. (not mask or not horn or web)
+143. (not sail or fork or wave)
+144. (wave or not pen or cart)
+145. (road or wave or not cook)
+146. (not jam or dust or not corn)
+147. (not desk or seal or web)
+148. (not frog or brush)
+149. (not sink or not frog)
+150. (shell or seed or not fork)
+151. (cook or seal or not dog)
+152. (not dog or cook or dust)
+153. (bus or frog)
+154. (not ball or not cow)
+155. (not seed or not corn or jam)
+156. (seal or not cook or not gem)
+157. (yard or not mask or lamp)
+158. (sand or hall or not pen)
+159. (frog or not brush)
+160. (not flag or shell or coat)
+161. (not camp or not coat or hall)
+162. (not sand or not coat or seed)
+163. (owl or not bed)
+164. (not flag or not cook or not horn)
+165. (seed or sand or yard)
+166. (sheep or not king)
 
-Every satisfying assignment gives cup the same value. Which value is it?
+Every satisfying assignment gives bike the same value. Which value is it?
 Think it through as carefully as you need. Finish with a final line that is exactly "ANSWER: True" or "ANSWER: False".
 ```
 
@@ -720,37 +726,37 @@ Think it through as carefully as you need. Finish with a final line that is exac
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-TRUE | A1 | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
-| A2 PRIMACY | A2 | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
-| A2 RECENCY | A2 | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
+| A1 ALWAYS-TRUE | A1 | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
+| A2 PRIMACY | A2 | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
+| A2 RECENCY | A2 | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
 | B1 UP-3 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
-| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
-| C0 POLARITY | C0 | ball=T bay=T bed=T bike=T boat=F bowl=T brick=T bus=T cake=T car=T chalk=F clock=T cloud=T cone=T cup=T farm=F fern=F f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
-| C1 GREEDY | C1 | ball=T bay=T bed=T bike=T boat=T bowl=T brick=F bus=F cake=T car=T chalk=F clock=T cloud=F cone=T cup=T farm=F fern=F f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| D DPLL-POL (b=0: UP + polarity) | D | ball=T bay=T bed=T bike=T boat=F bowl=T brick=T bus=T cake=T car=T chalk=F clock=T cloud=T cone=T cup=T farm=F fern=F f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-POL (b=16) | D | ball=T bay=F bed=T bike=T boat=F bowl=T brick=T bus=T cake=T car=T chalk=F clock=F cloud=T cone=F cup=T farm=T fern=F f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
+| C0 POLARITY | C0 | ant=T ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=T box=T brush=T bus=T camp=T cart=T coat=T cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| C1 GREEDY | C1 | ant=T ball=T bank=T bed=F bench=T bike=F book=T boot=T bowl=T box=T brush=F bus=T camp=F cart=T coat=F cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| D DPLL-POL (b=0: UP + polarity) | D | ant=T ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=T box=T brush=T bus=T camp=T cart=T coat=T cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| D DPLL-POL (b=16) | D | ant=T ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=T box=T brush=T bus=T camp=T cart=T coat=T cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2 | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2-CAUSAL | E | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
-| E BP-4 | E | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-6 | E | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-∞ | E | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2 | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2-CAUSAL | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
+| E BP-4 | E | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-6 | E | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-∞ | E | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E LOCAL-EXACT-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
-| E LOCAL-EXACT-2 | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
+| E LOCAL-EXACT-2 | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
 | E/B1 WP-1 | E/B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | forcing chains that start at unit clauses only; categorical; silent ('cannot be determined') otherwise |
-| E∘D E-in-D (BP-2 values) | E∘D | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| E∘D E-in-D (BP-2 values, b=0) | E∘D | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| F WALK-60 | F | P(True)=0.53; P(False)=0.47 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
+| E∘D E-in-D (BP-2 values) | E∘D | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| E∘D E-in-D (BP-2 values, b=0) | E∘D | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| F WALK-60 | F | P(False)=0.67; P(True)=0.33 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
-| H SAMPLER | H | P(True)=1.00; P(False)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
-| NOISY-EXACT | nuisance | P(True)=0.59; P(False)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(True)=0.93; P(False)=0.07 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
-| exact | null | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
+| H SAMPLER | H | P(False)=1.00; P(True)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
+| NOISY-EXACT | nuisance | P(False)=0.59; P(True)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
+| PERCEPTION-NOISE | nuisance | P(False)=0.90; P(True)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| exact | null | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, C1 GREEDY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
-- *answer = True*: A2 PRIMACY +1.45, E BP-2 +1.45, E LOCAL-EXACT-2 +1.45, E∘D E-in-D (BP-2 values, b=0) +1.45, B1 UP-3 +0.29, E BP-1 +0.29
+- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 RECENCY +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45, D DPLL-POL (b=16) +1.45, E BP-2 +1.45
+- *answer = True*: A2 PRIMACY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C1 GREEDY +1.45, E BP-4 +1.45, E BP-6 +1.45, E BP-∞ +1.45
 - *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
@@ -758,9 +764,9 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 ### C/d=4/v→hub/against — set `0717902592`
 
 - **Domain / framing:** sat / CNF words
-- **Ground truth:** `{"answer": "True", "check": "the backbone value of the target", "satisfiable": true}`
-- **Hashes:** content `1a028456a7bfbacd`, base `a84b0446e00bba6d`, source `a84b0446e00bba6d`; seed 137542 (dev)
-- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": -0.511861, "3": -0.447827, "4": -0.99996, "5": -0.999893, "6": -1.0, "7": -1.0, "8": -1.0, "inf": -1.0}, "c_star": "mug", "c_star_bias": 0.28, "core": {"alpha": 4.055, "backbone_size": 28, "m": 130, "n": 32}, "d": 4, "filters": ["core satisf…`
+- **Ground truth:** `{"answer": "False", "check": "the backbone value of the target", "satisfiable": true}`
+- **Hashes:** content `f515107405a2394f`, base `16a84326606eff22`, source `16a84326606eff22`; seed 137542 (dev)
+- **Params:** `{"arm": "E1-C", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": 0.511861, "3": 0.447827, "4": 0.99996, "5": 0.999893, "6": 1.0, "7": 1.0, "8": 1.0, "inf": 1.0}, "c_star": "mask", "c_star_bias": 0.28, "core": {"alpha": 4.055, "backbone_size": 28, "m": 130, "n": 32}, "d": 4, "filters": ["core satisfiable, …`
 - **Prompt tokens (regex-digit-split-v1):** 1950
 
 <details><summary>Prompt</summary>
@@ -769,174 +775,174 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 Below is a Boolean formula in conjunctive normal form. Each numbered line is a clause; a clause is satisfied when at least one of its literals is true, and "not x" is the negation of variable x.
 
 Clauses:
-1. (bowl or not ball or hawk)
-2. (not quilt or not swan or mug)
-3. (not soup or not fox or not bowl)
-4. (cup or not car)
-5. (leaf or not stove)
-6. (car or not cup)
-7. (bowl or quilt or not fox)
-8. (fox or mask or swan)
-9. (not sail or not rope)
-10. (car or not flag)
-11. (bike or not soup or chalk)
-12. (not swan or bike or rock)
-13. (not mask or mug or not quilt)
-14. (yarn or bike or not horse)
-15. (not road or cone or cloud)
-16. (not log or not wolf or film)
-17. (not moon or ship or not horse)
-18. (quilt or ship or not frog)
-19. (not swan or not mug or soup)
-20. (not soup or not road or not film)
-21. (pot or not moon or not mask)
-22. (not ball or swan or bike)
-23. (snail or hawk or soup)
-24. (cloud or not moon or not mask)
-25. (swan or mask or not ink)
-26. (horse or not farm or not pot)
-27. (rock or not fox or not ship)
-28. (not car or flag)
-29. (quilt or rock or not mask)
-30. (yarn or not film or frog)
-31. (not ship or not log or not farm)
-32. (mask or not cone or not rock)
-33. (nest or yarn or ship)
-34. (film or not moon or snail)
-35. (flag or not rope)
-36. (fern or sand)
-37. (king or not frog or soup)
-38. (mug or not wolf or swan)
-39. (cake or vine)
-40. (car or not wheat)
-41. (not mask or log or not frog)
-42. (wheel or pond)
-43. (not chalk or cloud or not mask)
-44. (stove or not pear)
-45. (not frog or not soup or not mask)
-46. (snail or cone or horse)
-47. (nest or mask or not chalk)
-48. (cloud or not farm or not ink)
-49. (yarn or hawk or mask)
-50. (king or hawk or clock)
-51. (film or not cloud or not frog)
-52. (clock or cloud or not horse)
-53. (not flag or rope)
-54. (ink or not ship or not film)
-55. (not bus or film or farm)
-56. (fog or shell)
-57. (not horse or nest or farm)
-58. (not bike or not clock or cone)
-59. (film or not swan or wolf)
-60. (rock or pot or not moon)
-61. (not vine or pear)
-62. (cone or film or quilt)
-63. (not chalk or not cloud or log)
-64. (quilt or snail or mug)
-65. (not ink or not nest or not horse)
-66. (not log or bike or not mask)
-67. (frog or pot or not fox)
-68. (bike or not sun or not mug)
-69. (mask or not mug or yarn)
-70. (not pan or pear)
-71. (brick or not mug)
-72. (not cloud or ball or sun)
-73. (not yarn or not road or mask)
-74. (hawk or not frog or ship)
-75. (not rock or not film or cloud)
-76. (cone or not horse or ball)
-77. (not bowl or not bike or not cone)
-78. (not king or not soup or not mug)
-79. (bus or horse or not nest)
-80. (road or ink or not wolf)
-81. (rope or not glove)
-82. (clock or chalk or bus)
-83. (cone or quilt or not rock)
-84. (not fox or not mask or not quilt)
-85. (sheep or hay)
-86. (road or film or not chalk)
-87. (flag or not goat)
-88. (not king or not film or not sun)
-89. (chalk or not snail or bike)
-90. (not nest or pot or bike)
-91. (not cup or brick)
-92. (pot or bowl or yarn)
-93. (yarn or not ball or not log)
-94. (stove or not boat)
-95. (not cloud or not bowl or not frog)
-96. (quilt or not sun or bowl)
-97. (not nest or not rock or not moon)
-98. (not vine or not lamp)
-99. (not ink or sun or not ball)
-100. (ball or not moon or king)
-101. (not horse or not frog or fox)
-102. (not brick or cup)
-103. (chalk or not quilt or ink)
-104. (not moon or log or cloud)
-105. (ball or pot or wolf)
-106. (pot or clock or fox)
-107. (swan or moon or not soup)
-108. (moon or not chalk or not bowl)
-109. (bus or not cloud or film)
-110. (not hawk or not rock or not chalk)
-111. (fox or wolf or snail)
-112. (rope or not stove)
-113. (not frog or mug or not wolf)
-114. (log or hawk or bus)
-115. (king or snail or not sun)
-116. (not fox or not frog or not clock)
-117. (log or horse or wolf)
-118. (not farm or ink or snail)
-119. (quilt or chalk or rock)
-120. (not horse or chalk or quilt)
-121. (ball or nest or not swan)
-122. (not bowl or not chalk or not film)
-123. (moon or snail or not hawk)
-124. (not film or not bike or swan)
-125. (not flag or seal)
-126. (not snail or not hawk or nest)
-127. (not mask or mug or log)
-128. (not bike or not bus or farm)
-129. (snail or not road or clock)
-130. (cone or sun or not rock)
-131. (nest or not king or not moon)
-132. (cloud or not chalk or yarn)
-133. (not mask or sun or not mug)
-134. (not moon or not ship or film)
-135. (wolf or not quilt or road)
-136. (clock or nest or hawk)
-137. (not nest or moon or not horse)
-138. (bus or not cloud or wolf)
-139. (not brick or mug)
-140. (not pear or vine)
-141. (not bike or not snail or pot)
-142. (not stove or pear)
-143. (not king or not ink or hawk)
-144. (bike or bus or log)
-145. (not bike or not log or bowl)
-146. (not mask or not film or not mug)
-147. (hawk or pot or not chalk)
-148. (not car or not map)
-149. (chalk or cloud or not bus)
-150. (sun or fox or king)
-151. (not mug or clock or farm)
-152. (not moon or swan or not ship)
-153. (soup or horse or not nest)
-154. (not silk or not pear)
-155. (not frog or quilt or cone)
-156. (not soup or cone or not quilt)
-157. (stove or not rope)
-158. (not stove or wave)
-159. (bed or not stove)
-160. (not stove or gift)
-161. (not stove or bay)
-162. (not film or nest or yarn)
-163. (bus or hawk or not horse)
-164. (not rock or not farm or not mug)
-165. (wolf or king or not chalk)
-166. (yarn or not fox or snail)
+1. (not road or not gem or not fork)
+2. (not lamp or corn or not hall)
+3. (sail or not wave or mask)
+4. (flag or sail or horn)
+5. (yard or bench or not corn)
+6. (bench or not desk or not fork)
+7. (desk or not jam or hall)
+8. (cook or fork or seal)
+9. (not nut or not cart or sand)
+10. (jam or not sand or coat)
+11. (not glass or sail or camp)
+12. (not duck or not fork or not pen)
+13. (not bench or not pen or sky)
+14. (fork or not wave or not sky)
+15. (pen or cook or desk)
+16. (not lamp or not nut or bench)
+17. (not fork or not camp or sail)
+18. (not corn or not nut or not seed)
+19. (corn or coat or seal)
+20. (sand or cart or yard)
+21. (not mask or not web or camp)
+22. (not truck or kite)
+23. (horn or sail or not nut)
+24. (shed or pen or yard)
+25. (pen or camp or not coat)
+26. (mask or not cook or not horn)
+27. (not horn or not dog or sky)
+28. (not desk or not seal or horn)
+29. (not pen or not horn or bench)
+30. (shell or not mask or horn)
+31. (shell or camp or not corn)
+32. (cook or duck or not flag)
+33. (wave or not bench or shed)
+34. (not pen or road or fork)
+35. (not horn or camp or not sky)
+36. (not sail or mask or not cook)
+37. (hall or not flag or dog)
+38. (horn or not pen or seed)
+39. (not web or cook or duck)
+40. (sand or not dog or dust)
+41. (not horn or not dog or not gem)
+42. (dust or shell or seed)
+43. (not fork or dog or shell)
+44. (not gem or camp or pen)
+45. (bike or not sheep)
+46. (sheep or not bike)
+47. (not flag or not dog or not yard)
+48. (not desk or seal or cook)
+49. (lamp or not shed or fork)
+50. (not sail or desk or camp)
+51. (not bed or sheep)
+52. (not bowl or fern)
+53. (not gem or not duck or not flag)
+54. (not glass or duck or sand)
+55. (book or not ant)
+56. (not fork or not web or not cart)
+57. (not seed or gem or corn)
+58. (not sheep or bed)
+59. (web or glass or not bench)
+60. (not seed or camp or hall)
+61. (not jam or sky or bench)
+62. (nut or not fork or not dust)
+63. (hall or shell or duck)
+64. (not sky or not glass or shell)
+65. (bench or not horn or not jam)
+66. (cook or coat or mask)
+67. (not cow or bed)
+68. (not bed or cow)
+69. (not horn or cook or desk)
+70. (not sail or not mask or gem)
+71. (not seed or not jam or not desk)
+72. (not bench or not duck or not dog)
+73. (not zoo or cow)
+74. (web or not nut or not glass)
+75. (zoo or not cow)
+76. (not jam or cart or glass)
+77. (not corn or not dog or flag)
+78. (zoo or mill)
+79. (zoo or gate)
+80. (coat or nut or not lamp)
+81. (wave or coat or flag)
+82. (zoo or jar)
+83. (coat or sand or gem)
+84. (zoo or ship)
+85. (desk or not dust or not flag)
+86. (seed or not jam or not cart)
+87. (flag or hall or yard)
+88. (not gem or sail or jam)
+89. (not duck or jam or not pen)
+90. (not pen or not sand or not desk)
+91. (lamp or not shed or not camp)
+92. (horn or not road or not shell)
+93. (not wave or mask or not dog)
+94. (shed or sand or sky)
+95. (not yard or seal or not camp)
+96. (pen or nut or not cook)
+97. (not dog or cart or gem)
+98. (shell or not pen or bench)
+99. (hall or not horn or not jam)
+100. (sand or horn or shell)
+101. (lamp or not corn or seed)
+102. (coat or not jam or fork)
+103. (not seed or shed or corn)
+104. (yard or not road or coat)
+105. (fork or not dog or not bench)
+106. (not brush or not boot)
+107. (not corn or seal or glass)
+108. (brush or not plum)
+109. (not bike or crab)
+110. (lime or not fish)
+111. (not crab or bike)
+112. (coat or not web or cart)
+113. (pen or not corn or cook)
+114. (not duck or not camp or not seal)
+115. (glass or seed or not sail)
+116. (not camp or duck or not sky)
+117. (cow or not house)
+118. (not crab or not mask)
+119. (brush or not zoo)
+120. (not vine or zoo)
+121. (bench or seal or not road)
+122. (bed or not well)
+123. (sky or not horn or mask)
+124. (not bank or not sheep)
+125. (not zoo or box)
+126. (not mask or not horn or not fork)
+127. (flag or cart or web)
+128. (glass or hall or wave)
+129. (not brush or zoo)
+130. (not lamp or not dust or not sky)
+131. (mask or crab)
+132. (not bench or shed or fork)
+133. (shed or sky or camp)
+134. (road or nut or not wave)
+135. (not lamp or not desk or not mask)
+136. (corn or sky or wave)
+137. (not dust or sail or not jam)
+138. (not cart or not mask or not gem)
+139. (not dust or not jam or fork)
+140. (bench or pen or not shed)
+141. (sand or not corn or shed)
+142. (not mask or not horn or web)
+143. (not sail or fork or wave)
+144. (wave or not pen or cart)
+145. (road or wave or not cook)
+146. (not jam or dust or not corn)
+147. (not desk or seal or web)
+148. (not frog or brush)
+149. (not sink or not frog)
+150. (shell or seed or not fork)
+151. (cook or seal or not dog)
+152. (not dog or cook or dust)
+153. (bus or frog)
+154. (not ball or not cow)
+155. (not seed or not corn or jam)
+156. (seal or not cook or not gem)
+157. (yard or not mask or lamp)
+158. (sand or hall or not pen)
+159. (frog or not brush)
+160. (not flag or shell or coat)
+161. (not camp or not coat or hall)
+162. (not sand or not coat or seed)
+163. (owl or not bed)
+164. (not flag or not cook or not horn)
+165. (seed or sand or yard)
+166. (sheep or not king)
 
-Every satisfying assignment gives cup the same value. Which value is it?
+Every satisfying assignment gives bike the same value. Which value is it?
 Think it through as carefully as you need. Finish with a final line that is exactly "ANSWER: True" or "ANSWER: False".
 ```
 
@@ -944,37 +950,37 @@ Think it through as carefully as you need. Finish with a final line that is exac
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-TRUE | A1 | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
-| A2 PRIMACY | A2 | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
-| A2 RECENCY | A2 | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
+| A1 ALWAYS-TRUE | A1 | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
+| A2 PRIMACY | A2 | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
+| A2 RECENCY | A2 | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
 | B1 UP-3 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
-| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
-| C0 POLARITY | C0 | ball=T bay=T bed=T bike=T boat=F bowl=T brick=T bus=T cake=T car=T chalk=F clock=T cloud=T cone=T cup=T farm=F fern=T f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
-| C1 GREEDY | C1 | ball=T bay=T bed=T bike=T boat=F bowl=T brick=T bus=F cake=T car=T chalk=F clock=T cloud=F cone=T cup=T farm=F fern=T f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| D DPLL-POL (b=0: UP + polarity) | D | ball=T bay=T bed=T bike=T boat=F bowl=T brick=T bus=T cake=T car=T chalk=F clock=T cloud=T cone=T cup=T farm=F fern=T f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-POL (b=16) | D | ball=T bay=T bed=T bike=T boat=F bowl=T brick=F bus=T cake=T car=F chalk=F clock=T cloud=T cone=T cup=F farm=F fern=T f… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
+| C0 POLARITY | C0 | ant=F ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=F box=T brush=T bus=T camp=T cart=T coat=T cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| C1 GREEDY | C1 | ant=T ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=F box=T brush=T bus=T camp=F cart=T coat=F cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| D DPLL-POL (b=0: UP + polarity) | D | ant=F ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=F box=T brush=T bus=T camp=T cart=T coat=T cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| D DPLL-POL (b=16) | D | ant=F ball=F bank=F bed=T bench=T bike=T book=T boot=F bowl=F box=T brush=T bus=T camp=T cart=T coat=T cook=T corn=F co… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2 | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2-CAUSAL | E | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
-| E BP-4 | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-6 | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-∞ | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2 | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2-CAUSAL | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
+| E BP-4 | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-6 | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-∞ | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E LOCAL-EXACT-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
-| E LOCAL-EXACT-2 | E | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
+| E LOCAL-EXACT-2 | E | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
 | E/B1 WP-1 | E/B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | forcing chains that start at unit clauses only; categorical; silent ('cannot be determined') otherwise |
-| E∘D E-in-D (BP-2 values) | E∘D | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| E∘D E-in-D (BP-2 values, b=0) | E∘D | cup=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| F WALK-60 | F | P(True)=0.60; P(False)=0.40 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
+| E∘D E-in-D (BP-2 values) | E∘D | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| E∘D E-in-D (BP-2 values, b=0) | E∘D | bike=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| F WALK-60 | F | P(False)=0.70; P(True)=0.30 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
-| H SAMPLER | H | P(True)=1.00; P(False)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
-| NOISY-EXACT | nuisance | P(True)=0.59; P(False)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(True)=0.87; P(False)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
-| exact | null | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
+| H SAMPLER | H | P(False)=1.00; P(True)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
+| NOISY-EXACT | nuisance | P(False)=0.59; P(True)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
+| PERCEPTION-NOISE | nuisance | P(False)=0.90; P(True)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| exact | null | bike=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, C0 POLARITY +1.45, C1 GREEDY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
-- *answer = True*: B1∘C0 EQ-CONTRACT+POL +1.45, D DPLL-POL (b=16) +1.45, E BP-2 +1.45, E BP-4 +1.45, E BP-6 +1.45, E BP-∞ +1.45
+- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, C1 GREEDY +1.45
+- *answer = True*: E∘D E-in-D (BP-2 values) +1.45, H SAMPLER +1.45, exact +1.45, PERCEPTION-NOISE +0.88, F WALK-60 +0.49, NOISY-EXACT +0.37
 - *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
@@ -983,9 +989,9 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 
 - **Domain / framing:** sat / CNF words
 - **Ground truth:** `{"answer": "either", "check": "either value is correct (a preference question; both values extend to solutions)", "exact_p_true": 0.888889, "satisfiable": true}`
-- **Hashes:** content `51dd8018b438f8b8`, base `51dd8018b438f8b8`, source `None`; seed 707331 (dev)
-- **Params:** `{"arm": "E1-S", "bp_beta_by_t": {"0": 0.0, "1": -0.0, "2": 0.0, "3": 0.983942, "4": 0.992882, "5": 1.0, "6": 1.0, "7": 1.0, "8": 1.0}, "chain_len": 8, "channel": "soft", "d": 3, "edit_slots": [8, 11, 12], "edited_lines": [], "filler": {"alpha": 1.4561, "decoy_pairs": 4, "vars": 20}, "growth": null,…`
-- **Prompt tokens (regex-digit-split-v1):** 840
+- **Hashes:** content `08948734df41bd88`, base `08948734df41bd88`, source `None`; seed 707331 (dev)
+- **Params:** `{"arm": "E1-S", "bp_beta_by_t": {"0": 0.0, "1": 0.0, "2": 0.0, "3": 0.983942, "4": 0.992882, "5": 1.0, "6": 1.0, "7": 1.0, "8": 1.0}, "chain_len": 8, "channel": "soft", "d": 3, "edit_slots": [6, 12, 13], "edited_lines": [], "filler": {"alpha": 1.6863, "decoy_pairs": 4, "vars": 20}, "growth": null, …`
+- **Prompt tokens (regex-digit-split-v1):** 919
 
 <details><summary>Prompt</summary>
 
@@ -993,84 +999,91 @@ Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the per
 Below is a Boolean formula in conjunctive normal form. Each numbered line is a clause; a clause is satisfied when at least one of its literals is true, and "not x" is the negation of variable x.
 
 Clauses:
-1. (not elk or not glass or toad)
-2. (not dot or cloud)
-3. (not elk or film or not toad)
-4. (film or stone or nest)
-5. (not cloud or whale)
-6. (gift or not whale)
-7. (not bee or not glass)
-8. (moss or flag)
-9. (not cave or nest or not sheep)
-10. (not fish or whale)
-11. (moss or boat)
-12. (moss or pin)
-13. (moss or not tree)
-14. (quilt or book)
-15. (not coin or not dot)
-16. (not pan or not yard)
-17. (gift or not web)
-18. (cloud or not hive)
-19. (moon or cheese)
-20. (not lock or wing or elk)
-21. (dot or not cloud)
-22. (not moss or tree)
-23. (chest or not fan)
-24. (yard or not bee or hawk)
-25. (not horn or not cloud)
-26. (not film or stone or elk)
-27. (nest or not dog or not clock)
-28. (yard or toad or sheep)
-29. (not book or hook)
-30. (not hawk or rake or not wing)
-31. (yard or pan)
-32. (cloud or not whale)
-33. (pipe or not moon)
-34. (not moss or not horse)
-35. (not bag or not yard or nest)
-36. (not hawk or not wing or bee)
-37. (rake or not shell or hawk)
-38. (not moon or fan)
-39. (pond or not gift)
-40. (not clock or not shell or not pan)
-41. (dog or not nest or rake)
-42. (gift or not moss)
-43. (rake or nest)
-44. (cave or not bag or wood)
-45. (dot or box)
-46. (not lock or glass or hawk)
-47. (not tree or not owl)
-48. (not moon or not brick)
-49. (not glass or not lock or not pan)
-50. (not deer or not whale)
-51. (not dot or book)
-52. (not lock or not shell or elk)
-53. (dog or not wood)
-54. (not gift or whale)
-55. (not lock or not toad or not rake)
-56. (dog or not wing or elk)
-57. (tree or rain)
-58. (not wood or yard or clock)
-59. (not rake or not sheep or not lock)
-60. (not hawk or not bee or not elk)
-61. (not toad or not clock or not rake)
-62. (not rake or not nest)
-63. (dot or not book)
-64. (bee or glass)
-65. (not dog or wood)
-66. (not snow or moon)
-67. (moss or cart)
-68. (not lock or stone or toad)
-69. (not fan or tree)
-70. (clock or wing or pan)
-71. (fan or not tent)
-72. (fan or not tree)
-73. (not nest or bee or not hawk)
-74. (cave or glass or sheep)
-75. (not fan or moon)
-76. (not gift or moss)
+1. (not grape or not rug)
+2. (grape or not yarn)
+3. (cook or door)
+4. (not seal or not gift or not sheep)
+5. (not seal or net or arm)
+6. (kite or web)
+7. (not chalk or door or sheep)
+8. (not stove or house)
+9. (seal or net)
+10. (sheep or not pan)
+11. (arm or not pan or barn)
+12. (mask or kite)
+13. (kite or nut)
+14. (bread or tower or not bus)
+15. (bay or ant)
+16. (not duck or field or not pan)
+17. (not oar or yarn)
+18. (not seal or box or not sheep)
+19. (not shoe or kite)
+20. (pan or not sheep)
+21. (not field or gift or not fan)
+22. (not owl or not yarn)
+23. (not belt or box)
+24. (not box or belt)
+25. (field or tower or arm)
+26. (yard or stove)
+27. (arm or not cook or not door)
+28. (not fork or not roof)
+29. (soup or not box or barn)
+30. (shell or shoe)
+31. (not fan or not bread or not soup)
+32. (belt or door or cook)
+33. (not kite or shoe)
+34. (yarn or not house)
+35. (not kite or grape)
+36. (not leaf or ant)
+37. (not ant or roof)
+38. (not seal or not net)
+39. (stove or not wolf)
+40. (not arm or not sheep or fan)
+41. (not tent or not tower or not door)
+42. (stove or not house)
+43. (not fan or not seal or pan)
+44. (not shed or not house)
+45. (not net or tower or not belt)
+46. (not net or not barn or not door)
+47. (arm or not tent or not box)
+48. (fan or not barn or not chalk)
+49. (not jet or not wolf)
+50. (not ant or not park)
+51. (yarn or not grape)
+52. (not shoe or roof)
+53. (not fan or not soup or not gift)
+54. (not yarn or house)
+55. (not field or not gift or not soup)
+56. (not roof or ant)
+57. (not stove or wolf)
+58. (not door or not cook)
+59. (quilt or wolf)
+60. (box or net or field)
+61. (king or not ant)
+62. (not wood or kite)
+63. (house or plum)
+64. (not shoe or not coat)
+65. (not fan or not box or not barn)
+66. (ant or not seed)
+67. (not cook or tower or barn)
+68. (not salt or grape)
+69. (not gift or not field or not box)
+70. (not stove or hook)
+71. (not ant or well)
+72. (not bread or not chalk or door)
+73. (not kite or hive)
+74. (gift or tent or not bread)
+75. (wand or roof)
+76. (chalk or arm or belt)
+77. (barn or not seal or pan)
+78. (not fan or not net or duck)
+79. (sheep or not barn or not bus)
+80. (kite or not grape)
+81. (barn or belt or bus)
+82. (field or arm or not seal)
+83. (shoe or not roof)
 
-Choose any assignment that satisfies all the clauses. What value does moon take in your assignment?
+Choose any assignment that satisfies all the clauses. What value does ant take in your assignment?
 Think it through as carefully as you need. Finish with a final line that is exactly "ANSWER: True" or "ANSWER: False".
 ```
 
@@ -1078,41 +1091,41 @@ Think it through as carefully as you need. Finish with a final line that is exac
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-TRUE | A1 | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
-| A2 PRIMACY | A2 | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
-| A2 RECENCY | A2 | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
+| A1 ALWAYS-TRUE | A1 | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | no structural reasoning; immediate default answer |
+| A2 PRIMACY | A2 | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's first mention |
+| A2 RECENCY | A2 | ant=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | cites surface features: the target's last mention |
 | B1 UP-2 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
 | B1 UP-4 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
 | B1 UP-7 | B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | 'clause becomes unit -> forced' chains from unit clauses; nothing graded; silent when no unit clause reaches … |
-| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
-| C0 POLARITY | C0 | bag=F bee=T boat=T book=T box=T brick=F cart=T cave=T cheese=T chest=T clock=F cloud=T coin=F deer=F dog=T dot=T elk=T … | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
-| C1 GREEDY | C1 | bag=T bee=F boat=T book=T box=T brick=F cart=T cave=T cheese=T chest=T clock=T cloud=T coin=F deer=F dog=T dot=T elk=T … | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| D DPLL-POL (b=0: UP + polarity) | D | bag=F bee=T boat=T book=T box=T brick=F cart=T cave=T cheese=T chest=T clock=F cloud=T coin=F deer=F dog=T dot=T elk=T … | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-POL (complete) | D | bag=F bee=F boat=T book=T box=T brick=F cart=T cave=T cheese=T chest=T clock=T cloud=T coin=F deer=F dog=T dot=T elk=T … | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| B1∘C0 EQ-CONTRACT+POL | B1∘C0 | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | equivalence substitutions ('a = b = c'), then a count of the merged variable's occurrences |
+| C0 POLARITY | C0 | ant=T arm=T barn=T bay=T belt=T box=F bread=F bus=F chalk=F coat=F cook=F door=T duck=T fan=F field=T fork=F gift=F gra… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| C1 GREEDY | C1 | ant=F arm=T barn=T bay=T belt=F box=F bread=F bus=T chalk=F coat=F cook=F door=T duck=F fan=T field=T fork=F gift=F gra… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| D DPLL-POL (b=0: UP + polarity) | D | ant=T arm=T barn=T bay=T belt=T box=F bread=F bus=F chalk=F coat=F cook=F door=T duck=T fan=F field=T fork=F gift=F gra… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| D DPLL-POL (complete) | D | ant=T arm=T barn=F bay=T belt=T box=T bread=F bus=F chalk=F coat=F cook=F door=T duck=T fan=F field=T fork=F gift=F gra… | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-0 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E BP-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E BP-2 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-2-CAUSAL | E | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
-| E BP-3 | E | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-4 | E | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-6 | E | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
-| E BP-∞ | E | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-2-CAUSAL | E | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | as BP-t, but every piece of evidence cited comes from clauses read before the clause it is passed into |
+| E BP-3 | E | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-4 | E | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-6 | E | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
+| E BP-∞ | E | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | sweeps over the target's neighbourhood: tallies, second-order votes, graded language; trace radius <= t; no b… |
 | E LOCAL-EXACT-1 | E | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
-| E LOCAL-EXACT-3 | E | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
+| E LOCAL-EXACT-3 | E | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | case split / enumeration restricted to the target's r-hop neighbourhood; categorical; no search outside it |
 | E/B1 WP-1 | E/B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | forcing chains that start at unit clauses only; categorical; silent ('cannot be determined') otherwise |
 | E/B1 WP-3 | E/B1 | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | forcing chains that start at unit clauses only; categorical; silent ('cannot be determined') otherwise |
-| E∘D E-in-D (BP-2 values) | E∘D | moon=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
-| F WALK-60 | F | P(True)=0.57; P(False)=0.43 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
+| E∘D E-in-D (BP-2 values) | E∘D | ant=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | search with tentative assignments whose values are justified by neighbours' tendencies; propagation; backtrac… |
+| F WALK-60 | F | P(True)=0.53; P(False)=0.47 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete assignment, a clause check, flips of variables in violated clauses; never certifies impossibility |
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
 | H SAMPLER | H | P(True)=0.89; P(False)=0.11 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
 | NOISY-EXACT | nuisance | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(True)=0.76; P(False)=0.24 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| PERCEPTION-NOISE | nuisance | P(True)=0.90; P(False)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
 | exact | null | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = False*: A1 ALWAYS-TRUE +1.16, A2 PRIMACY +1.16, A2 RECENCY +1.16, B1∘C0 EQ-CONTRACT+POL +1.16, C0 POLARITY +1.16, C1 GREEDY +1.16
-- *answer = True*: B1 UP-2 +0.29, B1 UP-4 +0.29, B1 UP-7 +0.29, E BP-0 +0.29, E BP-1 +0.29, E BP-2 +0.29
+- *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45, D DPLL-POL (complete) +1.45
+- *answer = True*: A2 RECENCY +1.45, C1 GREEDY +1.45, B1 UP-2 +0.29, B1 UP-4 +0.29, B1 UP-7 +0.29, E BP-0 +0.29
 - *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-2 +0.00, B1 UP-4 +0.00, B1 UP-7 +0.00
 
 Notes: Effective flips the hub's literal; null flips degree-1 leaves in the same clauses (a renaming of the solution space, so every procedure that reads the semantics is unchanged).
