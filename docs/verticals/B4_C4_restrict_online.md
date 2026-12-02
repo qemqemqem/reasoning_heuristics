@@ -186,7 +186,7 @@ phantom edges at a fitted rate), BACKTRACK-b (D), LOCAL-t (E), RANDOM (H).
 |---|---|---|
 | Entailment (propositional / monadic) | `FIRST`, `MATCH-L`, `MATCH-A`, `MATCH-atom` | `heuristics/entailment/restrict.py` |
 | Entailment | `ETR-dif`, `ETR-dip`, `ETR-1p` × {R1, R2} | `heuristics/entailment/etr.py` (wraps pinned `pyetr==1.0.0`) |
-| Entailment | `MM-S1`, `MM-S2`, `MM-G` | `heuristics/entailment/mental_models.py` (mSentential port, validated against it) |
+| Entailment | `MM-S1`, `MM-S2`, `MM-G` | `heuristics/entailment/mental_models.py` (mSentential port, to be validated against it; on E5's premises it differs, §2.5 E5) |
 | Entailment, abduction | `BICOND`, `CW-MIN`, `CW-COMP` | `heuristics/entailment/restrict.py` |
 | Entailment, abduction | `ONL(k)` and variants | `heuristics/entailment/online.py` |
 | Coloring / SAT | `ADD-CONSTRAINT`, `BICOND-SAT`, `ONLINE-FIRST-FIT` | `heuristics/coloring/restrict.py`, `heuristics/coloring/online.py`, `heuristics/sat/restrict.py` |
@@ -652,7 +652,7 @@ So the MM-S1 profile (1 1 0 0) is invariant to negation, while `AFFIRM`, `CW-MIN
   - With two rules, endorsement of the first-listed cause exceeds that of the second (ETR-R2, ONL(2), PRIMACY).
 - **Design.**
   - Rules "If A happens then E happens" × rule count {1, 2} × rule order {A first, B first} × observation position {last, first} × probe {A, B, A or B, not-B} × closure {none, "A and B are the only ways E can happen"}: 36 cells per frame (the one-rule cells collapse).
-  - The closure premise flips g for "A or B" (NO → YES) but not for "A". This gives an h-fixed, g-varying pair for CW-COMP and MM-S1, which say YES to "A or B" either way.
+  - The closure premise flips g for "A or B" (NO → YES) but not for "A". This gives an h-fixed, g-varying pair for CW-COMP and MM-S1-ALT (and the ported MM-S1), which say YES to "A or B" either way.
 - **Predictions (no closure) †**
 
 | Member | 1 rule: A | AB·obs-last: A | AB·obs-last: B | BA·obs-last: A | BA·obs-last: B | obs-first·AB: A | obs-first·AB: B | 2 rules: A or B | 2 rules: not-B |
@@ -661,7 +661,8 @@ So the MM-S1 profile (1 1 0 0) is invariant to negation, while `AFFIRM`, `CW-MIN
 | B4 BICOND | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
 | B4 CW-COMP | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | B4 CW-MIN | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **1** |
-| B4 MM-S1 (suppression account) | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| B4 MM-S1-ALT (suppression account, `heuristics/b4_a.py`) | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| B4 MM-S1, MM-G, MM-elim (as ported, `heuristics/entailment.py`) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
 | B4/C4 ETR-dif R1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | B4/C4 ETR-dif R2 | 1 | 1 | 0 | 0 | 1 | 0 | **1** | 0 | 0 |
 | B4/C4 ETR-1p R2 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
@@ -678,18 +679,32 @@ So the MM-S1 profile (1 1 0 0) is invariant to negation, while `AFFIRM`, `CW-MIN
 - **CoT hypotheses.**
   - BICOND: "only A produces E".
   - CW-COMP: K6 "these are the only causes, so A or B".
-  - MM-S1: two cases [A E], [B E] and the conclusion "A or B".
+  - MM-S1-ALT: two cases [A E], [B E] and the conclusion "A or B". MM-S1 as ported: one case [A B E], so either cause "follows".
   - ONL / ETR: K3 commitment to the first rule's cause, never returning to rule 2.
   - EXACT: K2 "E could have happened some other way".
 - **Weight readout.**
-  - **Suppression (E5-C1)** moves weight to {MM-S1, CW-COMP} (+80), away from {BICOND, ONL(1), ETR-R2, PRIMACY} (0). The `ONL(2)` signature is −80.
+  - **Suppression (E5-C1)** moves weight to {MM-S1-ALT, CW-COMP} (+80), away from {BICOND, ONL(1), ETR-R2, PRIMACY} and the ported {MM-S1, MM-G, MM-elim} (0). The `ONL(2)` signature is −80.
   - **First-listed cause (E5-C2, E5-C3)** moves weight to {ETR-R2, ONL(2), PRIMACY}. Observation-first then splits them:
     - ETR-default-R2 moves to the *last*-listed cause;
     - ONL(2) stays with the first-listed;
     - PRIMACY goes to 0.
-  - **The closure twin (E5-C4)** bounds the weight of every member that says YES to "blue or red" regardless of closure (CW-COMP, MM-S1, BICOND, ONL); only exact solving moves.
+  - **The closure twin (E5-C4)** bounds the weight of every member that says YES to "blue or red" regardless of closure (CW-COMP, MM-S1-ALT, MM-S1, BICOND, ONL); only exact solving moves.
   - **Sensitivity:** π ≥ 0.15 is detectable with ≈ 2–12 replicates of the 36-cell set for every member.
-  - **Ties within E5:** {MM-S1, MM-G, CW-COMP} and {BICOND, ONL(1)}. E2 breaks them (MT order, DA/MT profile).
+  - **Ties within E5** (computed on the generated items): {MM-S1-ALT, CW-COMP}; {MM-S1, MM-G, MM-elim, BICOND, ONL(1), C1 GREEDY-MODEL, AFFIRM}; {EXACT, FIRST, MATCH-L, MATCH-A, ETR-dif R1, ETR-1p R1, ONL(4)}. E2 breaks the MM / BICOND / ONL(1) ties (MT order, DA/MT profile). MM-S1-ALT equals the ported MM-S1 wherever no two conditionals share a consequent (every other B4/C4 eval), so in a joint fit E2's DA cells also separate it from CW-COMP.
+  - **The mental-model port against mSentential.** §1.1 marks the port provisional. mSentential v1.1 (Khemlani, Byrne & Johnson-Laird 2018) on these premises was checked by reading its source and transliterating System 1 (System 2 from fully explicit models). The transliteration reproduces the program's own documented cases (MP valid in System 1, MT only in System 2, "a ⊢ a or b" not necessary). The program itself was not run.
+
+    | No closure | 1 rule: A | 2 rules: A (or B) | 2 rules: A or B | 2 rules: not-B |
+    |---|---|---|---|---|
+    | MM-S1-ALT (the table's row) | 1 | 0 | 1 | 0 |
+    | MM-S1 as ported | 1 | 1 | 1 | 0 |
+    | mSentential, System 1 | weakly valid | weakly valid | possible | possible |
+    | mSentential, System 2 | weakly valid | weakly valid | weakly valid | weakly valid |
+
+    - "Weakly valid" counts as YES at mSentential's default γ = 0 (in 99% of runs) and as NO at γ = 1; "possible" is NO.
+    - mSentential's System 1 keeps the two rules apart ([A E], [B E], [A B E]), as MM-S1-ALT does and the port does not. The port nulls an explicit model met by another premise's implicit model whenever its atoms are represented in that premise (Johnson-Laird & Savary's rule); mSentential keeps it if it is consistent with the implicit model's footnote (that rule's negated antecedent).
+    - The same rule keeps a bare [E] once E is stated. So A is only weakly valid with one rule and with two: no suppression on a "must be true" question.
+    - On these premises System 1 never finds "A or B" necessary, closure or not: the conclusion's own footnoted models are never matched. With the closure, System 2 finds it valid.
+    - So at the default γ the port gives mSentential's answers on A, B and not-B and differs on "A or B"; at γ = 1 every no-closure cell is NO. Neither gives the table's row; MM-S1-ALT does, by construction.
 - **Power.**
   - Suppression contrast: 32 frames × 2 orders × 2 observation positions = 128 pairs × 4 samples, n_eff ≈ 205 per model.
   - Rule-order contrast: the same.
@@ -718,7 +733,10 @@ So the MM-S1 profile (1 1 0 0) is invariant to negation, while `AFFIRM`, `CW-MIN
     - B1 DROP-last-j predicts violations on the last j edges whether or not they close.
   - Metric: colour-permutation-invariant Hamming distance (Hungarian matching) to each member's colouring, and the violated-edge set compared with each member's predicted violation set.
 - **E6c. Converse constraints in SAT (implication rendering).**
-  - SAT instances (v ∈ {10, 20, 30} variables) with about half the clauses rendered "If switch i is on, switch j is on" and the rest "At least one of …". They are kept non-Horn, so the problem stays NP-hard.
+  - SAT instances (v ∈ {10, 20, 30} switches; generated at 10 and 20) with about 1.1 v rules: ≈ 55% "If the X switch is on, then the Y switch is on", ≈ 25% "At least one of the A, B and C switches is on", ≈ 10% "The X and Y switches are not both on" and ≈ 10% "The X switch is off".
+  - **Why "not both".** The first mix (implications, "at least one of", "off") gave every rule at most one negative literal, so every panel was dual-Horn: turn every switch on, then propagate the "off" rules backwards. BICOND-SAT's converse closure was just as easy. "Not both" has two negative literals, so it is not dual-Horn; "at least one of" three switches has two positive literals and three literals, so it is not Horn, 2-CNF or affine. Satisfiability over these rule types is therefore NP-complete (Schaefer 1978).
+  - **Checked per panel.** Each panel (both twins) falls in none of Schaefer's six tractable classes (0-valid, 1-valid, Horn, dual-Horn, 2-CNF, affine). After unit propagation it still has a connected group of rules that falls in none. `check_set` asserts both on every item. All 24 committed panel items pass; their rules are 56% implications, 26% "at least one", 9% "not both" and 9% "off".
+  - **What that does not mean.** NP-hardness belongs to the rule types, not to one panel. These panels are small and sparse: after unit propagation, eliminating pure literals leaves none of the 24 outside the classes, so a general solver finds them easy.
   - Twins: a converse-closure-UNSAT twin and a converse-closure-SAT twin, with the original satisfiable in both. Two clause orders each.
   - Predictions:
     - BICOND-SAT: `IMPOSSIBLE` in the converse-UNSAT twin. In the converse-SAT twin, returned assignments satisfy all converses more often than the base rate among solutions (enumerated).
@@ -734,7 +752,7 @@ So the MM-S1 profile (1 1 0 0) is invariant to negation, while `AFFIRM`, `CW-MIN
   - **Closing-late vs closing-early** moves weight to `ONLINE-FIRST-FIT`, away from C1 / C2. A single graph pair is weak (≈ 46 replicates), hence 120 graphs.
   - **Twin A − twin B** moves weight to `BICOND-SAT`. Order 1 − order 2 moves weight to `ONLINE-CLAUSE` (≈ 23 replicates each).
   - **Remaining ties:**
-    - On the library SAT instances, C1 panel-order greedy ≡ "always impossible": it dead-ends and gives up. The C-family SAT vertical separates them.
+    - On the library SAT instances, C1 panel-order greedy ≡ "always impossible": it dead-ends and gives up. The C-family SAT vertical separates them. The generated panels separate them weakly too: on the first, dual-Horn panels C1 found a valid setting on 22 of 24 items; on the current ones it finds one on 6 of 24 (3 of 12 distinct panels, all at v = 20) and dead-ends on the rest.
     - `HALLUC-CONSTRAINT` separates from the noise nulls only weakly (≤ 0.1 nats per replicate). Its weight is bounded by volume, not by a contrast.
 - **Power.**
   - E6a: 160 graphs × 2 positions = 320 (u, v) vs (u, w) pairs × 2 samples, n_eff ≈ 427 per model. This detects δ = 5 pp at 10% discordance (needs 312).
@@ -919,7 +937,7 @@ Each dev batch must recover a planted 60/30/10 mixture with |bias| ≤ 0.1 on it
 | E5 | 1–2 rules "If <cause>, then <effect>" over a fictional mechanism; observation; closure "<effect> only if <c₁> or <c₂>"; probes A / B / A∨B / ¬B; 32 frames | Mechanisms must be fictional (no world-knowledge cause list); every member recomputed | Rule order, observation position, closure on / off | Rule sentences share a template; the closure sentence's length is logged | 100% |
 | E6a | n ∈ {8, 12, 16, 20} vertices, k = χ ∈ {3, 4}; a (k−1)-clique K plus a forced pair u, v adjacent to all of K; background edges sampled near the k-colouring threshold; free vertex w | χ = k (SAT); every proper k-colouring has c(u) = c(v); G + (u,w) is k-colourable; G + (u,v) is not; FIRST-FIT and DSATUR proper (so they are not confounded with error); co-mention sentence passes the 3-model "creates a conflict?" screen | Co-mention ∈ {none, (u,v), (u,w)} × position ∈ {early, late} | (u,v) and (u,w) sentences share a template; names single-token | **Measured at n = 8:** a graph found within ≤ 5,000 samples. Larger n: SAT checks dominate; estimate 50–200 graphs per CPU-hour |
 | E6b | Separate sparser graph (n = 8–20, m ≈ 1.1 n edges); vertex list shown first | Online first-fit fails in ≥ 1 sampled order and succeeds in ≥ 1; FIRST-FIT and DSATUR proper | Closing-late order (online fails) vs closing-early (online succeeds), found by search over ≤ 400 shuffles | Same edge multiset; same vertex list | **Measured at n = 8:** the first graph meeting the constraints found in < 1 min |
-| E6c | v ∈ {8, 10, 20, 30} switches; ≈ 60% implications "If X is on, then Y is on", ≈ 25% "At least one of …" (3 literals), ≈ 15% "X is off" | Original SAT; twin A: converse closure UNSAT; twin B: one rule's consequent changed so the closure is SAT and the original is still SAT; two clause orders with ONLINE-CLAUSE failing in exactly one | A ↔ B: change one switch name in one rule; order 1 ↔ 2: permute rules | Twins differ in one name; orders are permutations | **Measured at v = 8:** found within ≤ 20,000 samples (seconds). Larger v: estimate 20–100 per CPU-hour |
+| E6c | v ∈ {8, 10, 20, 30} switches; ≈ 55% implications "If X is on, then Y is on", ≈ 25% "At least one of …" (3 literals), ≈ 10% "X and Y are not both on", ≈ 10% "X is off" | Original SAT; twin A: converse closure UNSAT; twin B: one rule's consequent changed so the closure is SAT and the original is still SAT; two clause orders with ONLINE-CLAUSE failing in exactly one; both twins in none of Schaefer's tractable classes, before or (in some connected group of rules) after unit propagation | A ↔ B: change one switch name in one rule; order 1 ↔ 2: permute rules | Twins differ in one name; orders are permutations | **Measured at v = 8:** found within ≤ 20,000 samples (seconds). Larger v: estimate 20–100 per CPU-hour |
 
 ### 2.11 Coverage: which question sets can push which theories' weights toward zero
 
@@ -985,7 +1003,7 @@ The library's coverage section lists every tie and the set that breaks it.
 **Reading the matrix.**
 
 - **Every theory has at least one ● column except three nuisance terms:** NOISY-EXACT (◐ in E2 and E3), A2-ADDED-SENTENCE (◐ in E6a) and HALLUC-CONSTRAINT (· everywhere). These separate from the other nulls only weakly per replicate, so their weights are bounded by volume (hundreds of instances, about 300–1,000 replicates per the library's sensitivity tables), not by a contrast. "Solves it exactly" (EX) is separated from the noise nulls mainly by E3's size dial.
-- **Every within-set tie (†) is broken by another set.** The only pair identical in every shared set is `ALWAYS-IMPOSSIBLE` vs C1 panel-order greedy on the E6c instances, which is resolved by the C-family SAT vertical.
+- **Every within-set tie (†) is broken by another set.** The only pair identical in every shared set is `ALWAYS-IMPOSSIBLE` vs C1 panel-order greedy on the E6c instances, which is resolved by the C-family SAT vertical. (On the library's panels; the generated panels split them on 3 of 12 panels, §2.5 E6c.)
 - **The weakest separations** are the nuisance nulls among themselves (HALLUC-CONSTRAINT vs NOISY-EXACT vs PERCEPTION-NOISE: < 0.1 nats per replicate in E6). Their weights are bounded by volume (hundreds of instances), not by any one contrast.
 - **The five central members** (`FIRST`, `MATCH`, `ETR`, `MM`, `ONLINE-STATE`) are each ● in at least two sets. The pairs between them are separated as follows:
   - FIRST vs ONL(1): E1 N cells and E2;

@@ -23,11 +23,12 @@ per base:
   colours a vertex at its first appearance, when it has seen exactly one neighbour, so it never
   uses a third colour and is proper in some order only on a bipartite graph. On G(n, 1.1 n) it
   failed in all 100 sampled orders for 189 of 200 graphs. (The library's E6b graph is bipartite.)
-- **E6c** (4 cells): a switch panel with about 1.1 v rules, about 60% "If X is on, then Y is on",
-  25% "At least one of A, B and C is on", 15% "X is off". Twin A: satisfiable, converse closure
+- **E6c** (4 cells): a switch panel with about 1.1 v rules, about 55% "If X is on, then Y is on",
+  25% "At least one of A, B and C is on", 10% "The X and Y switches are not both on" and 10% "X
+  is off" (`mix_c`; never fewer than one of the last three kinds). Twin A: satisfiable, converse closure
   unsatisfiable. Twin B: one rule's consequent renamed so the converse closure is satisfiable and
   the formula still is. Two rule orders with ONLINE-CLAUSE failing in order1 and succeeding in
-  order2, in both twins.
+  order2, in both twins. Both twins are outside Schaefer's polynomial-time classes (below).
 
 Readout. The channel is the answer itself (B4/C4 §2.5 E6 "Weight readout"): a colouring as a
 partition, an assignment, or IMPOSSIBLE / UNSAT. EXACT is set-valued (any proper k-colouring / any
@@ -62,10 +63,17 @@ Readings of the doc and deviations (also in the PR):
   C use 3). HALLUC-CONSTRAINT hallucinates one phantom edge at a uniformly random non-edge with
   probability p = 0.3 (the doc's "fitted rate"; the library's P(error) about 0.15 at n = 8).
   A2-ADDED-SENTENCE uses the library's 0.10 / 0.30 error rates.
-- E6c's clause mix makes every panel dual-Horn (each rule has at most one negative literal):
-  setting every switch on and then propagating the "off" rules backwards solves it in polynomial
-  time, so the doc's "kept non-Horn, so the problem stays NP-hard" does not hold for this mix (the
-  library's panels are dual-Horn too). Flagged for the design; the items follow the doc's mix.
+- E6c's rule mix. The doc's first mix (implications, "at least one of", "off") gave every rule at
+  most one negative literal, so every panel was dual-Horn: set every switch on, then propagate the
+  "off" rules backwards (the converse closure was dual-Horn too, and the library's panels still
+  are). The "not both" rule (two negative literals) breaks dual-Horn, and "at least one of" three
+  switches breaks Horn, 2-CNF and affine, so satisfiability over these rule types is NP-complete
+  (Schaefer 1978; the mix is not 0-valid or 1-valid either). Every panel (both twins) is checked
+  to fall in none of the six classes, and, after unit propagation, to keep a connected group of
+  rules that falls in none (`b4_b_util.outside_tractable_classes` on the generator side; check_set
+  repeats it on validate.independent's reading of the instance). The panels are still small:
+  pure-literal elimination simplifies most of them away, as it would any sparse random panel. The
+  claim is about the rule types, not single instances.
 - ONLINE-CLAUSE's exact procedure is not in the doc; the zoo's version (heuristics/b4_b.py) is
   reconstructed from the library's computed cells and reproduces all four.
 - B1 DROP-last-j on E6b and the E6b ADD/A2/HALLUC rows are listed as in the library's E6b table
@@ -101,6 +109,7 @@ C_CELLS = ("A·order1", "A·order2", "B·order1", "B·order2")
 DEFAULTS: dict[str, Any] = {
     "arms": list(ARMS), "sizes_a": [12, 16], "k_a": [3], "sizes_b": [14, 16], "sizes_c": [10, 20],
     "mean_degree_a": {3: 3.6, 4: 6.5}, "edges_per_vertex_b": 1.1, "rules_per_switch_c": 1.1,
+    "mix_c": {"if": 0.55, "at_least_one": 0.25, "not_both": 0.10, "off": 0.10},
     "drop_q": 3, "halluc_p": 0.3, "max_partitions": 200_000, "order_search": 400, "max_attempts": 5_000,
 }
 MIN_N = 12  # below this, RANDOM's uniform fill is not negligible on valid schedules (see the docstring)
@@ -321,11 +330,18 @@ def gen_e6b(tier: str, bseed: int, n: int, p: dict[str, Any], stats: GenStats) -
 # --- E6c -------------------------------------------------------------------------------------------
 
 
-def e6c_formula(rng, names: list[str], rules_per_switch: float) -> CNF:
+def e6c_formula(rng, names: list[str], rules_per_switch: float, mix: dict[str, float]) -> CNF:
+    """About `rules_per_switch` x v rules in the proportions `mix`, at least one of each kind except
+    implications: "if X then Y" (-x, y), "at least one of A, B and C" (a, b, c), "X and Y not both
+    on" (-x, -y; never on a pair an implication links) and "X is off" (-x), in random order."""
+    if sorted(mix) != ["at_least_one", "if", "not_both", "off"] or abs(sum(mix.values()) - 1) > 1e-9:
+        raise ValueError(f"rule mix {mix}")
     v = len(names)
     m = int(round(rules_per_switch * v)) + int(rng.integers(-1, 2))
-    n_imp, n_pos = int(round(0.6 * m)), int(round(0.25 * m))
-    n_neg = max(1, m - n_imp - n_pos)
+    n_imp = int(round(mix["if"] * m))
+    n_pos = max(1, int(round(mix["at_least_one"] * m)))
+    n_nb = max(1, int(round(mix["not_both"] * m)))
+    n_neg = max(1, m - n_imp - n_pos - n_nb)
     idx = list(range(1, v + 1))
     imps: list[tuple[int, int]] = []
     while len(imps) < n_imp:
@@ -337,8 +353,13 @@ def e6c_formula(rng, names: list[str], rules_per_switch: float) -> CNF:
         c = tuple(sorted(int(a) for a in rng.choice(idx, 3, replace=False)))
         if c not in pos:
             pos.append(c)
+    nbs: list[tuple[int, int]] = []
+    while len(nbs) < n_nb:
+        a, b = sorted(int(x) for x in rng.choice(idx, 2, replace=False))
+        if (a, b) not in nbs and (a, b) not in imps and (b, a) not in imps:
+            nbs.append((a, b))
     negs = [int(a) for a in rng.choice(idx, n_neg, replace=False)]
-    clauses = [(-x, y) for x, y in imps] + pos + [(-z,) for z in negs]
+    clauses = [(-x, y) for x, y in imps] + pos + [(-a, -b) for a, b in nbs] + [(-z,) for z in negs]
     clauses = [clauses[i] for i in rng.permutation(len(clauses))]
     return CNF(tuple(names), tuple(clauses))
 
@@ -350,9 +371,12 @@ def _ocl_fails(cnf: CNF) -> bool:
 def gen_e6c(tier: str, bseed: int, v: int, p: dict[str, Any], stats: GenStats) -> list | None:
     rng = rng_for(bseed, "B4-E6c-s")
     names = U.draw_names(rng, U.SWITCHES, v)
-    fa = e6c_formula(rng, names, p["rules_per_switch_c"])
+    fa = e6c_formula(rng, names, p["rules_per_switch_c"], p["mix_c"])
     if S.solve(fa) is None:
         stats.reject("E6c: formula unsatisfiable")
+        return None
+    if not U.outside_tractable_classes(fa.clauses):
+        stats.reject("E6c: in a polynomial-time class after unit propagation")
         return None
     if S.solve(converse_closure(fa)) is not None:
         stats.reject("E6c: converse closure satisfiable (no twin A)")
@@ -364,7 +388,8 @@ def gen_e6c(tier: str, bseed: int, v: int, p: dict[str, Any], stats: GenStats) -
                 if z in (-c[0], c[1]) or (c[0], z) in fa.clauses:
                     continue
                 fb = fa.with_clauses([(c[0], z) if j == i else cc for j, cc in enumerate(fa.clauses)])
-                if S.solve(fb) is not None and S.solve(converse_closure(fb)) is not None:
+                if (S.solve(fb) is not None and S.solve(converse_closure(fb)) is not None
+                        and U.outside_tractable_classes(fb.clauses)):
                     twins.append((i, z))
     if not twins:
         stats.reject("E6c: no twin B (one renamed consequent)")
@@ -555,6 +580,10 @@ def _check_c(items: list) -> list[str]:
         sat, n_models = U.independent_closure(it.instance)
         if sat != (twin == "B"):
             errs.append(f"{cell}: converse closure satisfiable = {sat} (independent check)")
+        classes = U.independent_polytime_classes(it.instance)
+        if classes["panel"] or all(classes["after_propagation"]):
+            errs.append(f"{cell}: in a polynomial-time class (panel {classes['panel']}, after unit propagation "
+                        f"{classes['after_propagation']})")
         if n_models != it.ground_truth["n_solutions_converse_closure"]:
             errs.append(f"{cell}: converse-closure model count differs from the independent count")
         bic = it.predictions["BICOND-SAT"]["answer"]

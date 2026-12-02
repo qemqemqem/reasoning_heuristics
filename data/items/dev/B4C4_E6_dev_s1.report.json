@@ -22,15 +22,16 @@
   "E6c·B·order2"
  ],
  "generation": {
-  "attempts": 54,
+  "attempts": 61,
   "accepted": 15,
   "rejections": {
    "E6a: FF not proper": 12,
    "E6a: chi != k": 14,
    "E6b: RANDOM's uniform fill not negligible (too many valid schedules)": 1,
-   "E6c: converse closure satisfiable (no twin A)": 8,
+   "E6c: converse closure satisfiable (no twin A)": 5,
    "E6c: formula unsatisfiable": 1,
-   "E6c: no pair of orders with ONLINE-CLAUSE failing in exactly one (both twins)": 3
+   "E6c: in a polynomial-time class after unit propagation": 11,
+   "E6c: no pair of orders with ONLINE-CLAUSE failing in exactly one (both twins)": 2
   },
   "sets_per_arm": {
    "E6a": 5,
