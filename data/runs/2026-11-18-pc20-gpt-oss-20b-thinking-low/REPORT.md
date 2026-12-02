@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1380 (data/items/pc20/C_E2_dev_s1.jsonl.gz, data/items/pc20/AH_E5_dev_s1.jsonl.gz, data/items/pc20/C_E1_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1380 responses, 0 failed calls, 160 from cache.
 - **Spend:** $0.2330 API-reported over 1 invocation(s) (last cap $0.60; dry-run estimate $1.53, worst case $6.36).
-- **Code:** git `9677076ddcc42f1649a601b502371ccf394584c5`; scorer `scorer-1.14.0` at `091b5809adf493366f919dc30e2f1154e1727fe0`.
+- **Code:** git `9677076ddcc42f1649a601b502371ccf394584c5`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 

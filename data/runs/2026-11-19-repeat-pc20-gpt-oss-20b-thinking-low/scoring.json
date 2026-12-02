@@ -1,7 +1,7 @@
 {
   "scorer_version": "scorer-1.14.0",
   "git": {
-    "sha": "091b5809adf493366f919dc30e2f1154e1727fe0",
+    "sha": "45fa3232b04120c97230f732e158f0168ae5cdb8",
     "dirty": false,
     "branch": "HEAD"
   },
@@ -17,8 +17,8 @@
     "networkx": "3.7",
     "jsonschema": "4.26.0"
   },
-  "scored_at": "2026-12-02T19:16:24Z",
-  "items_source": "working tree",
+  "scored_at": "2026-12-02T19:50:31Z",
+  "items_source": "git ff49489f63bf1d576da4aad6dda3632908945afb",
   "records": 2760,
   "categories": {
     "ok": 2723,
