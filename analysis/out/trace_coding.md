@@ -14,13 +14,13 @@ first pass assigns vertices and order σ (coded traces: at least 3 assignments i
 | gpt-oss-120b low | C E2 | 600 | 0.972 | 25526/25632 |
 | gpt-oss-120b low | C E1 | 240 | 0.978 | 10692/10803 |
 | gpt-oss-120b low | C E5 | 400 | 0.661 | 13561/13773 |
-| Qwen3-14B thinking | C E2 | 299 | 1.0 | 79460/80206 |
+| Qwen3-14B thinking | C E2 | 300 | 1.0 | 79648/80394 |
 | Qwen3-14B thinking | C E1 | 120 | 1.0 | 33520/33873 |
-| Qwen3-14B thinking | C E5 | 186 | 0.941 | 62385/63031 |
-| Qwen3-32B thinking | C E2 | 290 | 1.0 | 83932/85018 |
-| Qwen3-32B thinking | C E1 | 119 | 1.0 | 32003/32434 |
-| Qwen3-32B thinking | C E5 | 197 | 0.932 | 59912/60374 |
-| gpt-oss-20b high (dev) | C E2 | 56 | 1.0 | 8062/8359 |
+| Qwen3-14B thinking | C E5 | 195 | 0.941 | 65541/66190 |
+| Qwen3-32B thinking | C E2 | 300 | 1.0 | 86139/87254 |
+| Qwen3-32B thinking | C E1 | 120 | 1.0 | 32153/32591 |
+| Qwen3-32B thinking | C E5 | 199 | 0.929 | 60462/60934 |
+| gpt-oss-20b high (dev) | C E2 | 57 | 1.0 | 8190/8493 |
 | gpt-oss-20b high (dev) | C E1 | 22 | 1.0 | 3194/3255 |
 | gpt-oss-20b high (dev) | C E5 | 18 | 1.0 | 1880/1941 |
 | gpt-oss-120b high (dev) | C E2 | 74 | 1.0 | 9657/10077 |
@@ -39,16 +39,16 @@ first pass assigns vertices and order σ (coded traces: at least 3 assignments i
 | gpt-oss-120b low | C E2 | wrong | 474 | 325/474 | 325/474 | 0/474 | 16/474 | – |
 | gpt-oss-120b low | C E5 | all | 331 | 269/331 | 269/331 | 0/331 | 2/331 | 0/331 |
 | gpt-oss-120b low | C E5 | wrong | 264 | 213/264 | 213/264 | 0/264 | 2/264 | 0/264 |
-| Qwen3-14B thinking | C E2 | all | 298 | 131/298 | 131/298 | 3/298 | 4/298 | – |
+| Qwen3-14B thinking | C E2 | all | 299 | 132/299 | 132/299 | 3/299 | 4/299 | – |
 | Qwen3-14B thinking | C E2 | wrong | 201 | 98/201 | 98/201 | 1/201 | 1/201 | – |
-| Qwen3-14B thinking | C E5 | all | 180 | 34/180 | 34/180 | 2/180 | 3/180 | 2/180 |
-| Qwen3-14B thinking | C E5 | wrong | 122 | 25/122 | 25/122 | 1/122 | 0/122 | 2/122 |
-| Qwen3-32B thinking | C E2 | all | 286 | 127/286 | 127/286 | 1/286 | 2/286 | – |
-| Qwen3-32B thinking | C E2 | wrong | 183 | 83/183 | 83/183 | 1/183 | 1/183 | – |
-| Qwen3-32B thinking | C E5 | all | 193 | 42/193 | 42/193 | 1/193 | 4/193 | 1/193 |
-| Qwen3-32B thinking | C E5 | wrong | 143 | 38/143 | 38/143 | 0/143 | 3/143 | 1/143 |
-| gpt-oss-20b high (dev) | C E2 | all | 56 | 5/56 | 5/56 | 1/56 | 1/56 | – |
-| gpt-oss-20b high (dev) | C E2 | wrong | 4 | 0/4 | 0/4 | 0/4 | 0/4 | – |
+| Qwen3-14B thinking | C E5 | all | 189 | 36/189 | 36/189 | 2/189 | 3/189 | 2/189 |
+| Qwen3-14B thinking | C E5 | wrong | 131 | 27/131 | 27/131 | 1/131 | 0/131 | 2/131 |
+| Qwen3-32B thinking | C E2 | all | 296 | 131/296 | 131/296 | 1/296 | 2/296 | – |
+| Qwen3-32B thinking | C E2 | wrong | 189 | 85/189 | 85/189 | 1/189 | 1/189 | – |
+| Qwen3-32B thinking | C E5 | all | 195 | 43/195 | 43/195 | 1/195 | 4/195 | 1/195 |
+| Qwen3-32B thinking | C E5 | wrong | 145 | 39/145 | 39/145 | 0/145 | 3/145 | 1/145 |
+| gpt-oss-20b high (dev) | C E2 | all | 57 | 5/57 | 5/57 | 1/57 | 1/57 | – |
+| gpt-oss-20b high (dev) | C E2 | wrong | 5 | 0/5 | 0/5 | 0/5 | 0/5 | – |
 | gpt-oss-20b high (dev) | C E5 | all | 18 | 3/18 | 3/18 | 0/18 | 0/18 | 0/18 |
 | gpt-oss-20b high (dev) | C E5 | wrong | 0 | – | – | – | – | – |
 | gpt-oss-120b high (dev) | C E2 | all | 74 | 5/74 | 5/74 | 0/74 | 2/74 | – |
@@ -82,7 +82,7 @@ C E1 by copy (LIST = OUT on c1, c2, c6; OUT = LABEL on c3; c5 lets the model cho
 | Qwen3-32B thinking | c2 | 20 | 10/20 | 10/20 | 1/20 | – |
 | Qwen3-32B thinking | c3 | 20 | 3/20 | 4/20 | 4/20 | – |
 | Qwen3-32B thinking | c4 | 20 | 1/20 | 5/20 | 0/20 | – |
-| Qwen3-32B thinking | c5 | 18 | 2/18 | – | 0/18 | 2/18 |
+| Qwen3-32B thinking | c5 | 19 | 2/19 | – | 0/19 | 2/19 |
 | Qwen3-32B thinking | c6 | 20 | 7/20 | 7/20 | 0/20 | – |
 | gpt-oss-20b high (dev) | c1 | 4 | 0/4 | 0/4 | 0/4 | – |
 | gpt-oss-20b high (dev) | c2 | 3 | 0/3 | 0/3 | 0/3 | – |
@@ -107,13 +107,13 @@ C E1 by copy (LIST = OUT on c1, c2, c6; OUT = LABEL on c3; c5 lets the model cho
 | gpt-oss-120b low | C E2 | 8493/9224 | 5050.6 | 209/599 |
 | gpt-oss-120b low | C E1 | 3286/3649 | 1970.0 | 85/240 |
 | gpt-oss-120b low | C E5 | 5074/5878 | 3020.7 | 47/331 |
-| Qwen3-14B thinking | C E2 | 2797/3844 | 1962.9 | 115/298 |
+| Qwen3-14B thinking | C E2 | 2813/3860 | 1971.8 | 116/299 |
 | Qwen3-14B thinking | C E1 | 1156/1571 | 783.8 | 48/118 |
-| Qwen3-14B thinking | C E5 | 2501/2969 | 1595.1 | 49/180 |
-| Qwen3-32B thinking | C E2 | 2433/3698 | 1787.5 | 120/286 |
-| Qwen3-32B thinking | C E1 | 970/1468 | 710.3 | 40/118 |
-| Qwen3-32B thinking | C E5 | 2901/3425 | 1875.5 | 28/193 |
-| gpt-oss-20b high (dev) | C E2 | 610/786 | 412.7 | 10/56 |
+| Qwen3-14B thinking | C E5 | 2612/3117 | 1664.0 | 51/189 |
+| Qwen3-32B thinking | C E2 | 2505/3810 | 1837.8 | 124/296 |
+| Qwen3-32B thinking | C E1 | 970/1481 | 713.3 | 40/119 |
+| Qwen3-32B thinking | C E5 | 2919/3450 | 1888.7 | 28/195 |
+| gpt-oss-20b high (dev) | C E2 | 621/802 | 420.4 | 10/57 |
 | gpt-oss-20b high (dev) | C E1 | 210/304 | 146.1 | 0/22 |
 | gpt-oss-20b high (dev) | C E5 | 233/375 | 168.8 | 1/18 |
 | gpt-oss-120b high (dev) | C E2 | 830/1041 | 568.8 | 11/74 |
@@ -128,11 +128,11 @@ C E1 by copy (LIST = OUT on c1, c2, c6; OUT = LABEL on c3; c5 lets the model cho
 | gpt-oss-20b low | C E1 | 236 | 144 | 34 | 171/190 | 143/168 |
 | gpt-oss-120b low | C E2 | 599 | 158 | 19 | 417/433 | 401/427 |
 | gpt-oss-120b low | C E1 | 240 | 109 | 16 | 176/185 | 162/176 |
-| Qwen3-14B thinking | C E2 | 298 | 245 | 259 | 297/298 | 80/152 |
+| Qwen3-14B thinking | C E2 | 299 | 246 | 260 | 298/299 | 81/153 |
 | Qwen3-14B thinking | C E1 | 118 | 94 | 96 | 118/118 | 32/58 |
-| Qwen3-32B thinking | C E2 | 286 | 256 | 259 | 285/286 | 53/137 |
-| Qwen3-32B thinking | C E1 | 118 | 93 | 101 | 118/118 | 24/52 |
-| gpt-oss-20b high (dev) | C E2 | 56 | 46 | 24 | 56/56 | 34/40 |
+| Qwen3-32B thinking | C E2 | 296 | 265 | 268 | 295/296 | 57/142 |
+| Qwen3-32B thinking | C E1 | 119 | 94 | 102 | 119/119 | 24/52 |
+| gpt-oss-20b high (dev) | C E2 | 57 | 47 | 24 | 57/57 | 35/41 |
 | gpt-oss-20b high (dev) | C E1 | 22 | 19 | 8 | 22/22 | 14/15 |
 | gpt-oss-120b high (dev) | C E2 | 74 | 61 | 20 | 74/74 | 50/56 |
 | gpt-oss-120b high (dev) | C E1 | 28 | 24 | 5 | 28/28 | 23/23 |
@@ -147,10 +147,10 @@ C E1 by copy (LIST = OUT on c1, c2, c6; OUT = LABEL on c3; c5 lets the model cho
 | gpt-oss-120b low | other_wrong | 173 | 172 | 109 | 29 | 9 | 118 | 52 |
 | Qwen3-14B thinking | equal_ff_list | 99 | 99 | 61 | 52 | 50 | 49 | 87 |
 | Qwen3-14B thinking | other_wrong | 102 | 102 | 37 | 26 | 17 | 9 | 98 |
-| Qwen3-32B thinking | equal_ff_list | 80 | 80 | 50 | 42 | 41 | 26 | 75 |
-| Qwen3-32B thinking | other_wrong | 104 | 103 | 33 | 31 | 19 | 10 | 100 |
+| Qwen3-32B thinking | equal_ff_list | 83 | 83 | 52 | 44 | 43 | 28 | 77 |
+| Qwen3-32B thinking | other_wrong | 107 | 106 | 33 | 32 | 19 | 11 | 103 |
 | gpt-oss-20b high (dev) | equal_ff_list | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| gpt-oss-20b high (dev) | other_wrong | 4 | 4 | 0 | 0 | 0 | 1 | 4 |
+| gpt-oss-20b high (dev) | other_wrong | 5 | 5 | 0 | 0 | 0 | 2 | 5 |
 | gpt-oss-120b high (dev) | equal_ff_list | 1 | 1 | 0 | 0 | 0 | 1 | 1 |
 | gpt-oss-120b high (dev) | other_wrong | 6 | 6 | 0 | 0 | 0 | 4 | 6 |
 
@@ -162,9 +162,9 @@ C E1 by copy (LIST = OUT on c1, c2, c6; OUT = LABEL on c3; c5 lets the model cho
 | gpt-oss-20b low | CONTROL | 80 | 75 | 48 | 2 | 18 | 7 | 30 | 45 | 0 | 0 | 0 |
 | gpt-oss-120b low | STUCK | 320 | 263 | 61 | 15 | 185 | 2 | 201 | 59 | 0 | 3 | 0 |
 | gpt-oss-120b low | CONTROL | 80 | 55 | 8 | 2 | 44 | 1 | 47 | 8 | 0 | 0 | 0 |
-| Qwen3-14B thinking | STUCK | 149 | 101 | 1 | 0 | 100 | 0 | 98 | 0 | 3 | 0 | 0 |
-| Qwen3-14B thinking | CONTROL | 37 | 18 | 2 | 0 | 16 | 0 | 15 | 0 | 3 | 0 | 0 |
-| Qwen3-32B thinking | STUCK | 157 | 109 | 3 | 0 | 106 | 0 | 107 | 0 | 2 | 0 | 0 |
+| Qwen3-14B thinking | STUCK | 155 | 107 | 1 | 0 | 106 | 0 | 98 | 0 | 3 | 0 | 0 |
+| Qwen3-14B thinking | CONTROL | 40 | 21 | 2 | 0 | 19 | 0 | 15 | 0 | 3 | 0 | 0 |
+| Qwen3-32B thinking | STUCK | 159 | 111 | 3 | 0 | 108 | 0 | 107 | 0 | 2 | 0 | 0 |
 | Qwen3-32B thinking | CONTROL | 40 | 25 | 0 | 0 | 25 | 0 | 23 | 0 | 2 | 0 | 0 |
 | gpt-oss-20b high (dev) | STUCK | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | gpt-oss-20b high (dev) | CONTROL | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -179,9 +179,9 @@ Attempts before IMPOSSIBLE (first pass has at least 3 assignments):
 | gpt-oss-20b low | CONTROL | 27 | 241/355 | 200.1 | 1 | 9 | 1 | – |
 | gpt-oss-120b low | STUCK | 202 | 2851/3329 | 1732.2 | 34 | 161 | 0 | 35 |
 | gpt-oss-120b low | CONTROL | 47 | 643/784 | 393.2 | 0 | 38 | 0 | – |
-| Qwen3-14B thinking | STUCK | 100 | 1332/1609 | 873.0 | 23 | 25 | 1 | 21 |
-| Qwen3-14B thinking | CONTROL | 16 | 230/263 | 143.1 | 3 | 0 | 1 | – |
-| Qwen3-32B thinking | STUCK | 106 | 1428/1729 | 962.7 | 15 | 33 | 1 | 16 |
+| Qwen3-14B thinking | STUCK | 106 | 1402/1708 | 919.0 | 24 | 27 | 1 | 21 |
+| Qwen3-14B thinking | CONTROL | 19 | 271/312 | 166.0 | 4 | 0 | 1 | – |
+| Qwen3-32B thinking | STUCK | 108 | 1446/1754 | 976.0 | 15 | 34 | 1 | 17 |
 | Qwen3-32B thinking | CONTROL | 25 | 325/381 | 216.8 | 3 | 3 | 0 | – |
 | gpt-oss-20b high (dev) | STUCK | 0 | 0/0 | 0 | 0 | 0 | 0 | 0 |
 | gpt-oss-20b high (dev) | CONTROL | 0 | 0/0 | 0 | 0 | 0 | 0 | – |

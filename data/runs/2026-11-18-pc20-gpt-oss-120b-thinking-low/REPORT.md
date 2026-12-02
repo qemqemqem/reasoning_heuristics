@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1380 (data/items/pc20/C_E2_dev_s1.jsonl.gz, data/items/pc20/AH_E5_dev_s1.jsonl.gz, data/items/pc20/C_E1_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1380 responses, 0 failed calls, 0 from cache.
 - **Spend:** $0.3856 API-reported over 1 invocation(s) (last cap $0.80; dry-run estimate $1.96, worst case $8.17).
-- **Code:** git `9f33eaae34ec5c7affccdaf2744e5d74a4221624`; scorer `scorer-1.5.1` at `34f2a739e3b2b71721f4ec75aa792469f382b395`.
+- **Code:** git `9f33eaae34ec5c7affccdaf2744e5d74a4221624`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 
@@ -17,9 +17,9 @@ Correct is among `ok` responses only; the other categories are never counted as 
 | Vertical | Eval | Responses | ok | parse_fail | partial | Correct of ok |
 |---|---|---|---|---|---|---|
 | A/H | E5 | 340 | 339 | 1 | 0 | 160/339 (47%) |
-| C | E1 | 240 | 224 | 7 | 9 | 90/224 (40%) |
+| C | E1 | 240 | 232 | 7 | 1 | 91/232 (39%) |
 | C | E2 | 800 | 800 | 0 | 0 | 296/800 (37%) |
-| **All** | | **1380** | **1363** | **8** | **9** | **546/1363 (40%)** |
+| **All** | | **1380** | **1371** | **8** | **1** | **547/1371 (40%)** |
 
 ## Tokens per response
 
@@ -42,25 +42,23 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 `pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 1, max 174; 22 responses (2%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
+## Parse flags
+
+| Flag | Responses |
+|---|---|
+| `default_for_rest` | 8 |
+
 ## Responses that are not ok (first 25, for checking the scorer)
 
 | Item | Category | Detail |
 |---|---|---|
 | `AH-E5-807428cb05-SAT-SAT_P` | parse_fail | 13 digits for 12 variables |
-| `C-E1-15ec0fc41c-SAT_c5-ANS-FREE` | partial | missing 10 variable(s): x52, x86, x47, x42, x38, x16, x63, x76, x43, x19 |
 | `C-E1-6919e3b400-SAT_c5-ANS-FREE` | parse_fail | variable x83 given two values (False, True) |
-| `C-E1-72ee36a5d2-SAT_c5-ANS-FREE` | partial | missing 6 variable(s): x99, x84, x63, x90, x64, x59 |
-| `C-E1-7bf589398d-SAT_c5-ANS-FREE` | partial | missing 9 variable(s): x42, x65, x35, x95, x83, x21, x20, x44, x71 |
 | `C-E1-1cd5a6cceb-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x14, x15, x16, x17, x18 |
 | `C-E1-3f36aaa52d-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x100, x28, x29, x31, x33, x34, x40, x41, x42, x43 |
 | `C-E1-e92c328151-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x12, x13, x14, x15, x16, x17, x18, x19, x2 |
-| `C-E1-0211b4f1e0-SAT_c5-ANS-FREE` | partial | missing 2 variable(s): x63, x43 |
 | `C-E1-348719fa81-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x14, x15, x16, x19, x2 |
-| `C-E1-a1dc3b409d-SAT_c5-ANS-FREE` | partial | missing 11 variable(s): x56, x88, x62, x10, x74, x40, x77, x57, x23, x98 |
-| `C-E1-1eb3f1047e-SAT_c5-ANS-FREE` | partial | missing 14 variable(s): x14, x42, x72, x32, x61, x19, x49, x81, x79, x63 |
-| `C-E1-5df7b5ecb5-SAT_c5-ANS-FREE` | partial | missing 12 variable(s): x53, x61, x86, x85, x29, x91, x65, x67, x63, x62 |
 | `C-E1-4ebeb9d55e-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x100, x12, x15, x16, x17, x18, x19, x2, x20 |
 | `C-E1-c044fa8953-SAT_c5-ANS-FREE` | partial | missing 1 variable(s): x96 |
 | `C-E1-28e2b6e625-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x16, x17, x18, x19, x2 |
-| `C-E1-b55d8c825c-SAT_c5-ANS-FREE` | partial | missing 12 variable(s): x47, x50, x51, x24, x60, x61, x96, x19, x33, x83 |
 

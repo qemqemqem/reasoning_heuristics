@@ -8,11 +8,11 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 198 (data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz); skipped {'no_trace': 0, 'no_room': 0}.
 - **Status:** complete; 198 responses, 0 failed calls, 0 from cache.
 - **Spend:** $0.2020 API-reported over 1 invocation(s) (last cap $0.40; dry-run estimate $0.20, worst case $0.31).
-- **Code:** git `2937a238d2026e6571eb4a5d8b60d032a3916046`; scorer `scorer-1.5.2` at `2937a238d2026e6571eb4a5d8b60d032a3916046`.
+- **Code:** git `2937a238d2026e6571eb4a5d8b60d032a3916046`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Forced final answers
 
-The responses of `2026-11-18-budget-dev-gpt-oss-20b-thinking-high` that stopped at the cap with a reasoning trace, replayed with the thinking closed (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 198 selected; 0 skipped (no trace); 0 skipped (no room). Of 198 forced responses, 198 answered and 0 went back to reasoning and stopped at max_tokens again (`truncated` below). 194 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
+The responses of `2026-11-18-budget-dev-gpt-oss-20b-thinking-high` that stopped at the cap with a reasoning trace, replayed with the thinking closed (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 198 selected; 0 skipped (no trace); 0 skipped (no room). Of 198 forced responses, 198 answered and 0 went back to reasoning and stopped at max_tokens again (`truncated` below). 196 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
 
 - **Routing:** forced calls `{'order': ['deepinfra/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`; the source run `{'order': ['dekallm/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`.
 - **Raw-prompt check:** the same text gave 93 prompt tokens as a raw prompt and 147 as a chat user message, so the provider passed the raw prompt through.
@@ -26,8 +26,8 @@ Correct is among `ok` responses only; the other categories are never counted as 
 | Vertical | Eval | Responses | ok | parse_fail | partial | Correct of ok |
 |---|---|---|---|---|---|---|
 | A/H | E2 | 71 | 70 | 1 | 0 | 40/70 (57%) |
-| C | E2 | 127 | 124 | 2 | 1 | 67/124 (54%) |
-| **All** | | **198** | **194** | **3** | **1** | **107/194 (55%)** |
+| C | E2 | 127 | 126 | 0 | 1 | 68/126 (54%) |
+| **All** | | **198** | **196** | **1** | **1** | **108/196 (55%)** |
 
 ## Tokens per response
 
@@ -56,6 +56,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `extra_text_in_block` | 8 |
 | `witness_partial` | 5 |
 | `fenced_answer_no_marker` | 2 |
+| `label_variant` | 2 |
 | `text_after_answer` | 2 |
 | `latex_unwrapped` | 1 |
 | `repeated_item` | 1 |
@@ -65,7 +66,5 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | Item | Category | Detail |
 |---|---|---|
 | `C-E2-5b9e32dcea-SAT_GREEDY-vs-POLARITY_G-ONLY` | partial | missing 18 variable(s): x55, x34, x52, x14, x23, x85, x70, x92, x68, x69 |
-| `C-E2-effa8ba7e3-SAT_GREEDY-vs-UC_PLACEBO` | parse_fail | no answer block |
-| `C-E2-68929de3b8-KNAP_RATIO-vs-VALUE_D(RATIO_VALUE)` | parse_fail | no answer block |
 | `AH-E2-beae284e57-SAT-SAT-SAT_J_g=SAT` | parse_fail | no answer block |
 

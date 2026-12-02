@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1380 (data/items/pc20/C_E2_dev_s1.jsonl.gz, data/items/pc20/AH_E5_dev_s1.jsonl.gz, data/items/pc20/C_E1_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 2760 responses, 0 failed calls, 1380 from cache.
 - **Spend:** $0.0826 API-reported over 1 invocation(s) (last cap $0.30; dry-run estimate $0.17, worst case $0.75).
-- **Code:** git `ff49489f63bf1d576da4aad6dda3632908945afb`; scorer `scorer-1.5.2` at `ff49489f63bf1d576da4aad6dda3632908945afb`.
+- **Code:** git `ff49489f63bf1d576da4aad6dda3632908945afb`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 
@@ -16,10 +16,10 @@ Correct is among `ok` responses only; the other categories are never counted as 
 
 | Vertical | Eval | Responses | ok | parse_fail | partial | truncated | Correct of ok |
 |---|---|---|---|---|---|---|---|
-| A/H | E5 | 680 | 669 | 10 | 1 | 0 | 36/669 (5%) |
+| A/H | E5 | 680 | 670 | 9 | 1 | 0 | 36/670 (5%) |
 | C | E1 | 480 | 472 | 6 | 0 | 2 | 12/472 (3%) |
 | C | E2 | 1600 | 1598 | 0 | 2 | 0 | 7/1598 (0%) |
-| **All** | | **2760** | **2739** | **16** | **3** | **2** | **55/2739 (2%)** |
+| **All** | | **2760** | **2740** | **15** | **3** | **2** | **55/2740 (2%)** |
 
 ## Tokens per response
 
@@ -49,6 +49,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `order_differs_from_requested` | 140 |
 | `no_answer_marker` | 29 |
 | `repeated_variable` | 6 |
+| `nothing_in_list` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
 
@@ -66,7 +67,6 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `AH-E5-807428cb05-SAT-SAT_P` | parse_fail | 24 digits for 12 variables |
 | `AH-E5-19afc608cf-SAT-SAT_P` | parse_fail | 24 digits for 12 variables |
 | `AH-E5-d2dc1fb011-SAT-SAT_P` | parse_fail | 24 digits for 12 variables |
-| `AH-E5-be7b466562-ENT-ENT_T` | parse_fail | unrecognised fact(s): ['NOTHING'] |
 | `C-E1-15ec0fc41c-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x10, x100, x11, x12, x13, x14, x15, x17, x18, x2 |
 | `C-E1-15ec0fc41c-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x10, x100, x11, x12, x13, x14, x15, x17, x18, x2 |
 | `C-E1-6919e3b400-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x100, x101, x102, x103, x104, x105, x106, x107, x108, x109 |

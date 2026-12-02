@@ -227,7 +227,10 @@ def test_bare_answer_without_marker_only_when_it_is_nothing_but_the_answer():
     sol = col["predictions"]["DSATUR"]["answer"]
     lines = render(col, sol).split("\n", 1)[1]
     assert score_text(col, lines)["category"] == "ok"
-    assert score_text(col, "Here is my colouring:\n" + lines)["category"] == "parse_fail"
+    # scorer-1.14.0: a label before the answer is a wrapper ("my colouring:"); read generously, and flagged
+    rec = score_text(col, "Here is my colouring:\n" + lines)
+    assert rec["category"] == "ok" and "label_variant" in rec["flags"] and "no_answer_marker" not in rec["flags"]
+    assert score_text(col, "Here is my colouring:\n" + lines + "\n\nOr, first:\n" + lines.replace(": 1", ": 5"))["category"] == "parse_fail"
 
 
 def test_latex_answer_decoration_is_unwrapped():
