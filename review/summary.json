@@ -103,6 +103,57 @@
  },
  {
   "vertical": "A/H",
+  "eval_id": "E3",
+  "tiers": {
+   "smoke": {
+    "items": 90,
+    "bases": 90,
+    "attempts": 90,
+    "coverage": {
+     "designed_cells": 90,
+     "covered": 90,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 90,
+     "sets": 90,
+     "items_passed": 90,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 450,
+    "bases": 450,
+    "attempts": 450,
+    "coverage": {
+     "designed_cells": 90,
+     "covered": 90,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 450,
+     "sets": 450,
+     "items_passed": 450,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 90
+ },
+ {
+  "vertical": "A/H",
   "eval_id": "E5",
   "tiers": {
    "smoke": {
@@ -192,6 +243,57 @@
     "validation": {
      "items": 60,
      "sets": 5,
+     "items_passed": 60,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 12
+ },
+ {
+  "vertical": "A/H",
+  "eval_id": "E9",
+  "tiers": {
+   "smoke": {
+    "items": 12,
+    "bases": 2,
+    "attempts": 2,
+    "coverage": {
+     "designed_cells": 12,
+     "covered": 12,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 12,
+     "sets": 2,
+     "items_passed": 12,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 60,
+    "bases": 10,
+    "attempts": 15,
+    "coverage": {
+     "designed_cells": 12,
+     "covered": 12,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 60,
+     "sets": 10,
      "items_passed": 60,
      "pass_rate": 1.0,
      "failures": [],

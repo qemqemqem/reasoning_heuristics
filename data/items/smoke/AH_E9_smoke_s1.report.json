@@ -1,0 +1,36 @@
+{
+ "vertical": "A/H",
+ "eval_id": "E9",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "V/K/g=SAT",
+  "V/J/g=SAT",
+  "N/K/g=SAT",
+  "N/J/g=SAT",
+  "R/K/g=SAT",
+  "R/J/g=SAT",
+  "V/K/g=UNSAT",
+  "V/J/g=UNSAT",
+  "N/K/g=UNSAT",
+  "N/J/g=UNSAT",
+  "R/K/g=UNSAT",
+  "R/J/g=UNSAT"
+ ],
+ "generation": {
+  "attempts": 2,
+  "accepted": 2,
+  "rejections": {}
+ },
+ "path": "data/items/smoke/AH_E9_smoke_s1.jsonl",
+ "validation": {
+  "items": 12,
+  "sets": 2,
+  "items_passed": 12,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
