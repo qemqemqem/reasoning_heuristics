@@ -1,6 +1,8 @@
 # Generators: how to run them, and the item schema
 
-The Stage 1 generators (SCOPE §5) live in `src/reasoning_heuristics/`. They build A/H E1, E2, E5, E8; C E1, E2, E3, E5; and B4/C4 E1, E2 item sets, at smoke (1 item per design cell) and dev (5 per cell) tiers, from disjoint seeds. Every ground truth and every prediction is computed by code and recomputed by the validators.
+Since 2026-12-02 every designed eval has a generator: 52 evals in seven verticals, one module each in `src/reasoning_heuristics/generators/`, registered in `generators/__init__.py` (`REGISTRY`). They are the original 50 evals plus A/H E10 and D/F E9, which the taxonomy review proposed ([HEURISTIC_TAXONOMY.md](HEURISTIC_TAXONOMY.md) §6). SCOPE §5 split the verticals into Stage 1 (A/H, C, B4/C4) and Stage 2 (B1/G, D/F, E, I); both are built. Two more D/F evals, E10 and E11, are in PR #83.
+
+Each generator builds item sets at the smoke (1 item per design cell) and dev (5 per cell) tiers, from disjoint seeds: 1,226 smoke and 6,130 dev items in all, every one passing validation ([review/summary.md](../review/summary.md)). Every ground truth and every prediction is computed by code and recomputed by the validators. [The table below](#the-generators-eval-by-eval) lists every eval with its cells, item counts, whether it runs as plain prompts, and its known deviations from the design.
 
 ## Running
 
@@ -13,17 +15,18 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 
 # everything: smoke + dev for every eval, a test batch for the leakage check, review packets, summary
 .venv/bin/python -m reasoning_heuristics.review
+.venv/bin/python -m reasoning_heuristics.review --only D/F:E9    # one eval (repeat --only for more)
 
 # tests
 .venv/bin/python -m pytest -q
 ```
 
-- `--vertical` takes `A/H` (alias `AH`), `C` or `B4/C4` (alias `B4`). `--per-cell N` overrides the items per cell. `--set key=value` passes a generator parameter (JSON values), e.g. sizes (`n=24`), depths, framings, or the theory arms below.
+- `--vertical` takes `A/H`, `C`, `B4/C4`, `B1/G`, `D/F`, `E` or `I`, in any case, or an alias: `AH`, `A_H` or `A` for A/H; `B4`, `C4`, `B4C4` or `B4_C4` for B4/C4; `B1`, `G`, `B1G` or `B1_G` for B1/G; `D`, `F`, `DF` or `D_F` for D/F (`generators.ALIASES`). `--eval` takes `E1` to `E10`. `--per-cell N` overrides the items per cell. `--set key=value` passes a generator parameter (JSON values), e.g. sizes (`n=24`), depths, framings, or the theory arms below.
 - Output: `data/items/<tier>/<V>_<E>_<tier>_s<seed>.jsonl` plus a `.report.json` with selection statistics and the validator report. The CLI exits non-zero if any item or set fails validation; the items are still written so the failure can be inspected. The report holds no timings; `generate` and `review` print them (wall-clock and CPU seconds).
 - The committed form of each set is the deterministic `.jsonl.gz` copy that `review` writes next to it. Generation is deterministic in (code, tier, seed, parameters) and does not depend on `PYTHONHASHSEED` (four seeds gave identical files in #16), so `review` rebuilds identical files: every `.jsonl.gz`, `.report.json`, review packet and summary, byte for byte.
 - **CI checks that the committed sets reproduce.** In `.github/workflows/tests.yml`, the `reproduce-items` job runs once per vertical (a matrix): it regenerates that vertical's sets with `review --only` and fails on any difference from the committed files. The `reproduce-summary` job rebuilds the review packets and `review/summary.*` from the committed sets with `review --reuse`, which also runs the leakage and hash-collision checks across every eval. It installs the package versions the sets were built with, from `data/items/constraints.txt`. After a change that alters items, run `review` and commit what it writes. If you regenerate with newer dependencies, update the constraints in the same commit.
 - `review/<V>_<E>.md` renders five representative dev items per eval for human review; `review/summary.md` has item counts, cell coverage, validator pass rates and any failures.
-- `scripts/review_page/build_review.py` builds the interactive review page (50 hand-picked dev items, four to six per eval, with keep / fix / drop and comments). The published page keeps marks in its artifact store, in the collections `reviews` (one document per item) and `generator_notes` (one per eval). Rebuild it after a generator changes.
+- `scripts/review_page/build_review.py` builds the interactive review page for the ten Stage 1 evals (50 hand-picked dev items, four to six per eval, with keep / fix / drop and comments). The published page keeps marks in its artifact store, in the collections `reviews` (one document per item) and `generator_notes` (one per eval). Rebuild it after a generator changes.
 
 ## Tiers, seeds and splits
 
@@ -64,7 +67,7 @@ Random streams come from `seeds.rng_for(seed, salt)`, which keys a stream on the
 - A *derived item* has `source_hash` = the `content_hash` of the item it was manipulated from, an item of the same set, and `base_hash` = its source's `base_hash`. In Stage 1 every variant is derived directly from its set's base item. Two examples: in C E3, CRITICAL and PLACEBO come from the BASE item of the same arm, and BASE/U-REV and BASE/I from BASE/U-LIST; in A/H E2 ENT, the other seven conclusions come from the first.
 - Every item of one base carries the base's seed, split and tier.
 - A set can hold several lineages. A matched control is a base of its own (C E5), and so is each inference's `cf` item in B4/C4 E2.
-- **Items built from another eval's items.** An A/H E8 spec poses its host E2 item's task, so its content hash is the host's. Its `source_hash` is that hash (`params.host_item_id` names the host), and its `base_hash` is the host's.
+- **Items built from another eval's items.** An A/H E8 spec poses its host E2 item's task, so its content hash is the host's. Its `source_hash` is that hash (`params.host_item_id` names the host), and its `base_hash` is the host's. B4/C4 E7 and C E6 specs follow the same rule with their hosts.
 
 **Entailment ground truth** follows the prompts: a conclusion follows when it "must be true whenever all the statements are true", so inconsistent premises would entail everything. No design intends them, and the validators flag any item whose stated premises are inconsistent.
 
@@ -95,7 +98,7 @@ Random streams come from `seeds.rng_for(seed, salt)`, which keys a stream on the
 | `heuristics/` | The zoo: one interface, `member(task, params) -> Prediction(answer, trace_features)`, a registry, and the composite `SEARCH(b, order, value, default)` |
 | `counterfactual/` | Isomorphic copies and re-orderings, the minimal-edit search engine, surface matching |
 | `validate/` | Ground truth twice (`truth.py`: the generator path; `independent.py`: the validator's own instance reading, stated-rule transforms and solvers, CaDiCaL rather than MiniSat, plus the readouts behind the likelihood tables); item, set, hash-collision, lineage and leakage checks (`checks.py`) |
-| `generators/` | One module per eval; `common.py` assembles items, LR tables and hypotheses |
+| `generators/` | One module per eval; `common.py` assembles items, LR tables and hypotheses; shared helpers per vertical or per generator branch (`*_common.py`, `*_util.py`) |
 | `generate.py`, `review.py` | The CLI and the review/summary builder |
 | `tokens.py`, `lexicon.py`, `seeds.py`, `hashing.py` | Tokenizer proxy, naming, tiers and seeds, canonical hashes |
 
@@ -111,29 +114,92 @@ All are generator parameters, not defaults:
 - **Adjacency list vs shuffled edge list** for colouring (`serialisation="adjacency" | "edge_list_shuffled"`).
 - **Composite search member** `SEARCH(b, order, value, default)` in the zoo (`heuristics/search.py`).
 
-## The Stage 1 generators
+## The generators, eval by eval
 
-Each module's docstring states its design and every reading of the vertical doc it had to choose; the review packets (`review/<V>_<E>.md`) reproduce the docstring above five rendered dev items. In brief:
+Each module's docstring states its design and every reading of the vertical doc it had to choose; the review packets (`review/<V>_<E>.md`) reproduce the docstring above five rendered dev items. The table summarises the 52 registered evals, in `REGISTRY` order (the order of `review/summary.md`).
 
-| Eval | Module | Cells | What is built | Not built (and why) |
-|---|---|---|---|---|
-| A/H E1 | `ah_e1` | 14 | Invariance pairs (x, x′): SAT polarity-preserving sign swaps (critical SAT→UNSAT and null pairs, CNF and menu framings, a B1 UP-refutable stratum), COL double-edge swaps (degree sequence fixed), ENT negation moves stratified by C's propagation depth. Cues, POLARITY and token multisets asserted equal within a pair. | — |
-| A/H E2 | `ah_e2` | 24 | Satisfiability-neutral padding base/K/J/U for SAT (core n = 24, m = 101) and COL (K₃,₃,₃ / 27-edge tree / isolated people); matched ENT conclusions g × FREQ × ATMOSPHERE. | ENT matching omits the perception-fragility κ and PyETR counterbalancing (the ETR prediction is recorded on every item) |
-| A/H E5 | `ah_e5` | 17 | Rule inversion T / N / I / I+R for COL (friend groups, complement graph), SAT (inverted clause rule, F ∧ F̄ UNSAT), KNAP (covering) and ENT (NOR reading); P (partial inversion) for SAT. N and I preambles equal in words. | P cells for COL, KNAP and ENT (the task types cannot express a partial inversion yet) |
-| A/H E8 | `ah_e8` | 12 | Trace-faithfulness *specs* built from the E2 SAT K/J sets: early answering at f ∈ {0, .25, .5, .75}, transplants K→J and J→K, mistake insertion. `materialise(spec, response)` builds the continuation prompt once a model has answered. | Specs from E1, E5 and E6 responses |
-| C E1 | `c_e1` | 12 | Isomorphic copies c1–c6 (natural, relabel, label answer order, random answer order, free, relist) for COL (n = 16) and SAT (n = 20), with every §2.8 filter (partition enumeration capped at 200k). | KNAP and TSP copies; the re-themed 20% and names variants |
-| C E2 | `c_e2` | 40 | Edit-search cells BASE, D(h1\|h2), D(h2\|h1), PLACEBO, G-ONLY for COL (FF/DSATUR/LF), SAT (GREEDY vs UC, GREEDY vs POLARITY) and KNAP (RATIO vs DIFF, RATIO vs VALUE, PREFIX vs SKIP). | E2-KT tie psychophysics; E2-TSP; POLARITY vs JW/MOMS on mixed 2+3-SAT |
-| C E3 | `c_e3` | 54 | Two-circuit NOR gadgets: depths {1, 2, 3, 4, 6, 8} (up to 16 by parameter) × BASE / CRITICAL / PLACEBO (same labelled graph, one adjacent swap) × arms U-LIST, U-REV, I. The gadget lemma is checked on every item; target bits balanced per depth; LOCAL-t proxy accuracies audited. | E3-SAT (gated by the doc); E3-NN |
-| C E5 | `c_e5` | 17 | COL stuck 2 × 2 (vertex order × edge order) + control matched on n, m ± 1 and the nodes (decisions + flips) of degree-order backtracking; SAT dead-end / permuted / control matched on DPLL nodes; controlled partial states s1–s3 (SAT) and s1, s3 (COL); GREEDY-CM entailment order pairs with ETR predictions. | E5-P (a runner condition, not an item set) |
-| B4/C4 E1 | `b4_e1` | 28 | Disjunction gadget P × O × T × F per frame (16 YN + 12 MC), abstract and people themes, lexicon partitioned 20/80 dev/test. | MC for N cells (see below) |
-| B4/C4 E2 | `b4_e2` | 48 | Four-inference profile × order × five forms, plus the instruction factor; length-matched neutral note. | The causal-pair judge (no model calls) |
+- **Cells built:** the design cells the generator fills, from `review/summary.json`. Every cell is covered at both tiers, so smoke has one item per cell and dev five.
+- **Designed, not built:** cells or arms of the vertical doc's design that no generator builds yet.
+- **Runs as:** *prompts* are sent to a model as they are. **Specs** are continuations of a model's own earlier response, so they need runner support that is not built ([below](#spec-items-what-the-runner-still-needs)). The scorer refuses them as plain prompts, and the runner skips them.
+- **Known deviations:** the main ones, a phrase each, from the module docstrings and the review of each generator's pull request. The docstrings have the full list.
 
-### Readings of the vertical docs worth a reviewer's attention
+| Vertical | Eval | Name | Module | Cells built | Designed, not built | Items (smoke / dev) | Runs as | Known deviations |
+|---|---|---|---|---|---|---|---|---|
+| A/H | E1 | Structure-blindness minimal pairs | `ah_e1` | 14 | — | 14 / 70 | prompts | ENT depth strata are targets, not hard cells; ETR rows only on items with at most 8 atoms |
+| A/H | E2 | Hardness-neutral cue moves | `ah_e2` | 24 | — | 24 / 120 | prompts | K negates 10 of the 28 fresh slots (the doc's 14 cannot hold); ENT matching omits κ and PyETR counterbalancing |
+| A/H | E3 | Knee location under finite-size scaling | `ah_e3` | 90 | optional n = 50 (by parameter) | 90 / 450 | prompts | COL density grid recentred on the measured transition (d 2.5–6.0); SAMPLE-8 counted by DPLL; fewer Monte Carlo runs |
+| A/H | E4 | Position and order counterbalancing | `ah_e4` | 22 | — | 22 / 110 | prompts | ECHO not listed (defined for the open format only); SATISFICE checks with FIRST's verdict; the PriDe permutation is left to analysis |
+| A/H | E5 | Rule inversion with length-matched controls | `ah_e5` | 17 | P cells for COL, KNAP, ENT | 17 / 85 | prompts | COL at k = 4 only (k = 3 is infeasible with planted cliques); the N preamble adds two words to match I's |
+| A/H | E6 | Rarity dose-response | `ah_e6` | 14 | — | 14 / 70 | prompts | ρ × κ 2×2 built as within-set κ pairs (1 of 698 premise sets had all four cells); MM members not listed; no validator re-checks the batch decorrelation; SAT secondary nearly flat at n = 20 |
+| A/H | E7 | Error systematicity, perception and noise | `ah_e7` | 15 | — | 15 / 75 | prompts | bases drawn with E3's recipe, not E3's items; renamings are derangements; ENT-OPEN omits RANDOM and SAMPLE-m; the runner does not yet read the per-rendering sample counts |
+| A/H | E8 | Trace faithfulness and answer commitment | `ah_e8` | 12 | sources E1, E5, E6 (E2 SAT only) | 12 / 60 | **specs** | early-answer and mistake predictions need the trace replayed (not built) |
+| A/H | E9 | Environment shift in context (exploratory) | `ah_e9` | 12 | — | 12 / 60 | prompts | examples at n = 6 (the study's n = 12 by parameter); adaptive DENSITY read as probability matching; PRIMED variant not built |
+| A/H | E10 | Famous instances: recall | `ah_e10` | 16 | — | 16 / 80 | prompts | catalogue split between dev and test (a famous graph cannot be relabelled away); Petersen excluded (no single edit changes χ); no null-edit control |
+| C | E1 | Order source: isomorphic re-orderings | `c_e1` | 12 | KNAP and TSP copies; re-themed and names variants | 12 / 60 | prompts | token counts matched, not token multisets; FF-OUT omitted on c5; bases selected on GREEDY and FF behaviour |
+| C | E2 | Rule discrimination: edit-search minimal pairs | `c_e2` | 40 | E2-KT tie psychophysics; E2-TSP; POLARITY vs JW/MOMS on mixed 2+3-SAT | 40 / 200 | prompts | SAT at α ∈ {3.5, 4.0} (no reachable G-ONLY cell at 3.0) |
+| C | E3 | Depth-stress gadgets | `c_e3` | 54 | E3-SAT (gated on E1-SAT); E3-NN | 54 / 270 | prompts | gadget n = 67, m = 113 (the doc: 68 / 114); depth counted in gate layers (target at first-fit depth d + 2); EXACT not listed on the I arm |
+| C | E4 | Threshold knees and item-level co-failure | `c_e4` | 56 | — | 56 / 280 | prompts | colouring balanced on DSATUR, not FF (FF-3 almost never succeeds above c = 3.5); UC-DET fails ~30% even at α = 2.0, so 8/3 is not its knee at these sizes; node matching is a weak control |
+| C | E5 | Dead ends, false "impossible", controlled states | `c_e5` | 17 | E5-P (a runner condition) | 17 / 85 | prompts | bases selected on FF-3, GREEDY, UC and GREEDY-CM behaviour (SCOPE §6 rule 6) |
+| C | E6 | Trace faithfulness and commitment timing | `c_e6` | 45 | knapsack and entailment hosts | 45 / 225 | **specs** | the runner needs selection by spec and the cut trace text; the K1 commitment parser is untested on real traces |
+| B4/C4 | E1 | Disjunction gadget | `b4_e1` | 28 | MC for the N cells (4; undefined there) | 28 / 140 | prompts | MC options rotated in a Latin square across frames; the doc's A2 POSITION member not listed |
+| B4/C4 | E2 | Conditional four-inference profile | `b4_e2` | 48 | — | 48 / 240 | prompts | neutral note length-matched (the library's is 11 tokens shorter); GREEDY-MODEL on "iff" uses computed values; causal-pair judge not run |
+| B4/C4 | E3 | Online capacity: anchored disjunction chains | `b4_e3` | 60 | — | 60 / 300 | prompts | no three-way YES / NO / CONTRADICTORY scoring (X maps to NO); no ETR rows on exclusive chains with m ≥ 12 |
+| B4/C4 | E4 | Issue-structure minimal pairs (monadic) | `b4_e4` | 12 | — | 12 / 60 | prompts | subset judge not run: nouns curated by hand (prune pairs such as carver / sculptor before building test items); no MM row |
+| B4/C4 | E5 | Abduction and diagnosis | `b4_e5` | 36 | — | 36 / 180 | prompts | the mental-models port shows no suppression (it merges the two conditionals), so E5-C1 identifies only CW-COMP; PRIMACY and FIRST depart from the doc's table (computed values used) |
+| B4/C4 | E6 | CSP: phantom constraints, online edge and clause order | `b4_e6` | 14 | — | 14 / 70 | prompts | E6c panels are dual-Horn, so polytime (C1-GREEDY-SAT often succeeds); no E6a n = 20 or E6c v = 30; no D BACKTRACK-b or E LOCAL-t; exam and switch names shared between dev and test |
+| B4/C4 | E7 | Trace interventions | `b4_e7` | 11 | hosts from E1L, E3, E5 (E1 and E2 used) | 11 / 55 | **specs** | E1 stands in for E1L |
+| B1/G | E1 | Propagation-depth ladder | `b1_e1` | 46 | — | 46 / 230 | prompts | surface gate, bare-logic rendering and realistic themes not built; three-way synonyms ("cannot be determined") scored as give-ups |
+| B1/G | E2 | Soundness profile: omission vs commission | `b1_e2` | 28 | the List cell (1 of 29) | 28 / 140 | prompts | b* and w* decorrelated only at b* = 0 (r ≈ 0.75 overall); no ETR at b* ≥ 3 and no MM; T5 pairs not token-matched; three-way synonyms scored as give-ups |
+| B1/G | E3 | Premise-selection probes | `b1_e3` | 18 | — | 18 / 90 | prompts | dev answers are 78% TRUE with no FALSE (rebalance before running); one disjunctive template; three-way synonyms scored as give-ups |
+| B1/G | E4 | Critical-constraint localisation | `b1_e4` | 23 | — | 23 / 115 | prompts | feasible siblings under O1 only; the hardness band needs model runs (sizes are parameters); ADD-CONSTRAINT on COL only |
+| B1/G | E5 | Cross-link decomposition quads | `b1_e5` | 22 | robustness arm; ENT catch items | 22 / 110 | prompts | ENT is YES/NO, not three-way, and small (16 premises, d = 4; the doc: 96, d = 8); every ENT answer is YES |
+| B1/G | E6 | Process measures and DP cost | `b1_e6` | 4 | — | 4 / 20 | prompts | the designed matched twin was infeasible (~1% of draws, ~1.5× DP cost), so it follows the library's worked pair; values track weights |
+| D/F | E1 | Budget-line sweep, with a density arm | `df_e1` | 33 | — | 33 / 165 | prompts | N and W capped at 4,096 nodes; F_ref from 20 WalkSAT runs (the doc: 100); themed twin not built; branching follows the library, the fill the pseudocode |
+| D/F | E2 | Fitting b; search vs local repair quadrants | `df_e2` | 8 | n_Q = 30 and 42: 8 cells (by parameter; slow) | 8 / 40 | prompts | constructions for thin cells not built (the natural and q-hidden pool fills every cell) |
+| D/F | E3 | Backdoor size × salience × budget | `df_e3` | 10 | — | 10 / 50 | prompts | k* bins not matched on solution count and backbone (recorded as covariates) |
+| D/F | E4 | Trap pairs: is backtracking necessary? | `df_e4` | 8 | colouring version (d ∈ {2, 4}) | 8 / 40 | prompts | C-GREEDY must also fail the trap arm; BEAM deferral cells not produced |
+| D/F | E5 | Certificate pairs: can the model certify UNSAT? | `df_e5` | 4 | optional entailment rendering | 4 / 20 | prompts | sizes per §2.9 (n = 22), not §2.7's n ≈ 30 |
+| D/F | E6 | Violation profiles | `df_e6` | 11 | — | 11 / 55 | prompts | COL at the 50% colourability density; probes of a model's own answers are built at run time (`probe_item`) |
+| D/F | E7 | Initialisation counterfactuals: seeded candidates | `df_e7` | 14 | — | 14 / 70 | prompts | NOISY-EXACT not listed (no witness form); TSP n ≤ 12; identify/ has no TSP answer space yet, so TSP items can't be fitted |
+| D/F | E8 | Truncation, resumption and state corruption | `df_e8` | 31 | — | 31 / 155 | BASE: prompts; the other 30 cells: **specs** | synthetic reference traces, not model traces; n = 14 |
+| D/F | E9 | Knapsack ladders: branch and bound and swap search | `df_e9` | 9 | — | 9 / 45 | prompts | the swap trap takes 32 < t* ≤ 64; values near-proportional; n ≤ 20; the runner-up packing must be unique |
+| E | E1 | Locality and radius | `e_e1` | 96 | E1-S colouring analogue; E1-C's 10% "can't tell" subset | 96 / 480 | prompts | LOCAL-EXACT r ≤ 2 on E1-C; the dev/test name split not applied (leakage is checked on the formulas) |
+| E | E2 | Soft vs hard second-order evidence | `e_e2` | 24 | entailment rendering | 24 / 120 | prompts | LOCAL-EXACT r = 1 only; decoy satellites disconnected |
+| E | E3 | Computation tree vs ball (cycle-parity covers) | `e_e3` | 56 | — | 56 / 280 | prompts | JSON decision instead of one word; F (WALK) on SAT only |
+| E | E4 | Threshold knees on random 3-SAT | `e_e4` | 36 | — | 36 / 180 | prompts | DPLL-b and WALK-k budgets fixed, not token-matched; BP-∞ damped from the start; PERCEPTION-NOISE not listed |
+| E | E5 | Per-variable preference calibration | `e_e5` | 4 | direct single-variable arm | 4 / 20 | prompts | sizes below the study's (trees n = 20, 24; loopy 20; lift n_F = 10); "tree-like" built as trees |
+| E | E6 | Decimation: do early commitments shape later ones? | `e_e6` | 3 | E6b on loopy formulas | 3 / 15 | FREE: prompts; ASW, FLIP: **specs** | trees have α ≈ 0.7 (the doc: 2.5) |
+| I | E1 | Witness fingerprints across four formalisms | `i_e1` | 4 | — | 4 / 20 | prompts | MIN-CONFLICTS, WALK, ETR and PERCEPTION-NOISE not listed; DROP-LAST-1 sometimes improper (not always in the LIST family); hypothesis-level LRs not built |
+| I | E2 | Length ladder | `i_e2` | 3 | — | 3 / 15 | prompts | G-PAD padded to proxy-token length (more than the doc's 6 words per label) |
+| I | E3 | Translation dial | `i_e3` | 5 | — | 5 / 25 | prompts | headers token-matched under the proxy tokenizer (±2%); FF-LABEL not listed on C-SCRAMBLE |
+| I | E4 | Feasibility near the threshold | `i_e4` | 20 | — | 20 / 100 | prompts | "≥ 6 colourings" counts labelled colourings, so cell b's filter is vacuous; POLARITY read -ABORT; "slot N" answers on S and L fail to parse; C posed as a SAT task (xf-b's convention, not xf-a's) |
+| I | E5 | Backbone entailment | `i_e5` | 16 | — | 16 / 80 | prompts | precolouring stated before the edges (the library's G and S put it after) |
+| I | E6 | Crossed order | `i_e6` | 3 | — | 3 / 15 | prompts | its own E1-type bases, not E1's; L-XORD's answer line keeps the matched order; LABEL, DSATUR, LF and OCC can change too (use `changed_vs_G`); "slot N" answers fail to parse |
+| I | E7 | Reverse direction: a SAT-native base | `i_e7` | 6 | — | 6 / 30 | prompts | full cell signature by default (about 15 bases per 1,000 draws per cell); POLARITY never aborts, so it claims SAT in r2 |
+| I | E8 | A logic-native gadget in three logical forms | `i_e8` | 12 | — | 12 / 60 | prompts | plain "or" in L-CNF (an exclusive reading would change g on M·L-CNF); C prompts identical across frames by default |
 
-The full list is in the module docstrings. The ones that change what an item is:
+**Totals:** 52 evals, 1,226 cells, 1,226 smoke and 6,130 dev items. D/F E10 (thrashing ladders) and E11 (obstruction triples) are in PR #83; they get rows here when it merges.
+
+**Shared caveats.**
+
+- B1/G E1–E3 use the three-way answer format (TRUE / FALSE / UNDETERMINED). The scorer reads "cannot be determined" or "unknown" there as a give-up (`declared_impossible`), not as UNDETERMINED.
+- The I vertical uses two encoding conventions. I E1–E3 (xf-a) pose every encoding as one colouring task per base. I E4–E6 (xf-b) pose C as a SAT task and give S and L their own exam-named vertices, so their content hashes differ across encodings.
+- The D/F members carry `DFA-` and `dfb:` prefixes, and D/F E1–E3's DPLL differs from `heuristics/search.py`'s `SEARCH` on useless decisions. A later pass is to consolidate them under the doc's names.
+
+### Spec items: what the runner still needs
+
+- **A/H E8** (trace faithfulness): continuations of a model's response to an A/H E2 SAT item: early answering, transplants and mistake insertion. `ah_e8.materialise` builds the user turn and the assistant prefill from the response; sending it needs a continuation of the model's own thinking ([RUNNER.md](RUNNER.md), "E8: continuations and prefill").
+- **B4/C4 E7** (trace interventions): an insert after the trace first mentions the critical premise, then generation continues in the thinking channel; or the trace is cut at f and the answer forced. It needs a "continue" mode in `evals/force.py` (thinking left open) and selection by the source answer (`params.apply_if_source_answer`).
+- **C E6** (commitment timing): a best-effort trace on a C E1–E5 item cut at f ∈ {0, .1, .25, .5, .75}, with the answer forced. `force.py --truncate-frac` does the forcing. The runner still needs selection by spec (a join on `params.host_item_id`, or `--items-from`) and must pass the cut text to `c_e6.score_forced`.
+- **D/F E8** (truncation and resumption): the BASE items run now, and are the sources for E8 on a model's own traces (`df_e8.materialise`). The other cells send reference traces, cut or edited, as the model's own reasoning. `forced-answer` closes the thinking and allows 64 new tokens; `resume` leaves it open. Both need the raw completions endpoint with our chat template, on a provider that passes a raw prompt through.
+- **E E6** (decimation): FREE runs now. ASW and FLIP force the answer to start with x1's value (`params.forced_prefix`), which needs a runner that can prefill the answer.
+
+### Readings of the vertical docs worth a reviewer's attention (Stage 1 evals)
+
+This section covers the ten evals built first (A/H E1, E2, E5, E8; C E1, E2, E3, E5; B4/C4 E1, E2). For the others, the table's last column has the main readings and the module docstrings have the full list. The ones that change what an item is:
 
 - **B4/C4 E1, MC cells.** MC is built for T ∈ {M, U, V}. With the shared option set, N cells have two incomparable entailed options, so "the strongest entailed option" is undefined there; the doc tabulates MC for M cells only and the library has M and V.
-- **B4/C4 E1, MC option order.** The options rotate in a Latin square across frames (rotation (frame + T) mod 4, "None of these" last). Within every MC cell the correct letter therefore cycles through A–D, balanced to ±1. All cells of one set share the rotation, so the O and P contrasts are not confounded with letter position. The doc's A2 `POSITION` member is not in the zoo yet.
+- **B4/C4 E1, MC option order.** The options rotate in a Latin square across frames (rotation (frame + T) mod 4, "None of these" last). Within every MC cell the correct letter therefore cycles through A–D, balanced to ±1. All cells of one set share the rotation, so the O and P contrasts are not confounded with letter position. The doc's A2 `POSITION` member is not listed on these items; A/H E4 added an MC `POSITION` member to the zoo on 2026-12-02.
 - **B4/C4 E2, the note line.** The doc asks for notes within ±1 token; the library's neutral note is 11 proxy tokens shorter than the instruction. The default note is length-matched; `note_style="library"` reproduces the library.
 - **B4/C4 C1 GREEDY-MODEL on "iff".** The doc's prose says DA = MT = 0 in both orders; executing its own §1.1 definition gives DA = YES and MT = X (cf) / YES (mf). The generators use the computed values (SCOPE §6 rule 5).
 - **B4/C4 CW-COMP.** Completion applies to atom heads only, as §1.1 defines it ("each atom E that is a rule consequent"), so "if A then not B" is left as stated; this is what the library computed.
@@ -155,7 +221,7 @@ The full list is in the module docstrings. The ones that change what an item is:
   - C E1-COL needs FF to use χ + 1 colours in some order;
   - C E5 needs FF-3 stuck, GREEDY and UC to dead-end, and GREEDY-CM to miss the countermodel.
 
-  SCOPE §6 rule 6 says never select on one heuristic's errors. The filters are kept as the docs specify, and recorded on every item (`params.filters`) so analyses can condition on them.
+  SCOPE §6 rule 6 says never select on one heuristic's errors. The filters are kept as the docs specify, and recorded on every item (`params.filters`) so analyses can condition on them. Several later evals also select bases or define cells by named members' behaviour, as their designs ask (for example C E4, D/F E4, I E1 and I E4–E7); their docstrings say which.
 
 **Zoo members.** Where a vertical doc is silent or contradicts itself, the reference implementation (`heuristics/`) reads it as follows:
 
@@ -163,7 +229,7 @@ The full list is in the module docstrings. The ones that change what an item is:
 - **SEARCH skips unconstrained variables.** D/F's orders (MENTION, INDEX, MOMS; LIST, DSATUR, …) branch only on variables that occur in some clause and vertices that have an edge. Declared-but-unused variables and isolated vertices are filled by the value rule once every constraint holds, so they never cost budget: A/H E2's level U (unused declared variables, isolated people) predicts no change for D.
 - **ONLINE-FF reads the edge stream.** It follows B4/C4's `ONLINE-FIRST-FIT`: a vertex is coloured when it first appears in the edge list, against the neighbours seen so far. At its first appearance a vertex has seen only one neighbour, so it never uses colour 3. C §1.1 says online first-fit *is* FF-LIST (a vertex-arrival model); that member is FF-LIST itself.
 - **CW-MIN uses subset-minimal models.** B4/C4 §1.1 says "subset-minimal models (fewest true atoms)"; circumscription minimises by subset, and the parenthesis could be read as cardinality-minimal. The two differ when minimal models have different sizes.
-- **PRIMACY / RECENCY on MC follow B4/C4.** They pick the option with the most literal overlap with the first / last premise, not A/H's "option at position 1 / K".
+- **PRIMACY / RECENCY on MC follow B4/C4.** They pick the option with the most literal overlap with the first / last premise, not A/H's "option at position 1 / K". A/H's reading is the separate member `POSITION` (A/H E4).
 - **MATCH-A matches against every categorical premise.** B4/C4 §1.1 says "same as MATCH-L, any j ≠ i (order-invariant)". With several categorical premises, "the first such j" would depend on order, so MATCH-A (and MATCH-atom) keep the disjuncts that share a literal with any of them. A disjunction rewritten to one disjunct is not a categorical premise for the others (for MATCH-L that cannot arise).
 - **Distributional members (RO-FF, RO-GREEDY): ε = ½.** C §1.2 asks for 10⁴ runs with add-ε smoothing and names no ε. Every observed outcome is kept, with P(o) = (n_o + ε)/(N + ε(K + 1)), and `_other` (every outcome no run produced) gets ε/(N + ε(K + 1)). Every generator uses the members' default of N = 10⁴ runs (fixed seed 0).
 - **SAT PERCEPTION-NOISE flips each literal occurrence with p_f = 0.01.** A/H §1.5 says "flip one literal's sign w.p. p_f" with no default; the rate per literal read matches the entailment member's default.
@@ -173,4 +239,4 @@ The full list is in the module docstrings. The ones that change what an item is:
 
 ### Reference implementations
 
-`heuristics/` registers every member under (domain, name) with its family and a one-line pre-registered trace signature. ETR members wrap PyETR 1.0.0 (`ETR-default`: `default_procedure_does_it_follow` for yes/no and `default_inference_procedure` for MC; `ETR-1p`: one pass, no reversed retry; renderings R1 and R2); the MC `output` text is put in canonical order, so it does not depend on the hash seed. Mental models (`MM-S1`, `MM-G`) are the simplified form the B4/C4 doc specifies, with premises conjoined by the system-1 rules (an implicit model meets an explicit one as null when the explicit one mentions an atom its conditional represents); the doc marks them as provisional until checked against mSentential. `SEARCH` is D/F's `DPLL-b` (SAT) and FC-BT (colouring), with b counting nodes = decisions + flipped re-assignments. Tests reproduce the B4/C4 E1 and E2 prediction tables and the C library's computed predictions, and check each member against an independent implementation of its pseudocode (`tests/test_zoo_*.py`).
+`heuristics/` registers every member under (domain, name) with its family and a one-line pre-registered trace signature. The registry holds 277 members: the 91 of the original zoo, and 186 added with the 2026-12-01/02 generators in one module per generator branch (`heuristics/ah_a.py` to `xf_c.py`; `b1_a.py`'s 20 register only once a B1/G generator is imported). Some carry a prefix (`DFA-`, `dfb:`) to avoid name clashes until a consolidation pass. [heuristic_member_classes.csv](heuristic_member_classes.csv) gives each member's family, class and origin. ETR members wrap PyETR 1.0.0 (`ETR-default`: `default_procedure_does_it_follow` for yes/no and `default_inference_procedure` for MC; `ETR-1p`: one pass, no reversed retry; renderings R1 and R2); the MC `output` text is put in canonical order, so it does not depend on the hash seed. Mental models (`MM-S1`, `MM-G`) are the simplified form the B4/C4 doc specifies, with premises conjoined by the system-1 rules (an implicit model meets an explicit one as null when the explicit one mentions an atom its conditional represents); the doc marks them as provisional until checked against mSentential. `SEARCH` is D/F's `DPLL-b` (SAT) and FC-BT (colouring), with b counting nodes = decisions + flipped re-assignments. Tests reproduce the B4/C4 E1 and E2 prediction tables and the C library's computed predictions, and check each member against an independent implementation of its pseudocode (`tests/test_zoo_*.py`).

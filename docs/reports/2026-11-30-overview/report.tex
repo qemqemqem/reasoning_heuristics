@@ -633,62 +633,68 @@ pre-registered one (4 with the slip rate below its cap).
 
 \section{The evals}
 
-Items exist for the evals marked \textbf{\checkmark}. The full designs are in \texttt{docs/verticals/}.
+Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,226 smoke and 6,130 dev
+items). The designs are in \texttt{docs/verticals/}; \texttt{docs/GENERATORS.md} lists each generator's deviations. A/H E10
+and D/F E9--E11 came from the taxonomy review's proposals for families the zoo lacked (\texttt{docs/HEURISTIC\_TAXONOMY.md} \S6).
 
-{\footnotesize
+{\footnotesize\renewcommand{\arraystretch}{0.9}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}p{0.6cm}p{10.9cm}c@{}}
 \toprule
 \textbf{Vertical} & & \textbf{Eval} & \textbf{Items}\\\midrule\endhead
 A/H baselines & E1 & Structure-blindness minimal pairs: the right answer flips, every surface cue stays fixed & \checkmark\\
  & E2 & Hardness-neutral cue moves: the cue moves, the right answer stays & \checkmark\\
- & E3 & Where accuracy falls off, under finite-size scaling & \\
- & E4 & Position and order counterbalancing & \\
+ & E3 & Where accuracy falls off, under finite-size scaling & \checkmark\\
+ & E4 & Position and order counterbalancing & \checkmark\\
  & E5 & Rule inversion with length-matched controls (textbook transfer) & \checkmark\\
- & E6 & Rarity dose-response: sampling versus search versus misreading & \\
- & E7 & Error systematicity, perception and noise & \\
+ & E6 & Rarity dose-response: sampling versus search versus misreading & \checkmark\\
+ & E7 & Error systematicity, perception and noise & \checkmark\\
  & E8 & Trace faithfulness and answer commitment & \checkmark\\
- & E9 & Environment shift in context (is cue reliance adaptive?) & \\\midrule
-B1/G relax & E1 & Propagation-depth ladder (entailment) & \\
- & E2 & Soundness profile: omission versus commission & \\
- & E3 & Premise-selection probes & \\
- & E4 & Critical-constraint localisation (colouring, SAT) & \\
- & E5 & Cross-link decomposition quads & \\
- & E6 & Process measures and dynamic-programming cost & \\\midrule
+ & E9 & Environment shift in context (is cue reliance adaptive?) & \checkmark\\
+ & E10 & Famous instances: recall & \checkmark\\\midrule
+B1/G relax & E1 & Propagation-depth ladder (entailment) & \checkmark\\
+ & E2 & Soundness profile: omission versus commission & \checkmark\\
+ & E3 & Premise-selection probes & \checkmark\\
+ & E4 & Critical-constraint localisation (colouring, SAT) & \checkmark\\
+ & E5 & Cross-link decomposition quads & \checkmark\\
+ & E6 & Process measures and dynamic-programming cost & \checkmark\\\midrule
 B4/C4 restrict & E1 & Disjunction gadget: position, order, premise type, format & \checkmark\\
  & E2 & Conditional four-inference profile & \checkmark\\
- & E3 & Online capacity: anchored disjunction chains & \\
- & E4 & Issue-structure minimal pairs & \\
- & E5 & Abduction and diagnosis & \\
- & E6 & Constraint problems: phantom constraints, online edge order & \\
- & E7 & Trace interventions & \\\midrule
+ & E3 & Online capacity: anchored disjunction chains & \checkmark\\
+ & E4 & Issue-structure minimal pairs & \checkmark\\
+ & E5 & Abduction and diagnosis & \checkmark\\
+ & E6 & Constraint problems: phantom constraints, online edge order & \checkmark\\
+ & E7 & Trace interventions & \checkmark\\\midrule
 C greedy & E1 & Order source: isomorphic re-orderings & \checkmark\\
  & E2 & Rule discrimination: minimal pairs that separate greedy rules & \checkmark\\
  & E3 & Depth-stress gadgets & \checkmark\\
- & E4 & Threshold knees and item-level co-failure & \\
+ & E4 & Threshold knees and item-level co-failure & \checkmark\\
  & E5 & Dead ends, false ``impossible'', controlled states & \checkmark\\
- & E6 & Trace faithfulness and commitment timing & \\\midrule
-D/F search & E1 & Budget-line sweep, with a density arm & \\
- & E2 & Fitting the search budget $b$; search versus local repair & \\
- & E3 & Backdoor size $\times$ salience $\times$ budget & \\
- & E4 & Trap pairs: is backtracking necessary? & \\
- & E5 & Certificate pairs: can the model certify ``unsatisfiable''? & \\
- & E6 & Violation profiles: where wrong assignments come from & \\
- & E7 & Initialisation counterfactuals: seeded candidates & \\
- & E8 & Truncation, resumption and state corruption & \\\midrule
-E message passing & E1 & Locality and radius & \\
- & E2 & Soft versus hard second-order evidence & \\
- & E3 & Computation tree versus ball & \\
- & E4 & Threshold knees on random 3-SAT & \\
- & E5 & Per-variable preference calibration & \\
- & E6 & Decimation: do early commitments shape later ones? & \\\midrule
-I cross-formalism & E1 & Witness fingerprints across four formalisms & \\
- & E2 & Length ladder & \\
- & E3 & Translation dial & \\
- & E4 & Feasibility near the threshold & \\
- & E5 & Backbone entailment & \\
- & E6 & Crossed order & \\
- & E7 & Reverse direction: a SAT-native base & \\
- & E8 & A logic-native gadget in three logical forms & \\
+ & E6 & Trace faithfulness and commitment timing & \checkmark\\\midrule
+D/F search & E1 & Budget-line sweep, with a density arm & \checkmark\\
+ & E2 & Fitting the search budget $b$; search versus local repair & \checkmark\\
+ & E3 & Backdoor size $\times$ salience $\times$ budget & \checkmark\\
+ & E4 & Trap pairs: is backtracking necessary? & \checkmark\\
+ & E5 & Certificate pairs: can the model certify ``unsatisfiable''? & \checkmark\\
+ & E6 & Violation profiles: where wrong assignments come from & \checkmark\\
+ & E7 & Initialisation counterfactuals: seeded candidates & \checkmark\\
+ & E8 & Truncation, resumption and state corruption & \checkmark\\
+ & E9 & Knapsack ladders: branch and bound and swap search & \checkmark\\
+ & E10 & Thrashing ladders: backjumping and learning (items in PR \#83) & \\
+ & E11 & Obstruction triples: certificates for ``impossible'' (items in PR \#83) & \\\midrule
+E message passing & E1 & Locality and radius & \checkmark\\
+ & E2 & Soft versus hard second-order evidence & \checkmark\\
+ & E3 & Computation tree versus ball & \checkmark\\
+ & E4 & Threshold knees on random 3-SAT & \checkmark\\
+ & E5 & Per-variable preference calibration & \checkmark\\
+ & E6 & Decimation: do early commitments shape later ones? & \checkmark\\\midrule
+I cross-formalism & E1 & Witness fingerprints across four formalisms & \checkmark\\
+ & E2 & Length ladder & \checkmark\\
+ & E3 & Translation dial & \checkmark\\
+ & E4 & Feasibility near the threshold & \checkmark\\
+ & E5 & Backbone entailment & \checkmark\\
+ & E6 & Crossed order & \checkmark\\
+ & E7 & Reverse direction: a SAT-native base & \checkmark\\
+ & E8 & A logic-native gadget in three logical forms & \checkmark\\
 \bottomrule
 \end{longtable}}
 
