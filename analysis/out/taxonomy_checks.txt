@@ -1,0 +1,61 @@
+# Taxonomy checks (exploratory; analysis/taxonomy_checks.py)
+
+## 1. Knapsack (C E2, pc20)
+
+- items: 300
+- bb finishes within 50 nodes: 278
+- items with a BB intermediate incumbent no coded member gives: 63
+-   of which one intermediate is the second-best maximal packing: 48
+- ratio-skip suboptimal: 228
+-   of which SWAP-LS = optimum: 153
+-   of which SWAP-LS = a packing no coded member gives: 18
+
+| Run | Answers | Unmatched | feasible & maximal | = second-best | = BB intermediate | = both | = SWAP-LS |
+|---|---|---|---|---|---|---|---|
+| 2026-11-18-pc20-gpt-oss-120b-thinking-low | 300 | 38 | 35 | 16 | 14 | 11 | 3 |
+| 2026-11-18-pc20-gpt-oss-20b-thinking-low | 300 | 85 | 60 | 20 | 14 | 10 | 4 |
+| 2026-11-18-pc20-qwen3-14b-direct | 300 | 253 | 33 | 2 | 0 | 0 | 0 |
+| 2026-11-18-pc20-qwen3-14b-thinking-high | 278 | 4 | 4 | 4 | 4 | 4 | 0 |
+| 2026-11-18-pc20-qwen3-32b-direct | 300 | 276 | 19 | 1 | 1 | 0 | 0 |
+| 2026-11-18-pc20-qwen3-32b-thinking-high | 296 | 7 | 3 | 2 | 1 | 1 | 0 |
+| 2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low | 600 | 95 | 85 | 48 | 30 | 25 | 9 |
+| 2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low | 600 | 162 | 111 | 35 | 23 | 18 | 6 |
+| 2026-11-19-repeat-pc20-qwen3-14b-direct | 600 | 508 | 63 | 4 | 0 | 0 | 0 |
+| 2026-11-19-repeat-pc20-qwen3-32b-direct | 600 | 549 | 34 | 2 | 1 | 0 | 0 |
+
+## 2. Colouring constructions (C E2, pc20)
+
+- items: 300
+- SL gives a colouring no coded member gives: 208
+- RLF gives a colouring no coded member gives: 176
+- SL optimal: 168
+- RLF optimal: 228
+
+| Run | Answers | Unmatched | = SL | = RLF |
+|---|---|---|---|---|
+| 2026-11-18-pc20-gpt-oss-120b-thinking-low | 300 | 173 | 3 | 0 |
+| 2026-11-18-pc20-gpt-oss-20b-thinking-low | 299 | 215 | 0 | 0 |
+| 2026-11-18-pc20-qwen3-14b-direct | 300 | 300 | 0 | 0 |
+| 2026-11-18-pc20-qwen3-14b-thinking-high | 299 | 90 | 0 | 1 |
+| 2026-11-18-pc20-qwen3-32b-direct | 300 | 300 | 0 | 0 |
+| 2026-11-18-pc20-qwen3-32b-thinking-high | 290 | 84 | 2 | 1 |
+| 2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low | 600 | 350 | 3 | 1 |
+| 2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low | 599 | 418 | 0 | 0 |
+| 2026-11-19-repeat-pc20-qwen3-14b-direct | 600 | 600 | 0 | 0 |
+| 2026-11-19-repeat-pc20-qwen3-32b-direct | 599 | 598 | 0 | 0 |
+
+## 3. Clique obstructions (A/H E1 + E2 colouring decisions, dev, k = 3)
+
+- uncolourable items: 29, of which with a 4-clique: 8; colourable items: 31
+
+Verdicts on the uncolourable items (POSSIBLE = a false 'possible'; capped = no answer at the 32k cap):
+
+| Run | With a 4-clique: IMPOSSIBLE / POSSIBLE / capped | Without: IMPOSSIBLE / POSSIBLE / capped |
+|---|---|---|
+| 2026-11-18-dev-gpt-oss-120b-thinking-high | 8 / 0 / 0 | 13 / 2 / 6 |
+| 2026-11-18-dev-gpt-oss-20b-thinking-high | 7 / 0 / 1 | 0 / 1 / 20 |
+| 2026-11-18-dev-gpt-oss-20b-thinking-low | 8 / 0 / 0 | 21 / 0 / 0 |
+| 2026-11-18-dev-qwen3-14b-direct | 8 / 0 / 0 | 21 / 0 / 0 |
+| 2026-11-18-dev-qwen3-14b-thinking-high | 8 / 0 / 0 | 14 / 6 / 1 |
+| 2026-11-18-dev-qwen3-32b-direct | 0 / 8 / 0 | 0 / 21 / 0 |
+| 2026-11-18-dev-qwen3-32b-thinking-high | 8 / 0 / 0 | 15 / 6 / 0 |
