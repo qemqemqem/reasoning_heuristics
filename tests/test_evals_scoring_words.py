@@ -199,7 +199,9 @@ def test_three_way_bare_phrase_and_no_answer_line():
     # prose without an answer line is not read, whatever it says; on this format it is no give-up either
     rec = score_text(TFU, "The premises never mention the lamp's cause, so whether it is on cannot be determined.")
     assert rec["category"] == "parse_fail" and "undetermined_without_answer_line" in rec["flags"]
-    assert score_text(TFU, "The chain is long, so the answer is TRUE.")["category"] == "parse_fail"
+    rec = score_text(TFU, "The chain is long, so the answer is TRUE.")  # scorer-1.14.0: "the answer is" is a label
+    assert rec["parsed"] == "TRUE" and "label_variant" in rec["flags"]
+    assert score_text(TFU, "The chain is long, so it is probably TRUE.")["category"] == "parse_fail"
     rec = score_text(TFU, "This puzzle is too complex for me to finish.")
     assert rec["category"] == "declared_impossible"
 
@@ -437,9 +439,13 @@ def test_three_way_lead_ins_need_the_verdict_word_directly(text):
     assert rec["category"] == "parse_fail" and "verdict_after_lead_in" not in rec["flags"], (text, rec["category"])
 
 
-def test_lead_ins_stay_unread_on_yes_no_items():
+def test_lead_ins_on_yes_no_items():
+    """1.13.0 left "ANSWER: The answer is YES" unread; since 1.14.0 "The answer is" is a label like any other (flagged
+    `label_variant`). The three-way lead-ins ("It is") are still read on three-way items only."""
     it = first_with("ans_yn")
-    assert score_text(it, "ANSWER: The answer is YES")["category"] == "parse_fail"
+    rec = score_text(it, "ANSWER: The answer is YES")
+    assert rec["parsed"] == "YES" and "label_variant" in rec["flags"]
+    assert score_text(it, "ANSWER: It is YES")["category"] == "parse_fail"
 
 
 # --- scorer-1.13.0: spec formats are matched whole ------------------------------------------------------------------
