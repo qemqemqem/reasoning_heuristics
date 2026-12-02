@@ -115,6 +115,8 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         return "ANSWER:\n" + ", ".join(sorted(answer)) if isinstance(answer, list) else None
     if k == "ans_single_colour":
         return f"ANSWER:\n{answer[fmt.target]}" if isinstance(answer, dict) else None
+    if k == "ans_single_value":
+        return f"ANSWER: {answer[fmt.target]}" if isinstance(answer, dict) else None
     if k == "ans_yn":
         return f"I checked every case.\n\nANSWER: {'YES' if answer == 'YES' else 'NO'}"
     if k == "ans_letter":
