@@ -1420,8 +1420,8 @@ This is behavioural: prefilled continuations on open models.
 **Manipulations** (each base gives a set of three items: BASE, PERM, DECOY).
 
 - **PERM: permuted listing.** The same items in a new random order, renamed A, B, … down the new list. The permutation is redrawn until `INPUT-FIT`'s packing changes. Token counts equal BASE's.
-  - **Checked to keep the same items** (`check_set`): the members that read the items in ratio order only (`RATIO-SKIP`, `RATIO-PREFIX`, the three `SWAP-LS` variants that start from `RATIO-SKIP`, every `BB-b`) and EXACT. The ratios are distinct, so there are no ties to move.
-  - **Not checked:** `SECOND-BEST` cannot move either, because the runner-up packing is unique and PERM lists the same items. The other C members and `SWAP-LS` from `INPUT-FIT` or `VALUE` break value or weight ties by listing order, so they may move.
+  - **Checked to keep the same items** (`check_set`): the members that read the items in ratio order only (`RATIO-SKIP`, `RATIO-PREFIX`, the three `SWAP-LS` variants that start from `RATIO-SKIP`, every `BB-b`), EXACT and `SECOND-BEST`. The ratios are distinct, so there are no ties to move, and the runner-up packing is unique while PERM lists the same items.
+  - **May move:** the other C members and `SWAP-LS` from `INPUT-FIT` or `VALUE` break value or weight ties by listing order.
 - **DECOY: a dominated decoy item** (heavier and less valuable than some listed item), inserted at a random position, with the items renamed down the list. It must leave `RATIO-SKIP` and the optimum unchanged, keep the ratios distinct and the optimum and runner-up unique, and change both branch and bound's complete node count and its sequence of improving packings. Decoys that also change `BB-8`'s or `BB-32`'s packing are preferred, and which held is recorded. The decoy is drawn close to its dominating item (value 1–15 lower, weight 1–15 higher), so its ratio falls inside the ranks branch and bound reaches.
 - **Forced budgets** are a run-time condition, not an item set: the forcing machinery (`evals/force.py`, budget passes) cuts traces at fixed token budgets and forces an answer, to fit b against tokens.
 

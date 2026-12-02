@@ -1,28 +1,31 @@
 family_code,family_name,class_code,class,coded,members
-A1,default answer,S,Simple baselines,6,"ALWAYS-SAT, ALWAYS-UNSAT, ALWAYS-POSSIBLE, ALWAYS-IMPOSSIBLE, ALWAYS-YES, NONE"
-A2,surface cue,S,Simple baselines,10,"DENSITY (3 domains), LENGTH (2), PRIMACY, RECENCY, AFFIRM, FREQ, ATMOSPHERE"
-A3,textbook transfer,R,LLM-specific: recall and context,4,TT (4 domains)
-B1,propagation,L,"Logic, SAT and constraint solving",2,UP-k (SAT and entailment)
-B1,propagation,R,LLM-specific: recall and context,1,DROP-LAST (colouring)
-B4,restriction,Y,Psychology of reasoning,12,"FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p"
-B4,restriction,R,LLM-specific: recall and context,1,PHANTOM (colouring)
-C0,one-shot scoring,L,"Logic, SAT and constraint solving",4,"POLARITY, JW, MOMS, PURE+DEFAULT"
+A1,default answer,S,Simple baselines,13,"ALWAYS-SAT, ALWAYS-UNSAT, ALWAYS-POSSIBLE, ALWAYS-IMPOSSIBLE, ALWAYS-YES, NONE; added 2026-12-02: ECHO, ECHO-SEED (3 domains), CYCLIC, NONE/TFU, ALWAYS-TRUE/value"
+A2,surface cue,S,Simple baselines,24,"DENSITY (3 domains), LENGTH (2), PRIMACY, RECENCY, AFFIRM, FREQ, ATMOSPHERE; added 2026-12-02: ATMOSPHERE-OPTION, FREQ-OPTION, LENGTH-OPTION, POSITION, LABEL-A, FREQ-OPEN, PRIMACY-OPEN, RECENCY-OPEN, FREQ/TFU, A2-ADDED-SENTENCE, DFA-DENSITY, dfb:A-CORE, PRIMACY/value, RECENCY/value"
+A3,textbook transfer,R,LLM-specific: recall and context,6,"TT (4 domains); added 2026-12-02: RECALL (colouring, knapsack)"
+B1,propagation,L,"Logic, SAT and constraint solving",13,"UP-k (SAT and entailment); added 2026-12-02: UP-k-OPEN, UP-k/R, UP-PASS-p, UP-REFUTE-k, UP-k/value, UP+DEFAULT, dfb:UP-DEFAULT (with failed-literal probing), RES-w,k, PREMISE-SUBSET, PREMISE-SUBSET/TFU, EQ-CONTRACT+POL/value"
+B1,propagation,R,LLM-specific: recall and context,5,"DROP-LAST (colouring); added 2026-12-02: DROP (colouring, SAT), DROP-LAST-LIST, VIA-GRAPH:DROP-LAST"
+B4,restriction,Y,Psychology of reasoning,28,"FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p; added 2026-12-02: BICOND/TFU, FIRST/TFU, ETR/TFU, CLOSED-WORLD, DROP-CONJUNCT, CW-DCA, ETR-MONADIC, BICOND-SAT, LOGIC-BICOND, LOGIC-FIRST, XF-BICOND (3 domains), XF-FIRST (3 domains)"
+B4,restriction,R,LLM-specific: recall and context,2,PHANTOM (colouring); added 2026-12-02: ADD-CONSTRAINT (colouring)
+C0,one-shot scoring,L,"Logic, SAT and constraint solving",7,"POLARITY, JW, MOMS, PURE+DEFAULT; added 2026-12-02: CNF-POLARITY, XF-POLARITY, VIA-CNF:XF-POLARITY"
 C1,greedy,O,Operations research and combinatorial optimisation,10,"INPUT-FIT, RATIO-SKIP, RATIO-PREFIX, VALUE, LARGEST-FIT, DIFF, RATIO+BEST-SINGLE (knapsack); NN-FIRST, NN-LABEL0, NN-BEST (TSP)"
-C1,greedy,L,"Logic, SAT and constraint solving",3,"GREEDY (SAT), GREEDY-MODEL, GREEDY-CM (entailment)"
-C1,greedy,G,Graph theory and graph algorithms,2,"FF, LF (colouring)"
+C1,greedy,L,"Logic, SAT and constraint solving",6,"GREEDY (SAT), GREEDY-MODEL, GREEDY-CM (entailment); added 2026-12-02: C1-GREEDY-SAT, CNF-GREEDY, VIA-CNF:GREEDY"
+C1,greedy,G,Graph theory and graph algorithms,8,"FF, LF (colouring); added 2026-12-02: XF-FF-READ, XF-FF-CM, VIA-GRAPH:FF, VIA-GRAPH:LF, PICK-FIRST, PICK-MINDEG"
 C1,greedy,M,Local search and metaheuristics,1,GREEDY+REPAIR (colouring)
 C1,greedy,S,Simple baselines,1,INPUT-ORDER (TSP)
-C2,adaptive greedy,L,"Logic, SAT and constraint solving",3,"UC, GUC, SC (SAT)"
+C2,adaptive greedy,L,"Logic, SAT and constraint solving",14,"UC, GUC, SC (SAT); added 2026-12-02: UC-DET-INFEAS, dfb:C-UC, C-UC/CONT(init), CNF-UC, CNF-GUC, VIA-CNF:UC, VIA-CNF:GUC, VIA-CNF:XF-UC, XF-UC, XF-UC-READ, XF-UC-CM"
 C2,adaptive greedy,O,Operations research and combinatorial optimisation,2,"GREEDY-EDGE, FARTHEST-INSERTION (TSP)"
-C2,adaptive greedy,G,Graph theory and graph algorithms,1,DSATUR (colouring)
+C2,adaptive greedy,G,Graph theory and graph algorithms,4,"DSATUR (colouring); added 2026-12-02: XF-DSATUR-READ, VIA-GRAPH:DSATUR, MCG"
 C3,random-order greedy,G,Graph theory and graph algorithms,1,RO-FF (colouring)
 C3,random-order greedy,L,"Logic, SAT and constraint solving",1,RO-GREEDY (SAT)
-C4,"online, bounded state",Y,Psychology of reasoning,1,ONL (entailment)
+C4,"online, bounded state",Y,Psychology of reasoning,6,"ONL (entailment); added 2026-12-02: SATISFICE, ONLINE-CLAUSE, LOGIC-ONL, XF-ONL (colouring, SAT)"
 C4,"online, bounded state",G,Graph theory and graph algorithms,1,ONLINE-FF (colouring)
-D,truncated search,L,"Logic, SAT and constraint solving",3,"SEARCH (SAT: DPLL), SEARCH (colouring: backtracking with forward checking), CASE-SPLIT (entailment)"
-E,message passing,P,Message passing (statistical physics and probabilistic inference),0,"BP-t, WP-t, SP-t, BP-DEC, SP-DEC (designed in the E vertical, not coded)"
+D,truncated search,L,"Logic, SAT and constraint solving",20,"SEARCH (SAT: DPLL), SEARCH (colouring: backtracking with forward checking), CASE-SPLIT (entailment); added 2026-12-02: DFA-DPLL, dfb:DPLL-b, DPLL-b (entailment), DPLL-b(phase), DPLL-FROM-TRAIL, TRACE-STATE+FILL, BC-b, FC-budget-b, DFA-BEAM, dfb:BEAM-w, DFA-BACKDOOR, dfb:BACKDOOR-k, CNF-DPLL, XF-DPLL-OCC, VIA-CNF:SEARCH, VIA-CNF:XF-DPLL-OCC, VIA-GRAPH:SEARCH"
+D,truncated search,O,Operations research and combinatorial optimisation,1,added 2026-12-02: BB (knapsack branch and bound)
+E,message passing,P,Message passing (statistical physics and probabilistic inference),16,"added 2026-12-02: BP-t/value, BP-t/decision (SAT, colouring), BP-t-CAUSAL/value, WP-t/value, WP-t/decision (SAT, colouring), LOCAL-EXACT-r/value, LOCAL-EXACT-r/decision (SAT, colouring), E-in-D/value, DPLL-VALUE, BP+ROUND, BP-DEC, SP-DEC, XF-WP; SP-t is not a member (its surveys run inside SP-DEC)"
 E,message passing,G,Graph theory and graph algorithms,1,LOCAL-t (colouring)
-F,local search,M,Local search and metaheuristics,1,WALK (SAT)
-H,guess or sample,S,Simple baselines,7,"RANDOM (3 domains), RANDOM-DEC, SAMPLE-m (3 domains)"
-Nuisance,execution and reading errors,N,Noise model (not a heuristic),7,"NOISY-EXACT (3 domains), NOISY-EXACT-DEC, PERCEPTION-NOISE (3 domains)"
-Null,reference answers,X,Reference (exact),5,EXACT (5 domains)
+F,local search,M,Local search and metaheuristics,20,"WALK (SAT); added 2026-12-02: WALK-WITNESS, DFA-WALK, dfb:WALK-k, WALK-k(init) (colouring, SAT), WALK-k/value, WALK-k/decision, WALK-ASSIGN, WALK-TRAJECTORY, DFA-MINCONF, dfb:MIN-CONFLICTS (colouring, SAT), MIN-CONFLICTS(init) (colouring, SAT), MIN-CONFLICTS-VP (colouring, SAT), TRACE-LATEST-FULL, 2OPT-k(init) (TSP), SWAP-LS (knapsack)"
+G,decompose and DP,O,Operations research and combinatorial optimisation,5,"added 2026-12-02: IC (colouring, SAT), IC-TEXT (entailment), DP-LIST, DP-ROUND (knapsack; DP-ROUND is registered under B1)"
+H,guess or sample,S,Simple baselines,22,"RANDOM (3 domains), RANDOM-DEC, SAMPLE-m (3 domains); added 2026-12-02: RANDOM-OPTION, RANDOM/TFU, RANDOM-VP (colouring, SAT), RANDOM/value, RANDOM-ASSIGNMENT, RANDOM-ASSIGN, RANDOM-TOUR, dfb:UNIFORM, dfb:VERIFY-GUESS, SAMPLE-m-MC, SAMPLE-m-DPLL, SAMPLE-m/TFU, SAMPLER/value, XF-SAMPLE"
+I,strategy selection (meta),S,Simple baselines,1,added 2026-12-02: DENSITY-ADAPTIVE (SAT: the density cue read off in-context examples)
+Nuisance,execution and reading errors,N,Noise model (not a heuristic),28,"NOISY-EXACT (3 domains), NOISY-EXACT-DEC, PERCEPTION-NOISE (3 domains); added 2026-12-02: their channel forms NOISY-EXACT-OPEN, NOISY-EXACT/omit, NOISY-EXACT-W, NOISY-EXACT-WITNESS, NOISY-EXACT/value, NOISY-EXACT/decision, dfb:NOISY-EXACT, PERCEPTION-NOISE-OPEN, PERCEPTION-NOISE/drop, PERCEPTION-NOISE-W (colouring, SAT), PERCEPTION-NOISE/value, PERCEPTION-NOISE/decision, PERCEPTION-VP (colouring, SAT), XF-PERCEPTION-NOISE (colouring, SAT); and HALLUC-CONSTRAINT, DFA-NOISY-DPLL, dfb:VERIFY-MISREAD, SECOND-BEST"
+Null,reference answers,X,Reference (exact),10,"EXACT (5 domains); added 2026-12-02: EXACT/TFU, EXACT/value, XF-EXACT, dfb:EXACT-CORE, dfb:VERIFY"

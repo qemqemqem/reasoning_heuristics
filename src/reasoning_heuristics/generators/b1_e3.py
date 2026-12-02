@@ -2,8 +2,15 @@
 
 Skeleton: a chain of depth d (a fact a0, links a(i-1) -> a(i), a(d) = q) in N = 96 premises with the
 doc's quota (20 facts, 40 one-antecedent rules, 36 AND-rules). The critical premise pi* is the middle
-link. Distractors are dead: facts on atoms used nowhere else, and rules whose first antecedent is a
-"sink" (never a fact, never derivable); q's second mention is a dead rule with a private sink.
+link. Distractors are dead: facts whose atoms head no rule (they appear elsewhere only as the second
+antecedent of a dead AND-rule), and rules whose first antecedent is a "sink" (never a fact, never
+derivable); q's second mention is a dead rule with a private sink.
+Polarity: a skeleton's determined items have g = TRUE or FALSE, alternating across the skeletons of
+each sub-design and between sub-designs (as E1). A FALSE skeleton's last link ends "then not q", and
+q's dead mention (and, in P, that link's dead twin) carries the same negation. With one catch
+(g = UNDETERMINED) per skeleton, dev is 40% TRUE, 38% FALSE and 22% UNDETERMINED, so no constant
+answer scores above 40% (all-TRUE scored 78% before polarity was added). Every contrast is within a
+skeleton, so within one polarity.
 
 Cells (18; every skeleton is rendered in all cells of its sub-design, plus one catch):
 - P (position x proof order), d = 4 and d = 12 as separate skeletons: "P-d<d>·<early|late>·<fwd|rev>".
@@ -20,7 +27,7 @@ Cells (18; every skeleton is rendered in all cells of its sub-design, plus one c
 - Q (query position), d = 8, cone late in proof order: "Q·last" (the library's layout) and "Q·first"
   (the question moved above the premises, same text).
 - Catches: "P-d4·catch", "P-d12·catch", "O·catch", "Q·catch": pi* reversed (g = U) on the late / fwd,
-  cond / hi and query-last items. BICOND commits TRUE on them (required).
+  cond / hi and query-last items. BICOND commits on them, to the skeleton's polarity (required).
 The base of a set is its late / fwd (P), cond / hi (O) or last (Q) item; the other cells are derived
 from it. P and Q cells of one skeleton share a content hash (the premises as a set are identical).
 
@@ -38,7 +45,9 @@ Readings and deviations:
 - One disjunctive template (the library's), not three; the disj cells are 5 proxy tokens longer
   than cond. P and Q cells are token-multiset identical within a set; O's hi and lo cells have the
   same token count and vocabulary (the traded strings are mentioned a different number of times).
-- No negations other than the disjunctive phrasing (the doc's E3 quota names none).
+- No negations other than the disjunctive phrasing and a FALSE skeleton's "then not q" (with q's dead
+  mention and, in P, the last link's twin, which match it); the doc's E3 quota names none and its
+  skeletons don't fix the target's polarity, which balances the answers here.
 - The catch is the library's (reversed middle link); the doc's "catch siblings at 25%" becomes one
   catch per skeleton (20% of P items, 20% of O, 33% of Q).
 """
@@ -98,7 +107,7 @@ class _Reject(Exception):
 class _Skeleton:
     """Roles and premises of one skeleton; `layout` places them in slots."""
 
-    def __init__(self, rng: np.random.Generator, split: str, d: int, twins: bool, overlap: bool):
+    def __init__(self, rng: np.random.Generator, split: str, d: int, twins: bool, overlap: bool, polarity: bool = True):
         self.rng, self.d = rng, d
         cols = U.colours_for(split)
         left = dict(QUOTA)
@@ -114,15 +123,17 @@ class _Skeleton:
         self.pool, self.chain, self.q = pool, chain, chain[-1]
         self.mid = (d + 1) // 2  # pi* = link number mid (1-based): a(mid-1) -> a(mid)
         lit, rule = U.lit, U.rule
-        self.cone = [lit(chain[0])] + [rule([lit(chain[i - 1])], lit(chain[i])) for i in range(1, d + 1)]
+        self.cone = [lit(chain[0])] + [rule([lit(chain[i - 1])], lit(chain[i], polarity if i == d else True))
+                                       for i in range(1, d + 1)]
         left["fact"] -= 1
         left["rule"] -= d
         self.twins = []
         if twins:
-            self.twins = [lit(pool.take())] + [rule([lit(pool.take())], lit(pool.take())) for _ in range(d)]
+            self.twins = [lit(pool.take())] + [rule([lit(pool.take())], lit(pool.take(), polarity if j == d - 1 else True))
+                                               for j in range(d)]
             left["fact"] -= 1
             left["rule"] -= d
-        self.dead_q = rule([lit(pool.take())], lit(self.q))
+        self.dead_q = rule([lit(pool.take())], lit(self.q, polarity))
         left["rule"] -= 1
         self.decoy = None
         if overlap:  # the dead distractor that trades strings with pi*'s atoms
@@ -198,11 +209,13 @@ class _Skeleton:
         return [ren(p) for p in premises]
 
 
-def build_unit(unit: str, rng: np.random.Generator, split: str) -> tuple[list[tuple[str, list, bool, dict]], _Skeleton]:
+def build_unit(unit: str, rng: np.random.Generator, split: str, polarity: bool = True
+               ) -> tuple[list[tuple[str, list, bool, dict]], _Skeleton]:
     """([(cell, premises, query_first, params)], skeleton); the first entry is the base."""
+    pol = {"polarity": M.TRUE if polarity else M.FALSE}
     if unit.startswith("P"):
         d = int(unit.split("-d")[1])
-        sk = _Skeleton(rng, split, d, twins=True, overlap=False)
+        sk = _Skeleton(rng, split, d, twins=True, overlap=False, polarity=polarity)
         out = [(BASE[unit], sk.layout("late", "fwd"), False, {"position": "late", "order": "fwd"})]
         for pos in ("early", "late"):
             for o in ("fwd", "rev"):
@@ -210,9 +223,9 @@ def build_unit(unit: str, rng: np.random.Generator, split: str) -> tuple[list[tu
                     out.append((f"{unit}·{pos}·{o}", sk.layout(pos, o), False, {"position": pos, "order": o}))
         out.append((f"{unit}·catch", sk.layout("late", "fwd", sk.reversed_mid()), False,
                     {"position": "late", "order": "fwd", "catch": "reversed middle link"}))
-        return [(c, p, qf, {**prm, "d": d, "sub_design": "P"}) for c, p, qf, prm in out], sk
+        return [(c, p, qf, {**prm, "d": d, "sub_design": "P", **pol}) for c, p, qf, prm in out], sk
     if unit == "O":
-        sk = _Skeleton(rng, split, 8, twins=False, overlap=True)
+        sk = _Skeleton(rng, split, 8, twins=False, overlap=True, polarity=polarity)
         hi_cond = sk.layout("late", "fwd")
         hi_disj = sk.layout("late", "fwd", sk.disjunctive_mid(sk.cone))
         out = [("O·cond·hi", hi_cond, False, {"phrasing": "cond", "overlap": "hi"}),
@@ -221,13 +234,13 @@ def build_unit(unit: str, rng: np.random.Generator, split: str) -> tuple[list[tu
                ("O·disj·lo", sk.swapped(hi_disj), False, {"phrasing": "disj", "overlap": "lo"}),
                ("O·catch", sk.layout("late", "fwd", sk.reversed_mid()), False,
                 {"phrasing": "cond", "overlap": "hi", "catch": "reversed middle link"})]
-        return [(c, p, qf, {**prm, "d": 8, "sub_design": "O"}) for c, p, qf, prm in out], sk
+        return [(c, p, qf, {**prm, "d": 8, "sub_design": "O", **pol}) for c, p, qf, prm in out], sk
     if unit == "Q":
-        sk = _Skeleton(rng, split, 8, twins=False, overlap=False)
+        sk = _Skeleton(rng, split, 8, twins=False, overlap=False, polarity=polarity)
         prem = sk.layout("late", "fwd")
         out = [("Q·last", prem, False, {"query": "last"}), ("Q·first", prem, True, {"query": "first"}),
                ("Q·catch", sk.layout("late", "fwd", sk.reversed_mid()), False, {"query": "last", "catch": "reversed middle link"})]
-        return [(c, p, qf, {**prm, "d": 8, "sub_design": "Q"}) for c, p, qf, prm in out], sk
+        return [(c, p, qf, {**prm, "d": 8, "sub_design": "Q", **pol}) for c, p, qf, prm in out], sk
     raise ValueError(unit)
 
 
@@ -238,7 +251,7 @@ def generate(tier: str, seed: int, per_cell: int | None = None, units: list[str]
     items = []
     attempt = 0
     channel = U.channel()
-    for unit in UNITS:
+    for ui, unit in enumerate(UNITS):
         if units is not None and unit not in units:
             continue
         accepted = tries = 0
@@ -250,8 +263,9 @@ def generate(tier: str, seed: int, per_cell: int | None = None, units: list[str]
             attempt += 1
             stats.attempts += 1
             rng = rng_for(bseed, "B1G-E3")
+            polarity = (accepted + ui) % 2 == 0  # balanced within a sub-design and across them (smoke has one each)
             try:
-                group, sk = build_unit(unit, rng, split)
+                group, sk = build_unit(unit, rng, split, polarity)
                 built = _items(unit, group, sk, bseed, tier, channel)
             except _Reject as exc:
                 stats.reject(f"{unit}: {str(exc)[:50]}")
@@ -278,7 +292,7 @@ def _items(unit: str, group: list, sk: _Skeleton, bseed: int, tier: str, channel
         if M.sat_answer(task.premises, M.query(task)) == "X":
             raise _Reject("inconsistent premises")
         g = M.exact3(task)
-        want = M.UND if "catch" in info else M.TRUE
+        want = M.UND if "catch" in info else info["polarity"]
         if g != want:
             raise _Reject(f"{cell}: g = {g}")
         prompt = U.render_prompt(task, query_first=query_first)
@@ -309,25 +323,29 @@ def check_set(items: list) -> list[str]:
     def ans(cell: str, label: str) -> str:
         return by[cell].predictions[label]["answer"]
 
+    polarities = {it.params["polarity"] for it in items}
+    if len(polarities) != 1 or not polarities <= {M.TRUE, M.FALSE}:
+        return [f"{unit}: polarities {sorted(polarities)}"]
+    want = polarities.pop()  # the determined items' answer
     for it in items:
         g = it.ground_truth["answer"]
-        if g != (M.UND if "catch" in it.params else M.TRUE):
+        if g != (M.UND if "catch" in it.params else want):
             errs.append(f"{it.cell}: g = {g}")
         if it.predictions["EXACT"]["answer"] != g:
             errs.append(f"{it.cell}: EXACT differs from g")
         for lab, rec in it.predictions.items():
             if rec["family"] == "B1" and rec["answer"] not in (M.UND, g):
                 errs.append(f"{it.cell}: B1 member {lab} answers {rec['answer']} (g = {g})")
-        if "catch" in it.params and it.predictions["BICONDITIONAL"]["answer"] != M.TRUE:
-            errs.append(f"{it.cell}: BICONDITIONAL does not commit")
+        if "catch" in it.params and it.predictions["BICONDITIONAL"]["answer"] != want:
+            errs.append(f"{it.cell}: BICONDITIONAL does not commit to {want}")
     if unit.startswith("P"):
         rec, first = f"PS(RECENT,{N // 2})", f"PS(FIRST,{N // 2})"
         for pos in ("early", "late"):
             for o in ("fwd", "rev"):
                 c = f"{unit}·{pos}·{o}"
-                if (ans(c, rec) == M.TRUE) != (pos == "late") or (ans(c, first) == M.TRUE) != (pos == "early"):
+                if (ans(c, rec) == want) != (pos == "late") or (ans(c, first) == want) != (pos == "early"):
                     errs.append(f"{c}: the position selectors do not follow the cone")
-                if (ans(c, "UP-PASS-1") == M.TRUE) != (o == "fwd"):
+                if (ans(c, "UP-PASS-1") == want) != (o == "fwd"):
                     errs.append(f"{c}: UP-PASS-1 does not follow the proof order")
         multisets = {repr(sorted(map(repr, F_prem(it)))) for c, it in by.items() if "catch" not in it.params}
         if len(multisets) != 1:
@@ -339,10 +357,10 @@ def check_set(items: list) -> list[str]:
         for ph in ("cond", "disj"):
             for ov in ("hi", "lo"):
                 c = f"O·{ph}·{ov}"
-                if (ans(c, "PS(OVERLAP)") == M.TRUE) != (ov == "hi"):
+                if (ans(c, "PS(OVERLAP)") == want) != (ov == "hi"):
                     errs.append(f"{c}: PS(OVERLAP) does not follow the overlap")
                 for lab in ("PS(TYPE:disjunction)", "FC-inf (MP only)"):
-                    if (ans(c, lab) == M.TRUE) != (ph == "cond"):
+                    if (ans(c, lab) == want) != (ph == "cond"):
                         errs.append(f"{c}: {lab} does not follow the phrasing")
         for ph in ("cond", "disj"):
             a, b = by[f"O·{ph}·hi"].prompt, by[f"O·{ph}·lo"].prompt
