@@ -15,6 +15,9 @@ are, and MANIFEST.json records each full set's SHA-256 so a regeneration can be 
 Fresh means never shown to any model. `build` checks every kept item against
 - every committed item set (data/items/smoke, dev, pc20, pc40), with the validators' leakage check: a shared base hash,
   or the stated problem identical or isomorphic to an earlier item's;
+- for entailment, every committed entailment item again, up to renaming atoms with a polarity flip allowed per atom
+  (and reordering premises and operands), whatever the reading; and the new items among themselves the same way;
+- the new items among themselves: a set whose stated problem is identical or isomorphic to an earlier new set's;
 - every content hash and prompt hash in every committed run (data/runs/**/raw.jsonl.gz), which covers the 2026-11-18
   smoke sets that were regenerated after their runs;
 - the base seeds of the committed sets of the same eval.
@@ -63,9 +66,10 @@ SETS: dict[str, dict[str, Any]] = {
                  "keep": ["COL/c2-RELABEL", "COL/c3-ANS-LABEL", "COL/c4-ANS-RAND"], "runs": ALL_RUNS, "hypotheses": ["H2a"]},
     "I_E6-L": {"vertical": "I", "eval": "E6", "per_cell": 80, "params": {}, "keep": ["L-XORD", "L-XORD-OUT"],
                "runs": ALL_RUNS, "hypotheses": ["H2b"]},
-    # 4 spare bases: an entailment base is small (5-6 atoms, 2-3 premises), and the first build found one isomorphic to a
-    # pilot item; a set with any item that fails the freshness check is dropped, and the first 80 clean sets are kept
-    "AH_E5-ENT": {"vertical": "A/H", "eval": "E5", "per_cell": 84, "keep_sets": 80, "params": {"domains": ["ENT"]},
+    # Spare bases: an entailment base is small (3-6 atoms, 2-3 premises). The first build found one isomorphic to a dev
+    # item; the review of #91 found 9 more equal to committed bases once atoms may also be negated. A set with any item
+    # that fails the freshness check is dropped, and the first 80 clean sets in generator order are kept.
+    "AH_E5-ENT": {"vertical": "A/H", "eval": "E5", "per_cell": 120, "keep_sets": 80, "params": {"domains": ["ENT"]},
                   "keep": ["ENT/I", "ENT/I+R"], "runs": ALL_RUNS, "hypotheses": ["H4"]},
     "C_E5-COL": {"vertical": "C", "eval": "E5", "per_cell": 80, "params": {"parts": ["COL"], "col_fewest_twins": True},
                  "keep": ["COL/STUCK/vA/eA", "COL/CONTROL/vA/eA", "COL/STUCK/vA/eA/FEWEST", "COL/CONTROL/vA/eA/FEWEST"],
@@ -157,8 +161,122 @@ def shown_items() -> tuple[list[Item], set[str], set[str], dict[tuple[str, str],
     return items, content - {None}, prompts - {None}, seeds
 
 
+def ent_graph(instance: dict[str, Any]) -> "nx.DiGraph":
+    """An entailment task's premises as a labelled graph whose isomorphisms are exactly the renamings of atoms with a
+    polarity flip allowed per atom, the reordering of premises and of the operands of "and", "or", "nand" and "iff"
+    (an "if" keeps antecedent and consequent apart). An atom is a node with two literal-side nodes that carry the same
+    label, so mapping one atom's positive side onto another's negative side, which is negating that atom everywhere,
+    is an isomorphism."""
+    import networkx as nx
+    g = nx.DiGraph()
+    counter = [0]
+    atoms: dict[str, tuple[int, int]] = {}
+
+    def node(label: str) -> int:
+        counter[0] += 1
+        g.add_node(counter[0], label=label)
+        return counter[0]
+
+    def atom_sides(a: str) -> tuple[int, int]:
+        if a not in atoms:
+            an, pos, neg = node("atom"), node("side"), node("side")
+            g.add_edge(pos, an)
+            g.add_edge(neg, an)
+            atoms[a] = (pos, neg)
+        return atoms[a]
+
+    def walk(f: list) -> int:
+        op = f[0]
+        if op == "lit":
+            n = node("lit")
+            pos, neg = atom_sides(f[1])
+            g.add_edge(n, pos if f[2] else neg)
+            return n
+        if op == "not":
+            n = node("not")
+            g.add_edge(n, walk(f[1]))
+            return n
+        if op == "if":
+            n, a, c = node("if"), node("antecedent"), node("consequent")
+            g.add_edge(n, a)
+            g.add_edge(n, c)
+            g.add_edge(a, walk(f[1]))
+            g.add_edge(c, walk(f[2]))
+            return n
+        if op == "iff":
+            n = node("iff")
+            g.add_edge(n, walk(f[1]))
+            g.add_edge(n, walk(f[2]))
+            return n
+        if op in ("and", "or", "nand"):
+            n = node(op)
+            for child in f[1]:
+                g.add_edge(n, walk(child))
+            return n
+        raise ValueError(f"unknown connective {op!r}")
+
+    for premise in instance["premises"]:
+        root = node("premise")
+        g.add_edge(root, walk(premise))
+    return g
+
+
+def entailment_np_matches(new: list[Item], old: list[Item]) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """New entailment items whose premises equal a committed entailment item's up to renaming atoms with polarity flips
+    (and reordering premises and operands), whatever the reading; and new items equal in that sense to an item of an
+    earlier new set (the later set's items are listed: generator order decides which copy stays)."""
+    import networkx as nx
+
+    def key(g) -> str:
+        return nx.weisfeiler_lehman_graph_hash(g.to_undirected(), node_attr="label", iterations=4)
+
+    def same(g, h) -> bool:
+        return nx.is_isomorphic(g, h, node_match=lambda a, b: a["label"] == b["label"])
+
+    index: dict[str, list[tuple[str, Any]]] = {}
+    for it in old:
+        if (it.instance or {}).get("kind") == "entailment_task":
+            g = ent_graph(it.instance)
+            index.setdefault(key(g), []).append((it.item_id, g))
+    to_old, within = [], []
+    seen: dict[str, list[tuple[str, str, Any]]] = {}  # key -> (set_id, item_id, graph) of earlier new items
+    for it in new:
+        if (it.instance or {}).get("kind") != "entailment_task":
+            continue
+        g = ent_graph(it.instance)
+        k = key(g)
+        hit = next((oid for oid, h in index.get(k, []) if same(g, h)), None)
+        if hit is not None:
+            to_old.append({"item_id": it.item_id, "equivalent_to": hit})
+        earlier = next((iid for sid, iid, h in seen.get(k, []) if sid != it.set_id and same(g, h)), None)
+        if earlier is not None:
+            within.append({"item_id": it.item_id, "equivalent_to": earlier})
+        seen.setdefault(k, []).append((it.set_id, it.item_id, g))
+    return to_old, within
+
+
+def isomorphic_between_new_sets(new: list[Item]) -> list[dict[str, str]]:
+    """New items whose stated problem is identical or isomorphic (the leakage check's notion) to that of an item in an
+    earlier new set: the later set's items are listed. Items of one set share their problem by design (copies, twins,
+    framings), so only different sets are compared."""
+    from reasoning_heuristics.validate.checks import _invariant, _isomorphic
+    from reasoning_heuristics.validate.independent import effective_problem
+    seen: dict[tuple[str, str], list[tuple[str, str, Any]]] = {}
+    out = []
+    for it in new:
+        kind, obj = effective_problem(it.instance)
+        k = (kind, _invariant(kind, obj))
+        earlier = next((iid for sid, iid, o in seen.get(k, []) if sid != it.set_id and (o == obj or _isomorphic(kind, obj, o))), None)
+        if earlier is not None:
+            out.append({"item_id": it.item_id, "equivalent_to": earlier})
+        seen.setdefault(k, []).append((it.set_id, it.item_id, obj))
+    return out
+
+
 def freshness(new: list[Item]) -> dict[str, Any]:
     old, content, prompts, seeds = shown_items()
+    np_old, np_new = entailment_np_matches(new, old)
+    iso_new = isomorphic_between_new_sets(new)
     as_test = [dataclasses.replace(it, split="test") for it in new]
     leak = check_leakage([dataclasses.replace(it, split="dev") for it in old] + as_test, lexicon_partitioned=False)
     old_content = {it.content_hash for it in old}
@@ -169,6 +287,9 @@ def freshness(new: list[Item]) -> dict[str, Any]:
         "prompt_hash_sent_to_a_model": sorted(it.item_id for it in new if it.presentation_hash in prompts),
         "base_seed_of_a_committed_set": sorted(it.item_id for it in new if it.seed in seeds.get((it.vertical, it.eval_id), set())),
         "hash_collisions_among_new_items": [f.to_json() for f in check_hash_collisions(new)],
+        "entailment_equivalent_to_committed_under_renaming_and_negation": np_old,
+        "entailment_equivalent_to_an_earlier_new_set": np_new,
+        "problem_isomorphic_to_an_earlier_new_set": iso_new,
     }
     return {"compared_with": {"committed_items": len(old), "sets": list(SHOWN_SETS),
                               "content_hashes_sent": len(content), "prompt_hashes_sent": len(prompts),
@@ -179,6 +300,9 @@ def freshness(new: list[Item]) -> dict[str, Any]:
 def failing_ids(fresh: dict[str, Any]) -> set[str]:
     f = fresh["failures"]
     ids = {x["item_id"] for x in f["leakage_check"]} | {x["item_id"] for x in f["hash_collisions_among_new_items"]}
+    for k in ("entailment_equivalent_to_committed_under_renaming_and_negation", "entailment_equivalent_to_an_earlier_new_set",
+              "problem_isomorphic_to_an_earlier_new_set"):
+        ids |= {x["item_id"] for x in f.get(k, [])}
     for k in ("content_hash_in_committed_sets", "content_hash_sent_to_a_model", "prompt_hash_sent_to_a_model",
               "base_seed_of_a_committed_set"):
         ids |= set(f[k])
