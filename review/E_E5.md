@@ -49,6 +49,9 @@ Deviations and readings:
 - **BP-t as a sampler** (probability matching) is a per-variable score, not an item member: its
   distribution over whole assignments has no closed form to store. Its scores are in
   `params.scores`; the members are the procedures that return one assignment.
+- **SP-∞ score.** One seeded SP run (random initial surveys, seed 0, at most 100 rounds), read as
+  0.5 + (W+ − W−)/2; §1.3's SP-t member takes a majority over 16 seeds with a ±0.1 threshold. At these
+  sizes and densities SP almost always reaches the trivial fixed point, where every reading is 0.5.
 - **The direct arm** (single-token preference queries, 8 variables per formula) needs a
   per-variable question the SAT task cannot carry yet; `params.query_variables` records the 8
   free variables where the exact, BP-0 and BP-1 scores spread most, for that arm.

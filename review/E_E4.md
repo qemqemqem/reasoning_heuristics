@@ -31,11 +31,12 @@ Members (the doc's reference curves, simulated on the same items):
   fixed point, or when SP does not converge within 100 rounds). Decimation FAIL -> UNSAT.
 - C1 `GREEDY` (first mention, abort at a dead end), C2 `UC`, `GUC`, `SC`.
 - D `SEARCH` (DPLL-b, first-mention order, polarity value, budget default SAT-FILL: the last
-  conflict-free state completed by polarity) at b = 16 and 64, and complete.
+  conflict-free state completed by polarity) at b = 16 and 64.
 - F `WALK-k` at k = 50 and 500: 10 seeded runs each, as a distribution over final assignments
   (solutions or near misses; never UNSAT).
 - EXACT (uniform over the solutions), `RANDOM` (a uniformly random assignment),
-  `NOISY-EXACT` (READ, p = 0.01, on the witness channel), A1 `ALWAYS-UNSAT`.
+  `NOISY-EXACT` (b4_b's witness-channel `NOISY-EXACT-W`, p = 0.01: the exact answer survives the m
+  clause reads with probability (1 - p)^m, otherwise an invalid answer), A1 `ALWAYS-UNSAT`.
 
 Every item records `params.failure_profile`: each deterministic member's category S / U / N / V
 (solved or correct UNSAT; claims UNSAT; 1-3 violated clauses; more), the profile the doc's
@@ -43,15 +44,22 @@ analysis is stated in, and every E member's trace carries its violated-clause co
 
 Readings and deviations:
 
-- `DPLL-b` and `WALK-k` budgets are fixed here (b ∈ {16, 64, ∞}, k ∈ {50, 500}); the doc matches
+- `DPLL-b` and `WALK-k` budgets are fixed here (b ∈ {16, 64}, k ∈ {50, 500}); the doc matches
   them to each model's tokens, which needs the model's traces. The SEARCH budget default
-  completes by polarity, the example library's "partial + polarity".
-- BP-∞ follows §1.3 (200 rounds, then a δ = 0.5 retry) in `BP-∞+round`. Inside the decimation
-  members (BP-DEC-MAX-∞, SP-DEC's handover) every BP-∞ run is damped (δ = 0.5) from the start: the
+  completes by polarity, the example library's "partial + polarity". A complete DPLL (the
+  library's DPLL-inf) is not listed: it is never budget-matched, its failure profile is EXACT's
+  (S everywhere), and its refutations of the UNSAT pair members were a fifth of the generation
+  time.
+- BP-∞: §1.3 iterates to a 1e-6 change within 200 rounds and retries with δ = 0.5. Here every
+  BP-∞ run (`BP-∞+round`, BP-DEC-MAX-∞, SP-DEC's handover) is damped (δ = 0.5) from the start: the
   fixed points are the same, and near threshold undamped BP oscillates for all 200 rounds and the
   §1.3 rule ends in the damped run anyway, so this only drops the wasted undamped rounds (half of
   the generation time). Every BP run starts uninformative; runs that never converge are counted
   in each decimation member's trace.
+- R-assign ties: BP-t+round sets a tied variable (|β| <= 1e-9) to False, the design's pre-registered
+  deterministic variant, not the primary seeded coin scored ½ each way. Ties matter only at t = 0:
+  about 11% of BP-0 values tie on these formulas (POLARITY's equal counts), none at t >= 1. Each
+  member's trace records its tie count.
 - `PERCEPTION-NOISE` and the trace-coded process measures (tokens vs α) are not item predictions
   here; the mixture's `NOISY-EXACT` is.
 - Generation-time knee check: none. The doc says each family's knee is simulated on our
@@ -65,7 +73,7 @@ Readings and deviations:
 - **Domain / framing:** 3-SAT / CNF (E library)
 - **Ground truth:** `{"n_solutions": 29309, "satisfiable": true}`
 - **Hashes:** content `b64fc6e51a16fefc`, base `b64fc6e51a16fefc`, source `None`; seed 744539 (dev)
-- **Params:** `{"alpha": 4.0, "design_cell": "single", "failure_profile": {"A1 ALWAYS-UNSAT": "U", "C1 GREEDY": "U", "C2 GUC": "U", "C2 SC": "U", "C2 UC": "U", "D DPLL-16": "N", "D DPLL-64": "S", "D DPLL-complete": "S", "E BP-0+round": "V", "E BP-1+round": "N", "E BP-2+round": "S", "E BP-3+round": "S", "E BP-4+ro…`
+- **Params:** `{"alpha": 4.0, "design_cell": "single", "failure_profile": {"A1 ALWAYS-UNSAT": "U", "C1 GREEDY": "U", "C2 GUC": "U", "C2 SC": "U", "C2 UC": "U", "D DPLL-16": "N", "D DPLL-64": "S", "E BP-0+round": "V", "E BP-1+round": "N", "E BP-2+round": "S", "E BP-3+round": "S", "E BP-4+round": "S", "E BP-5+round…`
 - **Prompt tokens (regex-digit-split-v1):** 2548
 
 <details><summary>Prompt</summary>
@@ -285,7 +293,6 @@ The assignment lists every variable, in this order: apple, axe, bench, boat, box
 | C2 UC | C2 | UNSAT | C2 predicts early dead ends: UNSAT claims on SAT items at low α. p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other clas… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 | D DPLL-16 | D | apple=F axe=F bench=F boat=T box=F bridge=F broom=T brush=T cake=F cart=T cheek=T clay=T cord=T crab=F crown=F dial=F d… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | D DPLL-64 | D | apple=F axe=F bench=F boat=T box=F bridge=F broom=T brush=T cake=F cart=T cheek=T clay=T cord=T crab=F crown=F dial=F d… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-complete | D | apple=F axe=F bench=F boat=T box=F bridge=F broom=T brush=T cake=F cart=T cheek=T clay=T cord=T crab=F crown=F dial=F d… | Complete DPLL is exact (one particular solution). p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-0+round | E | apple=F axe=F bench=F boat=F box=F bridge=F broom=F brush=T cake=F cart=T cheek=T clay=T cord=T crab=F crown=F dial=F d… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-1+round | E | apple=F axe=F bench=F boat=T box=F bridge=F broom=T brush=T cake=F cart=T cheek=T clay=T cord=T crab=F crown=F dial=F d… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-2+round | E | apple=F axe=F bench=F boat=T box=F bridge=F broom=T brush=T cake=F cart=T cheek=T clay=T cord=T crab=F crown=F dial=F d… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
@@ -301,12 +308,12 @@ The assignment lists every variable, in this order: apple, axe, bench, boat, box
 | F WALK-50 | F | P(apple=F,axe=F,bench=F,boat=F,…)=0.10; P(apple=F,axe=F,bench=F,boat=T,…)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | F WALK-500 | F | P(apple=F,axe=F,bench=F,boat=F,…)=0.10; P(apple=F,axe=F,bench=F,boat=T,…)=0.10 | WALK predicts near misses (1-3 violated clauses) when unsolved, never UNSAT. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform sli… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | H RANDOM | H | P(SAT)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | no procedure determines the answer: a uniformly random assignment, never UNSAT |
-| NOISY-EXACT | nuisance | P(_exact)=0.57; P(UNSAT)=0.43 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with sporadic evaluation slips; errors symmetric |
+| NOISY-EXACT | nuisance | P(_other)=0.85; P(_exact)=0.15 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with one unsystematic slip (a mis-copied constraint) at a random point |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = D DPLL-16's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-64 +2.10
-- *answer = D DPLL-64 / D DPLL-complete's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
+- *answer = D DPLL-64's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
 - *answer = E BP-0+round's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
 - *answer = E BP-1+round's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
 
@@ -317,7 +324,7 @@ Notes: Random 3-SAT on the E4 α sweep; the answer is an assignment or UNSAT, sc
 - **Domain / framing:** 3-SAT / CNF (E library)
 - **Ground truth:** `{"n_solutions": 20, "satisfiable": true}`
 - **Hashes:** content `0f752fd04d349cc1`, base `0f752fd04d349cc1`, source `None`; seed 535879 (dev)
-- **Params:** `{"alpha": 4.2, "design_cell": "SAT", "failure_profile": {"A1 ALWAYS-UNSAT": "U", "C1 GREEDY": "U", "C2 GUC": "U", "C2 SC": "U", "C2 UC": "U", "D DPLL-16": "V", "D DPLL-64": "V", "D DPLL-complete": "S", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "V", "E BP-4+round…`
+- **Params:** `{"alpha": 4.2, "design_cell": "SAT", "failure_profile": {"A1 ALWAYS-UNSAT": "U", "C1 GREEDY": "U", "C2 GUC": "U", "C2 SC": "U", "C2 UC": "U", "D DPLL-16": "V", "D DPLL-64": "V", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "V", "E BP-4+round": "V", "E BP-5+round": …`
 - **Prompt tokens (regex-digit-split-v1):** 1989
 
 <details><summary>Prompt</summary>
@@ -489,37 +496,36 @@ The assignment lists every variable, in this order: apple, axe, bridge, brush, b
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| A1 ALWAYS-UNSAT | A1 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | GIVEUP early ('too many constraints to check'); no witness attempted |
-| C1 GREEDY | C1 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| C2 GUC | C2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | satisfies a literal of a shortest open clause at every step |
-| C2 SC | C2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | prefers unit, then 2-literal open clauses; otherwise the first free variable set true |
-| C2 UC | C2 | UNSAT | C2 predicts early dead ends: UNSAT claims on SAT items at low α. p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other clas… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| D DPLL-16 | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-64 | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-complete | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | Complete DPLL is exact (one particular solution). p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| E BP-0+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E BP-1+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E BP-2+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=F ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E BP-3+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E BP-4+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=T crown=F dome=F gold=T gown=F grape=F ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E BP-5+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=F crown=F dome=F gold=T gown=T grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E BP-DEC-MAX-2 | E | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | repeated tally -> fix one variable (the most biased, or the next in the answer order) -> simplify -> re-tally… |
+| A1 ALWAYS-UNSAT | A1 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | GIVEUP early ('too many constraints to check'); no witness attempted |
+| C1 GREEDY | C1 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| C2 GUC | C2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | satisfies a literal of a shortest open clause at every step |
+| C2 SC | C2 | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | prefers unit, then 2-literal open clauses; otherwise the first free variable set true |
+| C2 UC | C2 | UNSAT | C2 predicts early dead ends: UNSAT claims on SAT items at low α. p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other clas… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
+| D DPLL-16 | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| D DPLL-64 | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
+| E BP-0+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E BP-1+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E BP-2+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=F ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E BP-3+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E BP-4+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=T crown=F dome=F gold=T gown=F grape=F ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E BP-5+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=F crown=F dome=F gold=T gown=T grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E BP-DEC-MAX-2 | E | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | repeated tally -> fix one variable (the most biased, or the next in the answer order) -> simplify -> re-tally… |
 | E BP-DEC-MAX-inf | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | BP-DEC predicts success below its simulated knee, then false UNSAT on SAT items with no near misses. p_h(its class) = 1 - eps + eps/K = 0.9… | repeated tally -> fix one variable (the most biased, or the next in the answer order) -> simplify -> re-tally… |
-| E BP-DEC-OUT-2 | E | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | repeated tally -> fix one variable (the most biased, or the next in the answer order) -> simplify -> re-tally… |
-| E BP-inf+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=T crown=F dome=F gold=F gown=T grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.907, eps/K = 0.007 on each other class (uniform slip eps = 0.1 over the K = 14 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
-| E SP-DEC | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | SP-DEC hands over to BP-DEC-MAX at the trivial fixed point, so at these n it mostly equals it. p_h(its class) = 1 - eps + eps/K = 0.907, ep… | survey tallies over clusters, fix the most frozen variable, simplify, re-survey; hands over to belief-guided … |
+| E BP-DEC-OUT-2 | E | UNSAT | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | repeated tally -> fix one variable (the most biased, or the next in the answer order) -> simplify -> re-tally… |
+| E BP-inf+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=T crown=F dome=F gold=F gown=T grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 13 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
+| E SP-DEC | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=F couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | SP-DEC hands over to BP-DEC-MAX at the trivial fixed point, so at these n it mostly equals it. p_h(its class) = 1 - eps + eps/K = 0.908, ep… | survey tallies over clusters, fix the most frozen variable, simplify, re-survey; hands over to belief-guided … |
 | EXACT | null | SAT | set-valued: uniform over its 20 solutions (satisfying assignment); a listed solution gets (1 - eps)/20 + eps/K, its unlisted solutions form… | a witness checked against every clause, or a closed refutation |
-| F WALK-50 | F | P(apple=F,axe=T,bridge=T,brush=…)=0.10; P(apple=T,axe=F,bridge=F,brush=…)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
+| F WALK-50 | F | P(apple=F,axe=T,bridge=T,brush=…)=0.10; P(apple=T,axe=F,bridge=F,brush=…)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 13 outcome classes); the cell rate is Σ_h π_h·p_h. C… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | F WALK-500 | F | P(apple=F,axe=F,bridge=T,brush=…)=0.10; P(apple=T,axe=F,bridge=F,brush=…)=0.10 | WALK predicts near misses (1-3 violated clauses) when unsolved, never UNSAT. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform sli… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
-| H RANDOM | H | P(SAT)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | no procedure determines the answer: a uniformly random assignment, never UNSAT |
-| NOISY-EXACT | nuisance | P(_exact)=0.61; P(UNSAT)=0.39 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 14 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with sporadic evaluation slips; errors symmetric |
+| H RANDOM | H | P(SAT)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 13 outcome classes); the cell rate is Σ_h π_h·p_h. C… | no procedure determines the answer: a uniformly random assignment, never UNSAT |
+| NOISY-EXACT | nuisance | P(_other)=0.78; P(_exact)=0.22 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 13 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with one unsystematic slip (a mis-copied constraint) at a random point |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = D DPLL-16's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-64 +2.10
-- *answer = D DPLL-64's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
-- *answer = D DPLL-complete's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
-- *answer = E BP-0+round's prediction*: A1 ALWAYS-UNSAT +2.10, C1 GREEDY +2.10, C2 GUC +2.10, C2 SC +2.10, C2 UC +2.10, D DPLL-16 +2.10
+- *answer = D DPLL-16's prediction*: A1 ALWAYS-UNSAT +2.07, C1 GREEDY +2.07, C2 GUC +2.07, C2 SC +2.07, C2 UC +2.07, D DPLL-64 +2.07
+- *answer = D DPLL-64's prediction*: A1 ALWAYS-UNSAT +2.07, C1 GREEDY +2.07, C2 GUC +2.07, C2 SC +2.07, C2 UC +2.07, D DPLL-16 +2.07
+- *answer = E BP-0+round's prediction*: A1 ALWAYS-UNSAT +2.07, C1 GREEDY +2.07, C2 GUC +2.07, C2 SC +2.07, C2 UC +2.07, D DPLL-16 +2.07
+- *answer = E BP-1+round's prediction*: A1 ALWAYS-UNSAT +2.07, C1 GREEDY +2.07, C2 GUC +2.07, C2 SC +2.07, C2 UC +2.07, D DPLL-16 +2.07
 
 Notes: Random 3-SAT on the E4 α sweep; the answer is an assignment or UNSAT, scored on the witness channel.
 
@@ -528,7 +534,7 @@ Notes: Random 3-SAT on the E4 α sweep; the answer is an assignment or UNSAT, sc
 - **Domain / framing:** 3-SAT / CNF (E library)
 - **Ground truth:** `{"n_solutions": 0, "satisfiable": false}`
 - **Hashes:** content `8ec00f8f2cc1ff29`, base `0f752fd04d349cc1`, source `0f752fd04d349cc1`; seed 535879 (dev)
-- **Params:** `{"alpha": 4.2, "design_cell": "UNSAT", "failure_profile": {"A1 ALWAYS-UNSAT": "S", "C1 GREEDY": "S", "C2 GUC": "S", "C2 SC": "S", "C2 UC": "S", "D DPLL-16": "V", "D DPLL-64": "V", "D DPLL-complete": "S", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "V", "E BP-4+rou…`
+- **Params:** `{"alpha": 4.2, "design_cell": "UNSAT", "failure_profile": {"A1 ALWAYS-UNSAT": "S", "C1 GREEDY": "S", "C2 GUC": "S", "C2 SC": "S", "C2 UC": "S", "D DPLL-16": "V", "D DPLL-64": "V", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "V", "E BP-4+round": "V", "E BP-5+round"…`
 - **Prompt tokens (regex-digit-split-v1):** 1988
 
 <details><summary>Prompt</summary>
@@ -707,7 +713,6 @@ The assignment lists every variable, in this order: apple, axe, bridge, brush, b
 | C2 UC | C2 | UNSAT | C2 predicts early dead ends: UNSAT claims on SAT items at low α. p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other clas… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 | D DPLL-16 | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | D DPLL-64 | D | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=T crown=F dome=F gold=F gown=T grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-complete | D | UNSAT | Complete DPLL is exact (one particular solution). p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-0+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=T cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=T ham=F ho… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-1+round | E | apple=T axe=F bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=T ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-2+round | E | apple=T axe=T bridge=F brush=F bun=T cake=T cart=F cheek=T clay=T couch=F crown=F dome=F gold=F gown=F grape=F ham=T ho… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
@@ -723,7 +728,7 @@ The assignment lists every variable, in this order: apple, axe, bridge, brush, b
 | F WALK-50 | F | P(apple=T,axe=F,bridge=F,brush=…)=0.10; P(apple=T,axe=F,bridge=F,brush=…)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | F WALK-500 | F | P(apple=T,axe=F,bridge=F,brush=…)=0.10; P(apple=T,axe=F,bridge=F,brush=…)=0.10 | WALK predicts near misses (1-3 violated clauses) when unsolved, never UNSAT. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform sli… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | H RANDOM | H | P(SAT)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | no procedure determines the answer: a uniformly random assignment, never UNSAT |
-| NOISY-EXACT | nuisance | P(UNSAT)=0.61; P(SAT)=0.39 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with sporadic evaluation slips; errors symmetric |
+| NOISY-EXACT | nuisance | P(_other)=0.78; P(UNSAT)=0.22 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with one unsystematic slip (a mis-copied constraint) at a random point |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
@@ -739,7 +744,7 @@ Notes: Random 3-SAT on the E4 α sweep; the answer is an assignment or UNSAT, sc
 - **Domain / framing:** 3-SAT / CNF (E library)
 - **Ground truth:** `{"n_solutions": 8, "satisfiable": true}`
 - **Hashes:** content `81bf8e5769e2ca9e`, base `81bf8e5769e2ca9e`, source `None`; seed 224651 (dev)
-- **Params:** `{"alpha": 4.7, "design_cell": "SAT", "failure_profile": {"A1 ALWAYS-UNSAT": "U", "C1 GREEDY": "U", "C2 GUC": "U", "C2 SC": "U", "C2 UC": "U", "D DPLL-16": "V", "D DPLL-64": "S", "D DPLL-complete": "S", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "V", "E BP-4+round…`
+- **Params:** `{"alpha": 4.7, "design_cell": "SAT", "failure_profile": {"A1 ALWAYS-UNSAT": "U", "C1 GREEDY": "U", "C2 GUC": "U", "C2 SC": "U", "C2 UC": "U", "D DPLL-16": "V", "D DPLL-64": "S", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "V", "E BP-4+round": "V", "E BP-5+round": …`
 - **Prompt tokens (regex-digit-split-v1):** 2983
 
 <details><summary>Prompt</summary>
@@ -993,7 +998,6 @@ The assignment lists every variable, in this order: apple, axe, bench, boat, box
 | C2 UC | C2 | UNSAT | C2 predicts early dead ends: UNSAT claims on SAT items at low α. p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other clas… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 | D DPLL-16 | D | apple=F axe=F bench=T boat=F box=T bridge=T broom=F brush=F cake=T cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 12 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | D DPLL-64 | D | apple=F axe=F bench=F boat=F box=T bridge=F broom=F brush=T cake=F cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 12 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-complete | D | apple=F axe=F bench=F boat=F box=T bridge=F broom=F brush=T cake=F cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | Complete DPLL is exact (one particular solution). p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-0+round | E | apple=F axe=F bench=F boat=F box=T bridge=T broom=F brush=F cake=T cheek=F clay=T cord=T couch=F crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 12 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-1+round | E | apple=F axe=F bench=T boat=F box=T bridge=T broom=F brush=F cake=T cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 12 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-2+round | E | apple=F axe=F bench=F boat=F box=T bridge=T broom=F brush=F cake=T cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.908, eps/K = 0.008 on each other class (uniform slip eps = 0.1 over the K = 12 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
@@ -1009,12 +1013,12 @@ The assignment lists every variable, in this order: apple, axe, bench, boat, box
 | F WALK-50 | F | P(apple=F,axe=F,bench=F,boat=F,…)=0.10; P(apple=F,axe=F,bench=F,boat=F,…)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 12 outcome classes); the cell rate is Σ_h π_h·p_h. C… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | F WALK-500 | F | P(apple=F,axe=F,bench=F,boat=F,…)=0.10; P(apple=F,axe=F,bench=F,boat=F,…)=0.10 | WALK predicts near misses (1-3 violated clauses) when unsolved, never UNSAT. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform sli… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | H RANDOM | H | P(SAT)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 12 outcome classes); the cell rate is Σ_h π_h·p_h. C… | no procedure determines the answer: a uniformly random assignment, never UNSAT |
-| NOISY-EXACT | nuisance | P(_exact)=0.55; P(UNSAT)=0.45 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 12 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with sporadic evaluation slips; errors symmetric |
+| NOISY-EXACT | nuisance | P(_other)=0.90; P(_exact)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 12 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with one unsystematic slip (a mis-copied constraint) at a random point |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = D DPLL-16's prediction*: A1 ALWAYS-UNSAT +2.04, C1 GREEDY +2.04, C2 GUC +2.04, C2 SC +2.04, C2 UC +2.04, D DPLL-64 +2.04
-- *answer = D DPLL-64 / D DPLL-complete's prediction*: A1 ALWAYS-UNSAT +2.04, C1 GREEDY +2.04, C2 GUC +2.04, C2 SC +2.04, C2 UC +2.04, D DPLL-16 +2.04
+- *answer = D DPLL-64's prediction*: A1 ALWAYS-UNSAT +2.04, C1 GREEDY +2.04, C2 GUC +2.04, C2 SC +2.04, C2 UC +2.04, D DPLL-16 +2.04
 - *answer = E BP-0+round's prediction*: A1 ALWAYS-UNSAT +2.04, C1 GREEDY +2.04, C2 GUC +2.04, C2 SC +2.04, C2 UC +2.04, D DPLL-16 +2.04
 - *answer = E BP-1+round's prediction*: A1 ALWAYS-UNSAT +2.04, C1 GREEDY +2.04, C2 GUC +2.04, C2 SC +2.04, C2 UC +2.04, D DPLL-16 +2.04
 
@@ -1025,7 +1029,7 @@ Notes: Random 3-SAT on the E4 α sweep; the answer is an assignment or UNSAT, sc
 - **Domain / framing:** 3-SAT / CNF (E library)
 - **Ground truth:** `{"n_solutions": 0, "satisfiable": false}`
 - **Hashes:** content `51da38e54ee736d7`, base `81bf8e5769e2ca9e`, source `81bf8e5769e2ca9e`; seed 224651 (dev)
-- **Params:** `{"alpha": 4.7, "design_cell": "UNSAT", "failure_profile": {"A1 ALWAYS-UNSAT": "S", "C1 GREEDY": "S", "C2 GUC": "S", "C2 SC": "S", "C2 UC": "S", "D DPLL-16": "V", "D DPLL-64": "V", "D DPLL-complete": "S", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "N", "E BP-4+rou…`
+- **Params:** `{"alpha": 4.7, "design_cell": "UNSAT", "failure_profile": {"A1 ALWAYS-UNSAT": "S", "C1 GREEDY": "S", "C2 GUC": "S", "C2 SC": "S", "C2 UC": "S", "D DPLL-16": "V", "D DPLL-64": "V", "E BP-0+round": "V", "E BP-1+round": "V", "E BP-2+round": "N", "E BP-3+round": "N", "E BP-4+round": "V", "E BP-5+round"…`
 - **Prompt tokens (regex-digit-split-v1):** 2984
 
 <details><summary>Prompt</summary>
@@ -1279,7 +1283,6 @@ The assignment lists every variable, in this order: apple, axe, bench, boat, box
 | C2 UC | C2 | UNSAT | C2 predicts early dead ends: UNSAT claims on SAT items at low α. p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other clas… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 | D DPLL-16 | D | apple=F axe=F bench=T boat=F box=T bridge=T broom=F brush=F cake=T cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | D DPLL-64 | D | apple=F axe=F bench=T boat=T box=T bridge=T broom=F brush=F cake=T cheek=F clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| D DPLL-complete | D | UNSAT | Complete DPLL is exact (one particular solution). p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
 | E BP-0+round | E | apple=F axe=F bench=F boat=F box=T bridge=T broom=F brush=F cake=T cheek=F clay=T cord=T couch=F crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-1+round | E | apple=F axe=F bench=T boat=F box=T bridge=T broom=F brush=F cake=T cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
 | E BP-2+round | E | apple=F axe=F bench=F boat=F box=T bridge=T broom=F brush=F cake=T cheek=T clay=F cord=T couch=T crab=F crane=F crown=F… | p_h(its class) = 1 - eps + eps/K = 0.909, eps/K = 0.009 on each other class (uniform slip eps = 0.1 over the K = 11 outcome classes); the c… | sweeps of tallies and second-order votes over neighbourhoods (t rounds), then every variable set by the sign … |
@@ -1295,7 +1298,7 @@ The assignment lists every variable, in this order: apple, axe, bench, boat, box
 | F WALK-50 | F | P(apple=F,axe=F,bench=F,boat=F,…)=0.10; P(apple=F,axe=F,bench=F,boat=F,…)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | F WALK-500 | F | P(apple=F,axe=F,bench=F,boat=F,…)=0.10; P(apple=F,axe=F,bench=F,boat=F,…)=0.10 | WALK predicts near misses (1-3 violated clauses) when unsolved, never UNSAT. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform sli… | a full candidate, then repeated local flips of variables in violated clauses; never certifies UNSAT |
 | H RANDOM | H | P(SAT)=1.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | no procedure determines the answer: a uniformly random assignment, never UNSAT |
-| NOISY-EXACT | nuisance | P(UNSAT)=0.55; P(SAT)=0.45 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with sporadic evaluation slips; errors symmetric |
+| NOISY-EXACT | nuisance | P(_other)=0.90; P(UNSAT)=0.10 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 11 outcome classes); the cell rate is Σ_h π_h·p_h. C… | systematic search with one unsystematic slip (a mis-copied constraint) at a random point |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
