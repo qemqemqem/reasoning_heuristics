@@ -84,6 +84,7 @@ def _ensure_loaded() -> None:
     )
     from reasoning_heuristics.heuristics import baselines  # noqa: F401  (A/H cue and nuisance members)
     from reasoning_heuristics.heuristics import ah_b  # noqa: F401  (A/H E7's open-format entailment members)
+    from reasoning_heuristics.heuristics import xf_c  # noqa: F401  (I E7 group-native members)
 
     _LOADED = True
 

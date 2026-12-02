@@ -39,6 +39,9 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("A/H", "E2", "SAT"): (16000, 60), ("A/H", "E2", "COL"): (12000, 150), ("A/H", "E2", "ENT"): (7000, 10),
     ("A/H", "E5", "SAT"): (10000, 60), ("A/H", "E5", "COL"): (7000, 150), ("A/H", "E5", "ENT"): (7000, 40),
     ("A/H", "E5", "KNAP"): (6000, 30),
+    ("A/H", "E6", "ENT"): (7000, 10), ("A/H", "E6", "SAT"): (12000, 60),
+    # E7: the renderings' rows (the echo items' 11,000 is not separated: kinds are per domain)
+    ("A/H", "E7", "SAT"): (16000, 60), ("A/H", "E7", "COL"): (12000, 150), ("A/H", "E7", "ENT"): (8000, 40),
     # docs/verticals/C_constructive.md cost table (BE; ND = no thinking)
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),
@@ -47,11 +50,15 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/I_cross_formalism.md cost table (BE; E7 is 8,000 on C and L-SW and 12,000 on G-GROUP, averaged
+    # over the three encodings); direct: our assumption from the answer's size
+    ("I", "E7", "SAT"): (9300, 80), ("I", "E8", "ENT"): (1500, 10),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "I": "docs/verticals/I_cross_formalism.md cost table (BE); direct sizes assumed from the answer",
 }
 
 
