@@ -1,0 +1,565 @@
+{
+ "label": "pc20",
+ "items": "data/items/pc20",
+ "config": {
+  "samples": 2,
+  "reps": 60,
+  "boot": 100,
+  "seed": 1,
+  "noise": "KEQ-r",
+  "noise_model": {
+   "kernel": "free",
+   "eps": "shared",
+   "eps_max": 1.0,
+   "q": "strata",
+   "reach": "auto"
+  },
+  "independent": true,
+  "alphas": "0.3,3,30,inf",
+  "null_q": true,
+  "chunk": 20,
+  "bca": false
+ },
+ "gates": {
+  "bias": 0.05,
+  "coverage": 0.9,
+  "width": 0.2
+ },
+ "generated": "2026-12-02 04:13",
+ "provenance": {
+  "git_sha": "3f89c616a95e423d2bcc761d1a1178a6ae9fd7ee",
+  "git_dirty": false,
+  "item_files": {
+   "data/items/pc20/AH_E5_dev_s1.jsonl.gz": "c0cf6a23b09e11841d3060abb3722e13d7c497e054ee170ccfd25972bb8e353f",
+   "data/items/pc20/C_E1_dev_s1.jsonl.gz": "afc3de26f70fc116fac3edd6a254247b7fa855c09fa34b72aa3c2d03e278fd2a",
+   "data/items/pc20/C_E2_dev_s1.jsonl.gz": "a2336e000a0518332416154ab9ef2ac4fd66aab43c7d0ed1fa9b8a38a2ada027"
+  }
+ },
+ "seconds": 6090,
+ "command": "python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 --label pc20 --units C_E2/knapsack --alphas 0.3,3,30,inf --null-q --samples 2 --reps 60 --boot 100 --chunk 20 --noise KEQ-r --independent --workers 3 --out analysis/out/per_item/recovery_pc20_knapsack_KEQ-r.json",
+ "units": {
+  "C_E2/knapsack": {
+   "triple": [
+    "DIFF",
+    "RATIO-SKIP",
+    "EXACT"
+   ],
+   "n_items": 300,
+   "n_clusters": 60,
+   "identified": [
+    "DIFF",
+    "EXACT",
+    "INPUT-FIT",
+    "LARGEST-FIT",
+    "RATIO+BEST-SINGLE = RATIO-PREFIX",
+    "RATIO-SKIP",
+    "VALUE",
+    "q"
+   ],
+   "scenarios": {
+    "mix alpha=0.3": {
+     "alpha": 0.3,
+     "weights": {
+      "max_abs_bias": 0.004,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "RATIO-SKIP",
+      "median_width": 0.137,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.6,
+        "bias": 0.0,
+        "coverage": 0.933,
+        "median_width": 0.15,
+        "mean_upper": 0.675
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.95,
+        "median_width": 0.066,
+        "mean_upper": 0.134
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.296,
+        "bias": -0.004,
+        "coverage": 0.917,
+        "median_width": 0.148,
+        "mean_upper": 0.373
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09936520239320182,
+     "same_strategy": {
+      "truth_alpha": 0.3,
+      "truth_same_strategy": 0.7692307692307692,
+      "mean_same_strategy": 0.740023817852966,
+      "bias": -0.02920695137780316,
+      "coverage": 0.9166666666666666,
+      "median_width": 0.19758204909658628,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": -0.46644591995959783,
+      "log10_alpha_p05_p95": [
+       -0.6362760919711535,
+       -0.2556303044778173
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.0,
+      "pass": true
+     },
+     "independent": {
+      "max_abs_bias": 0.004,
+      "worst_bias_quantity": "RATIO-SKIP",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "DIFF",
+      "median_width": 0.137,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.601,
+        "bias": 0.001,
+        "coverage": 0.917,
+        "median_width": 0.151,
+        "mean_upper": 0.677
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.099,
+        "bias": -0.001,
+        "coverage": 0.933,
+        "median_width": 0.071,
+        "mean_upper": 0.136
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.296,
+        "bias": -0.004,
+        "coverage": 0.933,
+        "median_width": 0.151,
+        "mean_upper": 0.37
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.0994632007973965
+     },
+     "dloglik_median": 64.74489789629644,
+     "pass": true
+    },
+    "mix alpha=3": {
+     "alpha": 3.0,
+     "weights": {
+      "max_abs_bias": 0.003,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.933,
+      "worst_coverage_quantity": "EXACT",
+      "median_width": 0.121,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.597,
+        "bias": -0.003,
+        "coverage": 0.95,
+        "median_width": 0.131,
+        "mean_upper": 0.662
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.933,
+        "median_width": 0.057,
+        "mean_upper": 0.128
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.3,
+        "bias": 0.0,
+        "coverage": 0.95,
+        "median_width": 0.131,
+        "mean_upper": 0.367
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09838099395095061,
+     "same_strategy": {
+      "truth_alpha": 3.0,
+      "truth_same_strategy": 0.25,
+      "mean_same_strategy": 0.23169222278620216,
+      "bias": -0.018307777213797838,
+      "coverage": 0.9166666666666666,
+      "median_width": 0.26228380488067415,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": false
+      },
+      "log10_alpha_median": 0.5070568978805039,
+      "log10_alpha_p05_p95": [
+       0.3409782501982259,
+       0.8090320155537183
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.0,
+      "pass": false
+     },
+     "independent": {
+      "max_abs_bias": 0.003,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.933,
+      "worst_coverage_quantity": "RATIO-SKIP",
+      "median_width": 0.118,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.597,
+        "bias": -0.003,
+        "coverage": 0.95,
+        "median_width": 0.133,
+        "mean_upper": 0.661
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.95,
+        "median_width": 0.057,
+        "mean_upper": 0.128
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.301,
+        "bias": 0.001,
+        "coverage": 0.933,
+        "median_width": 0.13,
+        "mean_upper": 0.368
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09819437310964457
+     },
+     "dloglik_median": 7.271603908321083,
+     "pass": false
+    },
+    "mix alpha=30": {
+     "alpha": 30.0,
+     "weights": {
+      "max_abs_bias": 0.012,
+      "worst_bias_quantity": "RATIO-SKIP",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "RATIO-SKIP",
+      "median_width": 0.105,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.605,
+        "bias": 0.005,
+        "coverage": 0.933,
+        "median_width": 0.116,
+        "mean_upper": 0.662
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.102,
+        "bias": 0.002,
+        "coverage": 0.983,
+        "median_width": 0.055,
+        "mean_upper": 0.13
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.288,
+        "bias": -0.012,
+        "coverage": 0.917,
+        "median_width": 0.115,
+        "mean_upper": 0.345
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09620825193651207,
+     "same_strategy": {
+      "truth_alpha": 30.0,
+      "truth_same_strategy": 0.03225806451612903,
+      "mean_same_strategy": 0.049558965632375385,
+      "bias": 0.017300901116246353,
+      "coverage": 0.9333333333333333,
+      "median_width": 0.1697363331657628,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": 1.2714319503745322,
+      "log10_alpha_p05_p95": [
+       0.9017968415461521,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.26666666666666666,
+      "pass": true
+     },
+     "independent": {
+      "max_abs_bias": 0.012,
+      "worst_bias_quantity": "RATIO-SKIP",
+      "min_coverage": 0.967,
+      "worst_coverage_quantity": "DIFF",
+      "median_width": 0.105,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.605,
+        "bias": 0.005,
+        "coverage": 0.967,
+        "median_width": 0.119,
+        "mean_upper": 0.662
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.102,
+        "bias": 0.002,
+        "coverage": 0.983,
+        "median_width": 0.055,
+        "mean_upper": 0.13
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.288,
+        "bias": -0.012,
+        "coverage": 0.967,
+        "median_width": 0.115,
+        "mean_upper": 0.346
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09617040118925455
+     },
+     "dloglik_median": 0.36763996453504433,
+     "pass": true
+    },
+    "mix alpha=inf": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.006,
+      "worst_bias_quantity": "RATIO-SKIP",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "DIFF",
+      "median_width": 0.101,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.604,
+        "bias": 0.004,
+        "coverage": 0.9,
+        "median_width": 0.113,
+        "mean_upper": 0.661
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.097,
+        "bias": -0.003,
+        "coverage": 0.933,
+        "median_width": 0.05,
+        "mean_upper": 0.123
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.294,
+        "bias": -0.006,
+        "coverage": 0.917,
+        "median_width": 0.117,
+        "mean_upper": 0.349
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09382531788993623,
+     "same_strategy": {
+      "truth_alpha": null,
+      "truth_same_strategy": 0.0,
+      "mean_same_strategy": 0.015042360302363392,
+      "bias": 0.015042360302363392,
+      "coverage": 1.0,
+      "median_width": 0.08670322333481909,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": 3.999999999999997,
+      "log10_alpha_p05_p95": [
+       1.0991561848874667,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.6,
+      "pass": true
+     },
+     "independent": {
+      "max_abs_bias": 0.006,
+      "worst_bias_quantity": "RATIO-SKIP",
+      "min_coverage": 0.883,
+      "worst_coverage_quantity": "RATIO-SKIP",
+      "median_width": 0.1,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "DIFF": {
+        "truth": 0.6,
+        "mean": 0.604,
+        "bias": 0.004,
+        "coverage": 0.917,
+        "median_width": 0.109,
+        "mean_upper": 0.659
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.097,
+        "bias": -0.003,
+        "coverage": 0.917,
+        "median_width": 0.051,
+        "mean_upper": 0.123
+       },
+       "RATIO-SKIP": {
+        "truth": 0.3,
+        "mean": 0.294,
+        "bias": -0.006,
+        "coverage": 0.883,
+        "median_width": 0.115,
+        "mean_upper": 0.351
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09382407257331876
+     },
+     "dloglik_median": -0.0005732433227194633,
+     "pass": true
+    },
+    "null_q": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.038,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.017,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.089,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "q": {
+        "truth": 1.0,
+        "mean": 0.962,
+        "bias": -0.038,
+        "coverage": 0.017,
+        "median_width": 0.089,
+        "mean_upper": 0.986
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 1.0,
+     "same_strategy": {
+      "note": "not identified: q's samples are independent draws whatever alpha is",
+      "log10_alpha_median": 0.5890736775268778
+     },
+     "independent": {
+      "max_abs_bias": 0.039,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.017,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.093,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "q": {
+        "truth": 1.0,
+        "mean": 0.961,
+        "bias": -0.039,
+        "coverage": 0.017,
+        "median_width": 0.093,
+        "mean_upper": 0.984
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.9999999895286593
+     },
+     "dloglik_median": 0.14426881760482502,
+     "pass": false
+    }
+   },
+   "seconds": 17760.3
+  }
+ }
+}

@@ -428,7 +428,7 @@ Because they were chosen after seeing the data, fits under the new model on thes
 ### 5.5 What the noise model cannot fix, and what would
 
 1. **Template and off-zoo members for the direct condition** (from §4.7 and the repeat-samples analysis): ALWAYS-TRUE, ALWAYS-FALSE and ALTERNATING assignments, CYCLE colourings in list order, a greedy packing that stops early, a polarity-only assignment that ignores the given state. Each is a deterministic member, so it is tested exactly, and the recurrence check says how much of the direct-condition residual each takes. *Added on 2026-11-30 as an exploratory overlay, a contrast rather than the main line: [TEMPLATES.md](TEMPLATES.md).*
-2. **A repeat-aware likelihood**: with two samples per item, P(y₁, y₂ | x) = Σ_h π_h P(y₁ | h, x) P(y₂ | h, x) + π₀ q(y₁) q(y₂), a member chosen once per item. That uses the recurrence directly instead of checking it afterwards, and separates "the same procedure twice" from "noise twice".
+2. **A repeat-aware likelihood**: with two samples per item, P(y₁, y₂ | x) = Σ_h π_h P(y₁ | h, x) P(y₂ | h, x) + π₀ q(y₁) q(y₂), a member chosen once per item. That uses the recurrence directly instead of checking it afterwards, and separates "the same procedure twice" from "noise twice". *Built on 2026-12-01 as an option, with the stickiness α estimated between this and independent draws: [PER_ITEM_LIKELIHOOD.md](PER_ITEM_LIKELIHOOD.md).*
 3. **Thinking-condition colouring**: RO-FF's spread (§2.3 item 4) is a zoo question.
 4. **An instance-aware q for colouring** (conflicting edges as a stratum) would fix the direct colouring fits' "beyond reach" failure; whether it is worth it depends on item 1.
 

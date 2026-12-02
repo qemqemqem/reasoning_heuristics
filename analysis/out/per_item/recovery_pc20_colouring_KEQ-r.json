@@ -1,0 +1,237 @@
+{
+ "label": "pc20",
+ "items": "data/items/pc20",
+ "config": {
+  "samples": 2,
+  "reps": 30,
+  "boot": 100,
+  "seed": 1,
+  "noise": "KEQ-r",
+  "noise_model": {
+   "kernel": "free",
+   "eps": "shared",
+   "eps_max": 1.0,
+   "q": "strata",
+   "reach": "auto"
+  },
+  "independent": false,
+  "alphas": "0.3,inf",
+  "null_q": true,
+  "chunk": 10,
+  "bca": false
+ },
+ "gates": {
+  "bias": 0.05,
+  "coverage": 0.9,
+  "width": 0.2
+ },
+ "generated": "2026-12-02 04:31",
+ "provenance": {
+  "git_sha": "3f89c616a95e423d2bcc761d1a1178a6ae9fd7ee",
+  "git_dirty": false,
+  "item_files": {
+   "data/items/pc20/AH_E5_dev_s1.jsonl.gz": "c0cf6a23b09e11841d3060abb3722e13d7c497e054ee170ccfd25972bb8e353f",
+   "data/items/pc20/C_E1_dev_s1.jsonl.gz": "afc3de26f70fc116fac3edd6a254247b7fa855c09fa34b72aa3c2d03e278fd2a",
+   "data/items/pc20/C_E2_dev_s1.jsonl.gz": "a2336e000a0518332416154ab9ef2ac4fd66aab43c7d0ed1fa9b8a38a2ada027"
+  }
+ },
+ "seconds": 1081,
+ "command": "python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 --label pc20 --units C_E2/colouring --alphas 0.3,inf --null-q --samples 2 --reps 30 --boot 100 --chunk 10 --noise KEQ-r --workers 3 --out analysis/out/per_item/recovery_pc20_colouring_KEQ-r.json",
+ "units": {
+  "C_E2/colouring": {
+   "triple": [
+    "FF-LABEL",
+    "DPLL-LIST (D)",
+    "EXACT"
+   ],
+   "n_items": 300,
+   "n_clusters": 60,
+   "identified": [
+    "DPLL-LIST (D)",
+    "DSATUR",
+    "DSATUR-LABEL",
+    "EXACT",
+    "FF-LABEL",
+    "FF-LIST = GREEDY+REPAIR-LIST (C->F)",
+    "LF",
+    "NOISY-EXACT",
+    "RO-FF (C3)",
+    "q"
+   ],
+   "scenarios": {
+    "mix alpha=0.3": {
+     "alpha": 0.3,
+     "weights": {
+      "max_abs_bias": 0.008,
+      "worst_bias_quantity": "FF-LABEL",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "EXACT",
+      "median_width": 0.09,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "DPLL-LIST (D)": {
+        "truth": 0.3,
+        "mean": 0.292,
+        "bias": -0.008,
+        "coverage": 0.967,
+        "median_width": 0.094,
+        "mean_upper": 0.339
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.1,
+        "bias": -0.0,
+        "coverage": 0.9,
+        "median_width": 0.065,
+        "mean_upper": 0.134
+       },
+       "FF-LABEL": {
+        "truth": 0.6,
+        "mean": 0.608,
+        "bias": 0.008,
+        "coverage": 0.933,
+        "median_width": 0.096,
+        "mean_upper": 0.658
+       }
+      },
+      "replicates": 30
+     },
+     "replicates": 30,
+     "converged": 1.0,
+     "eps_median": 0.10082732646647323,
+     "same_strategy": {
+      "truth_alpha": 0.3,
+      "truth_same_strategy": 0.7692307692307692,
+      "mean_same_strategy": 0.7723201719943222,
+      "bias": 0.003089402763553073,
+      "coverage": 0.9333333333333333,
+      "median_width": 0.1432346584792339,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": -0.5120102771567205,
+      "log10_alpha_p05_p95": [
+       -0.6799496618260026,
+       -0.39263692556182384
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.0,
+      "pass": true
+     },
+     "pass": true
+    },
+    "mix alpha=inf": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.004,
+      "worst_bias_quantity": "EXACT",
+      "min_coverage": 0.867,
+      "worst_coverage_quantity": "EXACT",
+      "median_width": 0.072,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "DPLL-LIST (D)": {
+        "truth": 0.3,
+        "mean": 0.3,
+        "bias": 0.0,
+        "coverage": 0.9,
+        "median_width": 0.079,
+        "mean_upper": 0.34
+       },
+       "EXACT": {
+        "truth": 0.1,
+        "mean": 0.096,
+        "bias": -0.004,
+        "coverage": 0.867,
+        "median_width": 0.049,
+        "mean_upper": 0.122
+       },
+       "FF-LABEL": {
+        "truth": 0.6,
+        "mean": 0.603,
+        "bias": 0.003,
+        "coverage": 0.967,
+        "median_width": 0.077,
+        "mean_upper": 0.642
+       }
+      },
+      "replicates": 30
+     },
+     "replicates": 30,
+     "converged": 1.0,
+     "eps_median": 0.09810043903136637,
+     "same_strategy": {
+      "truth_alpha": null,
+      "truth_same_strategy": 0.0,
+      "mean_same_strategy": 0.016005243230381775,
+      "bias": 0.016005243230381775,
+      "coverage": 0.9333333333333333,
+      "median_width": 0.05922662386877689,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": 3.999999999999997,
+      "log10_alpha_p05_p95": [
+       1.0127609836925495,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.6666666666666666,
+      "pass": true
+     },
+     "pass": false
+    },
+    "null_q": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.0,
+      "worst_bias_quantity": "q",
+      "min_coverage": 1.0,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.0,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "q": {
+        "truth": 1.0,
+        "mean": 1.0,
+        "bias": -0.0,
+        "coverage": 1.0,
+        "median_width": 0.0,
+        "mean_upper": 1.0
+       }
+      },
+      "replicates": 30
+     },
+     "replicates": 30,
+     "converged": 1.0,
+     "eps_median": 0.1,
+     "same_strategy": {
+      "note": "not identified: q's samples are independent draws whatever alpha is",
+      "log10_alpha_median": -2.568635182526686
+     },
+     "pass": true
+    }
+   },
+   "seconds": 2585.8
+  }
+ }
+}

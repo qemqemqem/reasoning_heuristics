@@ -30,6 +30,11 @@ there plant no slips, so the planted weights are the identifiable ones.
 A scenario with `params` (a fitted `noise.NoiseParams`: per-member slip rates, any kernel, the strata
 q) draws slips and q from those instead of `eps`, `rho` and the default q (`UnitModel.sample_from`,
 `sample_q_from`); that is how a fit under a non-default noise model is turned back into fake data.
+
+**Repeated samples** (`simulate_samples`, docs/PER_ITEM_LIKELIHOOD.md): several responses to every item. With
+`alpha` set, each item draws a strategy distribution theta ~ Dirichlet(alpha pi) over its available members and q,
+and each sample picks its strategy from theta (drawn by the equivalent Polya urn, `urn_draw`) and answers on its
+own (slips independent per sample); `alpha=None` makes every sample an independent draw, as `simulate` twice.
 """
 
 from __future__ import annotations
@@ -60,6 +65,7 @@ class Scenario:
     truncation: dict[str, float] | None = None  # member label -> P(truncated); others `trunc_default`
     trunc_default: float = 0.05
     params: NoiseParams | None = None  # fitted noise parameters; overrides eps, rho and the default q
+    alpha: float | None = None  # `simulate_samples`: the per-item concentration (None: independent samples)
 
     def weights_on(self, level: int | None) -> dict[str, float]:
         if self.level_weights is not None:
@@ -104,21 +110,62 @@ def simulate(um: UnitModel, sc: Scenario, rng: np.random.Generator, levels: np.n
             j = int(rng.choice(len(probs), p=probs / probs.sum()))
             label = None if j == len(avail) else avail[j]
             chosen[c] = label
-        finite = isinstance(um.items[i].space, FiniteSpace)
-        eps = 0.0 if finite else sc.eps
         if sc.truncation is not None:
             p_cut = sc.truncation.get(label, sc.trunc_default) if label is not None else sc.trunc_default
             if rng.random() < p_cut:
                 obs.append(Observation(i, None))
                 continue
-        if sc.params is None:
-            y = um.sample_q(i, rng) if label is None else um.sample(i, label, eps, sc.rho, rng)
-        elif label is None:
-            y = um.sample_q_from(i, sc.params, rng)
-        else:
-            y = um.sample(i, label, 0.0, sc.rho, rng) if finite else um.sample_from(i, label, sc.params, rng)
-        obs.append(Observation(i, y))
+        obs.append(Observation(i, _answer(um, sc, i, label, rng)))
     return obs
+
+
+def _answer(um: UnitModel, sc: Scenario, i: int, label: str | None, rng: np.random.Generator) -> str:
+    """Member `label`'s answer to item i (None: q's), with slips, under the scenario's noise."""
+    finite = isinstance(um.items[i].space, FiniteSpace)
+    eps = 0.0 if finite else sc.eps
+    if sc.params is None:
+        return um.sample_q(i, rng) if label is None else um.sample(i, label, eps, sc.rho, rng)
+    if label is None:
+        return um.sample_q_from(i, sc.params, rng)
+    return um.sample(i, label, 0.0, sc.rho, rng) if finite else um.sample_from(i, label, sc.params, rng)
+
+
+def urn_draw(probs: np.ndarray, alpha: float | None, samples: int, rng: np.random.Generator) -> list[int]:
+    """The strategies (indices into probs) of one item's samples when theta ~ Dirichlet(alpha probs) and each
+    sample draws from theta: the Polya urn, where sample k (0-based) draws afresh from probs with probability
+    alpha / (alpha + k) and otherwise repeats an earlier sample's strategy, chosen uniformly. None: independent."""
+    p = np.asarray(probs, dtype=float)
+    p = p / p.sum()
+    out: list[int] = []
+    for k in range(samples):
+        if k == 0 or alpha is None or rng.random() < alpha / (alpha + k):
+            out.append(int(rng.choice(len(p), p=p)))
+        else:
+            out.append(out[int(rng.integers(k))])
+    return out
+
+
+def simulate_samples(um: UnitModel, sc: Scenario, rng: np.random.Generator, samples: int = 2,
+                     levels: np.ndarray | None = None) -> list[list[Observation]]:
+    """`samples` responses to every item (one list per sample, items in order) under the per-item model with
+    concentration `sc.alpha` (None: independent samples). Clustered and truncated scenarios are not defined here."""
+    if sc.clustered or sc.truncation is not None:
+        raise NotImplementedError("simulate_samples draws per-item strategies; clustered and truncated scenarios are "
+                                  "one-sample scenarios (simulate)")
+    out: list[list[Observation]] = [[] for _ in range(samples)]
+    for i in range(len(um.items)):
+        if sc.always:
+            for s in range(samples):
+                out[s].append(Observation(i, always_answer(um, i)))
+            continue
+        w = sc.weights_on(None if levels is None else int(levels[i]))
+        avail = [l for l in w if um.pred(i, l).available and w[l] > 0]
+        probs = np.array([w[l] for l in avail] + [sc.q], dtype=float)
+        if probs.sum() <= 0:
+            raise ValueError(f"no planted member is available on item {um.unit.items[i]['item_id']}")
+        for s, j in enumerate(urn_draw(probs, sc.alpha, samples, rng)):
+            out[s].append(Observation(i, _answer(um, sc, i, None if j == len(avail) else avail[j], rng)))
+    return out
 
 
 def to_responses(um: UnitModel, obs: list[Observation], model: str = "fake", condition: str = "thinking") -> list[Response]:

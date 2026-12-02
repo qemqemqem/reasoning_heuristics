@@ -1,0 +1,563 @@
+{
+ "label": "pc20",
+ "items": "data/items/pc20",
+ "config": {
+  "samples": 2,
+  "reps": 60,
+  "boot": 100,
+  "seed": 1,
+  "noise": "KEQ-r",
+  "noise_model": {
+   "kernel": "free",
+   "eps": "shared",
+   "eps_max": 1.0,
+   "q": "strata",
+   "reach": "auto"
+  },
+  "independent": true,
+  "alphas": "0.3,3,30,inf",
+  "null_q": true,
+  "chunk": 20,
+  "bca": false
+ },
+ "gates": {
+  "bias": 0.05,
+  "coverage": 0.9,
+  "width": 0.2
+ },
+ "generated": "2026-12-02 02:31",
+ "provenance": {
+  "git_sha": "3f89c616a95e423d2bcc761d1a1178a6ae9fd7ee",
+  "git_dirty": false,
+  "item_files": {
+   "data/items/pc20/AH_E5_dev_s1.jsonl.gz": "c0cf6a23b09e11841d3060abb3722e13d7c497e054ee170ccfd25972bb8e353f",
+   "data/items/pc20/C_E1_dev_s1.jsonl.gz": "afc3de26f70fc116fac3edd6a254247b7fa855c09fa34b72aa3c2d03e278fd2a",
+   "data/items/pc20/C_E2_dev_s1.jsonl.gz": "a2336e000a0518332416154ab9ef2ac4fd66aab43c7d0ed1fa9b8a38a2ada027"
+  }
+ },
+ "seconds": 888,
+ "command": "python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 --label pc20 --units AH_E5/SAT --alphas 0.3,3,30,inf --null-q --samples 2 --reps 60 --boot 100 --chunk 20 --noise KEQ-r --independent --workers 3 --out analysis/out/per_item/recovery_pc20_ah_KEQ-r.json",
+ "units": {
+  "AH_E5/SAT": {
+   "triple": [
+    "C0 POLARITY",
+    "C1 GREEDY",
+    "A3 TT[exact]"
+   ],
+   "n_items": 100,
+   "n_clusters": 20,
+   "identified": [
+    "A3 TT[exact]",
+    "C0 POLARITY",
+    "C1 GREEDY",
+    "D DPLL (first solution)",
+    "exact",
+    "q"
+   ],
+   "scenarios": {
+    "mix alpha=0.3": {
+     "alpha": 0.3,
+     "weights": {
+      "max_abs_bias": 0.011,
+      "worst_bias_quantity": "C1 GREEDY",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "A3 TT[exact]",
+      "median_width": 0.14,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.104,
+        "bias": 0.004,
+        "coverage": 0.917,
+        "median_width": 0.1,
+        "mean_upper": 0.158
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.603,
+        "bias": 0.003,
+        "coverage": 0.933,
+        "median_width": 0.158,
+        "mean_upper": 0.683
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.289,
+        "bias": -0.011,
+        "coverage": 0.933,
+        "median_width": 0.152,
+        "mean_upper": 0.366
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.10073735694694375,
+     "same_strategy": {
+      "truth_alpha": 0.3,
+      "truth_same_strategy": 0.7692307692307692,
+      "mean_same_strategy": 0.7604224924776554,
+      "bias": -0.008808276753113797,
+      "coverage": 0.8666666666666667,
+      "median_width": 0.2277023261056843,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": false
+      },
+      "log10_alpha_median": -0.5131419810691129,
+      "log10_alpha_p05_p95": [
+       -0.9211607838298204,
+       -0.17421174165880046
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.0,
+      "pass": false
+     },
+     "independent": {
+      "max_abs_bias": 0.01,
+      "worst_bias_quantity": "C1 GREEDY",
+      "min_coverage": 0.85,
+      "worst_coverage_quantity": "C1 GREEDY",
+      "median_width": 0.143,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.9,
+        "median_width": 0.101,
+        "mean_upper": 0.157
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.604,
+        "bias": 0.004,
+        "coverage": 0.917,
+        "median_width": 0.157,
+        "mean_upper": 0.686
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.29,
+        "bias": -0.01,
+        "coverage": 0.85,
+        "median_width": 0.156,
+        "mean_upper": 0.369
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09819818500067867
+     },
+     "dloglik_median": 44.30543115291766,
+     "pass": false
+    },
+    "mix alpha=3": {
+     "alpha": 3.0,
+     "weights": {
+      "max_abs_bias": 0.004,
+      "worst_bias_quantity": "C0 POLARITY",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "C1 GREEDY",
+      "median_width": 0.117,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.101,
+        "bias": 0.001,
+        "coverage": 0.95,
+        "median_width": 0.088,
+        "mean_upper": 0.147
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.596,
+        "bias": -0.004,
+        "coverage": 0.917,
+        "median_width": 0.136,
+        "mean_upper": 0.664
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.299,
+        "bias": -0.001,
+        "coverage": 0.9,
+        "median_width": 0.125,
+        "mean_upper": 0.362
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09141998136865839,
+     "same_strategy": {
+      "truth_alpha": 3.0,
+      "truth_same_strategy": 0.25,
+      "mean_same_strategy": 0.24190072837939403,
+      "bias": -0.008099271620605974,
+      "coverage": 0.9333333333333333,
+      "median_width": 0.3038226983133624,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": false
+      },
+      "log10_alpha_median": 0.5004353311304233,
+      "log10_alpha_p05_p95": [
+       0.2060033062693553,
+       1.2254907501180592
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.03333333333333333,
+      "pass": false
+     },
+     "independent": {
+      "max_abs_bias": 0.005,
+      "worst_bias_quantity": "C0 POLARITY",
+      "min_coverage": 0.867,
+      "worst_coverage_quantity": "C1 GREEDY",
+      "median_width": 0.118,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.883,
+        "median_width": 0.089,
+        "mean_upper": 0.148
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.595,
+        "bias": -0.005,
+        "coverage": 0.933,
+        "median_width": 0.142,
+        "mean_upper": 0.666
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.298,
+        "bias": -0.002,
+        "coverage": 0.867,
+        "median_width": 0.129,
+        "mean_upper": 0.362
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09149712806571611
+     },
+     "dloglik_median": 4.728662042466993,
+     "pass": false
+    },
+    "mix alpha=30": {
+     "alpha": 30.0,
+     "weights": {
+      "max_abs_bias": 0.006,
+      "worst_bias_quantity": "C0 POLARITY",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "C1 GREEDY",
+      "median_width": 0.107,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.933,
+        "median_width": 0.08,
+        "mean_upper": 0.139
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.594,
+        "bias": -0.006,
+        "coverage": 0.917,
+        "median_width": 0.124,
+        "mean_upper": 0.657
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.305,
+        "bias": 0.005,
+        "coverage": 0.9,
+        "median_width": 0.115,
+        "mean_upper": 0.365
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.0966646898305494,
+     "same_strategy": {
+      "truth_alpha": 30.0,
+      "truth_same_strategy": 0.03225806451612903,
+      "mean_same_strategy": 0.04139800620022215,
+      "bias": 0.009139941684093121,
+      "coverage": 0.9,
+      "median_width": 0.16146331007851356,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": 1.7109996823885087,
+      "log10_alpha_p05_p95": [
+       0.7889173650807361,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.4,
+      "pass": true
+     },
+     "independent": {
+      "max_abs_bias": 0.006,
+      "worst_bias_quantity": "C0 POLARITY",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "A3 TT[exact]",
+      "median_width": 0.11,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.917,
+        "median_width": 0.08,
+        "mean_upper": 0.139
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.594,
+        "bias": -0.006,
+        "coverage": 0.917,
+        "median_width": 0.122,
+        "mean_upper": 0.656
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.305,
+        "bias": 0.005,
+        "coverage": 0.917,
+        "median_width": 0.119,
+        "mean_upper": 0.365
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09666470789195415
+     },
+     "dloglik_median": 0.030039592619942823,
+     "pass": true
+    },
+    "mix alpha=inf": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.003,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "A3 TT[exact]",
+      "median_width": 0.112,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.917,
+        "median_width": 0.077,
+        "mean_upper": 0.139
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.598,
+        "bias": -0.002,
+        "coverage": 0.967,
+        "median_width": 0.13,
+        "mean_upper": 0.661
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.301,
+        "bias": 0.001,
+        "coverage": 0.917,
+        "median_width": 0.122,
+        "mean_upper": 0.361
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09560323656793372,
+     "same_strategy": {
+      "truth_alpha": null,
+      "truth_same_strategy": 0.0,
+      "mean_same_strategy": 0.019843884961013185,
+      "bias": 0.019843884961013185,
+      "coverage": 1.0,
+      "median_width": 0.11827896227294472,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": 3.999999999999997,
+      "log10_alpha_p05_p95": [
+       0.8711860709235129,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.6666666666666666,
+      "pass": true
+     },
+     "independent": {
+      "max_abs_bias": 0.003,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "A3 TT[exact]",
+      "median_width": 0.111,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "A3 TT[exact]": {
+        "truth": 0.1,
+        "mean": 0.098,
+        "bias": -0.002,
+        "coverage": 0.9,
+        "median_width": 0.076,
+        "mean_upper": 0.137
+       },
+       "C0 POLARITY": {
+        "truth": 0.6,
+        "mean": 0.598,
+        "bias": -0.002,
+        "coverage": 0.933,
+        "median_width": 0.13,
+        "mean_upper": 0.662
+       },
+       "C1 GREEDY": {
+        "truth": 0.3,
+        "mean": 0.301,
+        "bias": 0.001,
+        "coverage": 0.933,
+        "median_width": 0.128,
+        "mean_upper": 0.363
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09572585068052147
+     },
+     "dloglik_median": -0.00018815107216596516,
+     "pass": true
+    },
+    "null_q": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.024,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.5,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.068,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "q": {
+        "truth": 1.0,
+        "mean": 0.976,
+        "bias": -0.024,
+        "coverage": 0.5,
+        "median_width": 0.068,
+        "mean_upper": 0.996
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 1.0,
+     "same_strategy": {
+      "note": "not identified: q's samples are independent draws whatever alpha is",
+      "log10_alpha_median": 3.999999999999997
+     },
+     "independent": {
+      "max_abs_bias": 0.023,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.45,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.065,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "q": {
+        "truth": 1.0,
+        "mean": 0.977,
+        "bias": -0.023,
+        "coverage": 0.45,
+        "median_width": 0.065,
+        "mean_upper": 0.996
+       }
+      },
+      "replicates": 60,
+      "eps_median": 1.0
+     },
+     "dloglik_median": -6.754181481483101e-05,
+     "pass": false
+    }
+   },
+   "seconds": 2522.1
+  }
+ }
+}
