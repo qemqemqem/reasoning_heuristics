@@ -80,6 +80,7 @@ from typing import Any
 from reasoning_heuristics import tokens
 from reasoning_heuristics.counterfactual import surface
 from reasoning_heuristics.generators import b4_b_util as U
+from reasoning_heuristics.generators.c_common import count_models
 from reasoning_heuristics.generators.common import FILL_MAX, GenStats, content_hash, make_item, set_hash
 from reasoning_heuristics.heuristics.base import run
 from reasoning_heuristics.heuristics.b4_b import converse_closure
@@ -88,7 +89,6 @@ from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.sat.cnf import CNF
-from reasoning_heuristics.generators.c_common import count_models
 from reasoning_heuristics.seeds import TIERS, base_seed, rng_for
 from reasoning_heuristics.validate.truth import truth
 
@@ -184,7 +184,8 @@ def merged(g: Graph, u: str, w: str) -> Graph:
 def gen_e6a(tier: str, bseed: int, n: int, k: int, p: dict[str, Any], stats: GenStats) -> list | None:
     rng = rng_for(bseed, "B4-E6a-g")
     names = U.draw_names(rng, U.EXAMS, n)
-    g, u, v, K = e6a_graph(rng, names, k, p["mean_degree_a"][k])
+    degrees = p["mean_degree_a"]  # keys are k (strings when passed as JSON with --set)
+    g, u, v, K = e6a_graph(rng, names, k, degrees[k] if k in degrees else degrees[str(k)])
     task = ColouringTask(g, k)
     if G.k_colour(g, k) is None or G.k_colour(g, k - 1) is not None:
         stats.reject("E6a: chi != k")
