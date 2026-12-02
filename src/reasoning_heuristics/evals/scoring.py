@@ -96,6 +96,11 @@ E7_FORMATS = {
 }
 
 
+# B1/G E1-E3: a three-way entailment verdict (the members answer TRUE / FALSE / UNDETERMINED).
+TFU_FORMAT = 'final line "ANSWER: TRUE", "ANSWER: FALSE" or "ANSWER: UNDETERMINED"'
+TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
+
+
 class UnsupportedItem(ValueError):
     """An item the runner cannot send as a plain prompt (A/H E8 and B4/C4 E7 specs)."""
 
@@ -139,6 +144,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         return AnswerFormat("ans_yn")
     if fmt == 'final line "ANSWER: <letter>"':
         return AnswerFormat("ans_letter")
+    if fmt == TFU_FORMAT:
+        return AnswerFormat("ans_tfu")
     raise ValueError(f"{item['item_id']}: unknown answer format {fmt!r}")
 
 
@@ -491,6 +498,8 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     one = lines[0].rstrip(".")
     if kind == "ans_yn":
         pure = len(lines) == 1 and re.fullmatch(r"(?i)yes|no", one)
+    elif kind == "ans_tfu":
+        pure = len(lines) == 1 and re.fullmatch(r"(?i)true|false|undetermined", one)
     elif kind == "ans_letter":
         pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
     elif kind == "ans_single_colour":
@@ -528,6 +537,12 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         if word in ("YES", "NO"):
             return Parse("ok", word)
         return _declared_or_fail(ctx, first, "not YES or NO")
+    if kind == "ans_tfu":  # checked before the give-up phrases: UNDETERMINED is an answer here, not a give-up
+        m = re.match(r"^[\W_]*([A-Za-z]+)", first)
+        word = m.group(1).upper() if m else ""
+        if word in TFU_WORDS:
+            return Parse("ok", word)
+        return _declared_or_fail(ctx, first, "not TRUE, FALSE or UNDETERMINED")
     if kind == "ans_letter":
         m = re.match(r"^[\W_]*\(?([A-Za-z])\)?(?![A-Za-z])", first)
         if m and m.group(1).upper() in ctx.letters:
