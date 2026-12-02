@@ -499,18 +499,71 @@ recur too: they come from procedures the heuristic list does not yet contain.}
 \label{fig:recur}
 \end{figure}
 
-\subsection{Preliminary observations}
+% =====================================================================================
+\section{Preliminary results}
+\label{sec:results}
 
-These come from development and pilot items, mostly with one sample per item, and nothing has been pre-registered.
-\begin{itemize}
-  \item In colouring, wrong answers that match any heuristic mostly match greedy colouring in the listed order.
-  \item Accuracy rises steadily with the thinking budget in all four models. Telling gpt-oss-20b its budget changes
-    nothing.
-  \item A mixture of heuristics, near misses and noise passes every check against the data in 11 of 24 fits under
-    the noise model adopted on 19 November, and in 5 under the pre-registered one.
-  \item At high effort, gpt-oss rarely answers wrongly, but it often runs out of tokens. So for the strongest
-    settings, the evidence about heuristics will come from forced answers at a budget.
-\end{itemize}
+\keypoint{%
+\textbf{Preliminary.} Development and pilot items, one sample per item (a second only in the cheap settings),
+analyses chosen after seeing the data, nothing pre-registered. The full account, with worked examples, chance levels and
+the theory, is in the companion document \emph{What the first evidence says about how language models reason}
+(\href{https://qemqemqem.github.io/reasoning_heuristics/reports/2026-12-02-heuristics-evidence/report.pdf}{PDF};
+\texttt{docs/reports/2026-12-02-heuristics-evidence/}).}
+
+The project's question is how transformer language models reason when a problem is too hard to solve exactly. Four
+models in two families give one strong answer and several weaker ones, ranked here by how sure we are.
+
+\begin{enumerate}
+  \item \textbf{Strong: first fit in the listed order (colouring).} Take the vertices in the order the prompt lists
+    them, give each the first colour that fits, never go back. On C E2 colouring, of the wrong colourings that equal any
+    listed heuristic's, this one accounts for 64 of 64 (gpt-oss-120b, low effort), 40 of 41 (gpt-oss-20b, low effort),
+    99 of 111 (Qwen3-14B, thinking) and 80 of 100 (Qwen3-32B, thinking). Against a chance level of about one item per
+    run (first fit in a random order), the model matches it 40 to 99 times; largest-first (degree order) and DSATUR
+    (an adaptive order) match far less often (Figure~\ref{fig:ffchance}). The fingerprint appears in both families with
+    similar mixture weights (0.35--0.39 for gpt-oss, 0.37--0.46 for Qwen3; read as nearness, since most of these fits fail
+    some checks against their data), which supports reading it as a property of transformer LLMs on this task rather than
+    of one model's training data; across the families the settings differ too, and only two families have been run.
+    With thinking off, Qwen3's colourings match no heuristic and are mostly invalid.
+  \item \textbf{Moderate: greedy knapsack packings, beyond near-optimality.} At low effort, 50 of gpt-oss-120b's 88
+    and 57 of gpt-oss-20b's 142 wrong packings equal a greedy rule's, against 33 and 46 expected from near-optimal answers alone.
+  \item \textbf{Moderate, one run: the textbook answer under a redefined rule.} Told that ``either A or B'' means
+    neither, gpt-oss-120b at low effort answers the usual problem on 16 of 20 items; a restatement just before the
+    question moves 13 answers away from it and none towards it ($p = 0.0002$).
+  \item \textbf{A phenomenon without a mechanism: giving up on solvable problems.} Models often call 3-colourable graphs
+    impossible, and do so on control graphs where list-order greedy succeeds too (49--93\% in the reasoning runs), so
+    most give-ups are not list-order greedy dead ends. With more effort, gpt-oss-20b colours the graphs it had called impossible
+    wherever it finishes.
+  \item \textbf{Not identified: SAT.} Wrong SAT assignments mostly equal no listed heuristic's answer.
+  \item \textbf{More thinking.} At high effort gpt-oss rarely answers wrongly but often runs out of tokens: of the 542
+    dev items gpt-oss-20b got wrong at low effort, 190 become correct, 347 run out of tokens and 4 stay wrong. In all
+    four models, accuracy rises steadily with the thinking budget when the answer is forced at a budget
+    (Figure~\ref{fig:models}).
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\linewidth]{../2026-12-02-heuristics-evidence/figures/ff_chance.pdf}
+\caption{How often a model's wrong colouring equals each greedy heuristic's wrong colouring, on the C E2 colouring
+items where both are wrong. The black tick is the chance level: the count expected from first fit in a random order.
+From the companion document.}
+\label{fig:ffchance}
+\end{figure}
+
+\textbf{What the theory says.} The theory notes and eval designs were written before any data. They agree with the data
+on \emph{which} greedy: LLMs follow the given order, and a first-fit step only looks back at already-coloured
+neighbours, a cheap local step for a transformer, while DSATUR needs a global choice at every step. They split on
+\emph{where} it shows up. The greedy vertical's modal prediction for reasoning models, a greedy pass in the listed
+order then a local repair, matches: on these items the repair removes no colour, so it gives first fit's colouring.
+The theory notes expected reasoning to fix a greedy first draft on graphs this small (one named greedy-shaped thinking
+errors below the budget line as a result that would embarrass it), and expected greedy answers with thinking off;
+neither holds on C E2 colouring. Four candidate explanations remain: commitment in the order the answer is written, computational
+simplicity, the way greedy colouring is taught, and stopping at the first valid answer because checking that it is the
+best is expensive. The C E1 items, which change the listing order and the requested answer order independently, and
+the reasoning traces will separate them; that analysis is under way.
+
+\textbf{The fits.} A mixture of heuristics, near misses and noise passes every check against the data in 11 of 24
+fits under the noise model adopted on 19 November (10 with the slip rate below its cap), and in 5 under the
+pre-registered one (4 with the slip rate below its cap).
 
 % =====================================================================================
 \section{What comes next}
@@ -714,7 +767,8 @@ python docs/reports/2026-11-30-overview/make_figures.py
 cd docs/reports/2026-11-30-overview && tectonic report.tex
 \end{verbatim}
 The figures are drawn from committed analysis outputs only: \texttt{analysis/out/prelim\_2026\_11\_18.json},
-\texttt{budget\_sweep.json} and \texttt{repeat\_samples.json}. The diagrams are drawn in TikZ in
-\texttt{report.tex}.
+\texttt{budget\_sweep.json} and \texttt{repeat\_samples.json}. The figure in Section~\ref{sec:results} is the companion
+document's, drawn by \texttt{docs/reports/2026-12-02-heuristics-evidence/make\_figures.py}. The diagrams are drawn in
+TikZ in \texttt{report.tex}.
 
 \end{document}

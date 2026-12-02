@@ -4,7 +4,7 @@
 
 ## Summary
 
-The design work, the first stage of generators, the identification engine and the first model runs are done. **Preliminary results are in: [results page](results/2026-11-18-results.html)** **Overview of how the project fits together (2026-11-30): [report PDF](reports/2026-11-30-overview/report.pdf).** (dev split, one sample per item, not pre-registered). About $30 of the API budget is spent. The budget was $40 and is $60 since 2026-12-01 (Andrew raised it by $20).
+The design work, the first stage of generators, the identification engine and the first model runs are done. **Preliminary results are in: [results page](results/2026-11-18-results.html)** **Overview of how the project fits together (2026-11-30): [report PDF](reports/2026-11-30-overview/report.pdf).** **What the first evidence says about how language models reason (2026-12-01, preliminary): [report PDF](reports/2026-12-02-heuristics-evidence/report.pdf).** (dev split, one sample per item, not pre-registered). About $30 of the API budget is spent. The budget was $40 and is $60 since 2026-12-01 (Andrew raised it by $20).
 
 - We have:
   - a literature review;
