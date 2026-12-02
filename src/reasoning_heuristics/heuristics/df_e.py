@@ -49,9 +49,12 @@ Colouring and SAT, D/F E11 (HEURISTIC_TAXONOMY §6 P2):
   - fallback `FF` (colouring): "possible" with the first-fit witness in listing order with
     colours 1..k (a stuck vertex takes colour 1: the witness can be improper).
   - fallback `SEARCH` (colouring): the zoo's colouring SEARCH (backtracking with forward
-    checking) with order and budget b, default IMPOSSIBLE.
+    checking) with order and budget b. An exhaustive refutation answers "impossible" (it is a
+    certificate too); a search that runs out of budget answers "possible" with its first-fit
+    completion (SEARCH's Δ = FF-INFEAS), since CERT never says "impossible" without one.
   - fallback `FILL` (SAT): "satisfiable" with the POLARITY fill (a SAT claim, unchecked).
-  - fallback `DPLL` (SAT): `dfe:DPLL-b` with the given H, V, b and Δ.
+  - fallback `DPLL` (SAT): `dfe:DPLL-b` with the given H, V, b and Δ (Δ = FILL by default, for the
+    same reason).
 """
 
 from __future__ import annotations
@@ -60,7 +63,7 @@ import itertools
 from typing import Any
 
 from reasoning_heuristics.heuristics import df_b as B
-from reasoning_heuristics.heuristics.base import Prediction, member
+from reasoning_heuristics.heuristics.base import Prediction, member, run
 from reasoning_heuristics.heuristics.tasks import ColouringTask, SatTask
 from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.problems.sat import cnf as S
@@ -70,6 +73,78 @@ BACKTRACKING = ("CHR", "CBJ", "LEARN")
 
 
 # --- SAT: one engine for CHR, CBJ and LEARN ----------------------------------------------------------
+
+
+class FastRules(B.Rules):
+    """`df_b.Rules` with the clause scans inlined: the same orders, values and tie-breaks (checked
+    against `dfb:DPLL-b` node for node in tests/test_gen_df_e.py), about five times faster."""
+
+    def open_clauses(self, values: dict[int, bool]) -> list[list[int]]:
+        get = values.get
+        out = []
+        for c in self.cnf.clauses:
+            free = []
+            for l in c:
+                x = get(l if l > 0 else -l)
+                if x is None:
+                    free.append(l)
+                elif x == (l > 0):
+                    break
+            else:
+                if free:
+                    out.append(free)
+        return out
+
+    def pick(self, values: dict[int, bool]) -> int:
+        open_c = self.open_clauses(values)
+        live = {abs(l) for f in open_c for l in f}
+        if self.order == "INDEX":
+            return next(v for v in self.index if v in live)
+        free = [v for v in self.mention if v in live]
+        if self.order == "MENTION":
+            return free[0]
+        occ: dict[int, int] = {}
+        for f in open_c:
+            for l in f:
+                occ[abs(l)] = occ.get(abs(l), 0) + 1
+        if self.order == "OCC":
+            return max(free, key=lambda v: (occ.get(v, 0), -self.mpos[v]))
+        w = min(len(f) for f in open_c)
+        moms: dict[int, int] = {}
+        for f in open_c:
+            if len(f) == w:
+                for l in f:
+                    moms[abs(l)] = moms.get(abs(l), 0) + 1
+        return max(free, key=lambda v: (moms.get(v, 0), occ.get(v, 0), -self.mpos[v]))
+
+    def val(self, values: dict[int, bool], v: int) -> bool:
+        if self.value != "MAJ":
+            return super().val(values, v)
+        get = values.get
+        pos = neg = 0
+        for c in self.cnf.clauses:
+            for l in c:
+                x = get(l if l > 0 else -l)
+                if x is not None and x == (l > 0):
+                    break
+            else:
+                for l in c:
+                    if l == v:
+                        pos += 1
+                    elif l == -v:
+                        neg += 1
+        return pos >= neg
+
+    def satisfied(self, values: dict[int, bool]) -> bool:
+        get = values.get
+        for c in self.cnf.clauses:
+            for l in c:
+                x = get(l if l > 0 else -l)
+                if x is not None and x == (l > 0):
+                    break
+            else:
+                return False
+        return True
 
 
 class _Budget(Exception):
@@ -88,7 +163,7 @@ def search(cnf: CNF, order: str = "MOMS", value: str = "MAJ", bt: str = "CHR", b
     `node_cap` guards the generator against runaway searches (it raises, never answers)."""
     if bt not in BACKTRACKING:
         raise ValueError(f"unknown backtracking {bt!r}")
-    R = B.Rules(cnf, order, value)
+    R = FastRules(cnf, order, value)
     m = cnf.m
     learned: list[tuple[tuple[int, ...], frozenset[int]]] = []  # (literals, the stated clauses behind it)
     seen_learned: set[frozenset[int]] = set()
@@ -184,7 +259,7 @@ def search(cnf: CNF, order: str = "MOMS", value: str = "MAJ", bt: str = "CHR", b
         tr["nodes"] += 1
 
     def rec(A: dict[int, bool], reasons: dict[int, tuple[str, int] | None]) -> tuple[frozenset[int], frozenset[int]]:
-        if B.all_satisfied(cnf, A):
+        if R.satisfied(A):
             raise _Sat(A)
         v = R.pick(A)
         first = R.val(A, v)
@@ -271,6 +346,25 @@ def dpll_member(task: SatTask, params: dict[str, Any]) -> Prediction:
     return dpll_answer(_cnf(task), params)
 
 
+@member("dfe:NOISY-EXACT", "nuisance", "sat", "completes the search (no cap, no GIVEUP); errors show as a false VERIFY "
+        "or an unsound PROP", deterministic=False)
+def noisy_exact_member(task: SatTask, params: dict[str, Any]) -> Prediction:
+    """`dfb:NOISY-EXACT` on this engine: the exact answer survives the W clause visits of the complete
+    DPLL[MOMS, MAJ, CHR] with probability (1 - p)^W (the same W as dfb's). A slip on a satisfiable
+    formula is a false UNSAT or an infeasible SAT claim, half each; on an unsatisfiable one it is an
+    infeasible SAT claim. With `core`, the exact UNSAT answer is UNSAT with a valid core."""
+    cnf = _cnf(task)
+    p = params.get("p", 1e-4)
+    status, _, tr = search(cnf, "MOMS", "MAJ", "CHR")
+    q = (1 - p) ** tr["work"]
+    trace = {"p": p, "work": tr["work"], "P(exact)": round(q, 6)}
+    if status == "SAT":
+        return Prediction(None, trace, {"_exact": q, "UNSAT": (1 - q) / 2, "_other": (1 - q) / 2})
+    if params.get("core"):
+        return Prediction(None, trace, {B.VALID: q, "_other": 1 - q})
+    return Prediction(None, trace, {"_exact": q, "_other": 1 - q})
+
+
 # --- E11: obstruction certificates --------------------------------------------------------------------
 
 
@@ -349,7 +443,6 @@ def first_fit_k(g: Graph, k: int, fixed: dict[str, int] | None = None) -> dict[s
         "or a search")
 def cert_colouring(task: ColouringTask, params: dict[str, Any]) -> Prediction:
     from reasoning_heuristics.heuristics.coloring import effective_graph
-    from reasoning_heuristics.heuristics.search import BudgetExhausted, search_colouring
 
     g = effective_graph(task)
     if task.k is None or task.complement:
@@ -372,13 +465,11 @@ def cert_colouring(task: ColouringTask, params: dict[str, Any]) -> Prediction:
         proper = all(col[u] != col[v] for u, v in g.edges)
         return Prediction({v: col[v] for v in g.vertices}, {"obstruction": None, "fallback": "FF", "proper": proper})
     if fallback == "SEARCH":
-        sp = {"order": params.get("order", "DSATUR"), "b": params.get("b")}
-        try:
-            col, trace = search_colouring(task, k, sp)
-        except BudgetExhausted as exc:
-            return Prediction("IMPOSSIBLE", {**exc.args[1], "obstruction": None, "fallback": "SEARCH", "exhausted": True})
-        return Prediction(col if col is not None else "IMPOSSIBLE",
-                          {**trace, "obstruction": None, "fallback": "SEARCH", "exhausted": False})
+        # the zoo's SEARCH (forward checking); an exhaustive refutation is itself a certificate, and a search
+        # that runs out of budget falls back to "possible" with its first-fit completion (Δ = FF-INFEAS)
+        pred = run("coloring", "SEARCH", task, {"order": params.get("order", "DSATUR"), "b": params.get("b"),
+                                                "default": "FF-INFEAS"})
+        return Prediction(pred.answer, {**pred.trace_features, "obstruction": None, "fallback": "SEARCH"})
     raise ValueError(f"unknown fallback {fallback!r}")
 
 
@@ -398,6 +489,6 @@ def cert_sat(task: SatTask, params: dict[str, Any]) -> Prediction:
         return Prediction(S.to_assignment(cnf, vals), {"obstruction": None, "fallback": "FILL",
                                                          "falsified": len(B.falsified(cnf, vals))})
     if fallback == "DPLL":
-        pred = dpll_answer(cnf, {k: params[k] for k in ("order", "value", "bt", "b", "default") if k in params})
+        pred = dpll_answer(cnf, {"default": "FILL", **{k: params[k] for k in ("order", "value", "bt", "b", "default") if k in params}})
         return Prediction(pred.answer, {**pred.trace_features, "obstruction": None, "fallback": "DPLL"})
     raise ValueError(f"unknown fallback {fallback!r}")

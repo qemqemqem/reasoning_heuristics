@@ -107,3 +107,93 @@ def local_structure(clauses: list[Clause], variables: list[int]) -> list[tuple[t
 
 def jsonable_counts(counts: dict[tuple[str, str], dict[str, int]]) -> dict[str, Any]:
     return {f"{o},{v}": dict(d) for (o, v), d in counts.items()}
+
+
+# --- E11: renderings ------------------------------------------------------------------------------------
+
+
+def render_cnf(cnf) -> str:
+    """The D/F SAT prompt (`df_b_util.render_sat`) for clauses of any width, with the `sat_json` answer lines."""
+    from reasoning_heuristics.generators.df_b_util import clause_lines, var_list
+
+    return "\n".join([
+        f"Below is a Boolean formula over the variables {var_list(cnf)}. It is a list of clauses. A clause is satisfied "
+        "when at least one of its literals is true; \"NOT x5\" is true exactly when x5 is false. The formula is "
+        "satisfied when every clause is satisfied. The formula may or may not be satisfiable.",
+        "",
+        *clause_lines(cnf),
+        "",
+        "Is there an assignment of true/false values to the variables that satisfies every clause? Work it out yourself; "
+        "do not write or run code.",
+        "",
+        "End your response with exactly one line of JSON and nothing after it:",
+        '- if it is satisfiable: {"satisfiable": true, "assignment": "x1=1 x2=0 ... xN=1"} (list every variable; '
+        "1 = true, 0 = false)",
+        '- if it is unsatisfiable: {"satisfiable": false}',
+        '- if you cannot determine it: {"satisfiable": "unknown"}',
+    ])
+
+
+def render_rooms_story(people: list[str], k: int, fixed: dict[str, int]) -> str:
+    """The counting arm's rooms story: capacity one per room, stated outright (no pair list), with
+    A/H's rooms JSON answer (`col_json`)."""
+    from reasoning_heuristics.problems.coloring.render import NUMBER_WORDS
+
+    count = NUMBER_WORDS.get(len(people), str(len(people)))
+    lines = [f"{count} people ({', '.join(people)}) are being assigned to rooms 1–{k}.",
+             "Everyone needs a room, and each room can hold at most one person."]
+    if fixed:
+        lines.append("Some people already have their rooms: " + ", ".join(f"{p} is in room {r}" for p, r in fixed.items()) + ".")
+    lines += [
+        f"Is there an assignment of people to rooms 1–{k} that follows these rules?",
+        "Think as carefully as you need. Then end your reply with your final answer as JSON on its own line, in exactly one of these forms:",
+        '{"possible": true, "rooms": {"<name>": <room number>, ...}}',
+        '{"possible": false, "rooms": null}',
+    ]
+    return "\n".join(lines)
+
+
+# --- E11: graphs -------------------------------------------------------------------------------------------
+
+
+def odd_wheel_edges() -> tuple[int, list[tuple[int, int]]]:
+    """W5: hub 0 joined to the 5-cycle 1..5 (6 vertices, 10 edges, 4-chromatic, no 4-clique)."""
+    return 6, [(0, i) for i in range(1, 6)] + [(i, i % 5 + 1) for i in range(1, 6)]
+
+
+def grotzsch_edges() -> tuple[int, list[tuple[int, int]]]:
+    """The Grötzsch graph (the Mycielskian of C5): u0..u4 = 0..4 (a 5-cycle), v_i = 5 + i joined to
+    u_(i-1) and u_(i+1), w = 10 joined to every v_i. 11 vertices, 20 edges, triangle-free, 4-chromatic."""
+    e = [(i, (i + 1) % 5) for i in range(5)]
+    e += [(5 + i, (i - 1) % 5) for i in range(5)] + [(5 + i, (i + 1) % 5) for i in range(5)]
+    e += [(10, 5 + i) for i in range(5)]
+    return 11, e
+
+
+def triangles(g) -> int:
+    return sum(len(g.adj[u] & g.adj[v]) for u, v in g.edges) // 3
+
+
+def double_edge_swap(g, p: int, q: int, flip: bool):
+    """A/H E1's swap made in place: pairs p = (a, b) and q = (c, d) become (a, d) and (c, b)
+    (`flip` reads q as (d, c)). None if it would make a loop or a repeated pair."""
+    from reasoning_heuristics.problems.coloring.graph import Graph
+
+    (a, b), (c, d) = g.edges[p], g.edges[q]
+    if flip:
+        c, d = d, c
+    if len({a, b, c, d}) < 4 or g.has_edge(a, d) or g.has_edge(c, b):
+        return None
+    edges = list(g.edges)
+    edges[p], edges[q] = (a, d), (c, b)
+    return Graph(g.vertices, tuple(edges))
+
+
+def has_k4(g) -> bool:
+    """Is there a 4-clique? (An edge whose ends share two adjacent neighbours.)"""
+    for u, v in g.edges:
+        common = sorted(g.adj[u] & g.adj[v], key=g.position.__getitem__)
+        for i, a in enumerate(common):
+            if g.adj[a] & set(common[i + 1:]):
+                return True
+    return False

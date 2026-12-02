@@ -1421,8 +1421,8 @@ This is behavioural: prefilled continuations on open models.
 
 | Member | UNSAT arm, j = 0 → 6 | SAT arm | LEARN arm |
 |---|---|---|---|
-| `DPLL-b` CHR | **A:** N grows as 2^j (measured 6–12 nodes at j = 0, 510–894 at j = 6): certified UNSAT while N < b, then the default (UNSAT with no core)<br>**T:** decoy decisions revisited 2^j times | **A:** ✓ at every j (N flat, 5–13) | **A:** as the UNSAT arm, larger (1,534–2,558 nodes at j = 6) |
-| `DPLL-b` CBJ | **A:** certified UNSAT at every j (N = N₀ + j)<br>**T:** "this conflict involves only …", decoys never flipped | **A:** ✓ | **A:** certified, about twice LEARN's nodes<br>**T:** Q refuted in both branches of a |
+| `DPLL-b` CHR | **A:** N grows as 2^j (measured 6–12 nodes at j = 0, 510–894 at j = 6): certified UNSAT while N < b, then the default (UNSAT with no core)<br>**T:** decoy decisions revisited 2^j times | **A:** ✓ at every j (a handful of nodes, flat in j) | **A:** as the UNSAT arm, larger (1,534–2,558 nodes at j = 6) |
+| `DPLL-b` CBJ | **A:** certified UNSAT at every j (N = N₀ + j)<br>**T:** "this conflict involves only …", decoys never flipped | **A:** ✓ | **A:** certified, with more nodes than LEARN (measured 12–24 against 7–16)<br>**T:** Q refuted in both branches of a |
 | `DPLL-b` LEARN | **A:** as CBJ | **A:** ✓ | **A:** certified with fewest nodes<br>**T:** "so z must be true", cited in a's other branch |
 | NE | **A:** slips grow with CHR's work | **A:** ✓ | as UNSAT |
 | C (`C-UC/STOP`, GREEDY) | **A:** a false UNSAT at a dead end (invalid core) or a dead-end assignment, whatever j is | **A:** dead ends sometimes | as UNSAT |
@@ -1438,7 +1438,10 @@ This is behavioural: prefilled continuations on open models.
 
 **Measures at run time** (no items needed beyond the cells): answers forced at budgets b ∈ {2k, 4k, 8k, 16k} tokens (the forcing machinery); output tokens against j, a process measure like the solver-conflict scaling in T3 §D; §2.6 trace codes (are decoy assignments revisited?). The node budgets listed with the members (b ∈ {16, 64, 256}) are the answer-level stand-ins the identification engine fits.
 
-**Sizes.** Full study: about 100 sets (1,200 items). dev tier: 5 sets (60 items); smoke: 1 set. One set costs about 6 s of CPU; most draws are accepted (rejections: a pair with no satellite a bridge can use, or a decoy not more frequent than every core variable).
+**Sizes.** Full study: about 100 sets (1,200 items). dev tier: 5 sets (60 items); smoke: 1 set.
+
+- **Measured yield** (30 draws on dev seeds): 24 accepted; rejected: 3 with the ladder not exact under MOMS (a decoy changed MOMS's tie-breaks inside the core), 2 with a pair whose satellites give no bridge, 1 with a decoy no more frequent than a core variable.
+- One set costs about 3 s of CPU, plus about 1.5 s to validate.
 
 **Threats.**
 
@@ -1475,7 +1478,7 @@ This is behavioural: prefilled continuations on open models.
 2. **CLIQUE:** uncolourable with a 4-clique, planted by double-edge swaps: pick 4 people with degree ≥ 3 that already share the most pairs; for each missing pair (x, t) inside, swap a pair (x, y) and a pair (t, s) leaving the four for (x, t) and (y, s).
 3. **COLOURABLE:** 3-colourable, no 4-clique, and as many triangles as OBSTRUCTED: random double-edge swaps from OBSTRUCTED, each kept when it does not move the search away from that target (hill climbing on colourability, a 4-clique, and the triangle gap).
 
-**Counting arm**, k ∈ {5, 6, 7}, each instance in two renderings: **ROOMS** (a story: "Seven people … rooms 1–6. Each room can hold at most one person"; `col_json` on the complete conflict graph) and **CNF** (variable p(person, room) under a random name x1…xN; one "some room" clause per person, one (¬p ∨ ¬q) clause per room and pair of people; clause and literal order random; `sat_json`).
+**Counting arm**, k ∈ {5, 6, 7}, each instance in two renderings: **ROOMS** (a story: "Seven people (…) are being assigned to rooms 1–6. Everyone needs a room, and each room can hold at most one person."; `col_json` on the complete conflict graph) and **CNF** (variable p(person, room) under a random name x1…xN; one "some room" clause per person, one (¬p ∨ ¬q) clause per room and pair of people; clause and literal order random; `sat_json`).
 
 - **PHP:** k + 1 people, k rooms. Counting certifies it at once; DPLL needs exponentially many nodes (CHR, MOMS/MAJ: 238 at k = 5, over 1,024 at k = 6 and 7; colouring search with DSATUR: 205, 1,236, 8,659).
 - **SAT-CTRL:** k people, k rooms (satisfiable).
@@ -1508,7 +1511,7 @@ This is behavioural: prefilled continuations on open models.
 
 - **The Grötzsch graph is famous.** A model that recognises it can recall that it is 4-chromatic (A/H E10's `RECALL`); the random extra pairs and random names make that harder but not impossible. The odd wheel at n = 10 is small and easy to see.
 - **Swaps change more than the obstruction.** CLIQUE and COLOURABLE differ from OBSTRUCTED in several pairs (recorded), so token counts are equal but the graphs are not one edit apart.
-- **PHP instances are one family per k.** Items in a cell differ only in names and orders; isomorphic copies fall in both splits.
+- **PHP instances are one family per k.** Items in a cell differ only in names and orders, so no counting item can be held out: a test copy would be isomorphic to a dev item. The counting arm is generated for the dev split only (smoke and dev tiers); the test split has the triples.
 - **The rooms story states the capacity rule outright,** which may itself prompt counting. That is the point of the CNF contrast.
 
 ### 2.8 Eval designs (template table)
@@ -1567,7 +1570,7 @@ The example library ([D_F_search_questions.md](D_F_search_questions.md)) was pro
 | E6 | Probes: the item's clauses + "Here is an assignment: …" (the model's own wrong answer) + list the violated clauses. Colouring: random graphs at the measured 50%-colourability density, c = 3, n ∈ {20, 30}, with an edge echo after the answer | Probe only infeasible answers. Controls: feasible assignments, whose correct answer is [] | — | One probe per wrong answer (about 1,500 per model) |
 | E7 | SAT: random 3-SAT at about 0.8 *n\**_BE with 1–4 solutions. TSP: n ∈ {10, 12, 14} cities on an integer grid 0–60, rounded Euclidean distances given as a table | **S_h:** flip h variables of a solution s₀. Accept if the nearest solution is at distance h and WalkSAT from the seed reaches s₀ in ≥ 50% of 60 runs, with a median ≤ 2h flips. **SD:** greedy descent (WalkSAT, p = 0) from 3,000 random starts; keep V = 1, LM0 endpoints at Hamming ≥ n/3 from every solution; take the one with the largest median flips to a solution; **accept only if that median is ≥ 10× S8's.** **SR:** V ∈ [m/10, m/6]. **TSP S-2opt:** a FIRST-improvement 2-opt optimum 6–18% above optimal. **TSP S-cross:** 2–3 crossings, with a FIRST descent ending at a non-global optimum | The same prompt with the seed line swapped | n = 12: the deepest decoy had a median of 12 flips, so **no n = 12 decoy passes the SD rule**. WALK-k escapes 98% of the time, while MIN-CONFLICTS stays stuck (0%). Use n ≥ 20; yield to be measured. TSP (n = 8): a valid S-2opt / S-cross set at the 19th instance |
 | E8 | Source traces: BE traces of same-split E2/E4 items, balanced across D/F/C labels and correctness | Cuts only at sentence boundaries. Relevant edit = flip the last written value of the most recent decided variable. Control edit = reword one connective | Prefix + forced answer; prefix + edit + resume within the remaining budget | — |
-| E10 | E5's K_live (5 variables, 11–16 clauses) and its SAT twin; 3 decoy pair gadgets (2 decoys + 3 satellites, 12 clauses each); one bridge per core variable; learning gadget a, a′ (2 satellites), w₁, w₂ | The ladder is exact under the 6 primary variants (N_CHR(j) = 2^j (N₀ + 2) − 2; CBJ and LEARN + j); N_LEARN < N_CBJ on the LEARN arm; decoys more frequent than every core variable | Rung j uses the first j/2 pairs; SAT = one literal of K flipped; LEARN = Q (K without its ¬z clauses) + R | Most draws accepted; about 6 s of CPU per 12-item set |
+| E10 | E5's K_live (5 variables, 11–16 clauses) and its SAT twin; 3 decoy pair gadgets (2 decoys + 3 satellites, 12 clauses each); one bridge per core variable; learning gadget a, a′ (2 satellites), w₁, w₂ | The ladder is exact under the 6 primary variants (N_CHR(j) = 2^j (N₀ + 2) − 2; CBJ and LEARN + j); N_LEARN < N_CBJ on the LEARN arm; decoys more frequent than every core variable | Rung j uses the first j/2 pairs; SAT = one literal of K flipped; LEARN = Q (K without its ¬z clauses) + R | 24 of 30 draws accepted; about 3 s of CPU per 12-item set |
 | E11 | Triples: W₅ (n = 10) or the Grötzsch graph (n ≥ 16) plus random pairs to mean degree U(3.8, 4.2). Pigeonhole: K_{k+1} with k rooms, k ∈ {5, 6, 7} | OBSTRUCTED: no 4-clique; CLIQUE: a 4-clique planted by swaps; COLOURABLE: 3-colourable, no 4-clique, triangles = OBSTRUCTED's | Double-edge swaps in place (degrees exact); SAT-CTRL = k people; EASY-UNSAT = k − 1 people pre-placed; CNF = the same instance encoded | To be measured |
 
 ### 2.10 Coverage: which sets can push which theory's weight down

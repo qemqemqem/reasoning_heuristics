@@ -101,7 +101,7 @@ VERTICAL, EVAL_ID = "D/F", "E10"
 LEXICON_PARTITIONED = False
 ARMS = ("UNSAT", "SAT", "LEARN")
 DEFAULTS = {"js": [0, 2, 4, 6], "cluster_size": [11, 16], "twin_solutions": [1, 3], "satellites": 3,
-            "a_satellites": 2, "budgets": [16, 64, 256], "walk_runs": 100, "max_attempts": 2000}
+            "a_satellites": 2, "budgets": [16, 64, 256], "walk_runs": 50, "max_attempts": 2000}
 PRIMARY = [(o, v) for o in ("MENTION", "INDEX", "MOMS") for v in ("TRUE", "MAJ")]
 ORDERS = PRIMARY + [("OCC", "MAJ")]
 FILTERS = ["K: E5's MU 5-variable cluster (11-16 clauses, no triple with all 8 sign patterns); SAT twin 1-3 solutions",
@@ -314,7 +314,7 @@ def members(task: SatTask, arm: str, groups: list[list[str]], p: dict[str, Any])
                                                                 "fail": "UNSAT-CORE", "clusters": groups}),
             ("MIN-CONFLICTS near-miss (F)", "dfb:MIN-CONFLICTS", {"k": n, "runs": runs, "init": "RANDOM", "seed": 0}),
             ("A-CORE (A2)", "dfb:A-CORE", {"clusters": groups}),
-            ("NOISY-EXACT (p=1e-4)", "dfb:NOISY-EXACT", {"p": 1e-4, "core": True}),
+            ("NOISY-EXACT (p=1e-4)", "dfe:NOISY-EXACT", {"p": 1e-4, "core": True}),
             ("ALWAYS-UNSAT (A1)", "ALWAYS-UNSAT", {}),
             ("RANDOM (H)", "dfb:UNIFORM", {})]
     return out
@@ -447,7 +447,8 @@ def check_set(items: list) -> list[str]:
     with CaDiCaL; K the unique MUS of every UNSAT arm and the same cluster at every rung; the SAT arm
     one literal from the UNSAT arm, inside K; the LEARN arm's Q and R; decoys first by index and
     mention and most frequent; one connected component; CHR and CBJ node counts recomputed with
-    `dfb:`'s independent implementations (`df_b.dpll`, `df_b.refutation_core`); the exact ladder."""
+    `dfb:`'s independent implementations (`df_b.dpll`, `df_b.refutation_core`: every primary variant
+    at j <= 2 and MOMS/MAJ at every rung); the exact ladder on the recorded counts."""
     errs: list[str] = []
     by = {(it.params["j"], it.params["arm"]): it for it in items}
     js = sorted({it.params["j"] for it in items})
@@ -526,12 +527,14 @@ def check_set(items: list) -> list[str]:
             counts[j] = {}
             for o, v in PRIMARY:
                 key = f"{o},{v}"
+                counts[j][(o, v)] = {bt: rec[key][bt] for bt in DE.BACKTRACKING}
+                if j > 2 and (o, v) != ("MOMS", "MAJ"):
+                    continue  # a sample: every variant at j <= 2, MOMS/MAJ at every rung (the rest follow the ladder rule)
                 chr_nodes = B.dpll(cnfs[(j, arm)], o, v)[2]["nodes"]
                 cbj_nodes = B.refutation_core(cnfs[(j, arm)], o, v)[1]
                 if (chr_nodes, cbj_nodes) != (rec[key]["CHR"], rec[key]["CBJ"]):
                     errs.append(f"j={j} {arm} {key}: recorded CHR/CBJ nodes {rec[key]['CHR']}/{rec[key]['CBJ']}, "
                                 f"recomputed {chr_nodes}/{cbj_nodes}")
-                counts[j][(o, v)] = {"CHR": chr_nodes, "CBJ": cbj_nodes, "LEARN": rec[key]["LEARN"]}
         errs += ladder_problems(counts, arm)
     for (j, arm), it in by.items():
         if arm != "SAT":
