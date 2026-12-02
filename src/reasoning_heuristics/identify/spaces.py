@@ -894,6 +894,8 @@ def space_for(item: dict[str, Any]) -> Space:
     if kind == "knapsack_task":
         return BitSpace(_SubsetCodec(inst["knapsack"]["names"]))
     if kind == "entailment_task":
+        if inst["fmt"] == "TFU":  # B1/G three-way verdict
+            return FiniteSpace(["TRUE", "FALSE", "UNDETERMINED"], lambda a: a if isinstance(a, str) else None)
         if inst["fmt"] == "MC":
             letters = [chr(ord("A") + i) for i in range(len(inst["options"]) + 1)]
             return FiniteSpace(letters, lambda a: a if isinstance(a, str) else None)

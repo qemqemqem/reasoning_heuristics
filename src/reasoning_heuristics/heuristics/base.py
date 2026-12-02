@@ -84,6 +84,11 @@ def _ensure_loaded() -> None:
     )
     from reasoning_heuristics.heuristics import baselines  # noqa: F401  (A/H cue and nuisance members)
     from reasoning_heuristics.heuristics import ah_a  # noqa: F401  (A/H E3, E4, E9 members)
+    from reasoning_heuristics.heuristics import ah_c  # noqa: F401  (A/H E10 RECALL and the famous-instance catalogue)
+    from reasoning_heuristics.heuristics import b4_b  # noqa: F401  (B4/C4 E6 CSP members)
+    from reasoning_heuristics.heuristics import df_a  # noqa: F401  (D/F E1-E3 members, gen-df-a)
+    from reasoning_heuristics.heuristics import df_c  # noqa: F401  (D/F E7/E8 seeded and trace-state members)
+    from reasoning_heuristics.heuristics import xf_a  # noqa: F401  (I cross-formalism: CNF / logic members on colourings)
     from reasoning_heuristics.heuristics import xf_c  # noqa: F401  (I E7 group-native members)
     from reasoning_heuristics.heuristics import mp_a  # noqa: F401  (E E1-E3 message-passing members)
 

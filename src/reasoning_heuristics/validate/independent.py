@@ -402,6 +402,8 @@ def _entailment(inst: dict[str, Any], reading: str | None = None) -> dict[str, A
         out["consistent"] = holds(*p)
         if q is not None:
             out["follows"] = follows(q)
+            if inst.get("fmt") == "TFU":  # three-way (B1/G): does the negation of the probe follow?
+                out["follows_negation"] = follows(-q)
         out["entailed"] = sorted(render_literal(a, pol) for a in written_atoms for pol in (True, False)
                                  if follows(enc.atom[a] if pol else -enc.atom[a]))
         if options:
@@ -445,6 +447,10 @@ def _entailment_answer(inst: dict[str, Any]) -> dict[str, Any]:
         return {"answer": _letter(strongest[0])}
     if fmt == "OPEN":
         return {"answer": ent["entailed"] or "NOTHING"}
+    if fmt == "TFU":  # B1/G three-way: TRUE (the probe follows), FALSE (its negation does), UNDETERMINED
+        if ent["follows"] and ent["follows_negation"]:
+            raise ValueError("three-way item with inconsistent premises: both the probe and its negation follow")
+        return {"answer": "TRUE" if ent["follows"] else "FALSE" if ent["follows_negation"] else "UNDETERMINED"}
     raise ValueError(f"unknown format {fmt!r}")
 
 
