@@ -22,7 +22,9 @@ the rest "either ... or", `ah_e1.random_premises`) and four options with fixed r
     cue      not entailed, endorsed by neither, mood = atm(P), and the strictly highest mean
              FREQ of the four: A2 FREQ and ATMOSPHERE both pick it.
 
-Exactly one option is entailed and no two are equivalent (asserted). Readings: PyETR's
+Exactly one option is entailed and no two are equivalent (asserted). No member answers "X" (a
+rewrite such as MATCH's that makes the premises inconsistent): X is not an MC answer, so such
+premise sets are rejected (asserted in check_set). Readings: PyETR's
 conclusion is used as an option when it is a literal, a conjunction of 2-3 literals, or a
 disjunction of two literals / 2-literal conjunctions (about a quarter of premise sets; the
 other roles are literals or 2-literal conjunctions / disjunctions). FIRST needs a consistent

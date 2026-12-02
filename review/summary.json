@@ -159,7 +159,7 @@
    "smoke": {
     "items": 22,
     "bases": 3,
-    "attempts": 309,
+    "attempts": 340,
     "coverage": {
      "designed_cells": 22,
      "covered": 22,

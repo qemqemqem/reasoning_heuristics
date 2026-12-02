@@ -30,17 +30,18 @@
   "ORDER/R2R1F"
  ],
  "generation": {
-  "attempts": 309,
+  "attempts": 340,
   "accepted": 3,
   "rejections": {
-   "MC: PyETR's conclusion is entailed": 23,
-   "MC: PyETR's conclusion is missing or too long for an option": 141,
-   "MC: PyETR's conclusion matches the atmosphere": 6,
-   "MC: inconsistent premises": 12,
-   "MC: no FIRST candidate": 53,
+   "MC: (0, 'AD'): B4 MATCH answer X (a contradictory state), not an MC option": 1,
+   "MC: PyETR's conclusion is entailed": 25,
+   "MC: PyETR's conclusion is missing or too long for an option": 155,
+   "MC: PyETR's conclusion matches the atmosphere": 8,
+   "MC: inconsistent premises": 13,
+   "MC: no FIRST candidate": 59,
    "MC: no correct candidate": 23,
    "MC: no fourth candidate": 10,
-   "MC: no role tuple meets the constraints": 38
+   "MC: no role tuple meets the constraints": 43
   }
  },
  "path": "data/items/smoke/AH_E4_smoke_s1.jsonl",
