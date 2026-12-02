@@ -92,7 +92,7 @@ Readings and deviations:
 ### j=0/LEARN — set `185dd16e95`
 
 - **Domain / framing:** 3-SAT / bare
-- **Ground truth:** `{"designed_core": ["C2", "C4", "C6", "C7", "C8", "C11", "C13", "C14", "C15", "C17", "C19", "C20"], "n_solutions": 0, "satisfiable": false}`
+- **Ground truth:** `{"core": ["C2", "C4", "C6", "C7", "C8", "C11", "C13", "C14", "C15", "C17", "C19", "C20"], "n_solutions": 0, "satisfiable": false}`
 - **Hashes:** content `718d28383a5b2c15`, base `8235ff1d6097f9b9`, source `8235ff1d6097f9b9`; seed 580627 (dev)
 - **Params:** `{"Q_clauses": [4, 6, 7, 8, 11, 14, 17, 19], "R_clauses": [2, 13, 15, 20], "a": "x1", "a_partner": "x2", "a_satellites": 2, "arm": "LEARN", "budgets": [16, 64, 256], "cluster_size": [11, 16], "core_ranks": [0, 1, 2, 3, 4], "core_vars": ["x4", "x5", "x6", "x3", "x7"], "decoys": [], "density": 1.818, …`
 - **Prompt tokens (regex-digit-split-v1):** 546
@@ -323,7 +323,7 @@ Notes: No decoys; the core K (E5's minimally unsatisfiable 5-variable cluster) i
 ### j=2/LEARN — set `26e8268e49`
 
 - **Domain / framing:** 3-SAT / bare
-- **Ground truth:** `{"designed_core": ["C3", "C9", "C12", "C15", "C19", "C21", "C23", "C25", "C30", "C34", "C36", "C37"], "n_solutions": 0, "satisfiable": false}`
+- **Ground truth:** `{"core": ["C3", "C9", "C12", "C15", "C19", "C21", "C23", "C25", "C30", "C34", "C36", "C37"], "n_solutions": 0, "satisfiable": false}`
 - **Hashes:** content `00b8ec8ca860f625`, base `aa33e2914fb74968`, source `aa33e2914fb74968`; seed 564789 (dev)
 - **Params:** `{"Q_clauses": [9, 12, 19, 21, 23, 25, 30, 36], "R_clauses": [3, 15, 34, 37], "a": "x3", "a_partner": "x4", "a_satellites": 2, "arm": "LEARN", "budgets": [16, 64, 256], "cluster_size": [11, 16], "core_ranks": [0, 1, 2, 3, 4], "core_vars": ["x6", "x7", "x5", "x8", "x9"], "decoys": ["x1", "x2"], "dens…`
 - **Prompt tokens (regex-digit-split-v1):** 829
