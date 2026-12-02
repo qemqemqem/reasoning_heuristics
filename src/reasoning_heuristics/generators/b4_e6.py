@@ -63,17 +63,17 @@ Readings of the doc and deviations (also in the PR):
   C use 3). HALLUC-CONSTRAINT hallucinates one phantom edge at a uniformly random non-edge with
   probability p = 0.3 (the doc's "fitted rate"; the library's P(error) about 0.15 at n = 8).
   A2-ADDED-SENTENCE uses the library's 0.10 / 0.30 error rates.
-- E6c's rule mix. The doc's first mix (implications, "at least one of", "off") gives every rule at
+- E6c's rule mix. The doc's first mix (implications, "at least one of", "off") gave every rule at
   most one negative literal, so every panel was dual-Horn: set every switch on, then propagate the
-  "off" rules backwards (the converse closure is dual-Horn too). The library's panels are. The
-  "not both" rule (two negative literals) breaks dual-Horn, "at least one of" three switches
-  breaks Horn, 2-CNF and affine, so satisfiability over these rule types is NP-complete
-  (Schaefer 1978; it also excludes 0-valid and 1-valid). Every panel (both twins) is checked to
-  fall in none of the six classes, and, after unit propagation, to keep a connected group of rules
-  that falls in none (`b4_b_util.outside_tractable_classes`, generator side; check_set repeats it
-  on validate.independent's reading of the instance). A panel is still small: pure-literal
-  elimination simplifies most of them away, as it would any sparse random panel; the claim is
-  about the rule types, not single instances.
+  "off" rules backwards (the converse closure was dual-Horn too, and the library's panels still
+  are). The "not both" rule (two negative literals) breaks dual-Horn, and "at least one of" three
+  switches breaks Horn, 2-CNF and affine, so satisfiability over these rule types is NP-complete
+  (Schaefer 1978; the mix is not 0-valid or 1-valid either). Every panel (both twins) is checked
+  to fall in none of the six classes, and, after unit propagation, to keep a connected group of
+  rules that falls in none (`b4_b_util.outside_tractable_classes` on the generator side; check_set
+  repeats it on validate.independent's reading of the instance). The panels are still small:
+  pure-literal elimination simplifies most of them away, as it would any sparse random panel. The
+  claim is about the rule types, not single instances.
 - ONLINE-CLAUSE's exact procedure is not in the doc; the zoo's version (heuristics/b4_b.py) is
   reconstructed from the library's computed cells and reproduces all four.
 - B1 DROP-last-j on E6b and the E6b ADD/A2/HALLUC rows are listed as in the library's E6b table
