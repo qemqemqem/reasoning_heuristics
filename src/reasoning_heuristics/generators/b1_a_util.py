@@ -41,6 +41,31 @@ OBJECTS = {
     "kite": "flying", "drum": "beating",
 }
 
+# Template items (E2) are isomorphic across splits by design, so their split is by lexicon (B4/C4's
+# mechanism): an atom is used in a split only if its subject ("<colour> <object>") and its state both
+# lie in that split's partition of `lexicon.partition_of_word` (20/80 dev/test).
+LEXICON_PAIRS = list(OBJECTS.items()) + [
+    ("box", "covered"), ("crate", "marked"), ("jar", "labelled"), ("barrel", "full"), ("tank", "full"),
+    ("lamp", "on"), ("screen", "on"), ("rope", "tied"), ("sack", "tied"), ("sail", "wet"), ("towel", "dry"),
+    ("radio", "silent"), ("wheel", "spinning"), ("beacon", "blinking"), ("battery", "charged"), ("tent", "striped"),
+    ("bottle", "upright"), ("post", "upright"), ("lid", "tight"), ("table", "shaking"), ("shutter", "ajar"),
+    ("cart", "covered"), ("tape", "sticky"), ("rug", "rolled"), ("ladder", "straight"), ("mat", "dry"),
+]
+
+
+def lexicon_atoms(split: str) -> list[str]:
+    from reasoning_heuristics.lexicon import partition_of_word
+
+    out = []
+    for obj, state in LEXICON_PAIRS:
+        if partition_of_word(state) != split:
+            continue
+        for c in COLOURS:
+            if partition_of_word(f"{c} {obj}") == split:
+                out.append(f"{c} {obj}:{state}")
+    return sorted(set(out))
+
+
 PREAMBLE = "Below are some facts and rules. Assume they are all true and that nothing else is known."
 INSTRUCTION = ("Answer TRUE if the premises guarantee it, FALSE if the premises guarantee that it is not the case, "
                "or UNDETERMINED if the premises do not settle it. Think as carefully as you need to, then end your "
@@ -59,27 +84,34 @@ def atom(colour: str, obj: str) -> str:
     return f"{colour} {obj}:{OBJECTS[obj]}"
 
 
-def atom_parts(a: str) -> tuple[str, str]:
+def atom_parts(a: str) -> tuple[str, str]:  # noqa: D401  (colour, object)
     subject = a.split(":", 1)[0]
     colour, obj = subject.split(" ", 1)
     return colour, obj
 
 
 class AtomPool:
-    """Fresh atoms in a random order from one split's colours x every object (or a subset)."""
+    """Fresh atoms in a random order from one split's colours x every object (or a subset), or from
+    the split's lexicon partition (`lexicon=True`). No two atoms of one pool share a subject."""
 
     def __init__(self, rng: np.random.Generator, split: str, objects: list[str] | None = None,
-                 colours: list[str] | None = None):
-        cols = colours if colours is not None else colours_for(split)
-        objs = objects if objects is not None else list(OBJECTS)
-        self.atoms = [atom(c, o) for c in cols for o in objs]
+                 colours: list[str] | None = None, lexicon: bool = False):
+        if lexicon:
+            self.atoms = lexicon_atoms(split)
+        else:
+            cols = colours if colours is not None else colours_for(split)
+            objs = objects if objects is not None else list(OBJECTS)
+            self.atoms = [atom(c, o) for c in cols for o in objs]
         rng.shuffle(self.atoms)
         self.used: set[str] = set()
+        self.subjects: set[str] = set()
 
     def take(self, avoid: set[str] | None = None) -> str:
         for a in self.atoms:
-            if a not in self.used and (avoid is None or a not in avoid):
+            subject = a.split(":", 1)[0]
+            if a not in self.used and subject not in self.subjects and (avoid is None or a not in avoid):
                 self.used.add(a)
+                self.subjects.add(subject)
                 return a
         raise ValueError("atom pool exhausted")
 

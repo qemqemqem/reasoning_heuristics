@@ -269,6 +269,8 @@ def test_e2_smoke_validates_and_is_deterministic():
     assert run_checks(items, b1_e2.check_set)["failures"] == []
     again, _ = b1_e2.generate("smoke", 3)
     assert [json.dumps(i.to_json(), sort_keys=True) for i in items] == [json.dumps(i.to_json(), sort_keys=True) for i in again]
+    test, _ = b1_e2.generate("test", 3, per_cell=1, units=["T1", "T4", "T5-p75"])
+    assert check_leakage(items + test, lexicon_partitioned=True) == []
 
 
 def _brute_bstar(task, max_b=4):
@@ -346,3 +348,18 @@ def test_e3_position_cells_keep_every_other_slot():
     for i in range(b1_e3.N):
         if i + 1 not in swap:
             assert len({s[i] for s in slots.values()}) == 1
+
+
+def test_generation_does_not_depend_on_the_hash_seed():
+    import os
+    import subprocess
+    import sys
+
+    code = ("import json, hashlib\n"
+            "from reasoning_heuristics.generators import b1_e1, b1_e2\n"
+            "a, _ = b1_e1.generate('smoke', 1, configs=[('chain', 8, 12, 112), ('ladder', 4, 12, 112)])\n"
+            "b, _ = b1_e2.generate('smoke', 1, units=['T2-b0', 'T2-b2', 'T3'])\n"
+            "print(hashlib.sha256(json.dumps([i.to_json() for i in a + b], sort_keys=True).encode()).hexdigest())\n")
+    outs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                           env={**os.environ, "PYTHONHASHSEED": seed}).stdout for seed in ("1", "2")}
+    assert len(outs) == 1

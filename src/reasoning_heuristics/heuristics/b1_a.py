@@ -310,7 +310,11 @@ def up_refute(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
 def resolution_closure(premises: tuple, w: int, k: int | None) -> tuple[frozenset, int]:
     """RES-w,k (B1/G §1.4): parallel rounds of resolution on pairs clashing on exactly one atom;
     a resolvent is kept if it is no tautology, has width <= w or a unit parent, and is not
-    subsumed by a clause already held. Returns the clause set and the rounds run."""
+    subsumed by a clause already held. Returns the clause set and the rounds run.
+
+    A round is order-invariant (the doc's `subsumed(Rv, S | new)` depends on the order in which a
+    round's resolvents are visited): every candidate of the round is collected first, then those
+    subsumed by a held clause or strictly subsumed by another candidate are dropped."""
     S: set[frozenset] = set()
     for c in clauses_of(premises):
         S.add(frozenset(c.lits))
@@ -322,26 +326,20 @@ def resolution_closure(premises: tuple, w: int, k: int | None) -> tuple[frozense
     r = 0
     while k is None or r < k:
         r += 1
-        new: set[frozenset] = set()
-        seen_pairs = set()
+        cands: set[frozenset] = set()
         for c1 in fresh:
             for l in c1:
-                for c2 in list(index[neg(l)]):
-                    pair = (c1, c2) if id(c1) < id(c2) else (c2, c1)
-                    if pair in seen_pairs:
-                        continue
-                    seen_pairs.add(pair)
-                    clash = [x for x in c1 if neg(x) in c2]
-                    if len(clash) != 1:
+                for c2 in index[neg(l)]:
+                    if sum(1 for x in c1 if neg(x) in c2) != 1:
                         continue
                     rv = (c1 - {l}) | (c2 - {neg(l)})
                     if any(neg(x) in rv for x in rv):
                         continue
                     if len(rv) > w and min(len(c1), len(c2)) != 1:
                         continue
-                    if _subsumed(rv, S) or _subsumed(rv, new):
-                        continue
-                    new.add(rv)
+                    cands.add(rv)
+        cands = {c for c in cands if not _subsumed(c, S)}
+        new = {c for c in cands if not _strictly_subsumed(c, cands)}
         if not new:
             break
         S |= new
@@ -350,6 +348,11 @@ def resolution_closure(premises: tuple, w: int, k: int | None) -> tuple[frozense
                 index[l].add(c)
         fresh = new
     return frozenset(S), r
+
+
+def _strictly_subsumed(c: frozenset, S: set) -> bool:
+    lits = sorted(c)
+    return any(frozenset(sub) in S for n in range(len(lits)) for sub in itertools.combinations(lits, n))
 
 
 def _subsumed(c: frozenset, S: set) -> bool:

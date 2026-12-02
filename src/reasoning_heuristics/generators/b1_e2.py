@@ -29,7 +29,10 @@ Cells (28 of the design's 29; every cell is x or x′ of a minimal pair, one set
 The members include the direction sets UP/{MP} (= FC), UP/{MP,MT}, UP/{MP,DS} and UP.
 
 Every item carries two irrelevant facts (the library's padding); x′ keeps x's premise order, and
-the edit is in place. Splits: atom colours are partitioned (b1_a_util).
+the edit is in place. Splits: the template structures repeat across splits by design (the doc: for
+classes that are not rich enough, "only names and orderings differ across splits"), so the split is
+by lexicon, as in B4/C4: every atom's subject and state lie in the split's 20/80 partition
+(`b1_a_util.lexicon_atoms`; the dev vocabulary uses other state words than the test one).
 
 Not built / deferred (and why):
 - The List cell (12-atom theories, JSON list answers scored by precision / recall): it needs a
@@ -63,7 +66,7 @@ from reasoning_heuristics.heuristics.base import run
 from reasoning_heuristics.seeds import TIERS, base_seed, rng_for
 
 VERTICAL, EVAL_ID = "B1/G", "E2"
-LEXICON_PARTITIONED = False
+LEXICON_PARTITIONED = True  # template structures repeat across splits; atoms come from the split's lexicon partition
 B_STARS = (0, 1, 2, 3, 4)
 P_BINS = {"p50": 0.5, "p75": 0.75, "p90": 0.9, "p97": 33 / 34}
 MAX_ATTEMPTS = 200
@@ -238,7 +241,7 @@ def generate(tier: str, seed: int, per_cell: int | None = None, units: list[str]
             attempt += 1
             stats.attempts += 1
             rng = rng_for(bseed, "B1G-E2")
-            pool = U.AtomPool(rng, split)
+            pool = U.AtomPool(rng, split, lexicon=True)
             variant = accepted + ui
             try:
                 group = _build_unit(unit, rng, pool, variant)
