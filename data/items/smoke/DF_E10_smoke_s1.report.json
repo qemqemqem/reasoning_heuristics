@@ -1,0 +1,38 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E10",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "j=0/UNSAT",
+  "j=0/SAT",
+  "j=0/LEARN",
+  "j=2/UNSAT",
+  "j=2/SAT",
+  "j=2/LEARN",
+  "j=4/UNSAT",
+  "j=4/SAT",
+  "j=4/LEARN",
+  "j=6/UNSAT",
+  "j=6/SAT",
+  "j=6/LEARN"
+ ],
+ "generation": {
+  "attempts": 2,
+  "accepted": 1,
+  "rejections": {
+   "the ladder is not exact under every primary variant": 1
+  }
+ },
+ "path": "data/items/smoke/DF_E10_smoke_s1.jsonl",
+ "validation": {
+  "items": 12,
+  "sets": 1,
+  "items_passed": 12,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
