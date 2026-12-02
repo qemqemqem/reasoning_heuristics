@@ -194,13 +194,24 @@ def test_violation_channel_reads_every_answer_form():
 
 
 def _brute_colourable(task: ColouringTask) -> bool:
+    """k-colourability by plain backtracking in listing order (shares no code with the repo)."""
     g = task.graph
-    idx = {v: i for i, v in enumerate(g.vertices)}
-    cols = np.array(list(itertools.product(range(task.k), repeat=g.n)), dtype=np.int8)
-    ok = np.ones(len(cols), dtype=bool)
-    for u, v in g.edges:
-        ok &= cols[:, idx[u]] != cols[:, idx[v]]
-    return bool(ok.any())
+    nbrs = {v: [u for e in g.edges for u in e if v in e and u != v] for v in g.vertices}
+    col: dict[str, int] = {}
+
+    def rec(i: int) -> bool:
+        if i == len(g.vertices):
+            return True
+        v = g.vertices[i]
+        for c in range(task.k):
+            if all(col.get(u) != c for u in nbrs[v]):
+                col[v] = c
+                if rec(i + 1):
+                    return True
+                del col[v]
+        return False
+
+    return rec(0)
 
 
 def _brute_satisfiable(task: SatTask) -> bool:

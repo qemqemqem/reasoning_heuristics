@@ -300,6 +300,7 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
     out: dict[str, Pred] = {}
     exact_label = None
     sets: dict[str, SolutionSet | None] = {}
+    violations = channel_of(item) == "violations"
     witness = isinstance(space, STRUCTURED) and channel_of(item) == "answer" \
         and item["instance"]["kind"] in ("coloring_task", "sat_task", "knapsack_task")
     for label, rec in item["predictions"].items():
@@ -345,12 +346,17 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
             for k, v in dist.items():
                 if k in ("_other", "_exact") or space.valid(k):
                     kk = k
+                elif violations and space.valid(space.key(k)):
+                    kk = space.key(k)  # a bare decision with a reading on the violations channel (SAT on a feasible item)
                 elif k in ("SAT", "POSSIBLE") or k.startswith("CHI="):
                     kk = "_uniform"  # RANDOM's "a witness" outcome: a uniformly random structured answer
                 else:
                     raise ValueError(f"{item['item_id']} {label}: distribution key {k[:40]!r} is not an answer")
                 mapped[kk] = mapped.get(kk, 0.0) + v
             out[label] = Pred("dist", dist=mapped)
+            continue
+        if violations and ans in ("SAT", "POSSIBLE"):
+            out[label] = Pred("uniform")  # a feasibility claim on an infeasible item: its witness is unknown
             continue
         if ans is not None:
             raise ValueError(f"{item['item_id']} {label}: answer {str(ans)[:40]!r} is not an answer on this channel")
