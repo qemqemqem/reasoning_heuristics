@@ -447,7 +447,7 @@ def table_recovery(paths: list[Path]) -> str:
                 if name == "null_q" and u == "C_E5/3-SAT (partial assignment given)":
                     planted += " †"  # fails by definition under the strata q (NOISE_MODEL §4.3)
                 gate = "PASS" if w["pass"] else "fail (" + ", ".join(k for k in ("bias", "coverage", "width") if not w["gates"][k]) + ")"
-                bca = ("PASS" if w["bca"]["pass"] else "fail") if "bca" in w else "–"
+                bca = (" / BCa " + ("PASS" if w["bca"]["pass"] else "fail")) if "bca" in w else ""
                 if "coverage" in ss:
                     a = (f"{ss['truth_same_strategy']:.2f} / {ss['mean_same_strategy']:.2f} / {ss['coverage']:.2f} / "
                          f"{ss['median_width']:.2f}")
@@ -457,9 +457,9 @@ def table_recovery(paths: list[Path]) -> str:
                 ind = s.get("independent")
                 icell = (f"{ind['max_abs_bias']:.3f} / {ind['min_coverage']:.2f} / {ind['median_width']:.2f}" if ind else "–")
                 rows.append([SHORT[u], f"{ud['n_items']} ({doc['label']})", planted,
-                             f"{w['max_abs_bias']:.3f} / {w['min_coverage']:.2f} / {w['median_width']:.2f}", f"{gate} / {bca}",
+                             f"{w['max_abs_bias']:.3f} / {w['min_coverage']:.2f} / {w['median_width']:.2f}", f"{gate}{bca}",
                              a, ag, icell])
-    return md(["Unit", "Items", "Planted", "Weights: max |bias| / min coverage / median width", "Weights' gates (percentile / BCa)",
+    return md(["Unit", "Items", "Planted", "Weights: max |bias| / min coverage / median width", "Weights' gates (percentile intervals)",
                "Same strategy 1/(1+α): truth / mean / coverage / median width", "α's gates", "Independent fit's weights: max |bias| / min coverage / median width"],
               rows).replace("max |bias|", "max \\|bias\\|")
 
