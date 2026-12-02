@@ -1,0 +1,438 @@
+{
+ "description": "Fresh item sets of the 2026-12-02 pre-registered rerun; see docs/preregistration/2026-12-02-rerun.md and scripts/prereg/build_items.py",
+ "seed": 20261202,
+ "tier": "dev",
+ "sets": {
+  "C_E2-COL": {
+   "file": "C_E2-COL_dev_s20261202.jsonl.gz",
+   "vertical": "C",
+   "eval": "E2",
+   "tier": "dev",
+   "seed": 20261202,
+   "per_cell": 20,
+   "params": {
+    "domains": [
+     "COL"
+    ]
+   },
+   "kept_cells": "all",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "hypotheses": [
+    "H1"
+   ],
+   "command": "python -m reasoning_heuristics.generate --vertical C --eval E2 --tier dev --seed 20261202 --per-cell 20 --set domains='[\"COL\"]'",
+   "generated": {
+    "items": 300,
+    "sets": 60,
+    "attempts": 1836,
+    "jsonl_sha256": "bcb9ca70ef75cd57d8e556b8875a02a88e96a8e4e85395695138d5c5c923ecb1",
+    "validation": {
+     "items": 300,
+     "items_passed": 300,
+     "pass_rate": 1.0
+    },
+    "seconds": {
+     "reused": true
+    }
+   },
+   "kept": {
+    "items": 300,
+    "cells": {
+     "COL/FF-vs-LF/BASE": 20,
+     "COL/FF-vs-LF/D(FF|LF)": 20,
+     "COL/FF-vs-LF/D(LF|FF)": 20,
+     "COL/FF-vs-LF/PLACEBO": 20,
+     "COL/FF-vs-LF/G-ONLY": 20,
+     "COL/FF-vs-DSATUR/BASE": 20,
+     "COL/FF-vs-DSATUR/D(FF|DSATUR)": 20,
+     "COL/FF-vs-DSATUR/D(DSATUR|FF)": 20,
+     "COL/FF-vs-DSATUR/PLACEBO": 20,
+     "COL/FF-vs-DSATUR/G-ONLY": 20,
+     "COL/DSATUR-vs-LF/BASE": 20,
+     "COL/DSATUR-vs-LF/D(DSATUR|LF)": 20,
+     "COL/DSATUR-vs-LF/D(LF|DSATUR)": 20,
+     "COL/DSATUR-vs-LF/PLACEBO": 20,
+     "COL/DSATUR-vs-LF/G-ONLY": 20
+    },
+    "bases": 60,
+    "sets": 60
+   },
+   "sha256": "933a5a1ecc27f68675ae9aeab74a5221d31098da126f3c2055a9dd5547211472"
+  },
+  "C_E2-KNAP": {
+   "file": "C_E2-KNAP_dev_s20261202.jsonl.gz",
+   "vertical": "C",
+   "eval": "E2",
+   "tier": "dev",
+   "seed": 20261202,
+   "per_cell": 40,
+   "params": {
+    "domains": [
+     "KNAP"
+    ]
+   },
+   "kept_cells": "all",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low"
+   ],
+   "hypotheses": [
+    "H3"
+   ],
+   "command": "python -m reasoning_heuristics.generate --vertical C --eval E2 --tier dev --seed 20261202 --per-cell 40 --set domains='[\"KNAP\"]'",
+   "generated": {
+    "items": 600,
+    "sets": 120,
+    "attempts": 2338,
+    "jsonl_sha256": "81f496e6d8716bf51849939a5994e6b5cdf7da9f9c4c89b0a14617a0675c592f",
+    "validation": {
+     "items": 600,
+     "items_passed": 600,
+     "pass_rate": 1.0
+    },
+    "seconds": {
+     "reused": true
+    }
+   },
+   "kept": {
+    "items": 600,
+    "cells": {
+     "KNAP/RATIO-vs-DIFF/BASE": 40,
+     "KNAP/RATIO-vs-DIFF/D(RATIO|DIFF)": 40,
+     "KNAP/RATIO-vs-DIFF/D(DIFF|RATIO)": 40,
+     "KNAP/RATIO-vs-DIFF/PLACEBO": 40,
+     "KNAP/RATIO-vs-DIFF/G-ONLY": 40,
+     "KNAP/RATIO-vs-VALUE/BASE": 40,
+     "KNAP/RATIO-vs-VALUE/D(RATIO|VALUE)": 40,
+     "KNAP/RATIO-vs-VALUE/D(VALUE|RATIO)": 40,
+     "KNAP/RATIO-vs-VALUE/PLACEBO": 40,
+     "KNAP/RATIO-vs-VALUE/G-ONLY": 40,
+     "KNAP/PREFIX-vs-RATIO/BASE": 40,
+     "KNAP/PREFIX-vs-RATIO/D(PREFIX|RATIO)": 40,
+     "KNAP/PREFIX-vs-RATIO/D(RATIO|PREFIX)": 40,
+     "KNAP/PREFIX-vs-RATIO/PLACEBO": 40,
+     "KNAP/PREFIX-vs-RATIO/G-ONLY": 40
+    },
+    "bases": 120,
+    "sets": 120
+   },
+   "sha256": "1613ab4ab05c8efa00328a3d860ce3f3eb7c4bdad6631aef58a5c42df4fb596a"
+  },
+  "C_E1-COL": {
+   "file": "C_E1-COL_dev_s20261202.jsonl.gz",
+   "vertical": "C",
+   "eval": "E1",
+   "tier": "dev",
+   "seed": 20261202,
+   "per_cell": 80,
+   "params": {
+    "domains": [
+     "COL"
+    ]
+   },
+   "kept_cells": [
+    "COL/c2-RELABEL",
+    "COL/c3-ANS-LABEL",
+    "COL/c4-ANS-RAND"
+   ],
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "hypotheses": [
+    "H2a"
+   ],
+   "command": "python -m reasoning_heuristics.generate --vertical C --eval E1 --tier dev --seed 20261202 --per-cell 80 --set domains='[\"COL\"]'",
+   "generated": {
+    "items": 480,
+    "sets": 80,
+    "attempts": 128,
+    "jsonl_sha256": "a915768d1e20140cb53630a996dbe5ef1e566f5941a2896bed63860f00f8ac47",
+    "validation": {
+     "items": 480,
+     "items_passed": 480,
+     "pass_rate": 1.0
+    },
+    "seconds": {
+     "reused": true
+    }
+   },
+   "kept": {
+    "items": 240,
+    "cells": {
+     "COL/c2-RELABEL": 80,
+     "COL/c3-ANS-LABEL": 80,
+     "COL/c4-ANS-RAND": 80
+    },
+    "bases": 80,
+    "sets": 80
+   },
+   "sha256": "ba918cc5322cfa9c632cc0072822a23507dd1e77fc0ee9f858405644624f206f"
+  },
+  "I_E6-L": {
+   "file": "I_E6-L_dev_s20261202.jsonl.gz",
+   "vertical": "I",
+   "eval": "E6",
+   "tier": "dev",
+   "seed": 20261202,
+   "per_cell": 80,
+   "params": {},
+   "kept_cells": [
+    "L-XORD",
+    "L-XORD-OUT"
+   ],
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "hypotheses": [
+    "H2b"
+   ],
+   "command": "python -m reasoning_heuristics.generate --vertical I --eval E6 --tier dev --seed 20261202 --per-cell 80",
+   "generated": {
+    "items": 240,
+    "sets": 80,
+    "attempts": 4898,
+    "jsonl_sha256": "eac8cfca80d520c750abd76f0418caa2b9fe917a6c414cd94f93cdfb3f50e979",
+    "validation": {
+     "items": 240,
+     "items_passed": 240,
+     "pass_rate": 1.0
+    },
+    "seconds": {
+     "reused": true
+    }
+   },
+   "kept": {
+    "items": 160,
+    "cells": {
+     "L-XORD": 80,
+     "L-XORD-OUT": 80
+    },
+    "bases": 80,
+    "sets": 80
+   },
+   "sha256": "17b9fe0dab9a9eb8e92a83f9264131e9c1d2a5ef6484bbb6e39175c67e7f6b39"
+  },
+  "AH_E5-ENT": {
+   "file": "AH_E5-ENT_dev_s20261202.jsonl.gz",
+   "vertical": "A/H",
+   "eval": "E5",
+   "tier": "dev",
+   "seed": 20261202,
+   "per_cell": 84,
+   "params": {
+    "domains": [
+     "ENT"
+    ]
+   },
+   "kept_cells": [
+    "ENT/I",
+    "ENT/I+R"
+   ],
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "hypotheses": [
+    "H4"
+   ],
+   "command": "python -m reasoning_heuristics.generate --vertical A/H --eval E5 --tier dev --seed 20261202 --per-cell 84 --set domains='[\"ENT\"]'",
+   "generated": {
+    "items": 336,
+    "sets": 84,
+    "attempts": 84,
+    "jsonl_sha256": "17f958dba267400fe88ff6cb2cf495cbd3121068f7f45a637fc42dcdc4184b75",
+    "validation": {
+     "items": 336,
+     "items_passed": 336,
+     "pass_rate": 1.0
+    },
+    "seconds": {
+     "generation": 1.7,
+     "generation_cpu": 1.7,
+     "validation": 9.8,
+     "validation_cpu": 9.6
+    }
+   },
+   "kept": {
+    "items": 160,
+    "cells": {
+     "ENT/I": 80,
+     "ENT/I+R": 80
+    },
+    "bases": 80,
+    "sets": 80
+   },
+   "dropped_for_freshness": {
+    "failed_freshness": [
+     "AH-E5-a4523c8be3-ENT-ENT_I",
+     "AH-E5-a4523c8be3-ENT-ENT_I+R"
+    ],
+    "spare_sets_not_kept": [
+     "2347fdc928-ENT",
+     "a2b99cded6-ENT",
+     "cac258ed5c-ENT"
+    ]
+   },
+   "sha256": "d2f693e07023536ac179d3b7d3e7d8e4cf3f46faeb3a2b606b68be27220484fa"
+  },
+  "C_E5-COL": {
+   "file": "C_E5-COL_dev_s20261202.jsonl.gz",
+   "vertical": "C",
+   "eval": "E5",
+   "tier": "dev",
+   "seed": 20261202,
+   "per_cell": 80,
+   "params": {
+    "parts": [
+     "COL"
+    ],
+    "col_fewest_twins": true
+   },
+   "kept_cells": [
+    "COL/STUCK/vA/eA",
+    "COL/CONTROL/vA/eA",
+    "COL/STUCK/vA/eA/FEWEST",
+    "COL/CONTROL/vA/eA/FEWEST"
+   ],
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "hypotheses": [
+    "H5a",
+    "H5b"
+   ],
+   "command": "python -m reasoning_heuristics.generate --vertical C --eval E5 --tier dev --seed 20261202 --per-cell 80 --set parts='[\"COL\"]' --set col_fewest_twins='true'",
+   "generated": {
+    "items": 800,
+    "sets": 80,
+    "attempts": 768,
+    "jsonl_sha256": "04125254fc5b877343d3572e6dd506f9405c3ff7073324b796a948848143348f",
+    "validation": {
+     "items": 800,
+     "items_passed": 800,
+     "pass_rate": 1.0
+    },
+    "seconds": {
+     "reused": true
+    }
+   },
+   "kept": {
+    "items": 320,
+    "cells": {
+     "COL/STUCK/vA/eA": 80,
+     "COL/STUCK/vA/eA/FEWEST": 80,
+     "COL/CONTROL/vA/eA": 80,
+     "COL/CONTROL/vA/eA/FEWEST": 80
+    },
+    "bases": 160,
+    "sets": 80
+   },
+   "sha256": "abe7dbec1a230485ea521777117cd602cd9b5340e9aca396e08cc1e133c4030b"
+  }
+ },
+ "plumbing": {
+  "C_E5-FEWEST-plumbing": {
+   "file": "plumbing/C_E5-FEWEST-plumbing_smoke_s20261202.jsonl.gz",
+   "tier": "smoke",
+   "seed": 20261202,
+   "params": {
+    "parts": [
+     "COL"
+    ],
+    "col_fewest_twins": true
+   },
+   "kept_cells": [
+    "COL/STUCK/vA/eA/FEWEST",
+    "COL/CONTROL/vA/eA/FEWEST"
+   ],
+   "generated_jsonl_sha256": "6d434cf1b0d69d5d402108bc4730d9d740407a7cf349016644603d8fa2b8b56e",
+   "items": 2,
+   "sha256": "ca340cdbf5ae4e6358a3c9f1b16fc19bd2c49b509eae703df21a35161ad93250"
+  },
+  "I_E6-plumbing": {
+   "file": "data/items/smoke/I_E6_smoke_s1.jsonl.gz",
+   "committed": true,
+   "sha256": "d52f4c025efca75904e93a4b0254dcf55a88d59c90d6e3a47b7cc0ccb0ed44f8",
+   "items": 3
+  }
+ },
+ "freshness": {
+  "compared_with": {
+   "committed_items": 9656,
+   "sets": [
+    "smoke",
+    "dev",
+    "pc20",
+    "pc40"
+   ],
+   "content_hashes_sent": 2286,
+   "prompt_hashes_sent": 3399,
+   "runs": "data/runs/**/raw.jsonl.gz"
+  },
+  "failures": {
+   "leakage_check": [],
+   "content_hash_in_committed_sets": [],
+   "content_hash_sent_to_a_model": [],
+   "prompt_hash_sent_to_a_model": [],
+   "base_seed_of_a_committed_set": [],
+   "hash_collisions_among_new_items": []
+  },
+  "passed": true,
+  "first_check": {
+   "failures": {
+    "leakage_check": [
+     {
+      "item_id": "AH-E5-a4523c8be3-ENT-ENT_I",
+      "check": "leakage",
+      "message": "formula instance isomorphic to dev item AH-E5-94a645090c-ENT-ENT_I"
+     },
+     {
+      "item_id": "AH-E5-a4523c8be3-ENT-ENT_I+R",
+      "check": "leakage",
+      "message": "formula instance isomorphic to dev item AH-E5-94a645090c-ENT-ENT_I"
+     }
+    ],
+    "content_hash_in_committed_sets": [],
+    "content_hash_sent_to_a_model": [],
+    "prompt_hash_sent_to_a_model": [],
+    "base_seed_of_a_committed_set": [],
+    "hash_collisions_among_new_items": []
+   },
+   "dropped": {
+    "AH_E5-ENT": {
+     "failed_freshness": [
+      "AH-E5-a4523c8be3-ENT-ENT_I",
+      "AH-E5-a4523c8be3-ENT-ENT_I+R"
+     ],
+     "spare_sets_not_kept": [
+      "2347fdc928-ENT",
+      "a2b99cded6-ENT",
+      "cac258ed5c-ENT"
+     ]
+    }
+   }
+  }
+ },
+ "item_list": {
+  "file": "ITEMS.tsv",
+  "sha256": "480b9a16abca80e189432562c3dfb5f2617697ac5f5b796e117defbab46aaaee",
+  "items": 1782
+ },
+ "digest": "75c271a75880b30ebf69099ced0a0dabcfb3715eda99d678487f42ef9c701c60"
+}

@@ -280,8 +280,9 @@ def test_end_to_end_on_the_frozen_items_with_fabricated_answers():
     def answer(it, s):
         name = set_of[it["item_id"]]
         P = it["predictions"]
-        if name == "C_E2-COL":
-            return rec(it["item_id"], s, P["FF-LIST"]["answer"], correct=False)
+        if name == "C_E2-COL":  # FF-LIST's colouring: wrong exactly where FF-LIST uses more than chi colours
+            ff = P["FF-LIST"]["answer"]
+            return rec(it["item_id"], s, ff, correct=len(set(ff.values())) == it["ground_truth"]["chromatic_number"])
         if name == "C_E1-COL":
             return rec(it["item_id"], s, P["FF-OUT (AR)"]["answer"], correct=False)
         if name == "I_E6-L":
