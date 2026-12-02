@@ -15,8 +15,18 @@ values, SCOPE §6 rule 5; the departures are findings for the doc):
   into the single explicit model [A B E] (each conditional's implicit model meets the other's
   explicit model as null, since E is represented in both), so after "E" it endorses A and B
   alike: no suppression. The doc's table (MM-S1 = 1 on one rule, 0 on two) is the suppression
-  account; the port does not produce it. The port is flagged provisional by the doc itself.
-  CW-COMP keeps the suppression signature (YES on one rule, NO on two; YES on "A or B").
+  account; the port does not produce it. The port is flagged provisional by the doc itself, and
+  other evals use it, so it is unchanged. CW-COMP keeps the suppression signature (YES on one
+  rule, NO on two; YES on "A or B").
+- MM-S1-ALT (heuristics/b4_a.py) is the suppression account as a member: two rules with one
+  consequent are read as alternatives, "if A or B then E", with cases [A E], [B E], [A B E], then
+  MM-S1 as ported. It gives the doc's MM-S1 row and the library's MM-S1 column on every cell, and
+  ties with CW-COMP on E5. It equals MM-S1 wherever no two conditionals share a consequent (every
+  other B4/C4 eval), so only E5 lists it.
+- mSentential v1.1 on these premises (from its source; B4/C4 doc §2.5 E5) matches neither: its
+  System 1 keeps [A E], [B E] and [A B E] apart, but stating E turns the implicit model into an
+  explicit [E], so A is only "weakly valid" with one rule and with two (no suppression), and "A or
+  B" is never necessary in System 1.
 - PRIMACY on "A or B": the zoo's PRIMACY endorses only a probe whose every literal occurs in the
   first premise, so it answers NO on "A or B" (the doc's table: 1).
 - FIRST and the closure: FIRST rewrites disjunctive premises only (§1.1), and the closure is a
@@ -125,13 +135,20 @@ def expected(rules: int, closure: bool, probe: str) -> str:
     return "YES" if closure and probe == ("A" if rules == 1 else "AorB") else "NO"
 
 
+def member_specs() -> list:
+    """The B4/C4 rows (`b4_common.members`) plus MM-S1-ALT after MM-G."""
+    specs = B.members("YN", with_conditionals=True)
+    at = [label for label, _, _ in specs].index("MM-G") + 1
+    return specs[:at] + [("MM-S1-ALT", "MM-S1-ALT", {})] + specs[at:]
+
+
 def generate(tier: str, seed: int, per_cell: int | None = None, repeat_prompt: bool = False) -> tuple[list, dict]:
     per_cell = per_cell or TIERS[tier].default_per_cell
     split = TIERS[tier].split
     controls, effects = mechanisms(split)
     if not controls or not effects:
         raise ValueError(f"no mechanism in the {split} lexicon partition")
-    specs = B.members("YN", with_conditionals=True)
+    specs = member_specs()
     stats = GenStats()
     items = []
     attempt = 0
@@ -211,6 +228,13 @@ def check_set(items: list) -> list[str]:
     ans = {c: {lbl: r["answer"] for lbl, r in it.predictions.items()} for c, it in by.items()}
     if (ans["1r·A·obs-last·open·A"]["CW-COMP"], ans["2r·AB·obs-last·open·A"]["CW-COMP"]) != ("YES", "NO"):
         errs.append("CW-COMP shows no suppression")
+    # MM-S1-ALT: suppression (YES on one rule, NO on either cause with two) and YES on "A or B", in every order.
+    for order in ("AB", "BA"):
+        for obs in ("last", "first"):
+            row = [ans[f"1r·A·obs-{obs}·open·A"]["MM-S1-ALT"]] + [ans[f"2r·{order}·obs-{obs}·open·{q}"]["MM-S1-ALT"]
+                                                                for q in ("A", "B", "AorB")]
+            if row != ["YES", "NO", "NO", "YES"]:
+                errs.append(f"MM-S1-ALT shows no suppression ({order}, obs-{obs}): {row}")
     for order, first, second in (("AB", "A", "B"), ("BA", "B", "A")):
         if (ans[f"2r·{order}·obs-last·open·{first}"]["ONL(2)"], ans[f"2r·{order}·obs-last·open·{second}"]["ONL(2)"]) != ("YES", "NO"):
             errs.append(f"ONL(2) does not commit to the first-listed cause ({order})")

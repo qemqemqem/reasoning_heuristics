@@ -17,9 +17,10 @@ from reasoning_heuristics.validate.truth import truth
 
 LIB = ("the blue lever@pulled", "the red lever@pulled", "the bell@ringing")
 # Library columns computed the same way here. Not compared: MM-S1 / MM-G / MM-elim (the zoo's port
-# gives no suppression, see the module docstring), PRIMACY / RECENCY on "A or B" (the zoo needs every
-# probe literal in the first / last premise), FIRST (the zoo does not cut the closure's disjunction)
-# and the rate members.
+# gives no suppression, see the module docstring; the library's MM-S1 column is the suppression
+# account, which MM-S1-ALT reproduces), PRIMACY / RECENCY on "A or B" (the zoo needs every probe
+# literal in the first / last premise), FIRST (the zoo does not cut the closure's disjunction) and
+# the rate members.
 SAME = ["MATCH-L", "MATCH-A", "BICOND", "CW-MIN", "CW-COMP", "ONL(1)", "ONL(2)", "ONL(4)", "AFFIRM",
         "ALWAYS-YES", "NONE", "UP-1", "C1-GREEDY", "EXACT", "ETR-default", "ETR-1p", "ETR-default-R2", "ETR-1p-R2"]
 
@@ -42,9 +43,10 @@ def test_reproduces_library(rec):
         prompt = prompt.replace("only if the red lever is pulled or the blue lever is pulled",
                                 "only if the blue lever is pulled or the red lever is pulled")
     assert prompt == rec["prompt"]
-    preds = predict_all(task, G.B.members("YN", True))
+    preds = predict_all(task, G.member_specs())
     for name in SAME + (["PRIMACY", "RECENCY"] if p["probe"] != "AorB" else []):
         assert preds[name]["answer"] == rec["predictions"][name], (rec["cell"], name)
+    assert preds["MM-S1-ALT"]["answer"] == rec["predictions"]["MM-S1"], rec["cell"]
 
 
 @pytest.mark.parametrize("cell", G.cells({}))
@@ -72,6 +74,29 @@ def test_closure_cases_in_the_zoo():
     assert alts(F.cond(A, E)) == [frozenset({a, e}), frozenset({(LIB[0], False)})]
     assert mm_initial(F.cond(A, E)) == ([frozenset({a, e})], True)
     assert view_text(F.cond(A, E), "R1") == "{ringing(thebell())}^{pulled(thebluelever())}"
+
+
+def test_mm_s1_alt_reads_shared_consequents_as_alternatives():
+    """Two rules with one effect become "if A or B then E" (cases [A E], [B E], [A B E]); with one
+    rule, or none sharing a consequent, MM-S1-ALT is MM-S1. MM-S1 itself is unchanged: it conjoins
+    the two rules into [A B E]."""
+    from reasoning_heuristics.heuristics.b4_a import merge_alternative_causes
+    from reasoning_heuristics.heuristics.base import run
+
+    A, B, E = (F.lit(x) for x in LIB)
+    C = F.lit("the green lever@pulled")
+    prem = [E, F.cond(B, E), F.cond(A, C), F.cond(A, E)]
+    assert merge_alternative_causes(prem) == [E, ("if", ("or", (B, A)), E), F.cond(A, C)]
+    two = G.build(*LIB, 2, "AB", "last", False, "A")[0]
+    alt, s1 = run("entailment", "MM-S1-ALT", two, {}), run("entailment", "MM-S1", two, {"variant": "open"})
+    a, b, e = ((x, True) for x in LIB)
+    assert alt.trace_features["models"] == [sorted(F.render_lit(*l) for l in s) for s in ({a, e}, {b, e}, {a, b, e})]
+    assert s1.trace_features["models"] == [sorted(F.render_lit(*l) for l in (a, b, e))]
+    assert (alt.answer, s1.answer) == ("NO", "YES")
+    for obs in ("last", "first"):
+        for closure in (False, True):
+            one = G.build(*LIB, 1, "AB", obs, closure, "A")[0]
+            assert run("entailment", "MM-S1-ALT", one, {}).answer == run("entailment", "MM-S1", one, {}).answer == "YES"
 
 
 def test_smoke_validates_and_splits_do_not_leak():
