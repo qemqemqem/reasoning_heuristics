@@ -29,7 +29,7 @@
   "accepted": 80,
   "rejections": {}
  },
- "path": "/tmp/claude-1000/-home-keenan-Dev-reasoning-heuristics/4f7ad087-91ec-4ff6-9a14-541df5687696/scratchpad/agent_identify/items_v2/pc20/dev/AH_E5_dev_s1.jsonl",
+ "path": "data/items/pc20/AH_E5_dev_s1.jsonl",
  "validation": {
   "items": 340,
   "sets": 80,
