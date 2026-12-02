@@ -7,7 +7,6 @@ Data figures read committed analysis outputs only:
     analysis/out/findings_checks.json           chance levels, knapsack null, give-ups by cell, paired tests
     analysis/out/prelim_2026_11_18.json         M0 fits (pre-registered noise model), descriptive counts
     analysis/out/noise_model/fits_KEQ.json      KEQ fits (KEQ-r equals KEQ on colouring: reach 6)
-    analysis/out/noise_model/fits_KEQ-r.json    KEQ-r fits on knapsack and A/H E5 SAT
     analysis/out/repeat_samples.json            test-retest recurrence
     data/items/pc20/C_E2_dev_s1.jsonl.gz        how often FF-LIST is wrong on the C E2 colouring items
 
@@ -57,7 +56,6 @@ def load(p: str) -> dict:
 FC = load("analysis/out/findings_checks.json")
 PRE = load("analysis/out/prelim_2026_11_18.json")
 KEQ = load("analysis/out/noise_model/fits_KEQ.json")
-KEQR = load("analysis/out/noise_model/fits_KEQ-r.json")
 
 RUN_LABEL = {  # pilot run id (without the date) -> short label used in the text
     "pc20-gpt-oss-120b-thinking-low": "gpt-oss-120b, low effort",
