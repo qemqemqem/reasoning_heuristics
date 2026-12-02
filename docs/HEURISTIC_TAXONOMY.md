@@ -2,6 +2,8 @@
 
 *2026-12-01. For appendix C of the overview report ([report.tex](reports/2026-11-30-overview/report.tex), "Heuristic families"). The data files are [heuristic_classes.csv](heuristic_classes.csv) (one row per family and class) and [heuristic_member_classes.csv](heuristic_member_classes.csv) (one row per member). The exploratory checks in §5 come from [analysis/taxonomy_checks.py](../analysis/taxonomy_checks.py); its output is [analysis/out/taxonomy_checks.txt](../analysis/out/taxonomy_checks.txt). No API calls were made.*
 
+*Counts updated on 2026-12-02, after the generators for every eval (D/F E10 and E11 in #83) and the second-pass fixes (#86–#88): the summary's class counts, §2 and §3 count the zoo on main, 267 coded members. The review itself (§4–§7) was made on 2026-12-01, when 91 members were coded, and its comparisons with "coded members" are with those 91. [analysis/member_class_check.py](../analysis/member_class_check.py) checks the two CSVs against the registry and the committed items (`tests/test_member_classes.py` runs it).*
+
 **Andrew's request (2026-12-01):** "My understanding is that heuristics from NP-hard problems come from different families of NP-hard problems. So for example, cut and branch algorithms come from graph theory. Many of the heuristics there are what I would call stupid heuristics, like default answer or random answer. I want you to update appendix C with a column for what class of heuristic it is, where random and default are in like the Simple family, and Graph Theory might be another family. Have a subagent do research and make sure we aren't missing sophisticated heuristic families. If we find more heuristics, add more evals to cover them."
 
 One correction to the example: branch and cut comes from integer programming, i.e. operations research (Padberg & Rinaldi 1987, 1991), not graph theory. Its best-known use is the TSP, which is a graph problem. Greedy colouring, DSATUR and the clique bound do come from graph theory.
@@ -18,17 +20,17 @@ One correction to the example: branch and cut comes from integer programming, i.
   - Message passing (statistical physics and probabilistic inference);
   - Psychology of reasoning;
   - not heuristics: noise models and the exact reference.
-- **Classes cut across the zoo's families.** The families (A1 … H) group procedures by mechanism, so one family can span several classes. C1 greedy is operations research on knapsack and TSP, graph theory on colouring, and SAT solving on clauses. The CSV therefore has one row per family and class.
-- **Of the 79 coded heuristics** (91 members less 7 noise models and 5 exact references):
-  - 24 are Simple: defaults, cues, random answers, guess-and-check;
-  - 16 come from logic and SAT solving;
-  - 13 from the psychology of reasoning;
-  - 12 from operations research;
-  - 6 from graph theory;
-  - 6 are LLM-specific;
-  - 2 from local search;
-  - none yet from message passing: its members are designed but not coded.
-- **Missing sophisticated families worth adding**, in priority order (§6 has the eval sketches):
+- **Classes cut across the zoo's families.** The families (A1 … I) group procedures by mechanism, so one family can span several classes. C1 greedy is operations research on knapsack and TSP, graph theory on colouring, and SAT solving on clauses. The CSV therefore has one row per family and class.
+- **Of the 229 coded heuristics** (267 members less 28 noise models and 10 exact references; on 2026-12-01, before the generators for every eval, 79 of 91). A member is one registry entry, and one procedure can have several: one per domain, per answer format with its own form (`UP-k`, `UP-k-OPEN`, `UP-k/value`), or per generator branch that coded its own version (`DFA-DPLL`, `dfb:DPLL-b`).
+  - 61 are Simple: defaults, cues, random answers, guess-and-check;
+  - 54 come from logic and SAT solving;
+  - 30 from the psychology of reasoning;
+  - 21 from local search;
+  - 18 from operations research;
+  - 16 from message passing;
+  - 16 from graph theory;
+  - 13 are LLM-specific.
+- **Missing sophisticated families worth adding**, in priority order (§6 has the eval sketches). Built since (2026-12-02): 1 as D/F E9, 2 as D/F E11, 3 as D/F E10 and 5 as A/H E10; 4 and 6 are not done.
   1. **Branch and bound and exchange local search on knapsack** (operations research; local search). The committed data already hint at them, and they expose a confound: on the C E2 knapsack items, swapping one item at a time from the ratio-greedy packing reaches the optimum on 153 of the 228 items where ratio greedy is suboptimal. So an answer that matches EXACT there does not show exact search. Proposed D/F E9.
   2. **Obstruction certificates for "impossible"** (graph theory; counting arguments from proof complexity): answer "impossible" only on finding a clique too big for the palette, an odd cycle, or more pigeons than holes. On the committed dev items, false "possible" answers in thinking mode occur only on uncolourable graphs without a 4-clique. Proposed D/F E5 extension.
   3. **Non-chronological backtracking and nogood learning** (SAT and constraint solving: conflict-directed backjumping, clause learning). This is the main idea of modern SAT solvers. Today it is only a secondary variant and a trace hypothesis. Proposed D/F E10, "thrashing ladders".
@@ -65,16 +67,16 @@ The list of traditions came from these references, not from our families.
 
 | Code | Class | One-line definition | Home problems | Anchor references | Coded members |
 |---|---|---|---|---|---|
-| S | **Simple baselines** | Answer without solving: a constant, a random answer, a surface statistic, or a few guesses checked with the verifier | Any decision problem (SAT/UNSAT, possible/impossible, follows/does not) | Kahneman & Frederick 2002 (attribute substitution); Geirhos et al. 2020 (shortcut learning) | 24 |
-| R | **LLM-specific: recall and context** | Answer from what the model has seen, or from where text sits in the prompt, instead of from the stated constraints | Problems with famous textbook forms (colouring as timetabling, knapsack, TSP); long prompts | Wu et al. 2024; McCoy et al. 2024; Duchnowski, Pavlick & Koller 2025; Heyman & Zylberberg 2025; Liu et al. 2024. Human analogue: Einstellung (Luchins 1942) | 6 |
-| L | **Logic, SAT and constraint solving** | Reason over clauses or constraints by propagation, branching scores, backtracking search and resolution | SAT, theorem proving and entailment, constraint satisfaction | Davis & Putnam 1960; Davis, Logemann & Loveland 1962; Biere et al. 2021; Rossi, van Beek & Walsh 2006; Dechter 2003 | 16 |
-| G | **Graph theory and graph algorithms** | Use graph structure: vertex orderings, colour classes, cliques and cycles, distributed and online graph algorithms | Graph colouring, independent set, clique; timetabling as colouring | Welsh & Powell 1967; Brélaz 1979; Leighton 1979; Matula & Beck 1983; Lewis 2021 | 6 |
-| O | **Operations research and combinatorial optimisation** | Optimise an objective: ratio greedy, LP bounds, branch and bound, dynamic programming, construction heuristics with guarantees | Knapsack, TSP, scheduling, integer programming | Dantzig 1957; Land & Doig 1960; Bellman 1957; Nemhauser & Wolsey 1988; Kellerer, Pferschy & Pisinger 2004; Williamson & Shmoys 2011 | 12 |
-| M | **Local search and metaheuristics** | Hold a complete candidate and improve it by small moves, with noise, memory or a population | MAX-SAT and SAT, colouring, TSP, scheduling | Croes 1958; Kirkpatrick, Gelatt & Vecchi 1983; Glover 1986; Minton et al. 1992; Selman, Kautz & Cohen 1994; Hoos & Stützle 2004; Blum & Roli 2003 | 2 |
-| P | **Message passing** (statistical physics and probabilistic inference) | Each variable repeatedly updates a belief from its neighbours' messages, then decides, optionally fixing variables one at a time | Random SAT and CSPs near thresholds; inference in graphical models | Pearl 1988; Mézard, Parisi & Zecchina 2002; Braunstein, Mézard & Zecchina 2005; Mézard & Montanari 2009 | 0 (designed in the E vertical) |
-| Y | **Psychology of reasoning** | Procedures proposed to explain human deduction: partial model sets, matching, interpretive readings, bounded working memory | Propositional and syllogistic entailment, conditional inference | Johnson-Laird 1983; Johnson-Laird & Savary 1999; Evans 1998; Stenning & van Lambalgen 2008; Koralus & Mascarenhas 2013; Koralus 2022 | 13 |
-| N | *Noise models (not heuristics)* | An exact procedure corrupted by slips or misreading | — | Zoo design (DESIGN O3) | 7 |
-| X | *Reference (exact)* | The correct answer | — | — | 5 |
+| S | **Simple baselines** | Answer without solving: a constant, a random answer, a surface statistic, or a few guesses checked with the verifier | Any decision problem (SAT/UNSAT, possible/impossible, follows/does not) | Kahneman & Frederick 2002 (attribute substitution); Geirhos et al. 2020 (shortcut learning) | 61 |
+| R | **LLM-specific: recall and context** | Answer from what the model has seen, or from where text sits in the prompt, instead of from the stated constraints | Problems with famous textbook forms (colouring as timetabling, knapsack, TSP); long prompts | Wu et al. 2024; McCoy et al. 2024; Duchnowski, Pavlick & Koller 2025; Heyman & Zylberberg 2025; Liu et al. 2024. Human analogue: Einstellung (Luchins 1942) | 13 |
+| L | **Logic, SAT and constraint solving** | Reason over clauses or constraints by propagation, branching scores, backtracking search and resolution | SAT, theorem proving and entailment, constraint satisfaction | Davis & Putnam 1960; Davis, Logemann & Loveland 1962; Biere et al. 2021; Rossi, van Beek & Walsh 2006; Dechter 2003 | 54 |
+| G | **Graph theory and graph algorithms** | Use graph structure: vertex orderings, colour classes, cliques and cycles, distributed and online graph algorithms | Graph colouring, independent set, clique; timetabling as colouring | Welsh & Powell 1967; Brélaz 1979; Leighton 1979; Matula & Beck 1983; Lewis 2021 | 16 |
+| O | **Operations research and combinatorial optimisation** | Optimise an objective: ratio greedy, LP bounds, branch and bound, dynamic programming, construction heuristics with guarantees | Knapsack, TSP, scheduling, integer programming | Dantzig 1957; Land & Doig 1960; Bellman 1957; Nemhauser & Wolsey 1988; Kellerer, Pferschy & Pisinger 2004; Williamson & Shmoys 2011 | 18 |
+| M | **Local search and metaheuristics** | Hold a complete candidate and improve it by small moves, with noise, memory or a population | MAX-SAT and SAT, colouring, TSP, scheduling | Croes 1958; Kirkpatrick, Gelatt & Vecchi 1983; Glover 1986; Minton et al. 1992; Selman, Kautz & Cohen 1994; Hoos & Stützle 2004; Blum & Roli 2003 | 21 |
+| P | **Message passing** (statistical physics and probabilistic inference) | Each variable repeatedly updates a belief from its neighbours' messages, then decides, optionally fixing variables one at a time | Random SAT and CSPs near thresholds; inference in graphical models | Pearl 1988; Mézard, Parisi & Zecchina 2002; Braunstein, Mézard & Zecchina 2005; Mézard & Montanari 2009 | 16 (0 on 2026-12-01) |
+| Y | **Psychology of reasoning** | Procedures proposed to explain human deduction: partial model sets, matching, interpretive readings, bounded working memory | Propositional and syllogistic entailment, conditional inference | Johnson-Laird 1983; Johnson-Laird & Savary 1999; Evans 1998; Stenning & van Lambalgen 2008; Koralus & Mascarenhas 2013; Koralus 2022 | 30 |
+| N | *Noise models (not heuristics)* | An exact procedure corrupted by slips or misreading | — | Zoo design (DESIGN O3) | 28 |
+| X | *Reference (exact)* | The correct answer | — | — | 10 |
 
 Boundary notes:
 
@@ -86,43 +88,48 @@ Boundary notes:
 
 ### 3.1 Families
 
-This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry members, and the counts sum to 91. In the report, families E and F are one row ("E, F local methods"); here they are split.
+This is [heuristic_classes.csv](heuristic_classes.csv). "Coded" counts registry members, and the counts sum to 267. Members added with the generators of 2026-12-01/02 are marked "added 2026-12-02". The overview report's appendix C gives one row per family, with these counts. `graph` is the registry family of `dfe:CERT` (D/F E11), which is not one of the zoo's families (PAPER_SKELETON Table 4); its rows keep the registry's code.
 
 | Family | Class | Coded | Members |
 |---|---|---|---|
-| A1 default answer | Simple | 6 | ALWAYS-SAT, ALWAYS-UNSAT, ALWAYS-POSSIBLE, ALWAYS-IMPOSSIBLE, ALWAYS-YES, NONE |
-| A2 surface cue | Simple | 10 | DENSITY (3 domains), LENGTH (2), PRIMACY, RECENCY, AFFIRM, FREQ, ATMOSPHERE |
-| A3 textbook transfer | LLM-specific | 4 | TT (4 domains) |
-| B1 propagation | Logic/SAT | 2 | UP-k (SAT, entailment) |
-| B1 propagation | LLM-specific | 1 | DROP-LAST (colouring) |
-| B4 restriction | Psychology | 12 | FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p |
-| B4 restriction | LLM-specific | 1 | PHANTOM (colouring) |
-| C0 one-shot scoring | Logic/SAT | 4 | POLARITY, JW, MOMS, PURE+DEFAULT |
-| C1 greedy | Operations research | 10 | INPUT-FIT, RATIO-SKIP, RATIO-PREFIX, VALUE, LARGEST-FIT, DIFF, RATIO+BEST-SINGLE; NN-FIRST, NN-LABEL0, NN-BEST |
-| C1 greedy | Logic/SAT | 3 | GREEDY (SAT), GREEDY-MODEL, GREEDY-CM |
-| C1 greedy | Graph theory | 2 | FF, LF |
-| C1 greedy | Local search | 1 | GREEDY+REPAIR |
-| C1 greedy | Simple | 1 | INPUT-ORDER (TSP: the listed order, ignoring distances) |
-| C2 adaptive greedy | Logic/SAT | 3 | UC, GUC, SC |
-| C2 adaptive greedy | Operations research | 2 | GREEDY-EDGE, FARTHEST-INSERTION |
-| C2 adaptive greedy | Graph theory | 1 | DSATUR |
-| C3 random-order greedy | Graph theory | 1 | RO-FF |
-| C3 random-order greedy | Logic/SAT | 1 | RO-GREEDY |
-| C4 online, bounded state | Psychology | 1 | ONL |
-| C4 online, bounded state | Graph theory | 1 | ONLINE-FF |
-| D truncated search | Logic/SAT | 3 | SEARCH (SAT: DPLL), SEARCH (colouring: backtracking with forward checking), CASE-SPLIT |
-| E message passing | Message passing | 0 | BP-t, WP-t, SP-t, decimation (designed only) |
-| E message passing | Graph theory | 1 | LOCAL-t (distributed colouring, truncated) |
-| F local search | Local search | 1 | WALK |
-| H guess or sample | Simple | 7 | RANDOM (3 domains), RANDOM-DEC, SAMPLE-m (3 domains) |
-| Nuisance | Noise model | 7 | NOISY-EXACT (3 domains), NOISY-EXACT-DEC, PERCEPTION-NOISE (3 domains) |
-| Null | Reference | 5 | EXACT (5 domains) |
+| A1 default answer | Simple | 13 | ALWAYS-SAT, ALWAYS-UNSAT, ALWAYS-POSSIBLE, ALWAYS-IMPOSSIBLE, ALWAYS-YES, NONE; added 2026-12-02: ECHO, ECHO-SEED (3 domains), CYCLIC, NONE/TFU, ALWAYS-TRUE/value |
+| A2 surface cue | Simple | 24 | DENSITY (3 domains), LENGTH (2), PRIMACY, RECENCY, AFFIRM, FREQ, ATMOSPHERE; added 2026-12-02: ATMOSPHERE-OPTION, FREQ-OPTION, LENGTH-OPTION, POSITION, LABEL-A, FREQ-OPEN, PRIMACY-OPEN, RECENCY-OPEN, FREQ/TFU, A2-ADDED-SENTENCE, DFA-DENSITY, dfb:A-CORE, PRIMACY/value, RECENCY/value |
+| A3 textbook transfer | LLM-specific | 6 | TT (4 domains); added 2026-12-02: RECALL (colouring, knapsack) |
+| B1 propagation | Logic/SAT | 13 | UP-k (SAT and entailment); added 2026-12-02: UP-k-OPEN, UP-k/R, UP-PASS-p, UP-REFUTE-k, UP-k/value, UP+DEFAULT, dfb:UP-DEFAULT (with failed-literal probing), RES-w,k, PREMISE-SUBSET, PREMISE-SUBSET/TFU, EQ-CONTRACT+POL/value |
+| B1 propagation | LLM-specific | 5 | DROP-LAST (colouring); added 2026-12-02: DROP (colouring, SAT), DROP-LAST-LIST, IN-ORDER:DROP-LAST-LIST |
+| B4 restriction | Psychology | 25 | FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p; added 2026-12-02: BICOND/TFU, FIRST/TFU, ETR/TFU, CLOSED-WORLD, DROP-CONJUNCT, CW-DCA, ETR-MONADIC, MM-S1-ALT, BICOND-SAT, LOGIC-BICOND, LOGIC-FIRST, XF-BICOND, XF-FIRST |
+| B4 restriction | LLM-specific | 2 | PHANTOM (colouring); added 2026-12-02: ADD-CONSTRAINT (colouring) |
+| C0 one-shot scoring | Logic/SAT | 6 | POLARITY, JW, MOMS, PURE+DEFAULT; added 2026-12-02: CNF-POLARITY, XF-POLARITY |
+| C1 greedy | Operations research | 10 | INPUT-FIT, RATIO-SKIP, RATIO-PREFIX, VALUE, LARGEST-FIT, DIFF, RATIO+BEST-SINGLE (knapsack); NN-FIRST, NN-LABEL0, NN-BEST (TSP) |
+| C1 greedy | Logic/SAT | 5 | GREEDY (SAT), GREEDY-MODEL, GREEDY-CM (entailment); added 2026-12-02: C1-GREEDY-SAT, CNF-GREEDY |
+| C1 greedy | Graph theory | 8 | FF, LF (colouring); added 2026-12-02: XF-FF-READ, XF-FF-CM, IN-ORDER:FF, IN-ORDER:LF, PICK-FIRST, PICK-MINDEG |
+| C1 greedy | Local search | 1 | GREEDY+REPAIR (colouring) |
+| C1 greedy | Simple | 1 | INPUT-ORDER (TSP) |
+| C2 adaptive greedy | Logic/SAT | 10 | UC, GUC, SC (SAT); added 2026-12-02: UC-DET-INFEAS, dfb:C-UC, C-UC/CONT(init), CNF-UC, CNF-GUC, XF-UC-READ, XF-UC-CM |
+| C2 adaptive greedy | Operations research | 2 | GREEDY-EDGE, FARTHEST-INSERTION (TSP) |
+| C2 adaptive greedy | Graph theory | 4 | DSATUR (colouring); added 2026-12-02: XF-DSATUR-READ, IN-ORDER:DSATUR, MCG |
+| C3 random-order greedy | Graph theory | 1 | RO-FF (colouring) |
+| C3 random-order greedy | Logic/SAT | 1 | RO-GREEDY (SAT) |
+| C4 online, bounded state | Psychology | 5 | ONL (entailment); added 2026-12-02: SATISFICE, ONLINE-CLAUSE, LOGIC-ONL, XF-ONL |
+| C4 online, bounded state | Graph theory | 1 | ONLINE-FF (colouring) |
+| D truncated search | Logic/SAT | 18 | SEARCH (SAT: DPLL), SEARCH (colouring: backtracking with forward checking), CASE-SPLIT (entailment); added 2026-12-02: DFA-DPLL, dfb:DPLL-b, dfe:DPLL-b (with backjumping and learning), DPLL-b (entailment), DPLL-b(phase), DPLL-FROM-TRAIL, TRACE-STATE+FILL, BC-b, FC-budget-b, DFA-BEAM, dfb:BEAM-w, DFA-BACKDOOR, dfb:BACKDOOR-k, CNF-DPLL, IN-ORDER:SEARCH |
+| D truncated search | Operations research | 1 | added 2026-12-02: BB (knapsack branch and bound) |
+| E message passing | Message passing | 16 | added 2026-12-02: BP-t/value, BP-t/decision (SAT, colouring), BP-t-CAUSAL/value, WP-t/value, WP-t/decision (SAT, colouring), LOCAL-EXACT-r/value, LOCAL-EXACT-r/decision (SAT, colouring), E-in-D/value, DPLL-VALUE, BP+ROUND, BP-DEC, SP-DEC, XF-WP; SP-t is not a member (its surveys run inside SP-DEC) |
+| E message passing | Graph theory | 1 | LOCAL-t (colouring) |
+| F local search | Local search | 20 | WALK (SAT); added 2026-12-02: WALK-WITNESS, DFA-WALK, dfb:WALK-k, WALK-k(init) (colouring, SAT), WALK-k/value, WALK-k/decision, WALK-ASSIGN, WALK-TRAJECTORY, DFA-MINCONF, dfb:MIN-CONFLICTS (colouring, SAT), MIN-CONFLICTS(init) (colouring, SAT), MIN-CONFLICTS-VP (colouring, SAT), TRACE-LATEST-FULL, 2OPT-k(init) (TSP), SWAP-LS (knapsack) |
+| G decompose and DP | Operations research | 5 | added 2026-12-02: IC (colouring, SAT), IC-TEXT (entailment), DP-LIST, DP-ROUND (knapsack; DP-ROUND is registered under B1) |
+| H guess or sample | Simple | 22 | RANDOM (3 domains), RANDOM-DEC, SAMPLE-m (3 domains); added 2026-12-02: RANDOM-OPTION, RANDOM/TFU, RANDOM-VP (colouring, SAT), RANDOM/value, RANDOM-ASSIGNMENT, RANDOM-ASSIGN, RANDOM-TOUR, dfb:UNIFORM, dfb:VERIFY-GUESS, SAMPLE-m-MC, SAMPLE-m-DPLL, SAMPLE-m/TFU, SAMPLER/value, XF-SAMPLE |
+| I strategy selection (meta) | Simple | 1 | added 2026-12-02: DENSITY-ADAPTIVE (SAT: the density cue read off in-context examples) |
+| graph obstruction certificate (not a zoo family) | Graph theory | 1 | added 2026-12-02: dfe:CERT (colouring: a (k+1)-clique, or an odd cycle for k = 2) |
+| graph obstruction certificate (not a zoo family) | Logic/SAT | 1 | added 2026-12-02: dfe:CERT (SAT: a pigeonhole count) |
+| Nuisance execution and reading errors | Noise model | 28 | NOISY-EXACT (3 domains), NOISY-EXACT-DEC, PERCEPTION-NOISE (3 domains); added 2026-12-02: their channel forms NOISY-EXACT-OPEN, NOISY-EXACT/omit, NOISY-EXACT-W, NOISY-EXACT-WITNESS, NOISY-EXACT/value, NOISY-EXACT/decision, dfb:NOISY-EXACT, dfe:NOISY-EXACT, PERCEPTION-NOISE-OPEN, PERCEPTION-NOISE/drop, PERCEPTION-NOISE-W (colouring, SAT), PERCEPTION-NOISE/value, PERCEPTION-NOISE/decision, PERCEPTION-VP (colouring, SAT), XF-PERCEPTION-NOISE (colouring); and HALLUC-CONSTRAINT, DFA-NOISY-DPLL, dfb:VERIFY-MISREAD, SECOND-BEST |
+| Null reference answers | Reference | 10 | EXACT (5 domains); added 2026-12-02: EXACT/TFU, EXACT/value, XF-EXACT, dfb:EXACT-CORE, dfb:VERIFY |
 
-**If the appendix needs one class per family,** use the class with the most members: A1, A2 and H Simple; A3 LLM-specific; B1, C0, C2 and D Logic/SAT; B4 and C4 Psychology; C1 Operations research; C3 Graph theory (a 1–1 tie; random-order greedy is mainly studied on graph problems); E Message passing; F Local search. Splitting C1–C4 is more accurate.
+**If the appendix needs one class per family,** use the class with the most members: A1, A2, H and I Simple; A3 LLM-specific; B1, C0, C2 and D Logic/SAT; B4 and C4 Psychology; C1 and G Operations research; C3 Graph theory (a 1–1 tie; random-order greedy is mainly studied on graph problems); the obstruction certificate (registry family `graph`) Graph theory (a 1–1 tie; its counting form on SAT comes from proof complexity); E Message passing; F Local search. Splitting C1–C4 is more accurate.
 
 ### 3.2 Members, with their origins
 
-[heuristic_member_classes.csv](heuristic_member_classes.csv) lists every member: the 91 coded ones, the 7 exploratory templates ([TEMPLATES.md](TEMPLATES.md)) and 34 members designed in the verticals but not coded. Each row has its class and a short origin note. The origins that most need care:
+[heuristic_member_classes.csv](heuristic_member_classes.csv) lists every member: the 267 coded ones, the 7 exploratory templates ([TEMPLATES.md](TEMPLATES.md)) and the 10 members designed in the verticals but not coded. Each row has its class and a short origin note. The origins that most need care:
 
 - **SAT branching scores.**
   - Jeroslow–Wang is from Jeroslow & Wang (1990).
@@ -447,6 +454,8 @@ Of the 29 uncolourable graphs, 8 contain a 4-clique.
 ## 6. Prioritised new evals
 
 Per-response costs are in [data/runs/LEDGER.md](../data/runs/LEDGER.md); the main work is generation and member code, not API spend. Every eval follows the vertical template ([verticals/TEMPLATE.md](verticals/TEMPLATE.md)): members coded first, then items accepted only where the members of interest disagree, then planted-mixture recovery.
+
+**Status (2026-12-02).** P1 is built as D/F E9, P2 as D/F E11, P3 as D/F E10 and P5 as A/H E10, each with a generator and items on main ([GENERATORS.md](GENERATORS.md)). P4 (an analysis) and P6 (members only) are not done.
 
 ### P1. Knapsack ladders: branch and bound and swap search. D/F vertical, proposed E9
 

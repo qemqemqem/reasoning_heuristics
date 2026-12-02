@@ -1505,7 +1505,7 @@ This is behavioural: prefilled continuations on open models.
 6. **Acceptance,** on the members' computed node counts. Under each of the 6 primary variants, on the UNSAT and LEARN arms at every rung:
    - N_CHR(j) = 2^j (N_CHR(0) + 2) − 2, and N_CBJ(j) = N_CBJ(0) + j, N_LEARN(j) = N_LEARN(0) + j (the ladder is exact);
    - on the LEARN arm, N_LEARN < N_CBJ;
-   - every decoy occurs in more clauses than any core variable (any variable of Q and R on the LEARN arm).
+   - every decoy occurs in more clauses than any core variable, and on the LEARN arm in at least as many as any variable of Q and R: the learning variable a, in its own pair gadget, ties a decoy at 12. It is the exact-ladder rule above that forces the search to branch on the decoys first.
 
 **Cells:** j ∈ {0, 2, 4, 6} × {UNSAT, SAT, LEARN}, 12 items per set. The j = 0 UNSAT item (K alone) is the set's base.
 

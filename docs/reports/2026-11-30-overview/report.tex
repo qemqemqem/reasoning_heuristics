@@ -185,7 +185,7 @@ Figure~\ref{fig:pipeline} shows the pipeline from problems to conclusions.
   \node[box, text width=2.1cm, right=of r] (f) {\textbf{Identification}\\\footnotesize mixtures, checks};
   \node[box, text width=1.7cm, right=of f, fill=paleblue] (q) {\textbf{Questions}\\\footnotesize and hypotheses};
   \foreach \a/\b in {g/i,i/m,m/r,r/f,f/q} \draw[arr] (\a) -- (\b);
-  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{warn}{\Large$\bullet$} 10 of 50 evals};
+  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{good}{\Large$\bullet$} all 54 evals};
   \node[lbl, below=2mm of i, text width=2.2cm] {\textcolor{good}{\Large$\bullet$} stored, checked by CI};
   \node[lbl, below=2mm of m, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} runner, forced answers, budgets};
   \node[lbl, below=2mm of r, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} scorer};
@@ -236,8 +236,8 @@ A cell of the grid holds the responses of one model setting to one condition's i
   \draw[arr, color=corange] (4.6,2.5,0) -- (8.2,4.2,0) node[right, lbl, text width=3.4cm, align=left, color=ink] {\textbf{one cell:} the responses of one model setting to one condition's items in one eval unit};
 \end{tikzpicture}
 \caption{The grid. Each axis is a design choice we control: which evals, which variants of the items, which
-models and settings. Today 10 of the 50 designed evals have items, and nine of them form the 23 eval units
-analysed. Of their 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
+models and settings. The runs so far use the 10 evals built first, and nine of them form the 23 eval units
+analysed; all 54 designed evals have items since 2 December. Of their 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
 (Section~\ref{sec:where}).}
 \label{fig:grid}
 \end{figure}
@@ -456,8 +456,8 @@ Figure~\ref{fig:coverage} shows the eval-unit by model-setting face of the grid.
 \centering
 \includegraphics[width=0.94\linewidth]{figures/coverage.pdf}
 \caption{Coverage: eval units (rows; one eval on one kind of problem) by model settings (columns). Numbers are the
-responses collected. Dark cells have mixture fits; light cells have answers only. 10 of the 50 designed evals have
-items so far, and nine of them make up these 23 units.}
+responses collected. Dark cells have mixture fits; light cells have answers only. The runs so far use the 10 evals
+built first, and nine of them make up these 23 units.}
 \label{fig:coverage}
 \end{figure}
 
@@ -586,7 +586,8 @@ pre-registered one (4 with the slip rate below its cap).
 \begin{enumerate}
   \item \textbf{Fill the grid where the primary question lives: reasoning models.}
     \begin{itemize}
-      \item Generate the remaining evals (10 of 50 so far).
+      \item Generate the remaining evals: done on 2 December, all 54 have items; none of the 44 new ones has been
+        run.
       \item Raise item counts so that more units become fittable.
       \item Run the thinking settings with forced answers at a ladder of budgets.
     \end{itemize}
@@ -595,7 +596,7 @@ pre-registered one (4 with the slip rate below its cap).
     and the setting and transfer questions into comparisons of its parameters.
   \item \textbf{Decisions for Andrew:}
     \begin{itemize}
-      \item which evals to generate next;
+      \item which evals to run next;
       \item whether to spend on more samples per item or on more items;
       \item the budget for the main runs.
     \end{itemize}
@@ -608,14 +609,16 @@ pre-registered one (4 with the slip rate below its cap).
 
 \begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
   \item[Eval] A designed experiment that separates particular heuristics, e.g.\ by presenting the same graph in two
-    orders. 50 are designed, grouped into 7 verticals.
+    orders. 54 are designed (the original 50, and four that the taxonomy review proposed), grouped into 7
+    verticals; all have items.
   \item[Vertical] A group of evals built around one family of heuristics, e.g.\ C, ``constructive / greedy''.
   \item[Eval unit] One eval on one kind of problem (colouring, SAT, knapsack, entailment). The unit of fitting.
   \item[Item] One problem instance, with its right answer and every heuristic's predicted answer.
   \item[Item condition (cell)] A controlled variant of an eval's items: original, reordered, rule inverted, with a
     dead end, and so on.
   \item[Model setting] A model, its reasoning mode (direct, thinking at low or high effort) and its token budget.
-  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 91 are coded.
+  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 267 are coded; one procedure can have
+    several entries, one per domain, answer format or generator branch (Appendix~\ref{app:families}).
   \item[Family] A group of heuristics that work the same way, e.g.\ C1 greedy, D truncated search.
   \item[Class] The research tradition a heuristic comes from, e.g.\ simple baselines, graph theory, operations research.
     Families are by mechanism, classes by origin (Appendix~\ref{app:families}).
@@ -632,8 +635,9 @@ pre-registered one (4 with the slip rate below its cap).
 \end{description}
 
 \section{The evals}
+\label{app:evals}
 
-Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,226 smoke and 6,130 dev
+Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,266 smoke and 6,330 dev
 items). The designs are in \texttt{docs/verticals/}; \texttt{docs/GENERATORS.md} lists each generator's deviations. A/H E10
 and D/F E9--E11 came from the taxonomy review's proposals for families the zoo lacked (\texttt{docs/HEURISTIC\_TAXONOMY.md} \S6).
 
@@ -679,8 +683,8 @@ D/F search & E1 & Budget-line sweep, with a density arm & \checkmark\\
  & E7 & Initialisation counterfactuals: seeded candidates & \checkmark\\
  & E8 & Truncation, resumption and state corruption & \checkmark\\
  & E9 & Knapsack ladders: branch and bound and swap search & \checkmark\\
- & E10 & Thrashing ladders: backjumping and learning (items in PR \#83) & \\
- & E11 & Obstruction triples: certificates for ``impossible'' (items in PR \#83) & \\\midrule
+ & E10 & Thrashing ladders: backjumping and learning & \checkmark\\
+ & E11 & Obstruction triples: certificates for ``impossible'' & \checkmark\\\midrule
 E message passing & E1 & Locality and radius & \checkmark\\
  & E2 & Soft versus hard second-order evidence & \checkmark\\
  & E3 & Computation tree versus ball & \checkmark\\
@@ -710,54 +714,61 @@ coded members in each. The assignments are in \texttt{docs/heuristic\_classes.cs
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.65cm}r@{}}
 \toprule
 \textbf{Family} & \textbf{Idea} & \textbf{Examples} & \textbf{Class (coded members)} & \textbf{Coded}\\\midrule
-A1 default answer & answer a constant & always ``satisfiable'', always ``impossible'' & Simple & 6\\
-A2 surface cue & decide from a surface feature & density, length, position & Simple & 10\\
-A3 textbook transfer & solve the familiar version, not the one asked & textbook transfer & LLM-specific & 4\\
-B1 propagation & follow forced consequences a few steps & unit propagation, $k$ rounds & Logic/SAT 2, LLM-specific 1 &
-3\\
-B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, ETR & Psychology 12,
-LLM-specific 1 & 13\\
-C0 one-shot scoring & set each variable from a statistic & polarity & Logic/SAT & 4\\
+A1 default answer & answer a constant & always ``satisfiable'', always ``impossible'' & Simple & 13\\
+A2 surface cue & decide from a surface feature & density, length, position & Simple & 24\\
+A3 textbook transfer & solve the familiar version, not the one asked & textbook transfer, instance recall & LLM-specific
+& 6\\
+B1 propagation & follow forced consequences a few steps & unit propagation, $k$ rounds & Logic/SAT 13, LLM-specific 5
+& 18\\
+B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, ETR & Psychology 25,
+LLM-specific 2 & 27\\
+C0 one-shot scoring & set each variable from a statistic & polarity & Logic/SAT & 6\\
 C1 greedy & build the answer piece by piece, never revise & first fit in list order, ratio packing & Operations
-research 10, Logic/SAT 3, Graph theory 2, Local search 1, Simple 1 & 17\\
-C2 adaptive greedy & greedy, choosing the order as it goes & DSATUR, unit clause & Logic/SAT 3, Operations research 2,
-Graph theory 1 & 6\\
+research 10, Graph theory 8, Logic/SAT 5, Local search 1, Simple 1 & 25\\
+C2 adaptive greedy & greedy, choosing the order as it goes & DSATUR, unit clause & Logic/SAT 10, Graph theory 4,
+Operations research 2 & 16\\
 C3 random-order greedy & greedy in a random order & random-order first fit & Graph theory 1, Logic/SAT 1 & 2\\
-C4 online, bounded state & keep only a few possibilities in mind & online state ($k$) & Psychology 1, Graph theory 1 &
-2\\
-D truncated search & systematic search, cut off, then a default & DPLL with budget $b$ & Logic/SAT & 3\\
-E message passing & neighbours exchange messages for a few rounds, then decide & belief propagation (designed), local
-colouring rounds & Graph theory 1; Message passing designed, not coded & 1\\
-F local search & improve a complete candidate by small moves & WalkSAT & Local search & 1\\
-H guess or sample & guess, or check a few cases & random, sample $m$ & Simple & 7\\
+C4 online, bounded state & keep only a few possibilities in mind & online state ($k$) & Psychology 5, Graph theory 1 &
+6\\
+D truncated search & systematic search, cut off, then a default & DPLL with budget $b$, backjumping, learning &
+Logic/SAT 18, Operations research 1 & 19\\
+E message passing & neighbours exchange messages for a few rounds, then decide & belief propagation, decimation, local
+colouring rounds & Message passing 16, Graph theory 1 & 17\\
+F local search & improve a complete candidate by small moves & WalkSAT, min-conflicts & Local search & 20\\
+G decompose and DP & split into parts, solve each, track or ignore the links & ignoring cross-links, knapsack DP & Operations
+research & 5\\
+H guess or sample & guess, or check a few cases & random, sample $m$ & Simple & 22\\
+I strategy selection & choose a procedure from cues in the context & the density cue read off examples & Simple & 1\\
+Obstruction certificate (registry family \texttt{graph}) & answer ``impossible'' only with a named obstruction, else
+fall back & a 4-clique, an odd cycle, more people than rooms & Graph theory 1, Logic/SAT 1 & 2\\
 Nuisance & execution and reading errors, so that they are not credited to heuristics & noisy exact, perception noise &
-\emph{Noise model} (not a heuristic) & 7\\
-Null & reference answers & exact & \emph{Reference} (exact) & 5\\\bottomrule
+\emph{Noise model} (not a heuristic) & 28\\
+Null & reference answers & exact & \emph{Reference} (exact) & 10\\\bottomrule
 \end{tabularx}}
 
 \medskip
-\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 79 coded heuristics
-(91 members, less 7 noise models and 5 exact references):
+\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 229 coded heuristics
+(267 members, less 28 noise models and 10 exact references):
 
 {\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}r@{}}
 \toprule
 \textbf{Class} & \textbf{What it covers} & \textbf{Home problems} & \textbf{Coded}\\\midrule
 Simple baselines & answer without solving: a constant, a random answer, a surface statistic, a few guesses checked &
-any decision problem & 24\\
+any decision problem & 61\\
 LLM-specific & answer from what the model has seen, or from where text sits in the prompt & famous problem forms; long
-prompts & 6\\
+prompts & 13\\
 Logic/SAT & propagation, branching scores, backtracking search over clauses and constraints & SAT, entailment,
-constraint satisfaction & 16\\
+constraint satisfaction & 54\\
 Graph theory & vertex orderings, colour classes, cliques, distributed and online graph algorithms & colouring, clique,
-independent set & 6\\
+independent set & 16\\
 Operations research & optimise an objective: ratio greedy, bounds, branch and bound, dynamic programming & knapsack,
-TSP, scheduling & 12\\
-Local search & hold a complete candidate and improve it by small moves & MAX-SAT, colouring, TSP & 2\\
+TSP, scheduling & 18\\
+Local search & hold a complete candidate and improve it by small moves & MAX-SAT, colouring, TSP & 21\\
 Message passing & each variable updates a belief from its neighbours' messages, then decides & random SAT near the
-threshold & 0\\
+threshold & 16\\
 Psychology of reasoning & procedures proposed to explain human deduction: partial models, matching, interpretive
-readings & entailment, syllogisms & 13\\\bottomrule
+readings & entailment, syllogisms & 30\\\bottomrule
 \end{tabularx}}
 
 \medskip
@@ -765,7 +776,8 @@ readings & entailment, syllogisms & 13\\\bottomrule
 lacks. It recommends adding, in priority order: branch and bound and one-item swap search on knapsack; obstruction
 certificates for ``impossible'' (a clique too big for the palette, an odd cycle); non-chronological backtracking and
 nogood learning (backjumping and clause learning); self-seeded generate-and-test, where thinking starts from the fast
-answer and repairs it; and instance recall, answering a famous instance from memory.
+answer and repairs it; and instance recall, answering a famous instance from memory. All but self-seeded
+generate-and-test now have evals: D/F E9, E11 and E10, and A/H E10 (Appendix~\ref{app:evals}).
 
 \section{Models, settings and runs}
 

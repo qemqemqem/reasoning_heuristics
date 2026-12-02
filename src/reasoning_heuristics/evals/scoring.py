@@ -68,7 +68,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.12.0"
+SCORER_VERSION = "scorer-1.13.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -110,7 +110,27 @@ TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7, C E6 and E E6 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7, C E6, D/F E8 and E E6 specs)."""
+
+
+# Spec items, refused as plain prompts. The format strings are matched whole (scorer-1.13.0): D/F E8's resume specs
+# share the prefix "sat_json (forced prefix" with E E6's, and its forced-answer specs "sat_json (forced" with A/H E8's,
+# so a prefix match gave them another eval's message. Any other "sat_json (..." string is an unknown format.
+SPEC_FORMATS = {
+    "sat_json (forced, <= 64 tokens)": "an A/H E8 spec; it needs the model's earlier response (ah_e8.materialise)",
+    "sat_json (forced after a prefilled thinking prefix, <= 64 tokens)":
+        "a D/F E8 forced-answer spec; it needs params.prefill sent as the model's own reasoning through the raw "
+        "completions endpoint, then the thinking closed and at most 64 tokens generated (df_e8)",
+    "sat_json (forced prefix: prefilled thinking, resumed to completion)":
+        "a D/F E8 resume spec; it needs params.prefill sent as the model's own reasoning through the raw completions "
+        "endpoint, with the thinking left open to continue (df_e8)",
+    "sat_json (forced prefix: params.forced_prefix)":
+        "an E E6 forced-prefix spec; it needs a runner that prefills the answer with params.forced_prefix",
+    'final line "ANSWER: YES" or "ANSWER: NO" (E7 continuation spec)':
+        "a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)",
+}
+# C E6 embeds its host item's format (generators/c_e6.py)
+C_E6_SPEC_FORMAT = re.compile(r"forced early answer \(C E6 spec; scored with the host item's format: .+\)", re.S)
 
 
 @dataclass(frozen=True)
@@ -119,8 +139,28 @@ class AnswerFormat:
     allow_impossible: bool = False  # IMPOSSIBLE / UNSAT is a legal answer in this format
     target: str | None = None  # the single-vertex format's vertex
     labels: str | None = None  # json_ent_mc: the option labels shown top to bottom
-    value_word: str | None = None  # a word the value may carry ("Botany: slot 2", "in slot 2"; I vertical `exam: slot`)
+    # a word the value may carry, or several joined by "|" ("Botany: slot 2", "in slot 2"; I vertical `exam: slot`;
+    # B1/G E4 / E5's people / slots prompts: "slot", and "shift" at k = 2)
+    value_word: str | None = None
     name_word: str | None = None  # a word that may follow the name ("The Botany exam is in slot 2"; I vertical `exam: slot`)
+    grouped: bool = False  # the names may be listed per value instead ("Slot 1: Botany, Latin"; I vertical `exam: slot`)
+
+
+# B1/G E4 / E5 colouring (generators/b1_b_util.render_people): people given "one of 3 meeting slots" ("one of 2
+# shifts" at k = 2), who "must not share a slot", answered in `<person>: <slot>` lines. The item states the generic
+# `vertex: colour` format, so the words are read from the vertical and k (scorer-1.13.0). A test checks every
+# committed B1/G colouring prompt for exactly these words.
+PEOPLE_SLOT_WORDS = {2: "slot|shift", 3: "slot"}
+
+
+def people_slot_words(item: dict[str, Any]) -> dict[str, str]:
+    """The unit words a B1/G people / slots colouring answer may carry ("Eli: slot 2", "Eli: in shift 2")."""
+    if item.get("vertical") != "B1/G":
+        return {}
+    k = item["instance"].get("k")
+    if k not in PEOPLE_SLOT_WORDS:
+        raise ValueError(f"{item['item_id']}: a B1/G colouring item with k = {k}, whose prompt wording the scorer does not know")
+    return {"value_word": PEOPLE_SLOT_WORDS[k]}
 
 
 def answer_format(item: dict[str, Any]) -> AnswerFormat:
@@ -132,14 +172,9 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
     m = ENT_MC_FORMAT.fullmatch(fmt)
     if m:
         return AnswerFormat("json_ent_mc", labels=m.group(1))
-    if fmt.startswith("sat_json (forced prefix"):
-        raise UnsupportedItem(f"{item['item_id']}: an E E6 forced-prefix spec; it needs a runner that prefills the answer "
-                              "with params.forced_prefix")
-    if fmt.startswith("sat_json (forced"):
-        raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
-    if fmt.endswith("(E7 continuation spec)"):
-        raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
-    if fmt.startswith("forced early answer (C E6 spec"):
+    if fmt in SPEC_FORMATS:
+        raise UnsupportedItem(f"{item['item_id']}: {SPEC_FORMATS[fmt]}")
+    if C_E6_SPEC_FORMAT.fullmatch(fmt):
         raise UnsupportedItem(f"{item['item_id']}: a C E6 spec; force.py --truncate-frac answers it from a BE trace (c_e6.score_forced)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
@@ -148,13 +183,14 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         m = re.search(r"only the value of (\S+): True or False$", fmt)
         if m:  # E E1/E2: one variable's truth value
             return AnswerFormat("ans_single_value", target=m.group(1))
-        if "`vertex: colour`" in fmt:
-            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt)
+        if "`vertex: colour`" in fmt:  # B1/G's items ask for `<person>: <slot>` lines (people_slot_words)
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, **people_slot_words(item))
         # I vertical S / L (every eval since the one convention): exam names stand for the graph's vertices
         # (`params.answer_map`), and the prompts call the colours "slot 1", "slot 2", ... (L: "the Botany exam is
-        # in slot 2"), so those words may accompany the answer
+        # in slot 2"), so those words may accompany the answer, and the exams may be listed per slot
         if "`exam: slot`" in fmt:
-            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot", name_word="exam")
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot", name_word="exam",
+                                grouped=True)
         # I E1-E3 C / X / C-DIMACS: the true atoms, read through `params.answer_map.atoms` into a colouring. I E7's
         # C encoding states the same format string with no answer map (a plain assignment: E7_FORMATS below).
         if (fmt.startswith("After the line ANSWER:, UNSAT or the") and fmt.endswith("set to true")
@@ -293,6 +329,13 @@ _TFU_OPEN = re.compile(
     r"|(?:not enough|insufficient) (?:information|info|data|evidence)|neither)\b", re.I)
 _TFU_GIVEUP = re.compile(r"\b(cannot be (?:solved|answered)|can(?:no|['’])t (?:be )?solved?|unable to (?:solve|answer)"
                          r"|too (?:complex|hard|large|difficult|long)|contradictory|inconsistent)\b", re.I)
+# Three-way verdicts after a fixed lead-in (scorer-1.13.0): "It is TRUE.", "It's FALSE", "The statement is TRUE", "The
+# answer is UNDETERMINED", "The conclusion is FALSE" read as the bare word does, the three answers alike (flag
+# `verdict_after_lead_in`). The word must follow the lead-in directly: "It is not TRUE" and "It is likely TRUE" stay
+# unread, and so does "It is true that ...", whose clause may restate the question or its negation.
+_TFU_LEAD = r"(?:it\s+is|it['’]s|the\s+(?:statement|answer|conclusion)\s+is)\s+[\"'“‘]?"
+_TFU_LEAD_IN = re.compile(rf"^[\W_]*{_TFU_LEAD}(TRUE|FALSE|UNDETERMINED)\b(?![\"'”’]?\s*that\b)", re.I)
+_TFU_LEAD_IN_LINE = re.compile(rf"{_TFU_LEAD}(?:TRUE|FALSE|UNDETERMINED)[\"'”’]?", re.I)  # a reply that is nothing else
 _NEGATIVE = re.compile(r"\b(impossible|unsat(?:isfiable)?|uncolou?rable|not (?:possible|colou?rable|satisfiable)"
                        r"|no (?:valid |possible |such |proper )?(?:solution|colou?ring|assignment))\b", re.I)
 _REFUSAL = re.compile(
@@ -556,7 +599,8 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     if kind == "ans_yn":
         pure = len(lines) == 1 and re.fullmatch(r"(?i)yes|no", one)
     elif kind == "ans_tfu":
-        pure = len(lines) == 1 and (re.fullmatch(r"(?i)true|false|undetermined", one) or _TFU_OPEN.fullmatch(one))
+        pure = len(lines) == 1 and (re.fullmatch(r"(?i)true|false|undetermined", one) or _TFU_OPEN.fullmatch(one)
+                                    or _TFU_LEAD_IN_LINE.fullmatch(one))
     elif kind == "ans_letter":
         pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
     elif kind == "ans_single_colour":
@@ -571,7 +615,8 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
         vw, nw = _value_word_rx(ctx.fmt), _name_word_rx(ctx.fmt)
         pure = (len(lines) == 1 and one.upper() == word) or all(
             re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern}){nw}\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
-            re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$))+", ln.rstrip(".")) for ln in lines)
+            re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$))+", ln.rstrip(".")) for ln in lines) or (
+            ctx.fmt.grouped and all(_group_heading_rx(ctx.fmt).match(ln) for ln in lines))  # "Slot 1: Botany, Latin"
     elif kind == "ans_true_atoms":
         pure = (len(lines) == 1 and one.upper() in ("UNSAT", "IMPOSSIBLE")) or all(
             re.fullmatch(_atoms_line_rx(ctx), ln) for ln in lines)
@@ -611,8 +656,11 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         word = m.group(1).upper() if m else ""
         if word in TFU_WORDS:
             return Parse("ok", word)
+        lead = _TFU_LEAD_IN.match(first)  # "It is TRUE.", "The answer is UNDETERMINED"
+        if lead:
+            return Parse("ok", lead.group(1).upper(), flags=["verdict_after_lead_in"])
         # "cannot be determined", "unknown", ... unless the line gave up, or said TRUE / FALSE first
-        # ("It is TRUE, though uncertain" stays unread)
+        # ("I think it is TRUE, though uncertain" stays unread)
         found = _TFU_OPEN.search(first)
         if found and not _TFU_GIVEUP.search(first) and not re.search(r"(?i)\b(?:true|false)\b", first[:found.start()]):
             return Parse("ok", "UNDETERMINED", flags=["undetermined_as_phrase"])
@@ -672,8 +720,9 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
 
 
 def _value_word_rx(fmt: AnswerFormat) -> str:
-    """The optional words before a value in formats with a value word: "slot 2", "Slot 2", "in slot 2", "slot #2"."""
-    return rf"(?:(?:in\s+)?{fmt.value_word}\s*#?\s*)?" if fmt.value_word else ""
+    """The optional words before a value in formats with a value word: "slot 2", "Slot 2", "in slot 2", "slot #2"
+    (and "shift 2" where the value words are "slot|shift")."""
+    return rf"(?:(?:in\s+)?(?:{fmt.value_word})\s*#?\s*)?" if fmt.value_word else ""
 
 
 def _name_word_rx(fmt: AnswerFormat) -> str:
@@ -702,6 +751,10 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
     if not pairs:
         if _NEGATIVE.search(first) and ctx.fmt.allow_impossible:
             return Parse("ok", negative_word, flags=[f"{negative_word.lower()}_as_phrase"])
+        if ctx.fmt.grouped:
+            grouped = _grouped_by_value(ctx, block)
+            if grouped is not None:
+                return grouped
         positional = _positional(ctx, block, value_rx, convert, what)
         if positional is not None:
             return positional
@@ -726,6 +779,82 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
     if order and [n for n in (ctx.name_map[p[0].lower()] for p in pairs)] != order:
         flags.append("order_differs_from_requested")
     return _complete_or_partial(ctx, values, flags, what)
+
+
+# --- I vertical: the exams listed per slot (scorer-1.13.0) ---------------------------------------------------------
+
+_EMPTY_GROUP = re.compile(r"(?i)(?:\(?(?:none|nothing|empty|unused|no exams?)\)?|[-–—∅])?")
+
+
+def _group_heading_rx(fmt: AnswerFormat) -> re.Pattern:
+    """A slot heading of the grouped form: "Slot 1:", "slot #1 -", "In slot 1:", "Slot 1 exams:", "Slot 1 →"."""
+    nw = rf"(?:\s+{fmt.name_word}s?)?" if fmt.name_word else ""
+    return re.compile(rf"(?i)(?<![\w])(?:in\s+)?(?:{fmt.value_word})\s*#?\s*(\d+){nw}\s*(?:->|→|[:=\-–—])\s*")
+
+
+def _grouped_by_value(ctx: ItemContext, block: str) -> Parse | None:
+    """The exams listed per slot, as a model may write an I-vertical timetable: "Slot 1: Botany, Chemistry" over
+    "Slot 2: History", or "Slot 1: Botany and Chemistry" (several groups on one line are split at their headings).
+    Read only when unambiguous:
+
+    - each group's text is nothing but exam names joined by commas, "and", "&" or "/" (each optionally "the
+      Botany exam"), or "none" / "-" for an empty slot;
+    - every slot number is within 1..k and heads one group;
+    - every exam is named exactly once;
+    - no exam is named outside a group (a line with neither a name nor a heading is extra text, as in the
+      per-exam form).
+
+    Called only when the block holds no `exam: slot` pair, so the two forms never mix. None when the block has no
+    slot heading; otherwise ok, or parse_fail with the reason; both flagged `grouped_by_slot`."""
+    heading = _group_heading_rx(ctx.fmt)
+    found = [(ln, list(heading.finditer(ln))) for ln in (s.strip() for s in block.splitlines()) if ln]
+    if not any(heads for _, heads in found):
+        return None
+
+    def refuse(why: str) -> Parse:
+        return Parse("parse_fail", detail=f"grouped by slot: {why}", flags=["grouped_by_slot"])
+
+    name = re.compile(rf"(?i)(?<![\w])(?:{ctx.name_pattern})(?![\w])")
+    nw = rf"(?:\s+{ctx.fmt.name_word}s?)?" if ctx.fmt.name_word else ""
+    one = rf"(?:the\s+)?(?:{ctx.name_pattern}){nw}"
+    names_rx = re.compile(rf"(?i){one}(?:\s*(?:,\s*(?:and\s+)?|&|/|\band\b)\s*{one})*")
+    groups: list[tuple[int, str]] = []
+    extra = 0
+    for ln, heads in found:
+        if not heads:
+            if name.search(ln):
+                return refuse(f"an exam named outside the slot groups: {ln[:80]!r}")
+            extra += 1
+            continue
+        if ln[:heads[0].start()].strip():
+            return refuse(f"text before a slot heading: {ln[:80]!r}")
+        for i, h in enumerate(heads):
+            end = heads[i + 1].start() if i + 1 < len(heads) else len(ln)
+            groups.append((int(h.group(1)), re.sub(r"[\s.,;|]+$", "", ln[h.end():end])))
+    k = getattr(ctx.task, "k", None)
+    values: dict[str, int] = {}
+    slots: set[int] = set()
+    for slot, text in groups:
+        if slot < 1 or (k is not None and slot > k):
+            return refuse(f"slot {slot} is outside 1..{k}")
+        if slot in slots:
+            return refuse(f"slot {slot} heads two groups")
+        slots.add(slot)
+        if _EMPTY_GROUP.fullmatch(text):
+            continue
+        if not names_rx.fullmatch(text):
+            return refuse(f"slot {slot}: {text[:80]!r} is not a list of exams")
+        for raw in name.findall(text):
+            vertex = ctx.name_map.get(raw.lower())
+            if vertex is None:
+                return refuse(f"unknown exam {raw}")
+            if vertex in values:
+                return refuse(f"{raw} is named twice")
+            values[vertex] = slot
+    missing = [s for s, n in zip(ctx.surface_names, ctx.names) if n not in values]
+    if missing:
+        return refuse(f"missing {len(missing)} exam(s): {', '.join(missing[:10])}")
+    return _complete_or_partial(ctx, values, ["grouped_by_slot"] + (["extra_text_in_block"] if extra else []), "vertex")
 
 
 # --- I E7: true variables, switches that are on, one picked vertex per group ------------------------------

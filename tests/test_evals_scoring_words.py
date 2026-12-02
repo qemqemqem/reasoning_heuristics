@@ -1,11 +1,15 @@
-"""scorer-1.11.0 / 1.12.0: the words models add to an answer that the prompt's own wording suggests.
+"""scorer-1.11.0 / 1.12.0 / 1.13.0: the words models add to an answer that the prompt's own wording suggests.
 
 - The I vertical's exam / slot encodings (S, L and their variants): "Botany: slot 2", "in slot 2",
   "The Botany exam is in slot 2." are the colouring {Botany: 2} on every item that states the
   `exam: slot` format (every I S / L item since the one convention; 1.11.0 also read I E4-E6's old
   `vertex: colour` S / L items by `params.encoding`, a hook 1.12.0 drops with those items).
+  Since 1.13.0 the exams may also be listed per slot ("Slot 1: Botany, Latin"), when that is unambiguous.
+- B1/G E4 / E5's people / slots colouring (1.13.0): "Eli: slot 2", "Eli: in slot 2" and, where the
+  prompt says "shifts" (k = 2), "Eli: shift 2" are {Eli: 2}.
 - B1/G's three-way verdicts: "cannot be determined", "unknown", "not enough information", ... are the
-  answer UNDETERMINED, not a give-up; every other format scores them as before.
+  answer UNDETERMINED, not a give-up; every other format scores them as before. Since 1.13.0 a fixed
+  lead-in may come before the verdict word ("It is TRUE.", "The answer is UNDETERMINED").
 
 Answer lines are written the way models write them, against committed items."""
 
@@ -17,7 +21,7 @@ import json
 import pytest
 from evals_helpers import ITEMS, api_response, committed_items, first_with, runnable
 
-from reasoning_heuristics.evals.scoring import ResponseView, answer_format, score_response
+from reasoning_heuristics.evals.scoring import TFU_WORDS, ResponseView, UnsupportedItem, answer_format, score_response
 from reasoning_heuristics.heuristics.tasks import load_task
 
 
@@ -38,7 +42,7 @@ def test_exam_slot_words_follow_the_format(fmt_string, words, vertical, encoding
     item = {"item_id": "x", "vertical": vertical, "answer_format": fmt_string, "params": {"encoding": encoding}}
     fmt = answer_format(item)
     assert fmt.kind == "ans_col" and fmt.allow_impossible
-    assert (fmt.value_word, fmt.name_word) == (("slot", "exam") if words else (None, None))
+    assert (fmt.value_word, fmt.name_word, fmt.grouped) == (("slot", "exam", True) if words else (None, None, False))
 
 
 def test_every_committed_i_item_naming_exams_states_the_exam_format():
@@ -59,7 +63,7 @@ def _slot_items():
     out = []
     for it in runnable(committed_items("smoke")):
         fmt = answer_format(it)
-        if fmt.kind != "ans_col" or fmt.value_word != "slot":
+        if fmt.kind != "ans_col" or fmt.name_word != "exam":  # B1/G's people / slots items have the value word only
             continue
         task = load_task(it["instance"])
         order = list(task.answer_order or task.graph.vertices)
@@ -144,7 +148,6 @@ TFU = first_with("ans_tfu")
     "ANSWER: unknown",
     "ANSWER: Unknown.",
     "ANSWER: It is unknown",
-    "ANSWER: It is undetermined.",
     "ANSWER: can't tell",
     "ANSWER: Can’t be determined",
     "ANSWER: cannot determine",
@@ -179,9 +182,10 @@ def test_three_way_open_phrases_are_undetermined(text):
     ("ANSWER: cannot be determined, the premises are contradictory", "declared_impossible", None),
     ("ANSWER: contradictory", "declared_impossible", None),
     ("ANSWER: maybe", "parse_fail", None),
-    # a verdict word before the phrase: not read as UNDETERMINED (these lines score as they did under 1.10.0)
-    ("ANSWER: It is TRUE, though uncertain", "parse_fail", None),
-    ("ANSWER: The answer is FALSE, since the lamp cannot be determined to be on", "declared_impossible", None),
+    # a verdict word before the phrase: not read as UNDETERMINED. Since 1.13.0 the lead-ins make these the verdict
+    # word, as "FALSE, it cannot be determined otherwise" above is (1.11.0-1.12.0: parse_fail, declared_impossible)
+    ("ANSWER: It is TRUE, though uncertain", "ok", "TRUE"),
+    ("ANSWER: The answer is FALSE, since the lamp cannot be determined to be on", "ok", "FALSE"),
 ])
 def test_three_way_words_and_give_ups(text, category, parsed):
     rec = score_text(TFU, text)
@@ -207,3 +211,256 @@ def test_other_formats_still_read_open_phrases_as_give_ups(kind):
     assert score_text(it, answer)["category"] == "declared_impossible"
     rec = score_text(it, "I worked through it, but it cannot be determined.")
     assert rec["category"] == "declared_impossible" and "undetermined_without_answer_line" not in rec["flags"]
+
+
+# --- scorer-1.13.0: B1/G E4 / E5 people given slots (or shifts) ----------------------------------------------------
+
+
+def _b1g_colouring_items(tiers=("smoke", "dev")):
+    out = []
+    for path in sorted(p for tier in tiers for p in (ITEMS / tier).glob("B1G_E*.jsonl.gz")):
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            out += [it for it in (json.loads(line) for line in fh if line.strip()) if answer_format(it).kind == "ans_col"]
+    return out
+
+
+def _people_items():
+    """Committed smoke B1/G colouring items, each with a member's complete colouring, in the requested order."""
+    out = []
+    for it in _b1g_colouring_items(("smoke",)):
+        task = load_task(it["instance"])
+        order = list(task.answer_order or task.graph.vertices)
+        answer = next((p["answer"] for p in it["predictions"].values()
+                       if isinstance(p["answer"], dict) and set(p["answer"]) == set(order)), None)
+        if answer is not None:
+            out.append((it, answer, [(v, answer[v]) for v in order]))
+    return out
+
+
+PEOPLE_ITEMS = _people_items()
+PEOPLE_BY_K = {it["instance"]["k"]: (it, answer, pairs) for it, answer, pairs in reversed(PEOPLE_ITEMS)}
+
+
+def test_people_prompts_use_exactly_the_words_the_scorer_reads():
+    """Every committed B1/G colouring prompt asks for `<person>: <slot>` lines and says "a slot"; it says "shifts"
+    exactly when k = 2, which is exactly when the scorer also reads "shift"."""
+    seen = {2: 0, 3: 0}
+    for it in _b1g_colouring_items():
+        k, words = it["instance"]["k"], answer_format(it).value_word.split("|")
+        assert "`<person>: <slot>`" in it["prompt"] and "a slot" in it["prompt"] and "slot" in words, it["item_id"]
+        assert ("shifts" in it["prompt"]) == (k == 2) == ("shift" in words), it["item_id"]
+        seen[k] += 1
+    assert seen[2] >= 20 and seen[3] >= 50
+
+
+PEOPLE_STYLES = {
+    "bare": lambda n, c, k: f"{n}: {c}",
+    "slot": lambda n, c, k: f"{n}: slot {c}",
+    "Slot": lambda n, c, k: f"{n}: Slot {c}",
+    "in slot": lambda n, c, k: f"{n}: in slot {c}",
+    "is in slot": lambda n, c, k: f"{n} is in slot {c}",
+    "bullet bold": lambda n, c, k: f"- **{n}**: Slot {c}",
+    "the prompt's unit": lambda n, c, k: f"{n}: {'shift' if k == 2 else 'slot'} {c}",
+    "in the prompt's unit": lambda n, c, k: f"{n}: in {'Shift' if k == 2 else 'Slot'} {c}",
+}
+
+
+@pytest.mark.parametrize("style", sorted(PEOPLE_STYLES))
+def test_people_answers_read_as_the_colouring(style):
+    assert sorted(PEOPLE_BY_K) == [2, 3]
+    for it, answer, pairs in PEOPLE_ITEMS:
+        k = it["instance"]["k"]
+        lines = "\n".join(PEOPLE_STYLES[style](n, c, k) for n, c in pairs)
+        rec = score_text(it, "Checking each conflict in turn...\n\nANSWER:\n" + lines)
+        assert rec["category"] == "ok", (it["item_id"], style, rec["parse_detail"])
+        assert rec["parsed"] == answer, (it["item_id"], style)
+
+
+def test_people_answers_with_a_word_the_prompt_does_not_use_stay_unread():
+    it, answer, pairs = PEOPLE_BY_K[3]  # "meeting slots": no shifts
+    for word in ("shift", "room", "day"):
+        rec = score_text(it, "ANSWER:\n" + "\n".join(f"{n}: {word} {c}" for n, c in pairs))
+        assert rec["category"] == "parse_fail", (word, rec["category"])
+    it, answer, pairs = PEOPLE_BY_K[2]
+    assert score_text(it, "ANSWER:\n" + "\n".join(f"{n}: room {c}" for n, c in pairs))["category"] == "parse_fail"
+    # without a marker (the direct condition), and IMPOSSIBLE
+    rec = score_text(it, "\n".join(f"{n}: shift {c}" for n, c in pairs))
+    assert rec["category"] == "ok" and rec["parsed"] == answer and "no_answer_marker" in rec["flags"]
+    assert score_text(it, "ANSWER: IMPOSSIBLE")["parsed"] == "IMPOSSIBLE"
+    # the words never make a wrong answer readable: a missing person is partial, a person in two shifts a failure
+    assert score_text(it, "ANSWER:\n" + "\n".join(f"{n}: slot {c}" for n, c in pairs[:-1]))["category"] == "partial"
+    n0, c0 = pairs[0]
+    twice = "\n".join(f"{n}: slot {c}" for n, c in pairs) + f"\n{n0}: shift {3 - c0}"
+    assert score_text(it, "ANSWER:\n" + twice)["category"] == "parse_fail"
+
+
+def test_people_words_stay_unread_on_other_colouring_items():
+    it = first_with("ans_col", vertical="C")
+    assert answer_format(it).value_word is None
+    task = load_task(it["instance"])
+    rec = score_text(it, "ANSWER:\n" + "\n".join(f"{v}: slot 1" for v in task.graph.vertices))
+    assert rec["category"] == "parse_fail"
+
+
+def test_people_words_need_a_known_k():
+    item = {"item_id": "x", "vertical": "B1/G", "answer_format": COLOUR_FMT, "instance": {"k": 4}}
+    with pytest.raises(ValueError, match="k = 4"):
+        answer_format(item)
+
+
+# --- scorer-1.13.0: the I vertical's exams listed per slot ---------------------------------------------------------
+
+
+def _by_slot(pairs):
+    out: dict[int, list[str]] = {}
+    for n, c in pairs:
+        out.setdefault(c, []).append(n)
+    return dict(sorted(out.items()))
+
+
+def _and_list(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+GROUPED_STYLES = {
+    "commas": lambda g: "\n".join(f"Slot {s}: {', '.join(ns)}" for s, ns in g.items()),
+    "and": lambda g: "\n".join(f"Slot {s}: {_and_list(ns)}" for s, ns in g.items()),
+    "bullets bold": lambda g: "\n".join(f"- **Slot {s}:** {', '.join(ns)}." for s, ns in g.items()),
+    "one line": lambda g: "; ".join(f"Slot {s}: {', '.join(ns)}" for s, ns in g.items()),
+    "L wording": lambda g: "\n".join(f"In slot {s}: " + _and_list([f"the {n} exam" for n in ns]) for s, ns in g.items()),
+    "dash, lower case": lambda g: "\n".join(f"slot {s} - {' / '.join(ns)}" for s, ns in g.items()),
+}
+
+
+@pytest.mark.parametrize("style", sorted(GROUPED_STYLES))
+def test_exams_grouped_by_slot_read_as_the_colouring(style):
+    for it, answer, pairs in SLOT_ITEMS:
+        rec = score_text(it, "The timetable:\n\nANSWER:\n" + GROUPED_STYLES[style](_by_slot(pairs)))
+        assert rec["category"] == "ok", (it["item_id"], style, rec["parse_detail"])
+        assert rec["parsed"] == answer and "grouped_by_slot" in rec["flags"], (it["item_id"], style)
+
+
+def test_exams_grouped_by_slot_without_a_marker_with_prose_and_with_an_empty_slot():
+    it, answer, pairs = SLOT_ITEMS[0]
+    groups = _by_slot(pairs)
+    rec = score_text(it, GROUPED_STYLES["commas"](groups))
+    assert rec["category"] == "ok" and rec["parsed"] == answer and {"grouped_by_slot", "no_answer_marker"} <= set(rec["flags"])
+    rec = score_text(it, "ANSWER:\nHere is the timetable.\n" + GROUPED_STYLES["commas"](groups) + "\nNo student has a clash.")
+    assert rec["category"] == "ok" and rec["parsed"] == answer and "extra_text_in_block" in rec["flags"]
+    # an unused slot may be listed as empty; the reading is the stated partition (proper or not: judged afterwards)
+    vertex = {s: v for v, s in it["params"]["answer_map"]["names"].items()}
+    names = [n for n, _ in pairs]
+    two = {1: names[0::2], 2: names[1::2]}
+    rec = score_text(it, "ANSWER:\n" + GROUPED_STYLES["commas"](two) + "\nSlot 3: none")
+    assert rec["category"] == "ok" and rec["parsed"] == {vertex[n]: s for s, ns in two.items() for n in ns}
+
+
+def test_ambiguous_grouped_answers_stay_parse_failures():
+    it, answer, pairs = SLOT_ITEMS[0]
+    groups = _by_slot(pairs)
+    first, second = list(groups)[:2]
+    a, b = groups[first][0], groups[second][0]
+
+    def grouped(g):
+        return "ANSWER:\n" + GROUPED_STYLES["commas"](g)
+
+    cases = {
+        "an exam in two slots": {**groups, second: groups[second] + [a]},
+        "an exam twice in one slot": {**groups, first: groups[first] + [a]},
+        "a missing exam": {**groups, first: [n for n in groups[first] if n != a]},
+        "a slot out of range": {(4 if s == second else s): ns for s, ns in groups.items()},
+        "slot 0": {(0 if s == first else s): ns for s, ns in groups.items()},
+    }
+    for what, g in cases.items():
+        rec = score_text(it, grouped(g))
+        assert rec["category"] == "parse_fail" and "grouped_by_slot" in rec["flags"], (what, rec["category"], rec["parse_detail"])
+    texts = {
+        "a slot heading twice": grouped({**groups, second: [n for n in groups[second] if n != b]}) + f"\nSlot {first}: {b}",
+        "an exam outside the groups": grouped({**groups, first: [n for n in groups[first] if n != a]}) + f"\n{a}",
+        "other words in a group": grouped(groups).replace(f"Slot {first}: ", f"Slot {first}: morning: ", 1),
+        "text before a heading": grouped(groups).replace(f"Slot {first}:", f"Exams in slot {first}:", 1),
+    }
+    for what, text in texts.items():
+        rec = score_text(it, text)
+        assert rec["category"] == "parse_fail" and "grouped_by_slot" in rec["flags"], (what, rec["category"], rec["parse_detail"])
+
+
+def test_grouped_and_per_exam_lines_never_mix():
+    """A block with any `exam: slot` line is read per exam, as before: the slot groups are then extra text, so the
+    exams named only in a group are missing (partial), and a complete per-exam answer with a grouped recap is ok."""
+    it, answer, pairs = SLOT_ITEMS[0]
+    groups = _by_slot(pairs)
+    first = next(iter(groups))
+    in_group = set(groups[first])
+    mixed = f"Slot {first}: {', '.join(groups[first])}\n" + "\n".join(f"{n}: slot {c}" for n, c in pairs if n not in in_group)
+    rec = score_text(it, "ANSWER:\n" + mixed)
+    assert rec["category"] == "partial" and "grouped_by_slot" not in rec["flags"]
+    recap = "\n".join(f"{n}: slot {c}" for n, c in pairs) + f"\n(Slot {first}: {', '.join(groups[first])})"
+    rec = score_text(it, "ANSWER:\n" + recap)
+    assert rec["category"] == "ok" and rec["parsed"] == answer and "grouped_by_slot" not in rec["flags"]
+
+
+def test_grouping_is_read_only_on_the_exam_format():
+    it, answer, pairs = PEOPLE_BY_K[3]
+    rec = score_text(it, "ANSWER:\n" + GROUPED_STYLES["commas"](_by_slot(pairs)))
+    assert rec["category"] == "parse_fail" and "grouped_by_slot" not in rec["flags"]
+    assert not answer_format(it).grouped
+
+
+# --- scorer-1.13.0: three-way verdicts after a lead-in -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("lead", ["It is", "it is", "It's", "It’s", "The statement is", "The answer is", "The conclusion is"])
+@pytest.mark.parametrize("word", TFU_WORDS)
+def test_three_way_verdict_after_a_lead_in(lead, word):
+    for text in (f"ANSWER: {lead} {word}.", f"**ANSWER:** {lead} **{word}**", f'ANSWER: {lead} "{word.lower()}"',
+                 f"ANSWER:\n{lead} {word}, as the chain shows."):
+        rec = score_text(TFU, "So the chain settles it.\n\n" + text)
+        assert (rec["category"], rec["parsed"]) == ("ok", word), (text, rec["parse_detail"])
+        assert "verdict_after_lead_in" in rec["flags"] and "undetermined_as_phrase" not in rec["flags"], text
+    rec = score_text(TFU, f"{lead} {word}.")  # the whole reply (the direct condition)
+    assert rec["parsed"] == word and {"verdict_after_lead_in", "no_answer_marker"} <= set(rec["flags"])
+
+
+@pytest.mark.parametrize("text", [
+    "ANSWER: It is not TRUE",
+    "ANSWER: It's not true.",
+    "ANSWER: The statement is not FALSE",
+    "ANSWER: It is likely TRUE",
+    "ANSWER: It is true that the yellow kettle is boiling",
+    "ANSWER: It is FALSE that the lamp is on",
+    "ANSWER: I think it is TRUE",
+    "ANSWER: The lamp is on, so TRUE",
+])
+def test_three_way_lead_ins_need_the_verdict_word_directly(text):
+    rec = score_text(TFU, text)
+    assert rec["category"] == "parse_fail" and "verdict_after_lead_in" not in rec["flags"], (text, rec["category"])
+
+
+def test_lead_ins_stay_unread_on_yes_no_items():
+    it = first_with("ans_yn")
+    assert score_text(it, "ANSWER: The answer is YES")["category"] == "parse_fail"
+
+
+# --- scorer-1.13.0: spec formats are matched whole ------------------------------------------------------------------
+
+
+def test_each_spec_format_is_refused_with_its_own_message():
+    texts: dict[str, set[str]] = {}
+    for it in committed_items("smoke"):
+        try:
+            answer_format(it)
+        except UnsupportedItem as e:
+            msg = str(e).split(": ", 1)[1]
+            assert f"{it['vertical']} {it['eval_id']} " in msg, (it["item_id"], msg)
+            texts.setdefault(msg, set()).add(it["eval_id"] if it["vertical"] == "C" else it["answer_format"])
+    # A/H E8, B4/C4 E7, C E6, E E6, and D/F E8's forced answers and resumptions, each with its own text
+    assert len(texts) == 6, sorted(texts)
+    assert sum("D/F E8" in m for m in texts) == 2 and all(len(fmts) == 1 for fmts in texts.values())
+
+
+def test_an_unknown_spec_like_format_fails_fast():
+    for fmt in ("sat_json (forced prefix: something new)", "sat_json (forced, <= 128 tokens)"):
+        with pytest.raises(ValueError, match="unknown answer format") as e:
+            answer_format({"item_id": "x", "answer_format": fmt})
+        assert not isinstance(e.value, UnsupportedItem)
