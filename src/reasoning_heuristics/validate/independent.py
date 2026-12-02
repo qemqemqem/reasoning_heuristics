@@ -39,7 +39,7 @@ READOUTS: dict[str, tuple[str, ...]] = {
     "coloring_task": ("n_optimal_partitions", "n_colourings_up_to_renaming", "n_partitions_stated",
                       "n_partitions_textbook", "n_completions", "example", "answer"),
     "sat_task": ("n_solutions", "n_completions", "n_solutions_stated", "n_solutions_textbook"),
-    "entailment_task": ("countermodels", "entailed_under_or", "entailed_under_nor"),
+    "entailment_task": ("countermodels", "n_models", "entailed_under_or", "entailed_under_nor"),
     "knapsack_task": ("optimal_set", "optimal_subsets", "packing_optimal_subsets"),
 }
 
@@ -397,13 +397,15 @@ def _entailment(inst: dict[str, Any], reading: str | None = None) -> dict[str, A
     return out
 
 
-def _countermodels(inst: dict[str, Any]) -> int:
+def _countermodels(inst: dict[str, Any], probe_fails: bool = True) -> int:
     """Assignments to the atoms of the premises and probe under which every premise holds and
-    the probe fails."""
+    the probe fails (`probe_fails=False`: every premise holds, the probe either way; A/H E6's
+    |Mod(P)|)."""
     prem = _premises(inst)
     probe = _formula(inst["probe"])
     enc = _Tseitin()
-    hard = [[enc.lit(f)] for f in prem] + [[-enc.lit(probe)]]
+    q = enc.lit(probe)  # encoded either way, so the probe's atoms are counted
+    hard = [[enc.lit(f)] for f in prem] + ([[-q]] if probe_fails else [])
     counted = [enc.atom[a] for a in _atoms(prem + [probe])]
     if not counted:
         return int(_solve(enc.clauses + hard))
@@ -562,6 +564,8 @@ def recheck_readouts(instance: dict[str, Any], ground_truth: Any, params: dict[s
         for key in keys:
             if key == "countermodels":
                 compare(key, _countermodels(instance))
+            elif key == "n_models":
+                compare(key, _countermodels(instance, probe_fails=False))
             else:
                 compare(key, _entailment(instance, reading="standard" if key == "entailed_under_or" else "nor")["entailed"])
     elif kind == "knapsack_task" and keys:
