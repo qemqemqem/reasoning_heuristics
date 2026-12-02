@@ -15,7 +15,7 @@ from reasoning_heuristics.heuristics.answers import answer_key
 from reasoning_heuristics.heuristics.tasks import load_task
 from reasoning_heuristics.problems.coloring import graph as G
 
-FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "ans_col", "ans_sat", "ans_knap",
+FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "json_tour", "ans_col", "ans_sat", "ans_knap",
            "ans_single_colour", "ans_yn", "ans_letter"]
 
 
