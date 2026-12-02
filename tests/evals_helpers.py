@@ -94,7 +94,34 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         return f"I checked every case.\n\nANSWER: {'YES' if answer == 'YES' else 'NO'}"
     if k == "ans_letter":
         return f"ANSWER: {answer}"
+    if k in ("ans_true_vars", "ans_switches_on", "ans_group_picks"):  # I E7
+        return _render_e7(item, task, k, answer)
     raise AssertionError(k)
+
+
+def _render_e7(item, task, k, answer):
+    if answer == "UNSAT":
+        return "ANSWER: " + {"ans_true_vars": "UNSAT", "ans_switches_on": "NO", "ans_group_picks": "IMPOSSIBLE"}[k]
+    if not isinstance(answer, dict):
+        return None
+    names = list(task.cnf.var_names)
+    if k == "ans_true_vars":
+        return "ANSWER: " + (" ".join(v for v in names if answer[v]) or "none")
+    if k == "ans_switches_on":
+        return "ANSWER: " + (" ".join(str(i + 1) for i, v in enumerate(names) if answer[v]) or "none")
+    # one true literal per group, preferring a positive literal of a variable not yet covered; None when the
+    # picks cannot state exactly this assignment (a true variable no group can pick positively)
+    true = {i + 1 for i, v in enumerate(names) if answer[v]}
+    covered, lines = set(), []
+    for g, (labels, clause) in enumerate(zip(item["params"]["group_labels"], task.cnf.clauses), 1):
+        ok = [(j, l) for j, l in enumerate(clause) if (l > 0) == (abs(l) in true)]
+        if not ok:
+            return None
+        j, l = min(ok, key=lambda jl: (not (jl[1] > 0 and jl[1] not in covered), not jl[1] > 0, jl[0]))
+        if l > 0:
+            covered.add(l)
+        lines.append(f"{g}: {labels[j]}")
+    return "ANSWER:\n" + "\n".join(lines) if covered == true else None
 
 
 def api_response(content: str | None, *, reasoning: str | None = "thinking...", finish: str = "stop",

@@ -30,7 +30,7 @@ def test_every_smoke_unit_builds_and_samples(smoke_units):
     """Every member's prediction is interpretable, and every answer a member can produce has positive
     likelihood under that member (both slip models)."""
     rng = np.random.default_rng(0)
-    assert smoke_units and not any("E8" in name for name in smoke_units)
+    assert smoke_units and not any(name.startswith("AH_E8") for name in smoke_units)  # A/H E8 specs are not answer items
     for name, unit in smoke_units.items():
         for model in (NEAR_MISS, UNIFORM):
             um = UnitModel(unit, model)

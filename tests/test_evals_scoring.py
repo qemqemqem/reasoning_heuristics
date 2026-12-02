@@ -16,7 +16,7 @@ from reasoning_heuristics.heuristics.tasks import load_task
 from reasoning_heuristics.problems.coloring import graph as G
 
 FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "ans_col", "ans_sat", "ans_knap",
-           "ans_single_colour", "ans_single_value", "ans_yn", "ans_letter"]
+           "ans_single_colour", "ans_single_value", "ans_yn", "ans_letter", "ans_true_vars", "ans_switches_on", "ans_group_picks"]
 
 
 def score_text(item, content, **kw):
