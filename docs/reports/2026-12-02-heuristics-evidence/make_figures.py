@@ -8,6 +8,8 @@ Data figures read committed analysis outputs only:
     analysis/out/prelim_2026_11_18.json         M0 fits (pre-registered noise model), descriptive counts
     analysis/out/noise_model/fits_KEQ.json      KEQ fits (KEQ-r equals KEQ on colouring: reach 6)
     analysis/out/repeat_samples.json            test-retest recurrence
+    analysis/out/order_source.json              C E1 answers against first fit in each order (exploratory)
+    analysis/out/trace_coding.json              reasoning-trace codes for colouring (exploratory; docs/TRACES.md)
     data/items/pc20/C_E2_dev_s1.jsonl.gz        how often FF-LIST is wrong on the C E2 colouring items
 
 The two worked examples (a 7-vertex graph, a 5-item knapsack) are constructed for this report, not project items.
@@ -314,6 +316,63 @@ def ff_wrong_on_items() -> None:
             wrong += d > 0
     print(f"C E2 colouring items: {n}; FF-LIST uses more colours than needed on {wrong}; extra colours: {extra}; "
           f"chromatic numbers: {chi}")
+
+
+# =====================================================================================================================
+# 3b. Which order: C E1 answers and the reasoning traces (exploratory; analysis/order_source.py, trace_coding.py)
+# =====================================================================================================================
+
+TRACE_SETTING = {"pc20-gpt-oss-120b-thinking-low": "gpt-oss-120b low", "pc20-gpt-oss-20b-thinking-low": "gpt-oss-20b low",
+                 "pc20-qwen3-32b-thinking-high": "Qwen3-32B thinking", "pc20-qwen3-14b-thinking-high": "Qwen3-14B thinking"}
+
+
+def fig_order_source() -> None:
+    osrc = load("analysis/out/order_source.json")["by_setting"]
+    tc = load("analysis/out/trace_coding.json")["by_setting"]
+    fig, axes = plt.subplots(1, 3, figsize=(6.7, 2.1), sharey=True, gridspec_kw={"wspace": 0.5})
+    rows = []
+    for j, run in enumerate(REASONING_RUNS):
+        s = TRACE_SETTING[run]
+        c = MODEL_COLOURS[model_of(run)]
+        a = osrc[s]["c3_c4"]
+        cells = tc[s]["C E1"]["by_cell"]
+        t_out = sum(cells[k]["first_pass_order"]["OUT"]["tau_ge_0.8"] for k in ("c3", "c4"))
+        t_list = sum(cells[k]["first_pass_order"]["LIST"]["tau_ge_0.8"] for k in ("c3", "c4"))
+        t_n = sum(cells[k]["coded"] for k in ("c3", "c4"))
+        ff = tc[s]["C E2"]["all"]["first_fit"]
+        panels = [(a["matches"]["OUT"] / a["responses"], a["matches"]["LIST"] / a["responses"],
+                   f"{a['matches']['OUT']} vs {a['matches']['LIST']} of {a['responses']}"),
+                  (t_out / t_n, t_list / t_n, f"{t_out} vs {t_list} of {t_n}")]
+        for ax, (p_out, p_list, txt) in zip(axes[:2], panels):
+            ax.barh(j - 0.17, p_out, height=0.32, color=c, zorder=3)
+            ax.barh(j + 0.17, p_list, height=0.32, color="#b9b8b3", zorder=3)
+            ax.text(1.02, j, txt, va="center", fontsize=6.2, color=INK2, transform=ax.get_yaxis_transform())
+        obs, exp = ff["first_fit"] / ff["assignments"], ff["expected_if_random_proper"] / ff["assignments"]
+        axes[2].barh(j, obs, height=0.5, color=c, zorder=3)
+        axes[2].plot([exp], [j], marker="|", ms=9, mew=1.6, color=INK, zorder=4)
+        axes[2].text(1.02, j, f"{obs:.0%}", va="center", fontsize=6.4, color=INK2, transform=axes[2].get_yaxis_transform())
+        rows.append((run, a["matches"]["OUT"], a["matches"]["LIST"], a["responses"], a["ro_ff_expected"]["OUT"],
+                     a["control_matches"], t_out, t_list, t_n, ff["first_fit"], ff["assignments"], ff["expected_if_random_proper"]))
+    titles = ["(a) C E1 answers equal to\nfirst fit in each order", "(b) C E1 traces: first pass\nfollows each order",
+              "(c) C E2 first passes: share of\nassignments that are first fit"]
+    for ax, t in zip(axes, titles):
+        ax.set_xlim(0, 1 if ax is axes[2] else 0.6)
+        ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+        style_axis(ax, "x")
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        ax.set_title(t, fontsize=7.2, loc="left", color=INK, pad=3)
+    axes[0].set_yticks(range(len(REASONING_RUNS)))
+    axes[0].set_yticklabels([RUN_LABEL[r] for r in REASONING_RUNS], fontsize=7)
+    axes[0].set_ylim(len(REASONING_RUNS) - 0.5, -0.6)
+    fig.legend(handles=[Patch(fc=INK2, label="requested answer order (in the model's colour)"), Patch(fc="#b9b8b3", label="listing order"),
+                        plt.Line2D([], [], marker="|", ls="none", ms=8, mew=1.6, color=INK,
+                                   label="expected for a random colour that fits")],
+               loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=3, frameon=False, fontsize=6.6, handlelength=1.0)
+    fig.savefig(OUT / "order_source.pdf")
+    plt.close(fig)
+    for r in rows:
+        print("order source", r)
 
 
 # =====================================================================================================================
@@ -644,6 +703,7 @@ if __name__ == "__main__":
     fig_ff_chance()
     fig_ff_weights()
     ff_wrong_on_items()
+    fig_order_source()
     fig_knap_example()
     fig_knap_evidence()
     fig_textbook()
