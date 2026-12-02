@@ -456,7 +456,9 @@ def _optimal_subsets(inst: dict[str, Any], covering: bool) -> tuple[int, list[li
     names, values, weights, cap = _knapsack(inst)
     n = len(names)
     if n > 22:
-        raise ValueError("subset enumeration limited to 22 items")
+        if covering or n > 40:
+            raise ValueError("subset enumeration limited to 22 items (40 for packing, meet in the middle)")
+        return _optimal_subsets_mitm(names, values, weights, cap)
     w, v = [0] * (1 << n), [0] * (1 << n)
     for mask in range(1, 1 << n):
         low = mask & -mask
@@ -467,6 +469,34 @@ def _optimal_subsets(inst: dict[str, Any], covering: bool) -> tuple[int, list[li
         raise ValueError("no feasible subset")
     best = (min if covering else max)(v[m] for m in feasible)
     return best, sorted(sorted(names[i] for i in range(n) if m >> i & 1) for m in feasible if v[m] == best)
+
+
+def _optimal_subsets_mitm(names: list[str], values: list[int], weights: list[int], cap: int) -> tuple[int, list[list[str]]]:
+    """Packing optimum and every optimal subset by meet in the middle (B1/G E6 has n = 24): every
+    subset of each half, the right half sorted by weight with a running best value."""
+    import bisect
+
+    n, h = len(names), len(names) // 2
+
+    def subsets(idx: range) -> list[tuple[int, int, int]]:
+        out = [(0, 0, 0)]
+        for i in idx:
+            out += [(w + weights[i], v + values[i], m | 1 << i) for w, v, m in out]
+        return out
+
+    left, right = subsets(range(h)), sorted(subsets(range(h, n)))
+    right_w = [w for w, _, _ in right]
+    prefix_best, top = [], -1
+    for _, v, _ in right:
+        top = max(top, v)
+        prefix_best.append(top)
+    reach = [(v, bisect.bisect_right(right_w, cap - w)) for w, v, _ in left]
+    best = max(v + prefix_best[j - 1] for v, j in reach if j > 0)
+    found = []
+    for (_, v, m), (_, j) in zip(left, reach):
+        if j > 0 and v + prefix_best[j - 1] == best:
+            found += [m | m2 for _, v2, m2 in right[:j] if v + v2 == best]
+    return best, sorted(sorted(names[i] for i in range(n) if m >> i & 1) for m in found)
 
 
 def _tsp(inst: dict[str, Any]) -> TSP:
