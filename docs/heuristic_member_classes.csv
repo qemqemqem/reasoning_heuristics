@@ -49,8 +49,8 @@ H,entailment,SAMPLE-m,S,Simple baselines,coded,guess and check with the verifier
 H,entailment,RANDOM,S,Simple baselines,coded,random answer
 Nuisance,entailment,NOISY-EXACT,N,Noise model (not a heuristic),coded,execution slips
 Nuisance,entailment,PERCEPTION-NOISE,N,Noise model (not a heuristic),coded,misreading
-B4,entailment,ETR-default,Y,Psychology of reasoning,coded,erotetic theory (Koralus & Mascarenhas 2013; Koralus 2022)
-B4,entailment,ETR-1p,Y,Psychology of reasoning,coded,"erotetic theory, one pass"
+B4e,entailment,ETR-default,Y,Psychology of reasoning,coded,"erotetic theory (Koralus & Mascarenhas 2013; Koralus 2022), PyETR's default procedures; the theory tested on LLMs by Richardson et al. (ICLR 2026, arXiv 2506.11128); open format and A/H E5's redefined 'either ... or' added 2026-12-02 (post hoc, identify/etr_overlay.py)"
+B4e,entailment,ETR-1p,Y,Psychology of reasoning,coded,"erotetic theory, one pass (no reversed retry)"
 C1,knapsack,INPUT-FIT,O,Operations research and combinatorial optimisation,coded,greedy in listed order
 C1,knapsack,RATIO-SKIP,O,Operations research and combinatorial optimisation,coded,ratio greedy (Dantzig 1957)
 C1,knapsack,RATIO-PREFIX,O,Operations research and combinatorial optimisation,coded,ratio greedy stopped at the first misfit = LP relaxation rounded down (Dantzig 1957)
@@ -115,7 +115,7 @@ B4,entailment,BICOND/TFU,Y,Psychology of reasoning,coded,"conditional read as bi
 B4,entailment,CLOSED-WORLD,Y,Psychology of reasoning,coded,"negation as failure over unit propagation (Clark 1978), classed with CW-COMP and CW-MIN; listed in B1/G E1, E2, E3"
 D,entailment,DPLL-b,L,"Logic, SAT and constraint solving",coded,"DPLL (Davis, Logemann & Loveland 1962) refutation of the negated query, depth at most b; listed in B1/G E2"
 B4,entailment,DROP-CONJUNCT,Y,Psychology of reasoning,coded,"'if A and B then C' read as 'if A then C' (a restriction); class unclear: no reference names it, classed like BICOND; listed in B1/G E1"
-B4,entailment,ETR/TFU,Y,Psychology of reasoning,coded,"erotetic theory (Koralus & Mascarenhas 2013; Koralus 2022) via PyETR, three-way format; listed in B1/G E2"
+B4e,entailment,ETR/TFU,Y,Psychology of reasoning,coded,"erotetic theory (Koralus & Mascarenhas 2013; Koralus 2022) via PyETR, three-way format; listed in B1/G E2"
 Null,entailment,EXACT/TFU,X,Reference (exact),coded,"exact, three-way format (decided by SAT); listed in B1/G E1, E2, E3, E5"
 D,entailment,FC-budget-b,L,"Logic, SAT and constraint solving",coded,"forward chaining (modus ponens) in breadth-first order, truncated at b steps; listed in B1/G E1"
 B4,entailment,FIRST/TFU,Y,Psychology of reasoning,coded,"first disjunct only, three-way format; listed in B1/G E2"
@@ -145,7 +145,8 @@ F,sat,MIN-CONFLICTS-VP,M,Local search and metaheuristics,coded,"min-conflicts re
 Nuisance,sat,PERCEPTION-VP,N,Noise model (not a heuristic),coded,"misreading: constraints lost, more often late ones; read as violation patterns; listed in B1/G E4, E5"
 H,sat,RANDOM-VP,S,Simple baselines,coded,"random answer, read as violation patterns; listed in B1/G E4, E5"
 B4,entailment,CW-DCA,Y,Psychology of reasoning,coded,closed world with domain closure (Reiter 1980): only the named individuals exist; items label it CW-MIN; listed in B4/C4 E4
-B4,entailment,ETR-MONADIC,Y,Psychology of reasoning,coded,"erotetic theory on the monadic fragment, via PyETR 1.0.0 (Koralus 2022); listed in B4/C4 E4"
+B4e,entailment,ETR-MONADIC,Y,Psychology of reasoning,coded,"erotetic theory on the monadic fragment, via PyETR 1.0.0 (Koralus 2022); listed in B4/C4 E4"
+B4e,sat,ETR-CNF,Y,Psychology of reasoning,coded,"erotetic theory's basic step (Koralus 2022, Def. 4.47) on the clauses read as 'either ... or' views, checked against PyETR; added 2026-12-02, not on committed items (post hoc, identify/etr_overlay.py)"
 B4,entailment,MM-S1-ALT,Y,Psychology of reasoning,coded,mental models (Johnson-Laird 1983) with rules that share a consequent read as alternative causes ('if A or B then E'): the suppression account (Byrne 1989) of the B4/C4 doc's E5 table; listed in B4/C4 E5
 A2,coloring,A2-ADDED-SENTENCE,S,Simple baselines,coded,surface cue: more errors whenever an extra sentence is present; listed in B4/C4 E6
 B4,coloring,ADD-CONSTRAINT,R,LLM-specific: recall and context,coded,phantom constraints between co-mentioned entities (cf. Heyman & Zylberberg 2025); listed in B4/C4 E6

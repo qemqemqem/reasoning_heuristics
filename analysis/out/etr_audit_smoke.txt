@@ -1,0 +1,127 @@
+# ETR audit: model runs (etr_audit_smoke)
+
+*Written by `python analysis/etr_audit.py runs ... --out etr_audit_smoke`. Descriptive counts, one sample per item (smoke items: about 1-5 per cell). No API calls.*
+
+## 2026-12-02-smoke-new-gpt-oss-20b-thinking-low-deepinfra
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.14.0 (909).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E3 | sat | 37 | 37 | 20 (9) | 17 | 11 | 0 |
+| A/H E4 | entailment | 22 | 22 | 22 (6) | 0 | 0 | 0 |
+| A/H E6 | entailment | 10 | 10 | 10 (9) | 0 | 0 | 0 |
+| A/H E6 | sat | 4 | 4 | 0 (0) | 4 | 4 | 0 |
+| A/H E7 | entailment | 5 | 5 | 5 (0) | 0 | 0 | 0 |
+| A/H E7 | sat | 5 | 5 | 3 (0) | 2 | 2 | 0 |
+| A/H E9 | sat | 9 | 9 | 5 (5) | 4 | 3 | 0 |
+| C E4 | sat | 23 | 23 | 0 (0) | 23 | 9 | 0 |
+| B4/C4 E3 | entailment | 48 | 46 | 46 (18) | 0 | 0 | 0 |
+| B4/C4 E4 | entailment | 12 | 12 | 12 (12) | 0 | 0 | 0 |
+| B4/C4 E5 | entailment | 36 | 36 | 36 (36) | 0 | 0 | 0 |
+| B4/C4 E6 | sat | 4 | 4 | 4 (0) | 0 | 0 | 0 |
+| B1/G E1 | entailment | 46 | 46 | 34 (22) | 12 | 11 | 0 |
+| B1/G E2 | entailment | 28 | 28 | 24 (20) | 4 | 4 | 0 |
+| B1/G E3 | entailment | 18 | 18 | 14 (14) | 4 | 1 | 0 |
+| B1/G E5 | entailment | 5 | 5 | 5 (5) | 0 | 0 | 0 |
+| D/F E1 | sat | 23 | 20 | 5 (4) | 15 | 4 | 0 |
+| D/F E2 | sat | 8 | 4 | 0 (0) | 4 | 0 | 0 |
+| D/F E3 | sat | 8 | 4 | 0 (0) | 4 | 2 | 0 |
+| D/F E4 | sat | 8 | 7 | 1 (0) | 6 | 1 | 0 |
+| D/F E5 | sat | 4 | 3 | 1 (0) | 2 | 0 | 0 |
+| D/F E7 | sat | 6 | 4 | 0 (0) | 4 | 2 | 0 |
+| D/F E8 | sat | 1 | 1 | 0 (0) | 1 | 0 | 0 |
+| D/F E10 | sat | 11 | 10 | 3 (0) | 7 | 0 | 0 |
+| D/F E11 | sat | 1 | 1 | 1 (0) | 0 | 0 | 0 |
+| E E3 | sat | 7 | 7 | 4 (1) | 3 | 0 | 0 |
+| E E4 | sat | 18 | 18 | 5 (5) | 13 | 7 | 0 |
+| E E5 | sat | 4 | 4 | 1 (0) | 3 | 0 | 0 |
+| E E6 | sat | 1 | 1 | 1 (0) | 0 | 0 | 0 |
+| I E7 | sat | 6 | 6 | 4 (0) | 2 | 2 | 0 |
+| I E8 | entailment | 12 | 12 | 12 (2) | 0 | 0 | 0 |
+| **All** | | 430 | 412 | 278 (168) | 134 | 63 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `AH-E3-529aaa8cbf-SAT_n=10_a=3.4` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT); `AH-E3-cc469ece7c-SAT_n=15_a=3.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C2 UC, D DPLL-b); `AH-E3-1bf9b00943-SAT_n=15_a=3.4` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E3-15007be24b-SAT_n=15_a=4.8` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 DENSITY-D, A2 DENSITY-U, C1 GREEDY, C2 UC, D DPLL-b, D∘DENSITY); `AH-E3-cfaf9a39d1-SAT_n=20_a=3.4` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY); `AH-E3-c7784da4e5-SAT_n=20_a=3.8` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E3-aad95ce69c-SAT_n=20_a=4.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC); `AH-E3-9692bf4a8f-SAT_n=20_a=4.26` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY, C2 UC); `AH-E3-0d469a59f0-SAT_n=30_a=3.8` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b); `AH-E3-20d2a93b7e-SAT_n=30_a=4.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY); `AH-E3-ba970285d6-SAT_n=40_a=3.8` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b); `AH-E6-a715139f52-SAT-SAT_s>=64` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b)
+
+## 2026-12-02-smoke-new-gpt-oss-120b-thinking-low-deepinfra
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.14.0 (909).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E3 | sat | 37 | 37 | 26 (9) | 11 | 5 | 0 |
+| A/H E4 | entailment | 22 | 22 | 22 (6) | 0 | 0 | 0 |
+| A/H E6 | entailment | 10 | 10 | 10 (9) | 0 | 0 | 0 |
+| A/H E6 | sat | 4 | 4 | 1 (0) | 3 | 3 | 0 |
+| A/H E7 | entailment | 5 | 5 | 5 (0) | 0 | 0 | 0 |
+| A/H E7 | sat | 5 | 5 | 4 (0) | 1 | 1 | 0 |
+| A/H E9 | sat | 9 | 9 | 5 (4) | 4 | 2 | 0 |
+| C E4 | sat | 23 | 23 | 4 (0) | 19 | 9 | 0 |
+| B4/C4 E3 | entailment | 48 | 48 | 48 (18) | 0 | 0 | 0 |
+| B4/C4 E4 | entailment | 12 | 12 | 12 (12) | 0 | 0 | 0 |
+| B4/C4 E5 | entailment | 36 | 36 | 36 (36) | 0 | 0 | 0 |
+| B4/C4 E6 | sat | 4 | 4 | 4 (0) | 0 | 0 | 0 |
+| B1/G E1 | entailment | 46 | 46 | 35 (22) | 11 | 10 | 0 |
+| B1/G E2 | entailment | 28 | 28 | 25 (20) | 3 | 3 | 0 |
+| B1/G E3 | entailment | 18 | 18 | 17 (17) | 1 | 1 | 0 |
+| B1/G E5 | entailment | 5 | 5 | 5 (5) | 0 | 0 | 0 |
+| D/F E1 | sat | 23 | 13 | 3 (0) | 10 | 0 | 0 |
+| D/F E2 | sat | 8 | 5 | 1 (0) | 4 | 0 | 0 |
+| D/F E3 | sat | 8 | 3 | 0 (0) | 3 | 0 | 0 |
+| D/F E4 | sat | 8 | 6 | 1 (0) | 5 | 0 | 0 |
+| D/F E5 | sat | 4 | 3 | 0 (0) | 3 | 0 | 0 |
+| D/F E7 | sat | 6 | 3 | 0 (0) | 3 | 0 | 0 |
+| D/F E8 | sat | 1 | 1 | 0 (0) | 1 | 0 | 0 |
+| D/F E10 | sat | 11 | 9 | 2 (0) | 7 | 0 | 0 |
+| D/F E11 | sat | 1 | 1 | 1 (0) | 0 | 0 | 0 |
+| E E3 | sat | 7 | 7 | 5 (2) | 2 | 0 | 0 |
+| E E4 | sat | 18 | 18 | 4 (4) | 14 | 9 | 0 |
+| E E5 | sat | 4 | 4 | 2 (0) | 2 | 0 | 0 |
+| E E6 | sat | 1 | 1 | 1 (0) | 0 | 0 | 0 |
+| I E7 | sat | 6 | 6 | 5 (0) | 1 | 1 | 0 |
+| I E8 | entailment | 12 | 12 | 12 (2) | 0 | 0 | 0 |
+| **All** | | 430 | 404 | 296 (166) | 108 | 44 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `AH-E3-d22d24d4d2-SAT_n=15_a=4.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E3-4623703a4f-SAT_n=20_a=3.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC); `AH-E3-c7784da4e5-SAT_n=20_a=3.8` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E3-9692bf4a8f-SAT_n=20_a=4.26` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY, C2 UC); `AH-E3-ba970285d6-SAT_n=40_a=3.8` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b); `AH-E6-a715139f52-SAT-SAT_s>=64` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E6-534399eda3-SAT-SAT_s=16-63` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY); `AH-E6-fe8b81d2a2-SAT-SAT_s=4-15` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E7-c67d6cd1c2-SAT-SAT_R2` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C1 GREEDY (index order), C2 UC, D DPLL-b, D DPLL-b (index order)); `AH-E9-15c11e8b31-SAT-V_K_g=SAT` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 DENSITY-D, A2 DENSITY-U, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b, D DPLL-b+PL, D∘DENSITY); `AH-E9-15c11e8b31-SAT-R_K_g=SAT` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 DENSITY-D, A2 DENSITY-U, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b, D DPLL-b+PL, D∘DENSITY); `B1G-E1-f956ff16e5-chain-d16·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), RES-2 (4 rounds), UP-12, UP-2, UP-4, UP-8, UP-PASS-1)
+
+## 2026-12-02-smoke-new-qwen3-14b-thinking-high
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.14.0 (909).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E3 | sat | 37 | 33 | 28 (10) | 5 | 2 | 0 |
+| A/H E4 | entailment | 22 | 22 | 22 (6) | 0 | 0 | 0 |
+| A/H E6 | entailment | 10 | 10 | 10 (9) | 0 | 0 | 0 |
+| A/H E6 | sat | 4 | 4 | 3 (0) | 1 | 1 | 0 |
+| A/H E7 | entailment | 5 | 5 | 5 (0) | 0 | 0 | 0 |
+| A/H E7 | sat | 5 | 5 | 5 (0) | 0 | 0 | 0 |
+| A/H E9 | sat | 9 | 9 | 6 (5) | 3 | 2 | 0 |
+| C E4 | sat | 23 | 18 | 3 (0) | 15 | 2 | 0 |
+| B4/C4 E3 | entailment | 48 | 48 | 48 (18) | 0 | 0 | 0 |
+| B4/C4 E4 | entailment | 12 | 12 | 12 (12) | 0 | 0 | 0 |
+| B4/C4 E5 | entailment | 36 | 36 | 36 (36) | 0 | 0 | 0 |
+| B4/C4 E6 | sat | 4 | 4 | 4 (0) | 0 | 0 | 0 |
+| B1/G E1 | entailment | 46 | 46 | 32 (23) | 14 | 14 | 0 |
+| B1/G E2 | entailment | 28 | 28 | 27 (20) | 1 | 1 | 0 |
+| B1/G E3 | entailment | 18 | 18 | 17 (17) | 1 | 0 | 0 |
+| B1/G E5 | entailment | 5 | 5 | 5 (5) | 0 | 0 | 0 |
+| D/F E1 | sat | 23 | 21 | 10 (5) | 11 | 6 | 0 |
+| D/F E2 | sat | 8 | 7 | 2 (0) | 5 | 2 | 0 |
+| D/F E3 | sat | 8 | 5 | 0 (0) | 5 | 4 | 0 |
+| D/F E4 | sat | 8 | 8 | 5 (0) | 3 | 2 | 0 |
+| D/F E5 | sat | 4 | 4 | 2 (0) | 2 | 0 | 0 |
+| D/F E7 | sat | 6 | 6 | 0 (0) | 6 | 0 | 0 |
+| D/F E8 | sat | 1 | 1 | 0 (0) | 1 | 0 | 0 |
+| D/F E10 | sat | 11 | 10 | 9 (0) | 1 | 0 | 0 |
+| D/F E11 | sat | 1 | 0 | 0 (0) | 0 | 0 | 0 |
+| E E3 | sat | 7 | 6 | 6 (4) | 0 | 0 | 0 |
+| E E4 | sat | 18 | 16 | 5 (2) | 11 | 1 | 0 |
+| E E5 | sat | 4 | 2 | 2 (0) | 0 | 0 | 0 |
+| E E6 | sat | 1 | 1 | 1 (0) | 0 | 0 | 0 |
+| I E7 | sat | 6 | 6 | 5 (0) | 1 | 1 | 0 |
+| I E8 | entailment | 12 | 12 | 12 (2) | 0 | 0 | 0 |
+| **All** | | 430 | 408 | 322 (174) | 86 | 38 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `AH-E3-e94977e0f6-SAT_n=10_a=6.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 DENSITY-D, A2 DENSITY-U, C1 GREEDY, C2 UC); `AH-E3-20d2a93b7e-SAT_n=30_a=4.0` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 LENGTH-M, C1 GREEDY); `AH-E6-fba4f1001a-SAT-SAT_s=1-3` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, C1 GREEDY, C2 UC, D DPLL-b); `AH-E9-15c11e8b31-SAT-V_K_g=SAT` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 DENSITY-D, A2 DENSITY-U, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b, D DPLL-b+PL, D∘DENSITY); `AH-E9-15c11e8b31-SAT-N_K_g=SAT` (ETR-CNF (ETR overlay); also A1 ALWAYS-UNSAT, A2 DENSITY-D, A2 DENSITY-U, A2 LENGTH-M, C1 GREEDY, C2 UC, D DPLL-b, D DPLL-b+PL, D∘DENSITY); `B1G-E1-f956ff16e5-chain-d16·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), RES-2 (4 rounds), UP-12, UP-2, UP-4, UP-8, UP-PASS-1); `B1G-E1-b6e979e117-chain-d24·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, FC-budget-32, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), RES-2 (4 rounds), UP-12, UP-16, UP-2, UP-4, UP-8, UP-PASS-1); `B1G-E1-383429d353-chain-d32·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, FC-budget-32, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), RES-2 (4 rounds), UP-12, UP-16, UP-2, UP-24, UP-4, UP-8, UP-PASS-1); `B1G-E1-5b41a8e27b-ladder-d8·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, BC-40, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), PS(SHORT,2), RES-2 (4 rounds), UP-2, UP-4, UP-PASS-1); `B1G-E1-2f5c934138-ladder-d12·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, BC-40, FC-budget-32, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), PS(SHORT,2), RES-2 (4 rounds), UP-2, UP-4, UP-8, UP-PASS-1); `B1G-E1-8ed3e2c719-ladder-d16·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, BC-40, FC-budget-32, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), PS(SHORT,2), RES-2 (4 rounds), UP-12, UP-2, UP-4, UP-8, UP-PASS-1); `B1G-E1-acfff946d7-tree-d3·det` (ETR (PyETR) (ETR overlay), ETR-1p (PyETR) (ETR overlay); also BC-10, FC-budget-8, NONE, PS(FIRST,56), PS(RECENT,56), PS(SHORT,2), RES-2 (4 rounds), UP-2, UP-PASS-1)
+

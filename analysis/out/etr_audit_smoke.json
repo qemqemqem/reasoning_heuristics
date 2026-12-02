@@ -1,0 +1,1280 @@
+{
+ "2026-12-02-smoke-new-gpt-oss-120b-thinking-low-deepinfra": {
+  "by_eval": {
+   "A/H E3 sat": {
+    "correct": 26,
+    "correct_etr": 9,
+    "ok": 37,
+    "responses": 37,
+    "wrong": 11,
+    "wrong_etr": 5,
+    "wrong_etr_only": 0
+   },
+   "A/H E4 entailment": {
+    "correct": 22,
+    "correct_etr": 6,
+    "ok": 22,
+    "responses": 22
+   },
+   "A/H E6 entailment": {
+    "correct": 10,
+    "correct_etr": 9,
+    "ok": 10,
+    "responses": 10
+   },
+   "A/H E6 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4,
+    "wrong": 3,
+    "wrong_etr": 3,
+    "wrong_etr_only": 0
+   },
+   "A/H E7 entailment": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 5
+   },
+   "A/H E7 sat": {
+    "correct": 4,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 5,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "A/H E9 sat": {
+    "correct": 5,
+    "correct_etr": 4,
+    "ok": 9,
+    "responses": 9,
+    "wrong": 4,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "B1/G E1 entailment": {
+    "correct": 35,
+    "correct_etr": 22,
+    "ok": 46,
+    "responses": 46,
+    "wrong": 11,
+    "wrong_etr": 10,
+    "wrong_etr_only": 0
+   },
+   "B1/G E2 entailment": {
+    "correct": 25,
+    "correct_etr": 20,
+    "ok": 28,
+    "responses": 28,
+    "wrong": 3,
+    "wrong_etr": 3,
+    "wrong_etr_only": 0
+   },
+   "B1/G E3 entailment": {
+    "correct": 17,
+    "correct_etr": 17,
+    "ok": 18,
+    "responses": 18,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "B1/G E5 entailment": {
+    "correct": 5,
+    "correct_etr": 5,
+    "ok": 5,
+    "responses": 5
+   },
+   "B4/C4 E3 entailment": {
+    "correct": 48,
+    "correct_etr": 18,
+    "ok": 48,
+    "responses": 48
+   },
+   "B4/C4 E4 entailment": {
+    "correct": 12,
+    "correct_etr": 12,
+    "ok": 12,
+    "responses": 12
+   },
+   "B4/C4 E5 entailment": {
+    "correct": 36,
+    "correct_etr": 36,
+    "ok": 36,
+    "responses": 36
+   },
+   "B4/C4 E6 sat": {
+    "correct": 4,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4
+   },
+   "C E4 sat": {
+    "correct": 4,
+    "correct_etr": 0,
+    "ok": 23,
+    "responses": 23,
+    "wrong": 19,
+    "wrong_etr": 9,
+    "wrong_etr_only": 0
+   },
+   "D/F E1 sat": {
+    "correct": 3,
+    "correct_etr": 0,
+    "ok": 13,
+    "responses": 23,
+    "wrong": 10,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E10 sat": {
+    "correct": 2,
+    "correct_etr": 0,
+    "ok": 9,
+    "responses": 11,
+    "wrong": 7,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E11 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 1,
+    "responses": 1
+   },
+   "D/F E2 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 8,
+    "wrong": 4,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E3 sat": {
+    "ok": 3,
+    "responses": 8,
+    "wrong": 3,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E4 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 6,
+    "responses": 8,
+    "wrong": 5,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E5 sat": {
+    "ok": 3,
+    "responses": 4,
+    "wrong": 3,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E7 sat": {
+    "ok": 3,
+    "responses": 6,
+    "wrong": 3,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E8 sat": {
+    "ok": 1,
+    "responses": 1,
+    "wrong": 1,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E3 sat": {
+    "correct": 5,
+    "correct_etr": 2,
+    "ok": 7,
+    "responses": 7,
+    "wrong": 2,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E4 sat": {
+    "correct": 4,
+    "correct_etr": 4,
+    "ok": 18,
+    "responses": 18,
+    "wrong": 14,
+    "wrong_etr": 9,
+    "wrong_etr_only": 0
+   },
+   "E E5 sat": {
+    "correct": 2,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4,
+    "wrong": 2,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E6 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 1,
+    "responses": 1
+   },
+   "I E7 sat": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 6,
+    "responses": 6,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "I E8 entailment": {
+    "correct": 12,
+    "correct_etr": 2,
+    "ok": 12,
+    "responses": 12
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-d22d24d4d2-SAT_n=15_a=4.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-4623703a4f-SAT_n=20_a=3.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-c7784da4e5-SAT_n=20_a=3.8",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-9692bf4a8f-SAT_n=20_a=4.26",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-ba970285d6-SAT_n=40_a=3.8",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E6-a715139f52-SAT-SAT_s>=64",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E6-534399eda3-SAT-SAT_s=16-63",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E6-fe8b81d2a2-SAT-SAT_s=4-15",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E7-c67d6cd1c2-SAT-SAT_R2",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C1 GREEDY (index order)",
+     "C2 UC",
+     "D DPLL-b",
+     "D DPLL-b (index order)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E9-15c11e8b31-SAT-V_K_g=SAT",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 DENSITY-D",
+     "A2 DENSITY-U",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b",
+     "D DPLL-b+PL",
+     "D\u2218DENSITY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E9-15c11e8b31-SAT-R_K_g=SAT",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 DENSITY-D",
+     "A2 DENSITY-U",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b",
+     "D DPLL-b+PL",
+     "D\u2218DENSITY"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-f956ff16e5-chain-d16\u00b7det",
+    "others": [
+     "BC-10",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "RES-2 (4 rounds)",
+     "UP-12",
+     "UP-2",
+     "UP-4",
+     "UP-8",
+     "UP-PASS-1"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.14.0 (909)"
+ },
+ "2026-12-02-smoke-new-gpt-oss-20b-thinking-low-deepinfra": {
+  "by_eval": {
+   "A/H E3 sat": {
+    "correct": 20,
+    "correct_etr": 9,
+    "ok": 37,
+    "responses": 37,
+    "wrong": 17,
+    "wrong_etr": 11,
+    "wrong_etr_only": 0
+   },
+   "A/H E4 entailment": {
+    "correct": 22,
+    "correct_etr": 6,
+    "ok": 22,
+    "responses": 22
+   },
+   "A/H E6 entailment": {
+    "correct": 10,
+    "correct_etr": 9,
+    "ok": 10,
+    "responses": 10
+   },
+   "A/H E6 sat": {
+    "ok": 4,
+    "responses": 4,
+    "wrong": 4,
+    "wrong_etr": 4,
+    "wrong_etr_only": 0
+   },
+   "A/H E7 entailment": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 5
+   },
+   "A/H E7 sat": {
+    "correct": 3,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 5,
+    "wrong": 2,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "A/H E9 sat": {
+    "correct": 5,
+    "correct_etr": 5,
+    "ok": 9,
+    "responses": 9,
+    "wrong": 4,
+    "wrong_etr": 3,
+    "wrong_etr_only": 0
+   },
+   "B1/G E1 entailment": {
+    "correct": 34,
+    "correct_etr": 22,
+    "ok": 46,
+    "responses": 46,
+    "wrong": 12,
+    "wrong_etr": 11,
+    "wrong_etr_only": 0
+   },
+   "B1/G E2 entailment": {
+    "correct": 24,
+    "correct_etr": 20,
+    "ok": 28,
+    "responses": 28,
+    "wrong": 4,
+    "wrong_etr": 4,
+    "wrong_etr_only": 0
+   },
+   "B1/G E3 entailment": {
+    "correct": 14,
+    "correct_etr": 14,
+    "ok": 18,
+    "responses": 18,
+    "wrong": 4,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "B1/G E5 entailment": {
+    "correct": 5,
+    "correct_etr": 5,
+    "ok": 5,
+    "responses": 5
+   },
+   "B4/C4 E3 entailment": {
+    "correct": 46,
+    "correct_etr": 18,
+    "ok": 46,
+    "responses": 48
+   },
+   "B4/C4 E4 entailment": {
+    "correct": 12,
+    "correct_etr": 12,
+    "ok": 12,
+    "responses": 12
+   },
+   "B4/C4 E5 entailment": {
+    "correct": 36,
+    "correct_etr": 36,
+    "ok": 36,
+    "responses": 36
+   },
+   "B4/C4 E6 sat": {
+    "correct": 4,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4
+   },
+   "C E4 sat": {
+    "ok": 23,
+    "responses": 23,
+    "wrong": 23,
+    "wrong_etr": 9,
+    "wrong_etr_only": 0
+   },
+   "D/F E1 sat": {
+    "correct": 5,
+    "correct_etr": 4,
+    "ok": 20,
+    "responses": 23,
+    "wrong": 15,
+    "wrong_etr": 4,
+    "wrong_etr_only": 0
+   },
+   "D/F E10 sat": {
+    "correct": 3,
+    "correct_etr": 0,
+    "ok": 10,
+    "responses": 11,
+    "wrong": 7,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E11 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 1,
+    "responses": 1
+   },
+   "D/F E2 sat": {
+    "ok": 4,
+    "responses": 8,
+    "wrong": 4,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E3 sat": {
+    "ok": 4,
+    "responses": 8,
+    "wrong": 4,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "D/F E4 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 7,
+    "responses": 8,
+    "wrong": 6,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "D/F E5 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 3,
+    "responses": 4,
+    "wrong": 2,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E7 sat": {
+    "ok": 4,
+    "responses": 6,
+    "wrong": 4,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "D/F E8 sat": {
+    "ok": 1,
+    "responses": 1,
+    "wrong": 1,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E3 sat": {
+    "correct": 4,
+    "correct_etr": 1,
+    "ok": 7,
+    "responses": 7,
+    "wrong": 3,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E4 sat": {
+    "correct": 5,
+    "correct_etr": 5,
+    "ok": 18,
+    "responses": 18,
+    "wrong": 13,
+    "wrong_etr": 7,
+    "wrong_etr_only": 0
+   },
+   "E E5 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4,
+    "wrong": 3,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E6 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 1,
+    "responses": 1
+   },
+   "I E7 sat": {
+    "correct": 4,
+    "correct_etr": 0,
+    "ok": 6,
+    "responses": 6,
+    "wrong": 2,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "I E8 entailment": {
+    "correct": 12,
+    "correct_etr": 2,
+    "ok": 12,
+    "responses": 12
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-529aaa8cbf-SAT_n=10_a=3.4",
+    "others": [
+     "A1 ALWAYS-UNSAT"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-cc469ece7c-SAT_n=15_a=3.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-1bf9b00943-SAT_n=15_a=3.4",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-15007be24b-SAT_n=15_a=4.8",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 DENSITY-D",
+     "A2 DENSITY-U",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b",
+     "D\u2218DENSITY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-cfaf9a39d1-SAT_n=20_a=3.4",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-c7784da4e5-SAT_n=20_a=3.8",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-aad95ce69c-SAT_n=20_a=4.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-9692bf4a8f-SAT_n=20_a=4.26",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-0d469a59f0-SAT_n=30_a=3.8",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-20d2a93b7e-SAT_n=30_a=4.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-ba970285d6-SAT_n=40_a=3.8",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E6-a715139f52-SAT-SAT_s>=64",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.14.0 (909)"
+ },
+ "2026-12-02-smoke-new-qwen3-14b-thinking-high": {
+  "by_eval": {
+   "A/H E3 sat": {
+    "correct": 28,
+    "correct_etr": 10,
+    "ok": 33,
+    "responses": 37,
+    "wrong": 5,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "A/H E4 entailment": {
+    "correct": 22,
+    "correct_etr": 6,
+    "ok": 22,
+    "responses": 22
+   },
+   "A/H E6 entailment": {
+    "correct": 10,
+    "correct_etr": 9,
+    "ok": 10,
+    "responses": 10
+   },
+   "A/H E6 sat": {
+    "correct": 3,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "A/H E7 entailment": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 5
+   },
+   "A/H E7 sat": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 5,
+    "responses": 5
+   },
+   "A/H E9 sat": {
+    "correct": 6,
+    "correct_etr": 5,
+    "ok": 9,
+    "responses": 9,
+    "wrong": 3,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "B1/G E1 entailment": {
+    "correct": 32,
+    "correct_etr": 23,
+    "ok": 46,
+    "responses": 46,
+    "wrong": 14,
+    "wrong_etr": 14,
+    "wrong_etr_only": 0
+   },
+   "B1/G E2 entailment": {
+    "correct": 27,
+    "correct_etr": 20,
+    "ok": 28,
+    "responses": 28,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "B1/G E3 entailment": {
+    "correct": 17,
+    "correct_etr": 17,
+    "ok": 18,
+    "responses": 18,
+    "wrong": 1,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "B1/G E5 entailment": {
+    "correct": 5,
+    "correct_etr": 5,
+    "ok": 5,
+    "responses": 5
+   },
+   "B4/C4 E3 entailment": {
+    "correct": 48,
+    "correct_etr": 18,
+    "ok": 48,
+    "responses": 48
+   },
+   "B4/C4 E4 entailment": {
+    "correct": 12,
+    "correct_etr": 12,
+    "ok": 12,
+    "responses": 12
+   },
+   "B4/C4 E5 entailment": {
+    "correct": 36,
+    "correct_etr": 36,
+    "ok": 36,
+    "responses": 36
+   },
+   "B4/C4 E6 sat": {
+    "correct": 4,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4
+   },
+   "C E4 sat": {
+    "correct": 3,
+    "correct_etr": 0,
+    "ok": 18,
+    "responses": 23,
+    "wrong": 15,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "D/F E1 sat": {
+    "correct": 10,
+    "correct_etr": 5,
+    "ok": 21,
+    "responses": 23,
+    "wrong": 11,
+    "wrong_etr": 6,
+    "wrong_etr_only": 0
+   },
+   "D/F E10 sat": {
+    "correct": 9,
+    "correct_etr": 0,
+    "ok": 10,
+    "responses": 11,
+    "wrong": 1,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E11 sat": {
+    "responses": 1
+   },
+   "D/F E2 sat": {
+    "correct": 2,
+    "correct_etr": 0,
+    "ok": 7,
+    "responses": 8,
+    "wrong": 5,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "D/F E3 sat": {
+    "ok": 5,
+    "responses": 8,
+    "wrong": 5,
+    "wrong_etr": 4,
+    "wrong_etr_only": 0
+   },
+   "D/F E4 sat": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 8,
+    "responses": 8,
+    "wrong": 3,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "D/F E5 sat": {
+    "correct": 2,
+    "correct_etr": 0,
+    "ok": 4,
+    "responses": 4,
+    "wrong": 2,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E7 sat": {
+    "ok": 6,
+    "responses": 6,
+    "wrong": 6,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "D/F E8 sat": {
+    "ok": 1,
+    "responses": 1,
+    "wrong": 1,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "E E3 sat": {
+    "correct": 6,
+    "correct_etr": 4,
+    "ok": 6,
+    "responses": 7
+   },
+   "E E4 sat": {
+    "correct": 5,
+    "correct_etr": 2,
+    "ok": 16,
+    "responses": 18,
+    "wrong": 11,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "E E5 sat": {
+    "correct": 2,
+    "correct_etr": 0,
+    "ok": 2,
+    "responses": 4
+   },
+   "E E6 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 1,
+    "responses": 1
+   },
+   "I E7 sat": {
+    "correct": 5,
+    "correct_etr": 0,
+    "ok": 6,
+    "responses": 6,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "I E8 entailment": {
+    "correct": 12,
+    "correct_etr": 2,
+    "ok": 12,
+    "responses": 12
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-e94977e0f6-SAT_n=10_a=6.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 DENSITY-D",
+     "A2 DENSITY-U",
+     "C1 GREEDY",
+     "C2 UC"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E3-20d2a93b7e-SAT_n=30_a=4.0",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 LENGTH-M",
+     "C1 GREEDY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E6-fba4f1001a-SAT-SAT_s=1-3",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E9-15c11e8b31-SAT-V_K_g=SAT",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 DENSITY-D",
+     "A2 DENSITY-U",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b",
+     "D DPLL-b+PL",
+     "D\u2218DENSITY"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E9-15c11e8b31-SAT-N_K_g=SAT",
+    "others": [
+     "A1 ALWAYS-UNSAT",
+     "A2 DENSITY-D",
+     "A2 DENSITY-U",
+     "A2 LENGTH-M",
+     "C1 GREEDY",
+     "C2 UC",
+     "D DPLL-b",
+     "D DPLL-b+PL",
+     "D\u2218DENSITY"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-f956ff16e5-chain-d16\u00b7det",
+    "others": [
+     "BC-10",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "RES-2 (4 rounds)",
+     "UP-12",
+     "UP-2",
+     "UP-4",
+     "UP-8",
+     "UP-PASS-1"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-b6e979e117-chain-d24\u00b7det",
+    "others": [
+     "BC-10",
+     "FC-budget-32",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "RES-2 (4 rounds)",
+     "UP-12",
+     "UP-16",
+     "UP-2",
+     "UP-4",
+     "UP-8",
+     "UP-PASS-1"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-383429d353-chain-d32\u00b7det",
+    "others": [
+     "BC-10",
+     "FC-budget-32",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "RES-2 (4 rounds)",
+     "UP-12",
+     "UP-16",
+     "UP-2",
+     "UP-24",
+     "UP-4",
+     "UP-8",
+     "UP-PASS-1"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-5b41a8e27b-ladder-d8\u00b7det",
+    "others": [
+     "BC-10",
+     "BC-40",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "PS(SHORT,2)",
+     "RES-2 (4 rounds)",
+     "UP-2",
+     "UP-4",
+     "UP-PASS-1"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-2f5c934138-ladder-d12\u00b7det",
+    "others": [
+     "BC-10",
+     "BC-40",
+     "FC-budget-32",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "PS(SHORT,2)",
+     "RES-2 (4 rounds)",
+     "UP-2",
+     "UP-4",
+     "UP-8",
+     "UP-PASS-1"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-8ed3e2c719-ladder-d16\u00b7det",
+    "others": [
+     "BC-10",
+     "BC-40",
+     "FC-budget-32",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "PS(SHORT,2)",
+     "RES-2 (4 rounds)",
+     "UP-12",
+     "UP-2",
+     "UP-4",
+     "UP-8",
+     "UP-PASS-1"
+    ]
+   },
+   {
+    "answer": "UNDETERMINED",
+    "etr": [
+     "ETR (PyETR) (ETR overlay)",
+     "ETR-1p (PyETR) (ETR overlay)"
+    ],
+    "item_id": "B1G-E1-acfff946d7-tree-d3\u00b7det",
+    "others": [
+     "BC-10",
+     "FC-budget-8",
+     "NONE",
+     "PS(FIRST,56)",
+     "PS(RECENT,56)",
+     "PS(SHORT,2)",
+     "RES-2 (4 rounds)",
+     "UP-2",
+     "UP-PASS-1"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.14.0 (909)"
+ }
+}

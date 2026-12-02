@@ -1,0 +1,2114 @@
+{
+ "2026-11-18-pc20-gpt-oss-120b-thinking-low": {
+  "by_eval": {
+   "A/H E5 entailment": {
+    "correct": 51,
+    "correct_etr": 29,
+    "ok": 80,
+    "responses": 80,
+    "wrong": 29,
+    "wrong_etr": 6,
+    "wrong_etr_only": 0
+   },
+   "A/H E5 sat": {
+    "correct": 7,
+    "correct_etr": 0,
+    "ok": 99,
+    "responses": 100,
+    "wrong": 92,
+    "wrong_etr": 16,
+    "wrong_etr_only": 16
+   },
+   "C E1 sat": {
+    "correct": 24,
+    "correct_etr": 0,
+    "ok": 104,
+    "responses": 120,
+    "wrong": 80,
+    "wrong_etr": 11,
+    "wrong_etr_only": 0
+   },
+   "C E2 sat": {
+    "correct": 21,
+    "correct_etr": 14,
+    "ok": 200,
+    "responses": 200,
+    "wrong": 179,
+    "wrong_etr": 32,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-6770b67c20-SAT_GREEDY-vs-UC_D(GREEDY_UC)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-d79362c2ec-SAT_GREEDY-vs-POLARITY_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-c9478e9b58-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-c9478e9b58-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-fb42cc8fed-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-13c390d969-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380)"
+ },
+ "2026-11-18-pc20-gpt-oss-20b-thinking-low": {
+  "by_eval": {
+   "A/H E5 entailment": {
+    "correct": 50,
+    "correct_etr": 29,
+    "ok": 69,
+    "responses": 80,
+    "wrong": 19,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "A/H E5 sat": {
+    "ok": 97,
+    "responses": 100,
+    "wrong": 97,
+    "wrong_etr": 26,
+    "wrong_etr_only": 26
+   },
+   "C E1 sat": {
+    "correct": 7,
+    "correct_etr": 0,
+    "ok": 110,
+    "responses": 120,
+    "wrong": 103,
+    "wrong_etr": 53,
+    "wrong_etr_only": 0
+   },
+   "C E2 sat": {
+    "correct": 16,
+    "correct_etr": 13,
+    "ok": 200,
+    "responses": 200,
+    "wrong": 184,
+    "wrong_etr": 67,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-d79362c2ec-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-d1da61e0b0-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-d1da61e0b0-SAT_GREEDY-vs-UC_D(GREEDY_UC)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(GREEDY_UC)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "UC-DET (C2)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380)"
+ },
+ "2026-11-18-pc20-qwen3-14b-direct": {
+  "by_eval": {
+   "A/H E5 entailment": {
+    "correct": 12,
+    "correct_etr": 8,
+    "ok": 79,
+    "responses": 80,
+    "wrong": 67,
+    "wrong_etr": 4,
+    "wrong_etr_only": 4
+   },
+   "A/H E5 sat": {
+    "ok": 100,
+    "responses": 100,
+    "wrong": 100,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "C E1 sat": {
+    "correct": 2,
+    "correct_etr": 0,
+    "ok": 115,
+    "responses": 120,
+    "wrong": 113,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   },
+   "C E2 sat": {
+    "ok": 200,
+    "responses": 200,
+    "wrong": 200,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (ETR overlay)",
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_T",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (ETR overlay)",
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_N",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_I",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_I+R",
+    "others": []
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380)"
+ },
+ "2026-11-18-pc20-qwen3-14b-thinking-high": {
+  "by_eval": {
+   "A/H E5 entailment": {
+    "correct": 72,
+    "correct_etr": 45,
+    "ok": 79,
+    "responses": 80,
+    "wrong": 7,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "A/H E5 sat": {
+    "correct": 22,
+    "correct_etr": 0,
+    "ok": 95,
+    "responses": 100,
+    "wrong": 73,
+    "wrong_etr": 17,
+    "wrong_etr_only": 17
+   },
+   "C E1 sat": {
+    "correct": 68,
+    "correct_etr": 0,
+    "ok": 116,
+    "responses": 120,
+    "wrong": 48,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "C E2 sat": {
+    "correct": 59,
+    "correct_etr": 21,
+    "ok": 187,
+    "responses": 200,
+    "wrong": 128,
+    "wrong_etr": 36,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-6770b67c20-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-6770b67c20-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-6770b67c20-SAT_GREEDY-vs-UC_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-d79362c2ec-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-d1da61e0b0-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(GREEDY_UC)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "UC-DET (C2)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380)"
+ },
+ "2026-11-18-pc20-qwen3-32b-direct": {
+  "by_eval": {
+   "A/H E5 entailment": {
+    "correct": 8,
+    "correct_etr": 4,
+    "ok": 80,
+    "responses": 80,
+    "wrong": 72,
+    "wrong_etr": 12,
+    "wrong_etr_only": 9
+   },
+   "A/H E5 sat": {
+    "ok": 95,
+    "responses": 100,
+    "wrong": 95,
+    "wrong_etr": 3,
+    "wrong_etr_only": 3
+   },
+   "C E1 sat": {
+    "correct": 6,
+    "correct_etr": 0,
+    "ok": 116,
+    "responses": 120,
+    "wrong": 110,
+    "wrong_etr": 15,
+    "wrong_etr_only": 0
+   },
+   "C E2 sat": {
+    "correct": 2,
+    "correct_etr": 2,
+    "ok": 199,
+    "responses": 200,
+    "wrong": 197,
+    "wrong_etr": 3,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-83ac770341-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-83ac770341-SAT_GREEDY-vs-UC_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-9fe5baa789-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E5-e6180eaf8a-SAT-SAT_P",
+    "others": []
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E5-ded1e3e5dc-SAT-SAT_P",
+    "others": []
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "AH-E5-a616e788ae-SAT-SAT_N",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (ETR overlay)",
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_T",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (ETR overlay)",
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_N",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_I",
+    "others": []
+   },
+   {
+    "answer": [
+     "the dial is not turned",
+     "the gate is closed",
+     "the heater is on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-0df39dfbc3-ENT-ENT_I+R",
+    "others": []
+   },
+   {
+    "answer": [
+     "the heater is not on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-94a645090c-ENT-ENT_I",
+    "others": [
+     "A3 TT[exact]"
+    ]
+   },
+   {
+    "answer": [
+     "the heater is not on",
+     "the motor is not running"
+    ],
+    "etr": [
+     "B4 ETR (textbook reading) (ETR overlay)"
+    ],
+    "item_id": "AH-E5-94a645090c-ENT-ENT_I+R",
+    "others": [
+     "A3 TT[exact]"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380)"
+ },
+ "2026-11-18-pc20-qwen3-32b-thinking-high": {
+  "by_eval": {
+   "A/H E5 entailment": {
+    "correct": 75,
+    "correct_etr": 46,
+    "ok": 78,
+    "responses": 80,
+    "wrong": 3,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "A/H E5 sat": {
+    "correct": 20,
+    "correct_etr": 0,
+    "ok": 95,
+    "responses": 100,
+    "wrong": 75,
+    "wrong_etr": 9,
+    "wrong_etr_only": 9
+   },
+   "C E1 sat": {
+    "correct": 66,
+    "correct_etr": 0,
+    "ok": 117,
+    "responses": 120,
+    "wrong": 51,
+    "wrong_etr": 2,
+    "wrong_etr_only": 0
+   },
+   "C E2 sat": {
+    "correct": 37,
+    "correct_etr": 9,
+    "ok": 192,
+    "responses": 200,
+    "wrong": 155,
+    "wrong_etr": 16,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-6770b67c20-SAT_GREEDY-vs-UC_D(UC_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-fb42cc8fed-SAT_GREEDY-vs-POLARITY_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-fb42cc8fed-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-b7700f3546-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-14dd49ad87-SAT_GREEDY-vs-POLARITY_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-e970ea0f1c-SAT_GREEDY-vs-POLARITY_PLACEBO",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-6efffb290c-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-3513227014-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E2-ad653b7266-SAT_GREEDY-vs-UC_BASE",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-INDEX",
+     "GREEDY-MENTION",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380)"
+ },
+ "2026-11-18-pc40-gpt-oss-120b-thinking-low": {
+  "by_eval": {
+   "C E5 entailment": {
+    "correct": 160,
+    "correct_etr": 137,
+    "ok": 160,
+    "responses": 160
+   },
+   "C E5 sat": {
+    "correct": 88,
+    "correct_etr": 28,
+    "ok": 233,
+    "responses": 234,
+    "wrong": 145,
+    "wrong_etr": 26,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-1bf34ef6e7-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-a4a58daf9d-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ccc082a3f6-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ab798ac378-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-0391bed049-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-44a2799844-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-a367bcb04a-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-a367bcb04a-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-d480355526-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-f2e338b683-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-f2e338b683-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-58505f1f9a-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (680)"
+ },
+ "2026-11-18-pc40-gpt-oss-20b-thinking-low": {
+  "by_eval": {
+   "C E5 entailment": {
+    "correct": 159,
+    "correct_etr": 137,
+    "ok": 160,
+    "responses": 160,
+    "wrong": 1,
+    "wrong_etr": 1,
+    "wrong_etr_only": 0
+   },
+   "C E5 sat": {
+    "correct": 52,
+    "correct_etr": 31,
+    "ok": 233,
+    "responses": 234,
+    "wrong": 181,
+    "wrong_etr": 86,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-e1657347bc-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-e1657347bc-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-1bf34ef6e7-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-1bf34ef6e7-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ce56e36a55-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-f70e189a0f-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-f70e189a0f-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-a4a58daf9d-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-a4a58daf9d-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ccc082a3f6-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ccc082a3f6-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-e313c3b950-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (680)"
+ },
+ "2026-11-18-pc40-qwen3-14b-direct": {
+  "by_eval": {
+   "C E5 entailment": {
+    "correct": 116,
+    "correct_etr": 105,
+    "ok": 160,
+    "responses": 160,
+    "wrong": 44,
+    "wrong_etr": 14,
+    "wrong_etr_only": 0
+   },
+   "C E5 sat": {
+    "correct": 1,
+    "correct_etr": 0,
+    "ok": 234,
+    "responses": 234,
+    "wrong": 233,
+    "wrong_etr": 0,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-413a30a9ca-ENT_FAIL_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "GREEDY-CM (not-C first) (C1)",
+     "GREEDY-CM-MENTION (C1)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-be6c1d41b6-ENT_MATCHED_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-be6c1d41b6-ENT_MATCHED_ORDER-B",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "ONL(1) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-714531df25-ENT_MATCHED_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "ONL(1) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-714531df25-ENT_MATCHED_ORDER-B",
+    "others": [
+     "ALWAYS-YES (A1)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-199955c7ef-ENT_FAIL_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "FIRST (B4)",
+     "GREEDY-CM (not-C first) (C1)",
+     "GREEDY-CM-MENTION (C1)",
+     "ONL(1) (C4)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-199955c7ef-ENT_FAIL_ORDER-B",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "FIRST (B4)",
+     "GREEDY-CM (not-C first) (C1)",
+     "ONL(1) (C4)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-6a3b0d7cb8-ENT_FAIL_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "FIRST (B4)",
+     "GREEDY-CM (not-C first) (C1)",
+     "GREEDY-CM-MENTION (C1)",
+     "ONL(1) (C4)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-6a3b0d7cb8-ENT_FAIL_ORDER-B",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "FIRST (B4)",
+     "GREEDY-CM (not-C first) (C1)",
+     "ONL(1) (C4)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-765439978f-ENT_FAIL_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "GREEDY-CM (not-C first) (C1)",
+     "GREEDY-CM-MENTION (C1)",
+     "ONL(1) (C4)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-9758007049-ENT_MATCHED_ORDER-A",
+    "others": [
+     "ALWAYS-YES (A1)",
+     "ONL(1) (C4)",
+     "ONL(2) (C4)"
+    ]
+   },
+   {
+    "answer": "YES",
+    "etr": [
+     "ETR-1p (R1)",
+     "ETR-default (R1)"
+    ],
+    "item_id": "C-E5-9758007049-ENT_MATCHED_ORDER-B",
+    "others": [
+     "ALWAYS-YES (A1)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (680)"
+ },
+ "2026-11-18-pc40-qwen3-14b-thinking-high": {
+  "by_eval": {
+   "C E5 entailment": {
+    "correct": 157,
+    "correct_etr": 134,
+    "ok": 157,
+    "responses": 160
+   },
+   "C E5 sat": {
+    "correct": 119,
+    "correct_etr": 39,
+    "ok": 213,
+    "responses": 234,
+    "wrong": 94,
+    "wrong_etr": 20,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ce56e36a55-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-f70e189a0f-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ccc082a3f6-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-eacb907d7f-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-a367bcb04a-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-68a8492052-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-b5bbe1c24c-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-d480355526-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-7d5fcfe399-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-b4b7330c98-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-eb83ebfc05-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-eb83ebfc05-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (680)"
+ },
+ "2026-11-18-pc40-qwen3-32b-direct": {
+  "by_eval": {
+   "C E5 entailment": {
+    "correct": 76,
+    "correct_etr": 68,
+    "ok": 160,
+    "responses": 160,
+    "wrong": 84,
+    "wrong_etr": 18,
+    "wrong_etr_only": 0
+   },
+   "C E5 sat": {
+    "correct": 5,
+    "correct_etr": 4,
+    "ok": 234,
+    "responses": 234,
+    "wrong": 229,
+    "wrong_etr": 21,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-1bf34ef6e7-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-1bf34ef6e7-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-1bf34ef6e7-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ce56e36a55-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ccc082a3f6-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-ccc082a3f6-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-e313c3b950-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-0391bed049-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-e7e0cab6b2-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-7d5fcfe399-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-b4b7330c98-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-72aaa1f9bf-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "SC-DET (C2)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (680)"
+ },
+ "2026-11-18-pc40-qwen3-32b-thinking-high": {
+  "by_eval": {
+   "C E5 entailment": {
+    "correct": 158,
+    "correct_etr": 136,
+    "ok": 158,
+    "responses": 160
+   },
+   "C E5 sat": {
+    "correct": 118,
+    "correct_etr": 35,
+    "ok": 218,
+    "responses": 234,
+    "wrong": 100,
+    "wrong_etr": 8,
+    "wrong_etr_only": 0
+   }
+  },
+  "examples": [
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-f70e189a0f-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-d480355526-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-53fbfc7c34-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-7d5fcfe399-SAT_DEAD",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "GUC-DET (C2)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-eb83ebfc05-SAT_CONTROL",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-fe7d04059f-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "SC-DET (C2)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-90d4710aee-SAT_DEAD-PERM",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)",
+     "GREEDY-MENTION-ABORT (C1)",
+     "UC-DET (C2)"
+    ]
+   },
+   {
+    "answer": "UNSAT",
+    "etr": [
+     "ETR-CNF (ETR overlay)"
+    ],
+    "item_id": "C-E5-cd501b88f1-STATE_SAT_s1",
+    "others": [
+     "ALWAYS-UNSAT (A1 give-up)"
+    ]
+   }
+  ],
+  "source": "the run's scored.jsonl.gz, scorer scorer-1.5.1 (680)"
+ }
+}

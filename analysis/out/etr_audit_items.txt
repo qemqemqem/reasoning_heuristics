@@ -1,0 +1,218 @@
+# ETR audit: committed items and the overlay
+
+*Written by `python analysis/etr_audit.py items` (121 item files, 305 s). Definitions in the script's docstring. No API calls.*
+
+## Part 1. ETR predictions listed on committed items
+
+| Tier | Eval | Kind | Label | Items | n/c | Unique | Tie | Wrong | Wrong & unique | Nearest member (ties) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dev | A/H E1 |  | B4 ETR | 20 | 2 | 0 | 18 | 7 | 0 | A1 NONE (12) |
+| smoke | A/H E1 |  | B4 ETR | 4 | 0 | 0 | 4 | 0 | 0 | B1 UP-1 (4) = on every item |
+| dev | A/H E2 |  | B4 ETR | 40 | 0 | 0 | 40 | 17 | 0 | A2 PRIMACY (37) |
+| smoke | A/H E2 |  | B4 ETR | 8 | 0 | 0 | 8 | 4 | 0 | A1 NONE (8) = on every item |
+| dev | A/H E4 |  | B4 ETR | 110 | 0 | 0 | 110 | 80 | 0 | A2 LENGTH-LONG (72) |
+| dev | A/H E4 |  | B4 ETR-1p | 110 | 80 | 0 | 30 | 0 | 0 | A1 ALWAYS-YES (30) = on every item |
+| smoke | A/H E4 |  | B4 ETR | 22 | 0 | 0 | 22 | 16 | 0 | A2 LENGTH-LONG (8) |
+| smoke | A/H E4 |  | B4 ETR-1p | 22 | 16 | 0 | 6 | 0 | 0 | A1 ALWAYS-YES (6) = on every item |
+| dev | A/H E6 |  | B4 ETR | 50 | 0 | 0 | 50 | 7 | 0 | exact (43) |
+| smoke | A/H E6 |  | B4 ETR | 10 | 0 | 0 | 10 | 1 | 0 | A1 NONE (10) = on every item |
+| dev | C E5 |  | ETR-1p (R1) | 20 | 0 | 0 | 20 | 4 | 0 | FIRST (B4) (18) |
+| dev | C E5 |  | ETR-default (R1) | 20 | 0 | 0 | 20 | 4 | 0 | FIRST (B4) (18) |
+| pc40 | C E5 |  | ETR-1p (R1) | 160 | 0 | 0 | 160 | 23 | 0 | NONE (A1 give-up: does not follow) (137) |
+| pc40 | C E5 |  | ETR-default (R1) | 160 | 0 | 0 | 160 | 26 | 0 | NONE (A1 give-up: does not follow) (134) |
+| smoke | C E5 |  | ETR-1p (R1) | 4 | 0 | 0 | 4 | 0 | 0 | FIRST (B4) (4) = on every item |
+| smoke | C E5 |  | ETR-default (R1) | 4 | 0 | 0 | 4 | 0 | 0 | FIRST (B4) (4) = on every item |
+| dev | B4/C4 E1 |  | ETR-1p | 140 | 0 | 4 | 136 | 70 | 4 | MATCH-L (90) |
+| dev | B4/C4 E1 |  | ETR-default | 140 | 0 | 4 | 136 | 90 | 4 | MATCH-A (70) |
+| smoke | B4/C4 E1 |  | ETR-1p | 28 | 0 | 0 | 28 | 14 | 0 | MATCH-L (18) |
+| smoke | B4/C4 E1 |  | ETR-default | 28 | 0 | 0 | 28 | 18 | 0 | C1-GREEDY (16) |
+| dev | B4/C4 E2 |  | ETR-1p | 240 | 0 | 0 | 240 | 25 | 0 | EXACT (215) |
+| dev | B4/C4 E2 |  | ETR-1p-R2 | 240 | 0 | 0 | 240 | 50 | 0 | EXACT (190) |
+| dev | B4/C4 E2 |  | ETR-default | 240 | 0 | 0 | 240 | 0 | 0 | EXACT (240) = on every item |
+| dev | B4/C4 E2 |  | ETR-default-R2 | 240 | 0 | 0 | 240 | 50 | 0 | MM-G (215) |
+| smoke | B4/C4 E2 |  | ETR-1p | 48 | 0 | 0 | 48 | 5 | 0 | EXACT (43) |
+| smoke | B4/C4 E2 |  | ETR-1p-R2 | 48 | 0 | 0 | 48 | 10 | 0 | EXACT (38) |
+| smoke | B4/C4 E2 |  | ETR-default | 48 | 0 | 0 | 48 | 0 | 0 | EXACT (48) = on every item |
+| smoke | B4/C4 E2 |  | ETR-default-R2 | 48 | 0 | 0 | 48 | 10 | 0 | MM-G (43) |
+| dev | B4/C4 E3 |  | ETR-1p | 300 | 60 | 0 | 240 | 210 | 0 | FIRST (210) |
+| dev | B4/C4 E3 |  | ETR-default | 300 | 60 | 0 | 240 | 150 | 0 | FIRST (150) |
+| smoke | B4/C4 E3 |  | ETR-1p | 60 | 12 | 0 | 48 | 42 | 0 | FIRST (42) |
+| smoke | B4/C4 E3 |  | ETR-default | 60 | 12 | 0 | 48 | 30 | 0 | FIRST (30) |
+| dev | B4/C4 E4 |  | ETR-1p | 60 | 0 | 0 | 60 | 10 | 0 | EXACT (50) |
+| dev | B4/C4 E4 |  | ETR-default | 60 | 0 | 0 | 60 | 20 | 0 | MATCH-A (40) |
+| dev | B4/C4 E4 |  | ETR-noissue | 60 | 0 | 0 | 60 | 0 | 0 | EXACT (60) = on every item |
+| smoke | B4/C4 E4 |  | ETR-1p | 12 | 0 | 0 | 12 | 2 | 0 | EXACT (10) |
+| smoke | B4/C4 E4 |  | ETR-default | 12 | 0 | 0 | 12 | 4 | 0 | MATCH-A (8) |
+| smoke | B4/C4 E4 |  | ETR-noissue | 12 | 0 | 0 | 12 | 0 | 0 | EXACT (12) = on every item |
+| dev | B4/C4 E5 |  | ETR-1p | 180 | 0 | 0 | 180 | 0 | 0 | EXACT (180) = on every item |
+| dev | B4/C4 E5 |  | ETR-1p-R2 | 180 | 0 | 0 | 180 | 25 | 0 | PRIMACY (155) |
+| dev | B4/C4 E5 |  | ETR-default | 180 | 0 | 0 | 180 | 0 | 0 | EXACT (180) = on every item |
+| dev | B4/C4 E5 |  | ETR-default-R2 | 180 | 0 | 0 | 180 | 40 | 0 | PRIMACY (140) |
+| smoke | B4/C4 E5 |  | ETR-1p | 36 | 0 | 0 | 36 | 0 | 0 | EXACT (36) = on every item |
+| smoke | B4/C4 E5 |  | ETR-1p-R2 | 36 | 0 | 0 | 36 | 5 | 0 | PRIMACY (31) |
+| smoke | B4/C4 E5 |  | ETR-default | 36 | 0 | 0 | 36 | 0 | 0 | EXACT (36) = on every item |
+| smoke | B4/C4 E5 |  | ETR-default-R2 | 36 | 0 | 0 | 36 | 8 | 0 | PRIMACY (28) |
+| dev | B4/C4 E7 |  | ETR-1p | 55 | 0 | 0 | 55 | 24 | 0 | MATCH-A (43) |
+| dev | B4/C4 E7 |  | ETR-1p-R2 | 55 | 30 | 0 | 25 | 15 | 0 | MM-G (25) = on every item |
+| dev | B4/C4 E7 |  | ETR-default | 55 | 0 | 0 | 55 | 24 | 0 | MATCH-A (43) |
+| dev | B4/C4 E7 |  | ETR-default-R2 | 55 | 30 | 0 | 25 | 15 | 0 | MM-G (25) = on every item |
+| smoke | B4/C4 E7 |  | ETR-1p | 11 | 0 | 0 | 11 | 6 | 0 | FIRST (11) = on every item |
+| smoke | B4/C4 E7 |  | ETR-1p-R2 | 11 | 6 | 0 | 5 | 5 | 0 | AFFIRM (5) = on every item |
+| smoke | B4/C4 E7 |  | ETR-default | 11 | 0 | 0 | 11 | 6 | 0 | FIRST (11) = on every item |
+| smoke | B4/C4 E7 |  | ETR-default-R2 | 11 | 6 | 0 | 5 | 5 | 0 | AFFIRM (5) = on every item |
+| dev | B1/G E2 |  | ETR (PyETR) | 140 | 20 | 2 | 118 | 33 | 2 | UP-inf (98) |
+| smoke | B1/G E2 |  | ETR (PyETR) | 28 | 4 | 0 | 24 | 6 | 0 | UP-inf (21) |
+| dev | I E8 |  | ETR-1p | 60 | 0 | 0 | 60 | 50 | 0 | ONL(2) (55) |
+| dev | I E8 |  | ETR-default | 60 | 0 | 0 | 60 | 50 | 0 | ONL(2) (55) |
+| smoke | I E8 |  | ETR-1p | 12 | 0 | 0 | 12 | 10 | 0 | ONL(2) (11) |
+| smoke | I E8 |  | ETR-default | 12 | 0 | 0 | 12 | 10 | 0 | ONL(2) (11) |
+
+## Part 2. ETR members computed post hoc (identify/etr_overlay.py)
+
+| Tier | Eval | Kind | Label | Items | n/c | Unique | Tie | Wrong | Wrong & unique | Nearest member (ties) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dev | A/H E1 | entailment | B4 ETR (ETR overlay) | 2 | 0 | 0 | 2 | 2 | 0 | A1 NONE (2) = on every item |
+| dev | A/H E1 | sat | ETR-CNF (ETR overlay) | 30 | 2 | 0 | 28 | 14 | 0 | A1 ALWAYS-UNSAT (28) = on every item |
+| smoke | A/H E1 | sat | ETR-CNF (ETR overlay) | 6 | 0 | 0 | 6 | 4 | 0 | A1 ALWAYS-UNSAT (6) = on every item |
+| dev | A/H E2 | sat | ETR-CNF (ETR overlay) | 40 | 9 | 0 | 31 | 17 | 0 | A1 ALWAYS-UNSAT (31) = on every item |
+| smoke | A/H E2 | sat | ETR-CNF (ETR overlay) | 8 | 0 | 0 | 8 | 4 | 0 | A1 ALWAYS-UNSAT (8) = on every item |
+| dev | A/H E3 | sat | ETR-CNF (ETR overlay) | 225 | 51 | 0 | 174 | 113 | 0 | A1 ALWAYS-UNSAT (174) = on every item |
+| smoke | A/H E3 | sat | ETR-CNF (ETR overlay) | 45 | 8 | 0 | 37 | 22 | 0 | A1 ALWAYS-UNSAT (37) = on every item |
+| dev | A/H E5 | entailment | B4 ETR (ETR overlay) | 20 | 0 | 6 | 14 | 10 | 6 | exact (10) |
+| dev | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 20 | 0 | 10 | 10 | 16 | 10 | A3 TT[exact] (8) |
+| dev | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 20 | 0 | 2 | 18 | 8 | 2 | exact (12) |
+| dev | A/H E5 | sat | ETR-CNF (ETR overlay) | 25 | 0 | 25 | 0 | 25 | 25 | - |
+| pc20 | A/H E5 | entailment | B4 ETR (ETR overlay) | 80 | 0 | 34 | 46 | 38 | 34 | exact (42) |
+| pc20 | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 80 | 0 | 46 | 34 | 66 | 46 | A3 TT[exact] (28) |
+| pc20 | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 80 | 0 | 22 | 58 | 32 | 22 | exact (48) |
+| pc20 | A/H E5 | sat | ETR-CNF (ETR overlay) | 100 | 0 | 100 | 0 | 100 | 100 | - |
+| prereg-2026-12-02 | A/H E5 | entailment | B4 ETR (ETR overlay) | 160 | 0 | 52 | 108 | 62 | 52 | B4 FIRST (98) |
+| prereg-2026-12-02 | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 160 | 0 | 110 | 50 | 160 | 110 | A3 TT[exact] (46) |
+| prereg-2026-12-02 | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 160 | 0 | 36 | 124 | 52 | 36 | B4 FIRST (108) |
+| smoke | A/H E5 | entailment | B4 ETR (ETR overlay) | 4 | 0 | 2 | 2 | 2 | 2 | B4 FIRST (2) |
+| smoke | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 4 | 0 | 4 | 0 | 4 | 4 | - |
+| smoke | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 4 | 0 | 0 | 4 | 0 | 0 | exact (4) = on every item |
+| smoke | A/H E5 | sat | ETR-CNF (ETR overlay) | 5 | 0 | 5 | 0 | 5 | 5 | - |
+| dev | A/H E6 | sat | ETR-CNF (ETR overlay) | 20 | 0 | 0 | 20 | 20 | 0 | A1 ALWAYS-UNSAT (20) = on every item |
+| smoke | A/H E6 | sat | ETR-CNF (ETR overlay) | 4 | 0 | 0 | 4 | 4 | 0 | A1 ALWAYS-UNSAT (4) = on every item |
+| dev | A/H E7 | entailment | B4 ETR (ETR overlay) | 25 | 0 | 13 | 12 | 25 | 13 | A1 NONE (11) |
+| dev | A/H E7 | entailment | B4 ETR-1p (ETR overlay) | 25 | 0 | 9 | 16 | 23 | 9 | A1 NONE (13) |
+| dev | A/H E7 | sat | ETR-CNF (ETR overlay) | 25 | 0 | 0 | 25 | 17 | 0 | A1 ALWAYS-UNSAT (25) = on every item |
+| smoke | A/H E7 | entailment | B4 ETR (ETR overlay) | 5 | 0 | 1 | 4 | 5 | 1 | A1 NONE (4) |
+| smoke | A/H E7 | entailment | B4 ETR-1p (ETR overlay) | 5 | 0 | 1 | 4 | 5 | 1 | A1 NONE (4) |
+| smoke | A/H E7 | sat | ETR-CNF (ETR overlay) | 5 | 0 | 0 | 5 | 5 | 0 | A1 ALWAYS-UNSAT (5) = on every item |
+| dev | A/H E9 | sat | ETR-CNF (ETR overlay) | 60 | 15 | 0 | 45 | 18 | 0 | A1 ALWAYS-UNSAT (45) = on every item |
+| smoke | A/H E9 | sat | ETR-CNF (ETR overlay) | 12 | 3 | 0 | 9 | 3 | 0 | A1 ALWAYS-UNSAT (9) = on every item |
+| dev | C E1 | sat | ETR-CNF (ETR overlay) | 30 | 0 | 0 | 30 | 30 | 0 | ALWAYS-UNSAT (A1 give-up) (30) = on every item |
+| pc20 | C E1 | sat | ETR-CNF (ETR overlay) | 120 | 0 | 0 | 120 | 120 | 0 | ALWAYS-UNSAT (A1 give-up) (120) = on every item |
+| smoke | C E1 | sat | ETR-CNF (ETR overlay) | 6 | 0 | 0 | 6 | 6 | 0 | ALWAYS-UNSAT (A1 give-up) (6) = on every item |
+| dev | C E2 | sat | ETR-CNF (ETR overlay) | 50 | 0 | 0 | 50 | 40 | 0 | ALWAYS-UNSAT (A1 give-up) (50) = on every item |
+| pc20 | C E2 | sat | ETR-CNF (ETR overlay) | 200 | 0 | 0 | 200 | 160 | 0 | ALWAYS-UNSAT (A1 give-up) (200) = on every item |
+| smoke | C E2 | sat | ETR-CNF (ETR overlay) | 10 | 0 | 0 | 10 | 8 | 0 | ALWAYS-UNSAT (A1 give-up) (10) = on every item |
+| dev | C E4 | sat | ETR-CNF (ETR overlay) | 160 | 64 | 0 | 96 | 96 | 0 | ALWAYS-UNSAT (A1 give-up) (96) = on every item |
+| smoke | C E4 | sat | ETR-CNF (ETR overlay) | 32 | 9 | 0 | 23 | 23 | 0 | ALWAYS-UNSAT (A1 give-up) (23) = on every item |
+| dev | C E5 | sat | ETR-CNF (ETR overlay) | 30 | 2 | 0 | 28 | 23 | 0 | ALWAYS-UNSAT (A1 give-up) (28) = on every item |
+| pc40 | C E5 | sat | ETR-CNF (ETR overlay) | 240 | 6 | 0 | 234 | 194 | 0 | ALWAYS-UNSAT (A1 give-up) (234) = on every item |
+| smoke | C E5 | sat | ETR-CNF (ETR overlay) | 6 | 0 | 0 | 6 | 5 | 0 | ALWAYS-UNSAT (A1 give-up) (6) = on every item |
+| dev | B4/C4 E6 | sat | ETR-CNF (ETR overlay) | 20 | 0 | 0 | 20 | 14 | 0 | ALWAYS-IMPOSSIBLE (14) |
+| smoke | B4/C4 E6 | sat | ETR-CNF (ETR overlay) | 4 | 0 | 0 | 4 | 4 | 0 | ALWAYS-IMPOSSIBLE (4) = on every item |
+| dev | B1/G E1 | entailment | ETR (PyETR) (ETR overlay) | 230 | 0 | 0 | 230 | 115 | 0 | NONE (230) = on every item |
+| dev | B1/G E1 | entailment | ETR-1p (PyETR) (ETR overlay) | 230 | 0 | 0 | 230 | 115 | 0 | NONE (230) = on every item |
+| smoke | B1/G E1 | entailment | ETR (PyETR) (ETR overlay) | 46 | 0 | 0 | 46 | 23 | 0 | NONE (46) = on every item |
+| smoke | B1/G E1 | entailment | ETR-1p (PyETR) (ETR overlay) | 46 | 0 | 0 | 46 | 23 | 0 | NONE (46) = on every item |
+| dev | B1/G E2 | entailment | ETR (PyETR) (ETR overlay) | 20 | 0 | 0 | 20 | 10 | 0 | BC-10 (20) = on every item |
+| dev | B1/G E2 | entailment | ETR-1p (PyETR) (ETR overlay) | 140 | 0 | 2 | 138 | 47 | 2 | UP-inf (116) |
+| smoke | B1/G E2 | entailment | ETR (PyETR) (ETR overlay) | 4 | 0 | 0 | 4 | 2 | 0 | BC-10 (2) |
+| smoke | B1/G E2 | entailment | ETR-1p (PyETR) (ETR overlay) | 28 | 0 | 0 | 28 | 8 | 0 | UP-inf (25) |
+| dev | B1/G E3 | entailment | ETR (PyETR) (ETR overlay) | 90 | 0 | 0 | 90 | 0 | 0 | EXACT (90) = on every item |
+| dev | B1/G E3 | entailment | ETR-1p (PyETR) (ETR overlay) | 90 | 0 | 0 | 90 | 20 | 0 | UP-PASS-1 (90) = on every item |
+| smoke | B1/G E3 | entailment | ETR (PyETR) (ETR overlay) | 18 | 0 | 0 | 18 | 0 | 0 | EXACT (18) = on every item |
+| smoke | B1/G E3 | entailment | ETR-1p (PyETR) (ETR overlay) | 18 | 0 | 0 | 18 | 4 | 0 | UP-PASS-1 (18) = on every item |
+| dev | B1/G E5 | entailment | ETR (PyETR) (ETR overlay) | 25 | 0 | 0 | 25 | 0 | 0 | BC-10 (25) = on every item |
+| dev | B1/G E5 | entailment | ETR-1p (PyETR) (ETR overlay) | 25 | 0 | 0 | 25 | 0 | 0 | BC-10 (25) = on every item |
+| smoke | B1/G E5 | entailment | ETR (PyETR) (ETR overlay) | 5 | 0 | 0 | 5 | 0 | 0 | BC-10 (5) = on every item |
+| smoke | B1/G E5 | entailment | ETR-1p (PyETR) (ETR overlay) | 5 | 0 | 0 | 5 | 0 | 0 | BC-10 (5) = on every item |
+| dev | D/F E1 | sat | ETR-CNF (ETR overlay) | 165 | 46 | 0 | 119 | 65 | 0 | ALWAYS-UNSAT (A1; = B1 UP-k/FLP-1 with Δ=UNSAT) (119) = on every item |
+| smoke | D/F E1 | sat | ETR-CNF (ETR overlay) | 33 | 10 | 0 | 23 | 12 | 0 | ALWAYS-UNSAT (A1; = B1 UP-k/FLP-1 with Δ=UNSAT) (23) = on every item |
+| dev | D/F E2 | sat | ETR-CNF (ETR overlay) | 40 | 0 | 0 | 40 | 40 | 0 | ALWAYS-UNSAT (A1; = B1 UP-k/FLP-1 with Δ=UNSAT) (40) = on every item |
+| smoke | D/F E2 | sat | ETR-CNF (ETR overlay) | 8 | 0 | 0 | 8 | 8 | 0 | ALWAYS-UNSAT (A1; = B1 UP-k/FLP-1 with Δ=UNSAT) (8) = on every item |
+| dev | D/F E3 | sat | ETR-CNF (ETR overlay) | 50 | 4 | 0 | 46 | 46 | 0 | ALWAYS-UNSAT (A1; = B1 UP-k/FLP-1 with Δ=UNSAT) (46) = on every item |
+| smoke | D/F E3 | sat | ETR-CNF (ETR overlay) | 10 | 2 | 0 | 8 | 8 | 0 | ALWAYS-UNSAT (A1; = B1 UP-k/FLP-1 with Δ=UNSAT) (8) = on every item |
+| dev | D/F E4 | sat | ETR-CNF (ETR overlay) | 40 | 0 | 0 | 40 | 40 | 0 | UP + FLP-1, then UNSAT (B1) (40) = on every item |
+| smoke | D/F E4 | sat | ETR-CNF (ETR overlay) | 8 | 0 | 0 | 8 | 8 | 0 | BACKDOOR-2[OCC] (D3) (8) = on every item |
+| dev | D/F E5 | sat | ETR-CNF (ETR overlay) | 20 | 0 | 0 | 20 | 10 | 0 | DPLL-b[MOMS,MAJ] b=4, Δ=UNSAT (D, over budget) (20) = on every item |
+| smoke | D/F E5 | sat | ETR-CNF (ETR overlay) | 4 | 0 | 0 | 4 | 2 | 0 | DPLL-b[MOMS,MAJ] b=4, Δ=UNSAT (D, over budget) (4) = on every item |
+| dev | D/F E7 | sat | ETR-CNF (ETR overlay) | 30 | 0 | 0 | 30 | 30 | 0 | C UC (seed ignored) (30) = on every item |
+| smoke | D/F E7 | sat | ETR-CNF (ETR overlay) | 6 | 0 | 0 | 6 | 6 | 0 | C UC (seed ignored) (6) = on every item |
+| dev | D/F E8 | sat | ETR-CNF (ETR overlay) | 5 | 0 | 5 | 0 | 5 | 5 | - |
+| smoke | D/F E8 | sat | ETR-CNF (ETR overlay) | 1 | 0 | 1 | 0 | 1 | 1 | - |
+| dev | D/F E10 | sat | ETR-CNF (ETR overlay) | 60 | 2 | 0 | 58 | 20 | 0 | ALWAYS-UNSAT (A1) (58) = on every item |
+| smoke | D/F E10 | sat | ETR-CNF (ETR overlay) | 12 | 1 | 0 | 11 | 4 | 0 | ALWAYS-UNSAT (A1) (11) = on every item |
+| dev | D/F E11 | sat | ETR-CNF (ETR overlay) | 45 | 39 | 0 | 6 | 1 | 0 | A1 ALWAYS-UNSAT (6) = on every item |
+| smoke | D/F E11 | sat | ETR-CNF (ETR overlay) | 9 | 8 | 0 | 1 | 1 | 0 | A1 ALWAYS-UNSAT (1) = on every item |
+| dev | E E3 | sat | ETR-CNF (ETR overlay) | 140 | 88 | 0 | 52 | 26 | 0 | A1 ALWAYS-UNSAT (52) = on every item |
+| smoke | E E3 | sat | ETR-CNF (ETR overlay) | 28 | 21 | 0 | 7 | 3 | 0 | A1 ALWAYS-UNSAT (7) = on every item |
+| dev | E E4 | sat | ETR-CNF (ETR overlay) | 180 | 89 | 0 | 91 | 61 | 0 | A1 ALWAYS-UNSAT (91) = on every item |
+| smoke | E E4 | sat | ETR-CNF (ETR overlay) | 36 | 18 | 0 | 18 | 12 | 0 | A1 ALWAYS-UNSAT (18) = on every item |
+| dev | E E5 | sat | ETR-CNF (ETR overlay) | 20 | 0 | 0 | 20 | 19 | 0 | C1 GREEDY (19) |
+| smoke | E E5 | sat | ETR-CNF (ETR overlay) | 4 | 0 | 0 | 4 | 3 | 0 | C1 GREEDY (3) |
+| dev | E E6 | sat | ETR-CNF (ETR overlay) | 5 | 0 | 2 | 3 | 2 | 2 | EXACT (3) |
+| smoke | E E6 | sat | ETR-CNF (ETR overlay) | 1 | 0 | 1 | 0 | 1 | 1 | - |
+| dev | I E7 | sat | ETR-CNF (ETR overlay) | 30 | 0 | 0 | 30 | 30 | 0 | ALWAYS-UNSAT (A1 give-up) (30) = on every item |
+| smoke | I E7 | sat | ETR-CNF (ETR overlay) | 6 | 0 | 0 | 6 | 6 | 0 | ALWAYS-UNSAT (A1 give-up) (6) = on every item |
+
+## Part 3. ETR-CNF variants on SAT items (dev and pilot tiers)
+
+| Variant (mode/procedure) | Truth | Answers UNSAT | Answers SAT | n/c |
+|---|---|---|---|---|
+| etr/default | SAT | 1396 | 10 | 259 |
+| etr/default | UNSAT | 382 | 0 | 158 |
+| etr/1p | SAT | 1473 | 10 | 182 |
+| etr/1p | UNSAT | 431 | 0 | 109 |
+| filter/default | SAT | 1422 | 85 | 158 |
+| filter/default | UNSAT | 442 | 0 | 98 |
+| absorb/default | SAT | 1386 | 264 | 15 |
+| absorb/default | UNSAT | 523 | 0 | 17 |
+
+By eval (etr/default):
+
+| Eval | Truth SAT: UNSAT / SAT / n/c | Truth UNSAT: UNSAT / SAT / n/c |
+|---|---|---|
+| A/H E1 | 14 / 0 / 2 | 14 / 0 / 0 |
+| A/H E2 | 17 / 0 / 3 | 14 / 0 / 6 |
+| A/H E3 | 113 / 0 / 27 | 61 / 0 / 24 |
+| A/H E5 | 125 / 0 / 0 | 0 / 0 / 0 |
+| A/H E6 | 20 / 0 / 0 | 0 / 0 / 0 |
+| A/H E7 | 17 / 0 / 0 | 8 / 0 / 0 |
+| A/H E9 | 18 / 0 / 12 | 27 / 0 / 3 |
+| C E1 | 150 / 0 / 0 | 0 / 0 / 0 |
+| C E2 | 200 / 0 / 0 | 50 / 0 / 0 |
+| C E4 | 96 / 0 / 64 | 0 / 0 / 0 |
+| C E5 | 217 / 0 / 8 | 45 / 0 / 0 |
+| B4/C4 E6 | 14 / 6 / 0 | 0 / 0 / 0 |
+| D/F E1 | 65 / 0 / 23 | 54 / 0 / 23 |
+| D/F E2 | 40 / 0 / 0 | 0 / 0 / 0 |
+| D/F E3 | 46 / 0 / 4 | 0 / 0 / 0 |
+| D/F E4 | 40 / 0 / 0 | 0 / 0 / 0 |
+| D/F E5 | 10 / 0 / 0 | 10 / 0 / 0 |
+| D/F E7 | 30 / 0 / 0 | 0 / 0 / 0 |
+| D/F E8 | 5 / 0 / 0 | 0 / 0 / 0 |
+| D/F E10 | 20 / 0 / 0 | 38 / 0 / 2 |
+| D/F E11 | 1 / 0 / 14 | 5 / 0 / 25 |
+| E E3 | 26 / 0 / 44 | 26 / 0 / 44 |
+| E E4 | 61 / 0 / 58 | 30 / 0 / 31 |
+| E E5 | 19 / 1 / 0 | 0 / 0 / 0 |
+| E E6 | 2 / 3 / 0 | 0 / 0 / 0 |
+| I E7 | 30 / 0 / 0 | 0 / 0 / 0 |
+
+Items the scorer does not score (600; compared on answer keys instead, by file and reason):
+- dev/AH_E8_dev_s1.jsonl.gz: 60 (UnsupportedItem)
+- dev/B4C4_E7_dev_s1.jsonl.gz: 55 (UnsupportedItem)
+- dev/C_E6_dev_s1.jsonl.gz: 225 (UnsupportedItem)
+- dev/DF_E8_dev_s1.jsonl.gz: 150 (UnsupportedItem)
+- dev/E_E6_dev_s1.jsonl.gz: 10 (UnsupportedItem)
+- smoke/AH_E8_smoke_s1.jsonl.gz: 12 (UnsupportedItem)
+- smoke/B4C4_E7_smoke_s1.jsonl.gz: 11 (UnsupportedItem)
+- smoke/C_E6_smoke_s1.jsonl.gz: 45 (UnsupportedItem)
+- smoke/DF_E8_smoke_s1.jsonl.gz: 30 (UnsupportedItem)
+- smoke/E_E6_smoke_s1.jsonl.gz: 2 (UnsupportedItem)
