@@ -27,7 +27,8 @@
   "ENT/NOHEADER",
   "ENT/SPLIT",
   "ENT/FACT",
-  "ENT/JOINED"
+  "ENT/JOINED",
+  "ENT/CATCH"
  ],
  "generation": {
   "attempts": 7,
@@ -38,9 +39,9 @@
  },
  "path": "data/items/smoke/B1G_E5_smoke_s1.jsonl",
  "validation": {
-  "items": 22,
+  "items": 23,
   "sets": 4,
-  "items_passed": 22,
+  "items_passed": 23,
   "pass_rate": 1.0,
   "failures": [],
   "lineage_known_gaps": {}

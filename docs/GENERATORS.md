@@ -2,7 +2,7 @@
 
 Since 2026-12-02 every designed eval has a generator: 52 evals in seven verticals, one module each in `src/reasoning_heuristics/generators/`, registered in `generators/__init__.py` (`REGISTRY`). They are the original 50 evals plus A/H E10 and D/F E9, which the taxonomy review proposed ([HEURISTIC_TAXONOMY.md](HEURISTIC_TAXONOMY.md) §6). SCOPE §5 split the verticals into Stage 1 (A/H, C, B4/C4) and Stage 2 (B1/G, D/F, E, I); both are built. Two more D/F evals, E10 and E11, are in PR #83.
 
-Each generator builds item sets at the smoke (1 item per design cell) and dev (5 per cell) tiers, from disjoint seeds: 1,226 smoke and 6,130 dev items in all, every one passing validation ([review/summary.md](../review/summary.md)). Every ground truth and every prediction is computed by code and recomputed by the validators. [The table below](#the-generators-eval-by-eval) lists every eval with its cells, item counts, whether it runs as plain prompts, and its known deviations from the design.
+Each generator builds item sets at the smoke (1 item per design cell) and dev (5 per cell) tiers, from disjoint seeds: 1,227 smoke and 6,135 dev items in all, every one passing validation ([review/summary.md](../review/summary.md)). Every ground truth and every prediction is computed by code and recomputed by the validators. [The table below](#the-generators-eval-by-eval) lists every eval with its cells, item counts, whether it runs as plain prompts, and its known deviations from the design.
 
 ## Running
 
@@ -148,11 +148,11 @@ Each module's docstring states its design and every reading of the vertical doc 
 | B4/C4 | E5 | Abduction and diagnosis | `b4_e5` | 36 | — | 36 / 180 | prompts | the mental-models port shows no suppression (it merges the two conditionals), so E5-C1 identifies only CW-COMP; PRIMACY and FIRST depart from the doc's table (computed values used) |
 | B4/C4 | E6 | CSP: phantom constraints, online edge and clause order | `b4_e6` | 14 | — | 14 / 70 | prompts | E6c panels are dual-Horn, so polytime (C1-GREEDY-SAT often succeeds); no E6a n = 20 or E6c v = 30; no D BACKTRACK-b or E LOCAL-t; exam and switch names shared between dev and test |
 | B4/C4 | E7 | Trace interventions | `b4_e7` | 11 | hosts from E1L, E3, E5 (E1 and E2 used) | 11 / 55 | **specs** | E1 stands in for E1L |
-| B1/G | E1 | Propagation-depth ladder | `b1_e1` | 46 | — | 46 / 230 | prompts | surface gate, bare-logic rendering and realistic themes not built; three-way synonyms ("cannot be determined") scored as give-ups |
-| B1/G | E2 | Soundness profile: omission vs commission | `b1_e2` | 28 | the List cell (1 of 29) | 28 / 140 | prompts | b* and w* decorrelated only at b* = 0 (r ≈ 0.75 overall); no ETR at b* ≥ 3 and no MM; T5 pairs not token-matched; three-way synonyms scored as give-ups |
-| B1/G | E3 | Premise-selection probes | `b1_e3` | 18 | — | 18 / 90 | prompts | dev answers are 78% TRUE with no FALSE (rebalance before running); one disjunctive template; three-way synonyms scored as give-ups |
+| B1/G | E1 | Propagation-depth ladder | `b1_e1` | 46 | — | 46 / 230 | prompts | surface gate, bare-logic rendering and realistic themes not built |
+| B1/G | E2 | Soundness profile: omission vs commission | `b1_e2` | 28 | the List cell (1 of 29) | 28 / 140 | prompts | b* and w* decorrelated only at b* = 0 (r ≈ 0.75 overall); no ETR at b* ≥ 3 and no MM; T5 pairs not token-matched |
+| B1/G | E3 | Premise-selection probes | `b1_e3` | 18 | — | 18 / 90 | prompts | determined items alternate TRUE / FALSE by skeleton (dev 40% TRUE, 38% FALSE, 22% UNDETERMINED); one catch per skeleton (the doc: 25%); one disjunctive template |
 | B1/G | E4 | Critical-constraint localisation | `b1_e4` | 23 | — | 23 / 115 | prompts | feasible siblings under O1 only; the hardness band needs model runs (sizes are parameters); ADD-CONSTRAINT on COL only |
-| B1/G | E5 | Cross-link decomposition quads | `b1_e5` | 22 | robustness arm; ENT catch items | 22 / 110 | prompts | ENT is YES/NO, not three-way, and small (16 premises, d = 4; the doc: 96, d = 8); every ENT answer is YES |
+| B1/G | E5 | Cross-link decomposition quads | `b1_e5` | 23 | robustness arm | 23 / 115 | prompts | ENT is three-way at the doc's size (96 premises, d = 8) with E3's premise quota; TRUE / FALSE skeletons alternate, with one catch each (dev 48% TRUE, 32% FALSE, 20% UNDETERMINED) |
 | B1/G | E6 | Process measures and DP cost | `b1_e6` | 4 | — | 4 / 20 | prompts | the designed matched twin was infeasible (~1% of draws, ~1.5× DP cost), so it follows the library's worked pair; values track weights |
 | D/F | E1 | Budget-line sweep, with a density arm | `df_e1` | 33 | — | 33 / 165 | prompts | N and W capped at 4,096 nodes; F_ref from 20 WalkSAT runs (the doc: 100); themed twin not built; branching follows the library, the fill the pseudocode |
 | D/F | E2 | Fitting b; search vs local repair quadrants | `df_e2` | 8 | n_Q = 30 and 42: 8 cells (by parameter; slow) | 8 / 40 | prompts | constructions for thin cells not built (the natural and q-hidden pool fills every cell) |
@@ -172,17 +172,17 @@ Each module's docstring states its design and every reading of the vertical doc 
 | I | E1 | Witness fingerprints across four formalisms | `i_e1` | 4 | — | 4 / 20 | prompts | MIN-CONFLICTS, WALK, ETR and PERCEPTION-NOISE not listed; DROP-LAST-1 sometimes improper (not always in the LIST family); hypothesis-level LRs not built |
 | I | E2 | Length ladder | `i_e2` | 3 | — | 3 / 15 | prompts | G-PAD padded to proxy-token length (more than the doc's 6 words per label) |
 | I | E3 | Translation dial | `i_e3` | 5 | — | 5 / 25 | prompts | headers token-matched under the proxy tokenizer (±2%); FF-LABEL not listed on C-SCRAMBLE |
-| I | E4 | Feasibility near the threshold | `i_e4` | 20 | — | 20 / 100 | prompts | "≥ 6 colourings" counts labelled colourings, so cell b's filter is vacuous; POLARITY read -ABORT; "slot N" answers on S and L fail to parse; C posed as a SAT task (xf-b's convention, not xf-a's) |
+| I | E4 | Feasibility near the threshold | `i_e4` | 20 | — | 20 / 100 | prompts | "≥ 6 colourings" counts labelled colourings, so cell b's filter is vacuous; POLARITY read -ABORT; C posed as a SAT task (xf-b's convention, not xf-a's) |
 | I | E5 | Backbone entailment | `i_e5` | 16 | — | 16 / 80 | prompts | precolouring stated before the edges (the library's G and S put it after) |
-| I | E6 | Crossed order | `i_e6` | 3 | — | 3 / 15 | prompts | its own E1-type bases, not E1's; L-XORD's answer line keeps the matched order; LABEL, DSATUR, LF and OCC can change too (use `changed_vs_G`); "slot N" answers fail to parse |
+| I | E6 | Crossed order | `i_e6` | 3 | — | 3 / 15 | prompts | its own E1-type bases, not E1's; L-XORD's answer line keeps the matched order; LABEL, DSATUR, LF and OCC can change too (use `changed_vs_G`) |
 | I | E7 | Reverse direction: a SAT-native base | `i_e7` | 6 | — | 6 / 30 | prompts | full cell signature by default (about 15 bases per 1,000 draws per cell); POLARITY never aborts, so it claims SAT in r2 |
 | I | E8 | A logic-native gadget in three logical forms | `i_e8` | 12 | — | 12 / 60 | prompts | plain "or" in L-CNF (an exclusive reading would change g on M·L-CNF); C prompts identical across frames by default |
 
-**Totals:** 52 evals, 1,226 cells, 1,226 smoke and 6,130 dev items. D/F E10 (thrashing ladders) and E11 (obstruction triples) are in PR #83; they get rows here when it merges.
+**Totals:** 52 evals, 1,227 cells, 1,227 smoke and 6,135 dev items. D/F E10 (thrashing ladders) and E11 (obstruction triples) are in PR #83; they get rows here when it merges.
 
 **Shared caveats.**
 
-- B1/G E1–E3 use the three-way answer format (TRUE / FALSE / UNDETERMINED). The scorer reads "cannot be determined" or "unknown" there as a give-up (`declared_impossible`), not as UNDETERMINED.
+- B1/G E1–E3 and E5's entailment arm use the three-way answer format (TRUE / FALSE / UNDETERMINED). Since scorer-1.11.0 the scorer reads "cannot be determined", "unknown" and the like there as UNDETERMINED, not as a give-up; and on the I vertical's exam / slot encodings it reads "Botany: slot 2" as {Botany: 2}.
 - The I vertical uses two encoding conventions. I E1–E3 (xf-a) pose every encoding as one colouring task per base. I E4–E6 (xf-b) pose C as a SAT task and give S and L their own exam-named vertices, so their content hashes differ across encodings.
 - The D/F members carry `DFA-` and `dfb:` prefixes, and D/F E1–E3's DPLL differs from `heuristics/search.py`'s `SEARCH` on useless decisions. A later pass is to consolidate them under the doc's names.
 

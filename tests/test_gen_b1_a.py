@@ -3,6 +3,7 @@ renderings and computed predictions, the scorer's three-way format, and the gene
 
 import itertools
 import json
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -202,7 +203,8 @@ def _scored(text, gt="TRUE"):
     ("so it follows.\n**ANSWER: FALSE**", "ok", "FALSE"),
     ("cannot be settled\nANSWER: UNDETERMINED", "ok", "UNDETERMINED"),
     ("undetermined", "ok", "UNDETERMINED"),
-    ("ANSWER: unknown", "declared_impossible", None),
+    ("ANSWER: unknown", "ok", "UNDETERMINED"),  # scorer-1.11.0: an open phrase is the third answer
+    ("ANSWER: too complex", "declared_impossible", None),
     ("ANSWER: maybe", "parse_fail", None),
 ])
 def test_scorer_three_way(text, cat, ans):
@@ -348,6 +350,33 @@ def test_e3_position_cells_keep_every_other_slot():
     for i in range(b1_e3.N):
         if i + 1 not in swap:
             assert len({s[i] for s in slots.values()}) == 1
+
+
+def test_e3_polarity_alternates_and_balances_the_answers():
+    """Determined items are TRUE or FALSE by skeleton (alternating within and across sub-designs), with one
+    UNDETERMINED catch each, so no constant answer scores well (all-TRUE scored 78% before)."""
+    items, _ = b1_e3.generate("dev", 3)
+    assert run_checks(items, b1_e3.check_set)["failures"] == []
+    answers = Counter(it.ground_truth["answer"] for it in items)
+    assert answers == {"TRUE": 36, "FALSE": 34, "UNDETERMINED": 20}
+    assert max(answers.values()) / len(items) <= 0.4
+    sets: dict[str, list] = {}
+    for it in items:
+        sets.setdefault(it.set_id, []).append(it)
+    for ui, unit in enumerate(b1_e3.UNITS):
+        pols = [s[0].params["polarity"] for s in sets.values() if s[0].params["unit"] == unit]
+        assert pols == ["TRUE" if (i + ui) % 2 == 0 else "FALSE" for i in range(5)], (unit, pols)
+    for s in sets.values():
+        pol = s[0].params["polarity"]
+        for it in s:
+            prem = [F.from_json(p) for p in it.instance["premises"]]
+            q = it.instance["probe"][1]
+            heads = [p[2] for p in prem if p[0] == "if" and p[2][0] == "lit" and p[2][1] == q]
+            assert len(heads) == 2 and all(h[2] == (pol == "TRUE") for h in heads)  # q's two mentions carry the polarity
+            if "catch" in it.params:
+                assert it.ground_truth["answer"] == "UNDETERMINED" and it.predictions["BICONDITIONAL"]["answer"] == pol
+            else:
+                assert it.ground_truth["answer"] == pol == it.predictions["EXACT"]["answer"]
 
 
 def test_generation_does_not_depend_on_the_hash_seed():
