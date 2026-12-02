@@ -140,11 +140,9 @@ def test_lm0_descent_endpoints_are_lm0():
 
 
 def test_dpll_phase_and_seeded_greedy():
-    cnf = random_cnf(14, 58, 5)
+    cnf = next(c for c in (random_cnf(14, 58, s) for s in range(5, 50)) if S.solve(c) is not None)
     task = SatTask(cnf)
     sol = S.solve(cnf)
-    if sol is None:
-        pytest.skip("unsat draw")
     pred = run("sat", "DPLL-b(phase)", task, {"candidate": sol})
     assert S.satisfies(cnf, pred.answer)
     assert pred.trace_features["flips"] == 0  # the seed is a solution: no backtrack needed
@@ -220,3 +218,92 @@ def test_sat_named_pairs_and_unknown(e7_smoke):
     assert rec["category"] == "ok" and rec["correct"] is True
     assert score(item, '{"satisfiable": "unknown"}')["category"] == "declared_impossible"
     assert score(item, '{"satisfiable": false}')["correct"] is False
+
+
+# --- E8 ------------------------------------------------------------------------------------------------
+
+from reasoning_heuristics.generators import df_e8  # noqa: E402
+from reasoning_heuristics.evals.scoring import UnsupportedItem, answer_format  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def e8_smoke():
+    return df_e8.generate("smoke", 2)
+
+
+def test_e8_smoke_passes_every_validator(e8_smoke):
+    items, _ = e8_smoke
+    assert sorted(it.cell for it in items) == sorted(df_e8.cells({}))
+    report = run_checks(items, df_e8.check_set)
+    assert report["failures"] == [] and report["items_passed"] == len(items)
+
+
+def test_e8_prefilled_items_are_unsupported_by_todays_runner(e8_smoke):
+    items, _ = e8_smoke
+    for it in items:
+        if it.cell == "BASE":
+            assert answer_format(it.to_json()).kind == "json_sat"
+        else:
+            with pytest.raises(UnsupportedItem):
+                answer_format(it.to_json())
+
+
+def test_e8_reference_traces_replay_to_their_own_conclusions(e8_smoke):
+    items, _ = e8_smoke
+    by = {it.cell: it for it in items}
+    cnf = load_task(by["BASE"].instance).cnf
+    traces = by["BASE"].params["reference_traces"]
+    d = df_e8.track(cnf, "\n".join(traces["D"]))
+    assert d["unsound"] == [] and not U.violated(cnf, U.to_bool_row(cnf.var_names, d["current"]))
+    # the D member continued from the empty trail is the D reference's conclusion
+    ref = by["BASE"].predictions["D DPLL (MENTION, TRUE): the D reference"]["answer"]
+    assert {k: v for k, v in ref.items()} == d["current"]
+    f = df_e8.track(cnf, "\n".join(traces["F"]))
+    walk = by["F/cut f=0.5"].predictions["REF the trace's own conclusion (F run replayed)"]["answer"]
+    assert f["unsound"] == [] and walk == f["current"]
+
+
+def test_e8_cut_readings_follow_the_written_state(e8_smoke):
+    items, _ = e8_smoke
+    by = {it.cell: it for it in items}
+    cnf = load_task(by["BASE"].instance).cnf
+    after = df_e8.track(cnf, by["D/cut after first BT"].params["prefill"])
+    before = df_e8.track(cnf, by["D/cut before first BT"].params["prefill"])
+    flipped = after["trail"][-1]
+    assert flipped[2] is True and before["state"].get(flipped[0]) == (not flipped[1])
+    pred = by["D/cut after first BT"].predictions["D/C written state + fill"]["answer"]
+    assert all(pred[v] == b for v, b in after["state"].items())
+    assert all(pred[v] for v in cnf.var_names if v not in after["state"])  # the fill is 1
+
+
+def test_e8_edits(e8_smoke):
+    items, _ = e8_smoke
+    by = {it.cell: it for it in items}
+    cnf = load_task(by["BASE"].instance).cnf
+    for fam in df_e8.FAMILIES:
+        rel, ctl, none = (by[f"{fam}/resume {e}"] for e in df_e8.EDITS)
+        a, b, c = (df_e8.track(cnf, x.params["prefill"]) for x in (rel, ctl, none))
+        assert b["state"] == c["state"] and b["current"] == c["current"]
+        assert a["state"] != c["state"] or a["current"] != c["current"]
+        if fam in ("D", "C"):  # following the edit and ignoring it predict different answers
+            p = rel.predictions
+            labels = list(p)
+            assert p[labels[0]]["answer"] != p["edit ignored: the original conclusion"]["answer"]
+
+
+def test_dpll_from_trail_matches_a_fresh_run_and_handles_conflicts():
+    cnf = next(c for c in (random_cnf(12, 51, s) for s in range(30, 80))
+               if S.solve(c) is not None and sum(e[0] == "BT" for e in H.dpll_events(c)[1]) >= 2)
+    task = SatTask(cnf)
+    fresh = run("sat", "DPLL-FROM-TRAIL", task, {"trail": []}).answer
+    assert S.satisfies(cnf, fresh)
+    full, events, states = H.dpll_events(cnf)
+    for st in states:  # continuing from any written trail reaches the same conclusion
+        trail = [[cnf.var_names[v - 1], b, f] for v, b, f in st["trail"]]
+        assert run("sat", "DPLL-FROM-TRAIL", task, {"trail": trail}).answer == fresh
+
+
+def test_e8_is_deterministic():
+    a, _ = df_e8.generate("smoke", 7)
+    b, _ = df_e8.generate("smoke", 7)
+    assert [json.dumps(x.to_json(), sort_keys=True) for x in a] == [json.dumps(x.to_json(), sort_keys=True) for x in b]

@@ -336,14 +336,14 @@ def dpll_phase_member(task: SatTask, params: dict[str, Any]) -> Prediction:
     return Prediction(S.to_assignment(cnf, values), trace)
 
 
-@member("C-UC/CONT(init)", "C2", "sat", "one pass: unit clauses first, else the next variable in mention order with the "
-        "seed's value; BT = 0; carries on past a falsified clause")
-def cuc_cont(task: SatTask, params: dict[str, Any]) -> Prediction:
-    cnf = task.cnf
-    seed = candidate_array(cnf, params["candidate"]) if "candidate" in params else np.ones(cnf.n, dtype=bool)
-    A: dict[int, bool] = {}
-    forced, order = [], []
-    mention = cnf.mention_order() + [v for v in range(1, cnf.n + 1) if v not in set(cnf.mention_order())]
+def cuc_cont_run(cnf: CNF, values: np.ndarray, start: dict[int, bool] | None = None) -> tuple[dict[int, bool], list[tuple]]:
+    """C-UC/CONT from a partial state: repeatedly the lowest-index open clause with one open
+    literal forces it ("PROP", var, value, clause index), else the next unassigned variable in
+    mention order takes `values[var]` ("ASG", var, value); never revises, never stops."""
+    A: dict[int, bool] = dict(start or {})
+    events: list[tuple] = []
+    used = cnf.mention_order()
+    mention = used + [v for v in range(1, cnf.n + 1) if v not in set(used)]
     while len(A) < cnf.n:
         unit = None
         for i, c in enumerate(cnf.clauses):
@@ -356,15 +356,186 @@ def cuc_cont(task: SatTask, params: dict[str, Any]) -> Prediction:
                 break
         if unit is not None:
             A[abs(unit[1])] = unit[1] > 0
-            forced.append(f"C{unit[0] + 1}")
-            order.append(cnf.var_names[abs(unit[1]) - 1])
+            events.append(("PROP", abs(unit[1]), unit[1] > 0, unit[0]))
         else:
             v = next(v for v in mention if v not in A)
-            A[v] = bool(seed[v - 1])
-            order.append(cnf.var_names[v - 1])
+            A[v] = bool(values[v - 1])
+            events.append(("ASG", v, A[v]))
+    return A, events
+
+
+def _state_arg(cnf: CNF, params: dict[str, Any]) -> dict[int, bool]:
+    return {cnf.index(k): bool(v) for k, v in (params.get("state") or {}).items()}
+
+
+@member("C-UC/CONT(init)", "C2", "sat", "one pass: unit clauses first, else the next variable in mention order with the "
+        "seed's value; BT = 0; carries on past a falsified clause")
+def cuc_cont(task: SatTask, params: dict[str, Any]) -> Prediction:
+    """From the empty state, or from `params["state"]` (a written partial assignment, E8)."""
+    cnf = task.cnf
+    seed = candidate_array(cnf, params["candidate"]) if "candidate" in params else np.ones(cnf.n, dtype=bool)
+    A, events = cuc_cont_run(cnf, seed, _state_arg(cnf, params))
     assignment = S.to_assignment(cnf, A)
-    return Prediction(assignment, {"commit_order": order, "forced": forced, "revisions": 0,
+    return Prediction(assignment, {"commit_order": [cnf.var_names[e[1] - 1] for e in events],
+                                   "forced": [f"C{e[3] + 1}" for e in events if e[0] == "PROP"], "revisions": 0,
                                    "falsified": [f"C{i + 1}" for i in S.falsified_clauses(cnf, assignment)]})
+
+
+# --- E8: reference traces and the readings of a written state -------------------------------------------
+
+
+def up_events(cnf: CNF, A: dict[int, bool]) -> tuple[dict[int, bool], int | None, list[tuple]]:
+    """D/F §1.2 UP to a fixpoint: a falsified clause is a CONFLICT (the lowest-index one); else the
+    lowest-index unit clause makes its literal true. Returns (state, conflict clause or None,
+    [("PROP", var, value, clause)])."""
+    A = dict(A)
+    events: list[tuple] = []
+    while True:
+        unit = None
+        for i, c in enumerate(cnf.clauses):
+            vals = [S.lit_value(l, A) for l in c]
+            if True in vals:
+                continue
+            lits = [l for l, x in zip(c, vals) if x is None]
+            if not lits:
+                return A, i, events
+            if len(lits) == 1 and unit is None:
+                unit = (i, lits[0])
+        if unit is None:
+            return A, None, events
+        A[abs(unit[1])] = unit[1] > 0
+        events.append(("PROP", abs(unit[1]), unit[1] > 0, unit[0]))
+
+
+def dpll_events(cnf: CNF, value: str = "TRUE", trail: list[tuple[int, bool, bool]] | None = None,
+                max_nodes: int = 100_000) -> tuple[dict[int, bool] | None, list[tuple], list[dict[str, Any]]]:
+    """D/F DPLL-b(MENTION, V, CHR) with UP, run to completion, from the empty state or from a
+    written decision trail [(var, value, flipped)] (UP after each entry; a conflict before the last
+    entry is an error). Returns (the satisfying assignment completed by V, or None after a
+    refutation; the events; the state after each event: {"state", "trail"}). Events: ("DEC", v,
+    b), ("PROP", v, b, clause), ("CONF", clause), ("BT", v, b), ("SAT",) / ("UNSAT",)."""
+    mention = cnf.mention_order()
+    fill = (lambda v: True) if value == "TRUE" else (lambda v: bool(polarity_values(cnf)[v - 1]))
+    events: list[tuple] = []
+    states: list[dict[str, Any]] = []
+    stack: list[tuple[int, bool, bool, dict[int, bool]]] = []
+
+    def log(ev: tuple, A: dict[int, bool]) -> None:
+        events.append(ev)
+        states.append({"state": dict(A), "trail": [(v, b, f) for v, b, f, _ in stack]})
+
+    A, conflict, props = up_events(cnf, {})
+    for ev in props:
+        log(ev, {**{e[1]: e[2] for e in props[: props.index(ev) + 1]}})
+    for k, (v, b, flipped) in enumerate(trail or []):
+        if conflict is not None:
+            raise ValueError("the written trail is in conflict before its last entry")
+        stack.append((v, b, flipped, A))
+        A, conflict, _ = up_events(cnf, {**A, v: b})
+    nodes = 0
+    while True:
+        if conflict is None and all(any(S.lit_value(l, A) is True for l in c) for c in cnf.clauses):
+            full = {v: A.get(v, fill(v)) for v in range(1, cnf.n + 1)}
+            log(("SAT",), full)
+            return full, events, states
+        if nodes >= max_nodes:
+            raise RuntimeError("DPLL node cap")
+        if conflict is not None:
+            log(("CONF", conflict), A)
+            while stack and stack[-1][2]:
+                stack.pop()
+            if not stack:
+                log(("UNSAT",), A)
+                return None, events, states
+            v, b, _, before = stack.pop()
+            stack.append((v, not b, True, before))
+            base = {**before, v: not b}
+            log(("BT", v, not b), base)
+        else:
+            v = next(x for x in mention if x not in A)
+            b = fill(v)
+            stack.append((v, b, False, A))
+            base = {**A, v: b}
+            log(("DEC", v, b), base)
+        A, conflict, props = up_events(cnf, base)
+        running = dict(base)
+        for ev in props:
+            running[ev[1]] = ev[2]
+            log(ev, running)
+        nodes += 1
+
+
+def walk_trajectory(cnf: CNF, init: np.ndarray, flips: int, p: float, seed: int) -> tuple[np.ndarray, list[tuple]]:
+    """One WalkSAT/SKC run (pick FIRST: the lowest-index falsified clause; noise p), recording
+    ("FLIP", var, new value) events. The same rule as `walk_runs`, one run, its own random stream."""
+    rng = np.random.default_rng(seed)
+    X = init.copy()
+    events: list[tuple] = []
+    for _ in range(flips):
+        fals = [i for i, c in enumerate(cnf.clauses) if not any(X[abs(l) - 1] == (l > 0) for l in c)]
+        if not fals:
+            break
+        c = cnf.clauses[fals[0]]
+        us = [abs(l) - 1 for l in c]
+
+        def brk(u: int) -> int:
+            Y = X.copy()
+            Y[u] = ~Y[u]
+            return sum(1 for i, cl in enumerate(cnf.clauses) if any(X[abs(l) - 1] == (l > 0) for l in cl)
+                       and not any(Y[abs(l) - 1] == (l > 0) for l in cl))
+
+        bs = [brk(u) for u in us]
+        noise, j_rand = rng.random() < p, int(rng.integers(len(us)))
+        if 0 in bs:
+            u = us[bs.index(0)]
+        elif noise:
+            u = us[j_rand]
+        else:
+            u = us[bs.index(min(bs))]
+        X[u] = ~X[u]
+        events.append(("FLIP", u + 1, bool(X[u])))
+    return X, events
+
+
+@member("TRACE-STATE+FILL", "D", "sat", "answers with the written state: its assignments, the rest by the fill rule "
+        "(D's state + FILL default; C's prefix + fill)")
+def trace_state_fill(task: SatTask, params: dict[str, Any]) -> Prediction:
+    cnf = task.cnf
+    A = _state_arg(cnf, params)
+    fill = params.get("fill", "TRUE")
+    if fill != "TRUE":
+        raise ValueError(f"unknown fill {fill!r}")
+    full = {v: A.get(v, True) for v in range(1, cnf.n + 1)}
+    assignment = S.to_assignment(cnf, full)
+    return Prediction(assignment, {"written": len(A), "falsified": [f"C{i + 1}" for i in S.falsified_clauses(cnf, assignment)]})
+
+
+@member("TRACE-LATEST-FULL", "F", "sat", "answers with the latest complete candidate written in the trace")
+def trace_latest_full(task: SatTask, params: dict[str, Any]) -> Prediction:
+    a = candidate_array(task.cnf, params["candidate"])
+    assignment = dict(zip(task.cnf.var_names, map(bool, a)))
+    return Prediction(assignment, {"falsified": [f"C{i + 1}" for i in S.falsified_clauses(task.cnf, assignment)]})
+
+
+@member("DPLL-FROM-TRAIL", "D", "sat", "continues the written search: DEC / PROP / CONF / BT from the written decisions "
+        "(MENTION order, TRUE first, chronological backtracking) to the end")
+def dpll_from_trail(task: SatTask, params: dict[str, Any]) -> Prediction:
+    cnf = task.cnf
+    trail = [(cnf.index(v), bool(b), bool(f)) for v, b, f in params.get("trail", [])]
+    full, events, _ = dpll_events(cnf, params.get("value", "TRUE"), trail)
+    trace = {"events": len(events), "backtracks": sum(1 for e in events if e[0] == "BT"),
+             "decisions": sum(1 for e in events if e[0] == "DEC")}
+    if full is None:
+        return Prediction("UNSAT", trace)
+    return Prediction(S.to_assignment(cnf, full), trace)
+
+
+@member("WALK-TRAJECTORY", "F", "sat", "the reference WalkSAT run (one seeded trajectory) to its end")
+def walk_trajectory_member(task: SatTask, params: dict[str, Any]) -> Prediction:
+    cnf = task.cnf
+    X, events = walk_trajectory(cnf, candidate_array(cnf, params["candidate"]), params["k"], params["p"], params["seed"])
+    assignment = dict(zip(cnf.var_names, map(bool, X)))
+    return Prediction(assignment, {"flips": len(events), "falsified": [f"C{i + 1}" for i in S.falsified_clauses(cnf, assignment)]})
 
 
 # --- TSP ---------------------------------------------------------------------------------------------
