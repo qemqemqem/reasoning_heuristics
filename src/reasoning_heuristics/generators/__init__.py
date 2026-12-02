@@ -17,8 +17,12 @@ REGISTRY: dict[tuple[str, str], str] = {
     # A/H baselines
     ("A/H", "E1"): "reasoning_heuristics.generators.ah_e1",
     ("A/H", "E2"): "reasoning_heuristics.generators.ah_e2",
+    ("A/H", "E3"): "reasoning_heuristics.generators.ah_e3",
+    ("A/H", "E4"): "reasoning_heuristics.generators.ah_e4",
     ("A/H", "E5"): "reasoning_heuristics.generators.ah_e5",
     ("A/H", "E8"): "reasoning_heuristics.generators.ah_e8",
+    ("A/H", "E9"): "reasoning_heuristics.generators.ah_e9",
+    ("A/H", "E10"): "reasoning_heuristics.generators.ah_e10",
 
     # C constructive
     ("C", "E1"): "reasoning_heuristics.generators.c_e1",
@@ -29,10 +33,20 @@ REGISTRY: dict[tuple[str, str], str] = {
     # B4/C4 restrict and online
     ("B4/C4", "E1"): "reasoning_heuristics.generators.b4_e1",
     ("B4/C4", "E2"): "reasoning_heuristics.generators.b4_e2",
+    ("B4/C4", "E6"): "reasoning_heuristics.generators.b4_e6",
+    ("B4/C4", "E7"): "reasoning_heuristics.generators.b4_e7",
 
     # B1/G relax and decompose
+    ("B1/G", "E1"): "reasoning_heuristics.generators.b1_e1",
+    ("B1/G", "E2"): "reasoning_heuristics.generators.b1_e2",
+    ("B1/G", "E3"): "reasoning_heuristics.generators.b1_e3",
 
     # D/F search
+    ("D/F", "E1"): "reasoning_heuristics.generators.df_e1",
+    ("D/F", "E2"): "reasoning_heuristics.generators.df_e2",
+    ("D/F", "E3"): "reasoning_heuristics.generators.df_e3",
+    ("D/F", "E7"): "reasoning_heuristics.generators.df_e7",
+    ("D/F", "E8"): "reasoning_heuristics.generators.df_e8",
 
     # E message passing
     ("E", "E4"): "reasoning_heuristics.generators.e_e4",
@@ -40,6 +54,11 @@ REGISTRY: dict[tuple[str, str], str] = {
     ("E", "E6"): "reasoning_heuristics.generators.e_e6",
 
     # I cross-formalism
+    ("I", "E1"): "reasoning_heuristics.generators.i_e1",
+    ("I", "E2"): "reasoning_heuristics.generators.i_e2",
+    ("I", "E3"): "reasoning_heuristics.generators.i_e3",
+    ("I", "E7"): "reasoning_heuristics.generators.i_e7",
+    ("I", "E8"): "reasoning_heuristics.generators.i_e8",
 
 }
 

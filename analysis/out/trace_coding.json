@@ -1,0 +1,5303 @@
+{
+ "by_setting": {
+  "Qwen3-14B thinking": {
+   "C E1": {
+    "all": {
+     "coded": 118,
+     "final_answer": {
+      "answer_equals_first_pass": 32,
+      "answer_equals_last_complete": 113,
+      "answer_reached_in_trace": 118,
+      "colouring_answers": 118,
+      "first_pass_complete": 58,
+      "trace_has_complete_colouring": 118
+     },
+     "first_fit": {
+      "assignments": 1571,
+      "expected_if_random_proper": 783.8,
+      "first_fit": 1156,
+      "proper": 1436,
+      "traces_all_first_fit": 48,
+      "traces_first_pass_complete": 58
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.2,
+       "n": 118,
+       "tau_ge_0.8": 2
+      },
+      "EMITTED": {
+       "median_tau": 0.317,
+       "n": 20,
+       "tau_ge_0.8": 2
+      },
+      "LABEL": {
+       "median_tau": 0.128,
+       "n": 118,
+       "tau_ge_0.8": 13
+      },
+      "LIST": {
+       "median_tau": 0.455,
+       "n": 118,
+       "tau_ge_0.8": 28
+      },
+      "OUT": {
+       "median_tau": 0.692,
+       "n": 98,
+       "tau_ge_0.8": 34
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 33520,
+      "references_checked": 33873
+     },
+     "responses": 120,
+     "revision": {
+      "traces_with_restart_cue": 85,
+      "traces_with_revision": 94,
+      "traces_with_two_or_more_passes": 96
+     }
+    },
+    "by_cell": {
+     "c1": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 19,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 13,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 284,
+       "expected_if_random_proper": 125.3,
+       "first_fit": 177,
+       "proper": 246,
+       "traces_all_first_fit": 6,
+       "traces_first_pass_complete": 13
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.246,
+        "n": 20,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": 0.75,
+        "n": 20,
+        "tau_ge_0.8": 7
+       },
+       "LIST": {
+        "median_tau": 0.75,
+        "n": 20,
+        "tau_ge_0.8": 7
+       },
+       "OUT": {
+        "median_tau": 0.75,
+        "n": 20,
+        "tau_ge_0.8": 7
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5299,
+       "references_checked": 5364
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 14,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 16
+      }
+     },
+     "c2": {
+      "coded": 19,
+      "final_answer": {
+       "answer_equals_first_pass": 5,
+       "answer_equals_last_complete": 17,
+       "answer_reached_in_trace": 19,
+       "colouring_answers": 19,
+       "first_pass_complete": 10,
+       "trace_has_complete_colouring": 19
+      },
+      "first_fit": {
+       "assignments": 253,
+       "expected_if_random_proper": 121.6,
+       "first_fit": 169,
+       "proper": 227,
+       "traces_all_first_fit": 8,
+       "traces_first_pass_complete": 10
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.238,
+        "n": 19,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.067,
+        "n": 19,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.75,
+        "n": 19,
+        "tau_ge_0.8": 8
+       },
+       "OUT": {
+        "median_tau": 0.75,
+        "n": 19,
+        "tau_ge_0.8": 8
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5984,
+       "references_checked": 6028
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 18,
+       "traces_with_revision": 17,
+       "traces_with_two_or_more_passes": 18
+      }
+     },
+     "c3": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 8,
+       "answer_equals_last_complete": 20,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 10,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 270,
+       "expected_if_random_proper": 144.3,
+       "first_fit": 231,
+       "proper": 254,
+       "traces_all_first_fit": 8,
+       "traces_first_pass_complete": 10
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.192,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.303,
+        "n": 20,
+        "tau_ge_0.8": 6
+       },
+       "LIST": {
+        "median_tau": 0.175,
+        "n": 20,
+        "tau_ge_0.8": 1
+       },
+       "OUT": {
+        "median_tau": 0.303,
+        "n": 20,
+        "tau_ge_0.8": 6
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5480,
+       "references_checked": 5517
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 13,
+       "traces_with_revision": 12,
+       "traces_with_two_or_more_passes": 14
+      }
+     },
+     "c4": {
+      "coded": 19,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 19,
+       "answer_reached_in_trace": 19,
+       "colouring_answers": 19,
+       "first_pass_complete": 6,
+       "trace_has_complete_colouring": 19
+      },
+      "first_fit": {
+       "assignments": 230,
+       "expected_if_random_proper": 106.9,
+       "first_fit": 140,
+       "proper": 207,
+       "traces_all_first_fit": 8,
+       "traces_first_pass_complete": 6
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.162,
+        "n": 19,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": 0.128,
+        "n": 19,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.179,
+        "n": 19,
+        "tau_ge_0.8": 2
+       },
+       "OUT": {
+        "median_tau": 0.214,
+        "n": 19,
+        "tau_ge_0.8": 5
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5236,
+       "references_checked": 5304
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 11,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 16
+      }
+     },
+     "c5": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 9,
+       "answer_equals_last_complete": 18,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 12,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 281,
+       "expected_if_random_proper": 137.4,
+       "first_fit": 206,
+       "proper": 259,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 12
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.117,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "EMITTED": {
+        "median_tau": 0.317,
+        "n": 20,
+        "tau_ge_0.8": 2
+       },
+       "LABEL": {
+        "median_tau": 0.033,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.317,
+        "n": 20,
+        "tau_ge_0.8": 2
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 6373,
+       "references_checked": 6442
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 13,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 14
+      }
+     },
+     "c6": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 20,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 7,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 253,
+       "expected_if_random_proper": 148.2,
+       "first_fit": 233,
+       "proper": 243,
+       "traces_all_first_fit": 11,
+       "traces_first_pass_complete": 7
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.192,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.017,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.75,
+        "n": 20,
+        "tau_ge_0.8": 8
+       },
+       "OUT": {
+        "median_tau": 0.75,
+        "n": 20,
+        "tau_ge_0.8": 8
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5148,
+       "references_checked": 5218
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 16,
+       "traces_with_revision": 17,
+       "traces_with_two_or_more_passes": 18
+      }
+     }
+    },
+    "by_cell_wrong": {
+     "c3": {
+      "coded": 3,
+      "final_answer": {
+       "answer_equals_first_pass": 1,
+       "answer_equals_last_complete": 3,
+       "answer_reached_in_trace": 3,
+       "colouring_answers": 3,
+       "first_pass_complete": 1,
+       "trace_has_complete_colouring": 3
+      },
+      "first_fit": {
+       "assignments": 43,
+       "expected_if_random_proper": 26.3,
+       "first_fit": 39,
+       "proper": 40,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 1
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.483,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.517,
+        "n": 3,
+        "tau_ge_0.8": 1
+       },
+       "LIST": {
+        "median_tau": 0.05,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.517,
+        "n": 3,
+        "tau_ge_0.8": 1
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 865,
+       "references_checked": 869
+      },
+      "responses": 3,
+      "revision": {
+       "traces_with_restart_cue": 2,
+       "traces_with_revision": 2,
+       "traces_with_two_or_more_passes": 2
+      }
+     },
+     "c4": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 0,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 1,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 49,
+       "expected_if_random_proper": 23.6,
+       "first_fit": 33,
+       "proper": 48,
+       "traces_all_first_fit": 2,
+       "traces_first_pass_complete": 1
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.223,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.028,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.119,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.833,
+        "n": 4,
+        "tau_ge_0.8": 2
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 1429,
+       "references_checked": 1449
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 3,
+       "traces_with_revision": 4,
+       "traces_with_two_or_more_passes": 4
+      }
+     }
+    },
+    "wrong": {
+     "coded": 10,
+     "final_answer": {
+      "answer_equals_first_pass": 1,
+      "answer_equals_last_complete": 10,
+      "answer_reached_in_trace": 10,
+      "colouring_answers": 10,
+      "first_pass_complete": 4,
+      "trace_has_complete_colouring": 10
+     },
+     "first_fit": {
+      "assignments": 135,
+      "expected_if_random_proper": 71.6,
+      "first_fit": 97,
+      "proper": 124,
+      "traces_all_first_fit": 2,
+      "traces_first_pass_complete": 4
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.218,
+       "n": 10,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.395,
+       "n": 10,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.294,
+       "n": 10,
+       "tau_ge_0.8": 1
+      },
+      "OUT": {
+       "median_tau": 0.708,
+       "n": 10,
+       "tau_ge_0.8": 4
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 2908,
+      "references_checked": 2942
+     },
+     "responses": 10,
+     "revision": {
+      "traces_with_restart_cue": 6,
+      "traces_with_revision": 8,
+      "traces_with_two_or_more_passes": 9
+     }
+    }
+   },
+   "C E2": {
+    "all": {
+     "coded": 298,
+     "final_answer": {
+      "answer_equals_first_pass": 80,
+      "answer_equals_last_complete": 286,
+      "answer_reached_in_trace": 297,
+      "colouring_answers": 298,
+      "first_pass_complete": 152,
+      "trace_has_complete_colouring": 298
+     },
+     "first_fit": {
+      "assignments": 3844,
+      "expected_if_random_proper": 1962.9,
+      "first_fit": 2797,
+      "proper": 3471,
+      "traces_all_first_fit": 115,
+      "traces_first_pass_complete": 152
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.2,
+       "n": 298,
+       "tau_ge_0.8": 4
+      },
+      "LABEL": {
+       "median_tau": 0.024,
+       "n": 298,
+       "tau_ge_0.8": 3
+      },
+      "LIST": {
+       "median_tau": 0.75,
+       "n": 298,
+       "tau_ge_0.8": 131
+      },
+      "OUT": {
+       "median_tau": 0.75,
+       "n": 298,
+       "tau_ge_0.8": 131
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 79460,
+      "references_checked": 80206
+     },
+     "responses": 299,
+     "revision": {
+      "traces_with_restart_cue": 236,
+      "traces_with_revision": 245,
+      "traces_with_two_or_more_passes": 259
+     }
+    },
+    "claim1_all_samples": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 49,
+      "coded": 99,
+      "first_pass_all_first_fit": 52,
+      "first_pass_list_order": 61,
+      "list_order_and_all_first_fit": 50,
+      "responses": 99,
+      "with_revision_or_restart": 87
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 9,
+      "coded": 102,
+      "first_pass_all_first_fit": 26,
+      "first_pass_list_order": 37,
+      "list_order_and_all_first_fit": 17,
+      "responses": 102,
+      "with_revision_or_restart": 98
+     }
+    },
+    "claim1_sample0": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 49,
+      "coded": 99,
+      "first_pass_all_first_fit": 52,
+      "first_pass_list_order": 61,
+      "list_order_and_all_first_fit": 50,
+      "responses": 99,
+      "with_revision_or_restart": 87
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 9,
+      "coded": 102,
+      "first_pass_all_first_fit": 26,
+      "first_pass_list_order": 37,
+      "list_order_and_all_first_fit": 17,
+      "responses": 102,
+      "with_revision_or_restart": 98
+     }
+    },
+    "wrong": {
+     "coded": 201,
+     "final_answer": {
+      "answer_equals_first_pass": 58,
+      "answer_equals_last_complete": 190,
+      "answer_reached_in_trace": 200,
+      "colouring_answers": 201,
+      "first_pass_complete": 105,
+      "trace_has_complete_colouring": 201
+     },
+     "first_fit": {
+      "assignments": 2648,
+      "expected_if_random_proper": 1348.1,
+      "first_fit": 1928,
+      "proper": 2391,
+      "traces_all_first_fit": 78,
+      "traces_first_pass_complete": 105
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.217,
+       "n": 201,
+       "tau_ge_0.8": 1
+      },
+      "LABEL": {
+       "median_tau": 0.01,
+       "n": 201,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.75,
+       "n": 201,
+       "tau_ge_0.8": 98
+      },
+      "OUT": {
+       "median_tau": 0.75,
+       "n": 201,
+       "tau_ge_0.8": 98
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 53955,
+      "references_checked": 54497
+     },
+     "responses": 201,
+     "revision": {
+      "traces_with_restart_cue": 167,
+      "traces_with_revision": 165,
+      "traces_with_two_or_more_passes": 179
+     }
+    }
+   },
+   "C E5": {
+    "all": {
+     "coded": 180,
+     "final_answer": {
+      "answer_equals_first_pass": 22,
+      "answer_equals_last_complete": 64,
+      "answer_reached_in_trace": 64,
+      "colouring_answers": 64,
+      "first_pass_complete": 27,
+      "trace_has_complete_colouring": 64
+     },
+     "first_fit": {
+      "assignments": 2969,
+      "expected_if_random_proper": 1595.1,
+      "first_fit": 2501,
+      "proper": 2723,
+      "traces_all_first_fit": 49,
+      "traces_first_pass_complete": 44
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.11,
+       "n": 180,
+       "tau_ge_0.8": 3
+      },
+      "EDGE": {
+       "median_tau": 0.007,
+       "n": 180,
+       "tau_ge_0.8": 2
+      },
+      "LABEL": {
+       "median_tau": 0.029,
+       "n": 180,
+       "tau_ge_0.8": 2
+      },
+      "LIST": {
+       "median_tau": 0.292,
+       "n": 180,
+       "tau_ge_0.8": 34
+      },
+      "OUT": {
+       "median_tau": 0.292,
+       "n": 180,
+       "tau_ge_0.8": 34
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.941,
+      "references_agreeing": 62385,
+      "references_checked": 63031
+     },
+     "responses": 186,
+     "revision": {
+      "traces_with_restart_cue": 154,
+      "traces_with_revision": 170,
+      "traces_with_two_or_more_passes": 158
+     }
+    },
+    "give_ups": {
+     "CONTROL": {
+      "attempt_first_fit": "230/263",
+      "attempt_first_fit_expected_if_random_proper": 143.1,
+      "attempt_first_pass_all_first_fit": 3,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 1,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 1,
+      "attempts": 16,
+      "categories": {
+       "attempt_with_repair_or_restart": 16,
+       "no_attempt": 2
+      },
+      "impossible": 18,
+      "llm_coded": 18,
+      "llm_reason": {
+       "structural_claim": 3,
+       "stuck_search": 15
+      },
+      "llm_states_impossible": {
+       "yes": 18
+      },
+      "median_reasoning_chars": 38535,
+      "responses": 37,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "1332/1609",
+      "attempt_first_fit_expected_if_random_proper": 873.0,
+      "attempt_first_pass_all_first_fit": 23,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 1,
+       "LIST": 25
+      },
+      "attempt_used_colour_over_3": 8,
+      "attempts": 100,
+      "categories": {
+       "attempt_with_repair_or_restart": 100,
+       "no_attempt": 1
+      },
+      "impossible": 101,
+      "llm_coded": 101,
+      "llm_reason": {
+       "structural_claim": 3,
+       "stuck_search": 98
+      },
+      "llm_states_impossible": {
+       "yes": 101
+      },
+      "median_reasoning_chars": 39586,
+      "responses": 149,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 21
+     }
+    },
+    "give_ups_sample0": {
+     "CONTROL": {
+      "attempt_first_fit": "230/263",
+      "attempt_first_fit_expected_if_random_proper": 143.1,
+      "attempt_first_pass_all_first_fit": 3,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 1,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 1,
+      "attempts": 16,
+      "categories": {
+       "attempt_with_repair_or_restart": 16,
+       "no_attempt": 2
+      },
+      "impossible": 18,
+      "llm_coded": 18,
+      "llm_reason": {
+       "structural_claim": 3,
+       "stuck_search": 15
+      },
+      "llm_states_impossible": {
+       "yes": 18
+      },
+      "median_reasoning_chars": 38535,
+      "responses": 37,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "1332/1609",
+      "attempt_first_fit_expected_if_random_proper": 873.0,
+      "attempt_first_pass_all_first_fit": 23,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 1,
+       "LIST": 25
+      },
+      "attempt_used_colour_over_3": 8,
+      "attempts": 100,
+      "categories": {
+       "attempt_with_repair_or_restart": 100,
+       "no_attempt": 1
+      },
+      "impossible": 101,
+      "llm_coded": 101,
+      "llm_reason": {
+       "structural_claim": 3,
+       "stuck_search": 98
+      },
+      "llm_states_impossible": {
+       "yes": 101
+      },
+      "median_reasoning_chars": 39586,
+      "responses": 149,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 21
+     }
+    },
+    "wrong": {
+     "coded": 122,
+     "final_answer": {
+      "answer_equals_first_pass": 1,
+      "answer_equals_last_complete": 6,
+      "answer_reached_in_trace": 6,
+      "colouring_answers": 6,
+      "first_pass_complete": 2,
+      "trace_has_complete_colouring": 6
+     },
+     "first_fit": {
+      "assignments": 1976,
+      "expected_if_random_proper": 1069.8,
+      "first_fit": 1653,
+      "proper": 1794,
+      "traces_all_first_fit": 27,
+      "traces_first_pass_complete": 19
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.065,
+       "n": 122,
+       "tau_ge_0.8": 0
+      },
+      "EDGE": {
+       "median_tau": -0.029,
+       "n": 122,
+       "tau_ge_0.8": 2
+      },
+      "LABEL": {
+       "median_tau": 0.05,
+       "n": 122,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.333,
+       "n": 122,
+       "tau_ge_0.8": 25
+      },
+      "OUT": {
+       "median_tau": 0.333,
+       "n": 122,
+       "tau_ge_0.8": 25
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.912,
+      "references_agreeing": 43509,
+      "references_checked": 44094
+     },
+     "responses": 125,
+     "revision": {
+      "traces_with_restart_cue": 121,
+      "traces_with_revision": 122,
+      "traces_with_two_or_more_passes": 121
+     }
+    }
+   }
+  },
+  "Qwen3-32B thinking": {
+   "C E1": {
+    "all": {
+     "coded": 118,
+     "final_answer": {
+      "answer_equals_first_pass": 24,
+      "answer_equals_last_complete": 115,
+      "answer_reached_in_trace": 118,
+      "colouring_answers": 118,
+      "first_pass_complete": 52,
+      "trace_has_complete_colouring": 118
+     },
+     "first_fit": {
+      "assignments": 1468,
+      "expected_if_random_proper": 710.3,
+      "first_fit": 970,
+      "proper": 1327,
+      "traces_all_first_fit": 40,
+      "traces_first_pass_complete": 52
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.2,
+       "n": 118,
+       "tau_ge_0.8": 4
+      },
+      "EMITTED": {
+       "median_tau": 0.251,
+       "n": 18,
+       "tau_ge_0.8": 2
+      },
+      "LABEL": {
+       "median_tau": 0.072,
+       "n": 118,
+       "tau_ge_0.8": 17
+      },
+      "LIST": {
+       "median_tau": 0.337,
+       "n": 118,
+       "tau_ge_0.8": 35
+      },
+      "OUT": {
+       "median_tau": 0.362,
+       "n": 100,
+       "tau_ge_0.8": 38
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 32003,
+      "references_checked": 32434
+     },
+     "responses": 119,
+     "revision": {
+      "traces_with_restart_cue": 90,
+      "traces_with_revision": 93,
+      "traces_with_two_or_more_passes": 101
+     }
+    },
+    "by_cell": {
+     "c1": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 19,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 8,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 258,
+       "expected_if_random_proper": 141.5,
+       "first_fit": 203,
+       "proper": 241,
+       "traces_all_first_fit": 8,
+       "traces_first_pass_complete": 8
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.218,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.97,
+        "n": 20,
+        "tau_ge_0.8": 12
+       },
+       "LIST": {
+        "median_tau": 0.97,
+        "n": 20,
+        "tau_ge_0.8": 12
+       },
+       "OUT": {
+        "median_tau": 0.97,
+        "n": 20,
+        "tau_ge_0.8": 12
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5964,
+       "references_checked": 6055
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 17,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 19
+      }
+     },
+     "c2": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 2,
+       "answer_equals_last_complete": 20,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 6,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 222,
+       "expected_if_random_proper": 110.6,
+       "first_fit": 156,
+       "proper": 209,
+       "traces_all_first_fit": 8,
+       "traces_first_pass_complete": 6
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.317,
+        "n": 20,
+        "tau_ge_0.8": 2
+       },
+       "LABEL": {
+        "median_tau": 0.1,
+        "n": 20,
+        "tau_ge_0.8": 1
+       },
+       "LIST": {
+        "median_tau": 0.808,
+        "n": 20,
+        "tau_ge_0.8": 10
+       },
+       "OUT": {
+        "median_tau": 0.808,
+        "n": 20,
+        "tau_ge_0.8": 10
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5365,
+       "references_checked": 5491
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 18,
+       "traces_with_revision": 18,
+       "traces_with_two_or_more_passes": 19
+      }
+     },
+     "c3": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 6,
+       "answer_equals_last_complete": 20,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 12,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 284,
+       "expected_if_random_proper": 115.0,
+       "first_fit": 145,
+       "proper": 248,
+       "traces_all_first_fit": 6,
+       "traces_first_pass_complete": 12
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.207,
+        "n": 20,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": 0.017,
+        "n": 20,
+        "tau_ge_0.8": 4
+       },
+       "LIST": {
+        "median_tau": 0.225,
+        "n": 20,
+        "tau_ge_0.8": 3
+       },
+       "OUT": {
+        "median_tau": 0.017,
+        "n": 20,
+        "tau_ge_0.8": 4
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 4729,
+       "references_checked": 4768
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 12,
+       "traces_with_revision": 14,
+       "traces_with_two_or_more_passes": 14
+      }
+     },
+     "c4": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 20,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 10,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 233,
+       "expected_if_random_proper": 115.7,
+       "first_fit": 151,
+       "proper": 201,
+       "traces_all_first_fit": 6,
+       "traces_first_pass_complete": 10
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": -0.008,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.028,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.183,
+        "n": 20,
+        "tau_ge_0.8": 1
+       },
+       "OUT": {
+        "median_tau": 0.092,
+        "n": 20,
+        "tau_ge_0.8": 5
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 4437,
+       "references_checked": 4463
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 14,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 16
+      }
+     },
+     "c5": {
+      "coded": 18,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 17,
+       "answer_reached_in_trace": 18,
+       "colouring_answers": 18,
+       "first_pass_complete": 7,
+       "trace_has_complete_colouring": 18
+      },
+      "first_fit": {
+       "assignments": 216,
+       "expected_if_random_proper": 107.5,
+       "first_fit": 146,
+       "proper": 190,
+       "traces_all_first_fit": 5,
+       "traces_first_pass_complete": 7
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.108,
+        "n": 18,
+        "tau_ge_0.8": 1
+       },
+       "EMITTED": {
+        "median_tau": 0.251,
+        "n": 18,
+        "tau_ge_0.8": 2
+       },
+       "LABEL": {
+        "median_tau": 0.058,
+        "n": 18,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.087,
+        "n": 18,
+        "tau_ge_0.8": 2
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5615,
+       "references_checked": 5661
+      },
+      "responses": 19,
+      "revision": {
+       "traces_with_restart_cue": 14,
+       "traces_with_revision": 13,
+       "traces_with_two_or_more_passes": 15
+      }
+     },
+     "c6": {
+      "coded": 20,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 19,
+       "answer_reached_in_trace": 20,
+       "colouring_answers": 20,
+       "first_pass_complete": 9,
+       "trace_has_complete_colouring": 20
+      },
+      "first_fit": {
+       "assignments": 255,
+       "expected_if_random_proper": 120.1,
+       "first_fit": 169,
+       "proper": 238,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 9
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.226,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": -0.075,
+        "n": 20,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.32,
+        "n": 20,
+        "tau_ge_0.8": 7
+       },
+       "OUT": {
+        "median_tau": 0.32,
+        "n": 20,
+        "tau_ge_0.8": 7
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 5893,
+       "references_checked": 5996
+      },
+      "responses": 20,
+      "revision": {
+       "traces_with_restart_cue": 15,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 18
+      }
+     }
+    },
+    "by_cell_wrong": {
+     "c3": {
+      "coded": 1,
+      "final_answer": {
+       "answer_equals_first_pass": 1,
+       "answer_equals_last_complete": 1,
+       "answer_reached_in_trace": 1,
+       "colouring_answers": 1,
+       "first_pass_complete": 1,
+       "trace_has_complete_colouring": 1
+      },
+      "first_fit": {
+       "assignments": 16,
+       "expected_if_random_proper": 7.4,
+       "first_fit": 15,
+       "proper": 16,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 1
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.567,
+        "n": 1,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": -0.05,
+        "n": 1,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.65,
+        "n": 1,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": -0.05,
+        "n": 1,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 224,
+       "references_checked": 224
+      },
+      "responses": 1,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 0,
+       "traces_with_two_or_more_passes": 0
+      }
+     },
+     "c4": {
+      "coded": 1,
+      "final_answer": {
+       "answer_equals_first_pass": 1,
+       "answer_equals_last_complete": 1,
+       "answer_reached_in_trace": 1,
+       "colouring_answers": 1,
+       "first_pass_complete": 1,
+       "trace_has_complete_colouring": 1
+      },
+      "first_fit": {
+       "assignments": 16,
+       "expected_if_random_proper": 9.4,
+       "first_fit": 16,
+       "proper": 16,
+       "traces_all_first_fit": 1,
+       "traces_first_pass_complete": 1
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.083,
+        "n": 1,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": -0.05,
+        "n": 1,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.183,
+        "n": 1,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 1.0,
+        "n": 1,
+        "tau_ge_0.8": 1
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 127,
+       "references_checked": 127
+      },
+      "responses": 1,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 0,
+       "traces_with_two_or_more_passes": 0
+      }
+     }
+    },
+    "wrong": {
+     "coded": 6,
+     "final_answer": {
+      "answer_equals_first_pass": 3,
+      "answer_equals_last_complete": 6,
+      "answer_reached_in_trace": 6,
+      "colouring_answers": 6,
+      "first_pass_complete": 5,
+      "trace_has_complete_colouring": 6
+     },
+     "first_fit": {
+      "assignments": 94,
+      "expected_if_random_proper": 50.0,
+      "first_fit": 87,
+      "proper": 94,
+      "traces_all_first_fit": 3,
+      "traces_first_pass_complete": 5
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.26,
+       "n": 6,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": -0.042,
+       "n": 6,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.75,
+       "n": 6,
+       "tau_ge_0.8": 2
+      },
+      "OUT": {
+       "median_tau": 0.875,
+       "n": 6,
+       "tau_ge_0.8": 3
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 1847,
+      "references_checked": 1891
+     },
+     "responses": 6,
+     "revision": {
+      "traces_with_restart_cue": 3,
+      "traces_with_revision": 3,
+      "traces_with_two_or_more_passes": 3
+     }
+    }
+   },
+   "C E2": {
+    "all": {
+     "coded": 286,
+     "final_answer": {
+      "answer_equals_first_pass": 53,
+      "answer_equals_last_complete": 268,
+      "answer_reached_in_trace": 285,
+      "colouring_answers": 286,
+      "first_pass_complete": 137,
+      "trace_has_complete_colouring": 286
+     },
+     "first_fit": {
+      "assignments": 3698,
+      "expected_if_random_proper": 1787.5,
+      "first_fit": 2433,
+      "proper": 3286,
+      "traces_all_first_fit": 120,
+      "traces_first_pass_complete": 137
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.183,
+       "n": 286,
+       "tau_ge_0.8": 2
+      },
+      "LABEL": {
+       "median_tau": 0.04,
+       "n": 286,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.75,
+       "n": 286,
+       "tau_ge_0.8": 127
+      },
+      "OUT": {
+       "median_tau": 0.75,
+       "n": 286,
+       "tau_ge_0.8": 127
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 83932,
+      "references_checked": 85018
+     },
+     "responses": 290,
+     "revision": {
+      "traces_with_restart_cue": 245,
+      "traces_with_revision": 256,
+      "traces_with_two_or_more_passes": 259
+     }
+    },
+    "claim1_all_samples": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 26,
+      "coded": 80,
+      "first_pass_all_first_fit": 42,
+      "first_pass_list_order": 50,
+      "list_order_and_all_first_fit": 41,
+      "responses": 80,
+      "with_revision_or_restart": 75
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 10,
+      "coded": 103,
+      "first_pass_all_first_fit": 31,
+      "first_pass_list_order": 33,
+      "list_order_and_all_first_fit": 19,
+      "responses": 104,
+      "with_revision_or_restart": 100
+     }
+    },
+    "claim1_sample0": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 26,
+      "coded": 80,
+      "first_pass_all_first_fit": 42,
+      "first_pass_list_order": 50,
+      "list_order_and_all_first_fit": 41,
+      "responses": 80,
+      "with_revision_or_restart": 75
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 10,
+      "coded": 103,
+      "first_pass_all_first_fit": 31,
+      "first_pass_list_order": 33,
+      "list_order_and_all_first_fit": 19,
+      "responses": 104,
+      "with_revision_or_restart": 100
+     }
+    },
+    "wrong": {
+     "coded": 183,
+     "final_answer": {
+      "answer_equals_first_pass": 36,
+      "answer_equals_last_complete": 172,
+      "answer_reached_in_trace": 182,
+      "colouring_answers": 183,
+      "first_pass_complete": 91,
+      "trace_has_complete_colouring": 183
+     },
+     "first_fit": {
+      "assignments": 2378,
+      "expected_if_random_proper": 1153.0,
+      "first_fit": 1570,
+      "proper": 2123,
+      "traces_all_first_fit": 73,
+      "traces_first_pass_complete": 91
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.167,
+       "n": 183,
+       "tau_ge_0.8": 1
+      },
+      "LABEL": {
+       "median_tau": 0.048,
+       "n": 183,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.75,
+       "n": 183,
+       "tau_ge_0.8": 83
+      },
+      "OUT": {
+       "median_tau": 0.75,
+       "n": 183,
+       "tau_ge_0.8": 83
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 53561,
+      "references_checked": 54292
+     },
+     "responses": 184,
+     "revision": {
+      "traces_with_restart_cue": 161,
+      "traces_with_revision": 167,
+      "traces_with_two_or_more_passes": 168
+     }
+    }
+   },
+   "C E5": {
+    "all": {
+     "coded": 193,
+     "final_answer": {
+      "answer_equals_first_pass": 39,
+      "answer_equals_last_complete": 62,
+      "answer_reached_in_trace": 62,
+      "colouring_answers": 62,
+      "first_pass_complete": 46,
+      "trace_has_complete_colouring": 62
+     },
+     "first_fit": {
+      "assignments": 3425,
+      "expected_if_random_proper": 1875.5,
+      "first_fit": 2901,
+      "proper": 3099,
+      "traces_all_first_fit": 28,
+      "traces_first_pass_complete": 64
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.294,
+       "n": 193,
+       "tau_ge_0.8": 4
+      },
+      "EDGE": {
+       "median_tau": 0.152,
+       "n": 193,
+       "tau_ge_0.8": 1
+      },
+      "LABEL": {
+       "median_tau": 0.043,
+       "n": 193,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.229,
+       "n": 193,
+       "tau_ge_0.8": 42
+      },
+      "OUT": {
+       "median_tau": 0.229,
+       "n": 193,
+       "tau_ge_0.8": 42
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.932,
+      "references_agreeing": 59912,
+      "references_checked": 60374
+     },
+     "responses": 197,
+     "revision": {
+      "traces_with_restart_cue": 150,
+      "traces_with_revision": 178,
+      "traces_with_two_or_more_passes": 154
+     }
+    },
+    "give_ups": {
+     "CONTROL": {
+      "attempt_first_fit": "325/381",
+      "attempt_first_fit_expected_if_random_proper": 216.8,
+      "attempt_first_pass_all_first_fit": 3,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 1,
+       "EDGE": 0,
+       "LIST": 3
+      },
+      "attempt_used_colour_over_3": 1,
+      "attempts": 25,
+      "categories": {
+       "attempt_with_repair_or_restart": 25
+      },
+      "impossible": 25,
+      "llm_coded": 25,
+      "llm_reason": {
+       "structural_claim": 2,
+       "stuck_search": 23
+      },
+      "llm_states_impossible": {
+       "yes": 25
+      },
+      "median_reasoning_chars": 37830,
+      "responses": 40,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "1428/1729",
+      "attempt_first_fit_expected_if_random_proper": 962.7,
+      "attempt_first_pass_all_first_fit": 15,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 2,
+       "EDGE": 1,
+       "LIST": 33
+      },
+      "attempt_used_colour_over_3": 2,
+      "attempts": 106,
+      "categories": {
+       "attempt_with_repair_or_restart": 106,
+       "no_attempt": 3
+      },
+      "impossible": 109,
+      "llm_coded": 109,
+      "llm_reason": {
+       "structural_claim": 2,
+       "stuck_search": 107
+      },
+      "llm_states_impossible": {
+       "yes": 109
+      },
+      "median_reasoning_chars": 39157,
+      "responses": 157,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 16
+     }
+    },
+    "give_ups_sample0": {
+     "CONTROL": {
+      "attempt_first_fit": "325/381",
+      "attempt_first_fit_expected_if_random_proper": 216.8,
+      "attempt_first_pass_all_first_fit": 3,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 1,
+       "EDGE": 0,
+       "LIST": 3
+      },
+      "attempt_used_colour_over_3": 1,
+      "attempts": 25,
+      "categories": {
+       "attempt_with_repair_or_restart": 25
+      },
+      "impossible": 25,
+      "llm_coded": 25,
+      "llm_reason": {
+       "structural_claim": 2,
+       "stuck_search": 23
+      },
+      "llm_states_impossible": {
+       "yes": 25
+      },
+      "median_reasoning_chars": 37830,
+      "responses": 40,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "1428/1729",
+      "attempt_first_fit_expected_if_random_proper": 962.7,
+      "attempt_first_pass_all_first_fit": 15,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 2,
+       "EDGE": 1,
+       "LIST": 33
+      },
+      "attempt_used_colour_over_3": 2,
+      "attempts": 106,
+      "categories": {
+       "attempt_with_repair_or_restart": 106,
+       "no_attempt": 3
+      },
+      "impossible": 109,
+      "llm_coded": 109,
+      "llm_reason": {
+       "structural_claim": 2,
+       "stuck_search": 107
+      },
+      "llm_states_impossible": {
+       "yes": 109
+      },
+      "median_reasoning_chars": 39157,
+      "responses": 157,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 16
+     }
+    },
+    "wrong": {
+     "coded": 143,
+     "final_answer": {
+      "answer_equals_first_pass": 5,
+      "answer_equals_last_complete": 12,
+      "answer_reached_in_trace": 12,
+      "colouring_answers": 12,
+      "first_pass_complete": 8,
+      "trace_has_complete_colouring": 12
+     },
+     "first_fit": {
+      "assignments": 2353,
+      "expected_if_random_proper": 1312.2,
+      "first_fit": 1954,
+      "proper": 2091,
+      "traces_all_first_fit": 18,
+      "traces_first_pass_complete": 26
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.283,
+       "n": 143,
+       "tau_ge_0.8": 3
+      },
+      "EDGE": {
+       "median_tau": 0.143,
+       "n": 143,
+       "tau_ge_0.8": 1
+      },
+      "LABEL": {
+       "median_tau": 0.058,
+       "n": 143,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.253,
+       "n": 143,
+       "tau_ge_0.8": 38
+      },
+      "OUT": {
+       "median_tau": 0.253,
+       "n": 143,
+       "tau_ge_0.8": 38
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.909,
+      "references_agreeing": 47837,
+      "references_checked": 48210
+     },
+     "responses": 146,
+     "revision": {
+      "traces_with_restart_cue": 136,
+      "traces_with_revision": 140,
+      "traces_with_two_or_more_passes": 138
+     }
+    }
+   }
+  },
+  "gpt-oss-120b high (dev)": {
+   "C E1": {
+    "all": {
+     "coded": 28,
+     "final_answer": {
+      "answer_equals_first_pass": 23,
+      "answer_equals_last_complete": 28,
+      "answer_reached_in_trace": 28,
+      "colouring_answers": 28,
+      "first_pass_complete": 23,
+      "trace_has_complete_colouring": 28
+     },
+     "first_fit": {
+      "assignments": 410,
+      "expected_if_random_proper": 211.7,
+      "first_fit": 313,
+      "proper": 383,
+      "traces_all_first_fit": 1,
+      "traces_first_pass_complete": 23
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.333,
+       "n": 28,
+       "tau_ge_0.8": 0
+      },
+      "EMITTED": {
+       "median_tau": 0.25,
+       "n": 5,
+       "tau_ge_0.8": 1
+      },
+      "LABEL": {
+       "median_tau": 0.152,
+       "n": 28,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.146,
+       "n": 28,
+       "tau_ge_0.8": 1
+      },
+      "OUT": {
+       "median_tau": 0.183,
+       "n": 23,
+       "tau_ge_0.8": 0
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 4530,
+      "references_checked": 4569
+     },
+     "responses": 28,
+     "revision": {
+      "traces_with_restart_cue": 2,
+      "traces_with_revision": 24,
+      "traces_with_two_or_more_passes": 5
+     }
+    },
+    "by_cell": {
+     "c1": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 4,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 64,
+       "expected_if_random_proper": 32.6,
+       "first_fit": 53,
+       "proper": 61,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 4
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.333,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.3,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.3,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.3,
+        "n": 4,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 536,
+       "references_checked": 540
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 2,
+       "traces_with_two_or_more_passes": 0
+      }
+     },
+     "c2": {
+      "coded": 5,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 5,
+       "answer_reached_in_trace": 5,
+       "colouring_answers": 5,
+       "first_pass_complete": 3,
+       "trace_has_complete_colouring": 5
+      },
+      "first_fit": {
+       "assignments": 65,
+       "expected_if_random_proper": 34.6,
+       "first_fit": 53,
+       "proper": 64,
+       "traces_all_first_fit": 1,
+       "traces_first_pass_complete": 3
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.083,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.05,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": -0.056,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": -0.056,
+        "n": 5,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 896,
+       "references_checked": 908
+      },
+      "responses": 5,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 5,
+       "traces_with_two_or_more_passes": 2
+      }
+     },
+     "c3": {
+      "coded": 5,
+      "final_answer": {
+       "answer_equals_first_pass": 5,
+       "answer_equals_last_complete": 5,
+       "answer_reached_in_trace": 5,
+       "colouring_answers": 5,
+       "first_pass_complete": 5,
+       "trace_has_complete_colouring": 5
+      },
+      "first_fit": {
+       "assignments": 80,
+       "expected_if_random_proper": 42.1,
+       "first_fit": 61,
+       "proper": 72,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 5
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.35,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.233,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.2,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.233,
+        "n": 5,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 870,
+       "references_checked": 870
+      },
+      "responses": 5,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 5,
+       "traces_with_two_or_more_passes": 0
+      }
+     },
+     "c4": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 4,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 64,
+       "expected_if_random_proper": 31.8,
+       "first_fit": 50,
+       "proper": 62,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 4
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.158,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.058,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.017,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.2,
+        "n": 4,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 493,
+       "references_checked": 495
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 3,
+       "traces_with_two_or_more_passes": 0
+      }
+     },
+     "c5": {
+      "coded": 5,
+      "final_answer": {
+       "answer_equals_first_pass": 4,
+       "answer_equals_last_complete": 5,
+       "answer_reached_in_trace": 5,
+       "colouring_answers": 5,
+       "first_pass_complete": 4,
+       "trace_has_complete_colouring": 5
+      },
+      "first_fit": {
+       "assignments": 68,
+       "expected_if_random_proper": 33.6,
+       "first_fit": 47,
+       "proper": 62,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 4
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.367,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "EMITTED": {
+        "median_tau": 0.25,
+        "n": 5,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": 0.283,
+        "n": 5,
+        "tau_ge_0.8": 1
+       },
+       "LIST": {
+        "median_tau": 0.25,
+        "n": 5,
+        "tau_ge_0.8": 1
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 790,
+       "references_checked": 809
+      },
+      "responses": 5,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 4,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c6": {
+      "coded": 5,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 5,
+       "answer_reached_in_trace": 5,
+       "colouring_answers": 5,
+       "first_pass_complete": 3,
+       "trace_has_complete_colouring": 5
+      },
+      "first_fit": {
+       "assignments": 69,
+       "expected_if_random_proper": 37.1,
+       "first_fit": 49,
+       "proper": 62,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 3
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.5,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.15,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.143,
+        "n": 5,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.143,
+        "n": 5,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 945,
+       "references_checked": 947
+      },
+      "responses": 5,
+      "revision": {
+       "traces_with_restart_cue": 2,
+       "traces_with_revision": 5,
+       "traces_with_two_or_more_passes": 2
+      }
+     }
+    },
+    "by_cell_wrong": {
+     "c3": {
+      "coded": 0,
+      "final_answer": {
+       "answer_equals_first_pass": 0,
+       "answer_equals_last_complete": 0,
+       "answer_reached_in_trace": 0,
+       "colouring_answers": 0,
+       "first_pass_complete": 0,
+       "trace_has_complete_colouring": 0
+      },
+      "first_fit": {
+       "assignments": 0,
+       "expected_if_random_proper": 0,
+       "first_fit": 0,
+       "proper": 0,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 0
+      },
+      "first_pass_order": {},
+      "parser": {
+       "mean_coverage": null,
+       "references_agreeing": 0,
+       "references_checked": 0
+      },
+      "responses": 0,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 0,
+       "traces_with_two_or_more_passes": 0
+      }
+     },
+     "c4": {
+      "coded": 0,
+      "final_answer": {
+       "answer_equals_first_pass": 0,
+       "answer_equals_last_complete": 0,
+       "answer_reached_in_trace": 0,
+       "colouring_answers": 0,
+       "first_pass_complete": 0,
+       "trace_has_complete_colouring": 0
+      },
+      "first_fit": {
+       "assignments": 0,
+       "expected_if_random_proper": 0,
+       "first_fit": 0,
+       "proper": 0,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 0
+      },
+      "first_pass_order": {},
+      "parser": {
+       "mean_coverage": null,
+       "references_agreeing": 0,
+       "references_checked": 0
+      },
+      "responses": 0,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 0,
+       "traces_with_two_or_more_passes": 0
+      }
+     }
+    },
+    "wrong": {
+     "coded": 0,
+     "final_answer": {
+      "answer_equals_first_pass": 0,
+      "answer_equals_last_complete": 0,
+      "answer_reached_in_trace": 0,
+      "colouring_answers": 0,
+      "first_pass_complete": 0,
+      "trace_has_complete_colouring": 0
+     },
+     "first_fit": {
+      "assignments": 0,
+      "expected_if_random_proper": 0,
+      "first_fit": 0,
+      "proper": 0,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 0
+     },
+     "first_pass_order": {},
+     "parser": {
+      "mean_coverage": null,
+      "references_agreeing": 0,
+      "references_checked": 0
+     },
+     "responses": 0,
+     "revision": {
+      "traces_with_restart_cue": 0,
+      "traces_with_revision": 0,
+      "traces_with_two_or_more_passes": 0
+     }
+    }
+   },
+   "C E2": {
+    "all": {
+     "coded": 74,
+     "final_answer": {
+      "answer_equals_first_pass": 50,
+      "answer_equals_last_complete": 68,
+      "answer_reached_in_trace": 74,
+      "colouring_answers": 74,
+      "first_pass_complete": 56,
+      "trace_has_complete_colouring": 74
+     },
+     "first_fit": {
+      "assignments": 1041,
+      "expected_if_random_proper": 568.8,
+      "first_fit": 830,
+      "proper": 969,
+      "traces_all_first_fit": 11,
+      "traces_first_pass_complete": 56
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.217,
+       "n": 74,
+       "tau_ge_0.8": 2
+      },
+      "LABEL": {
+       "median_tau": 0.008,
+       "n": 74,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.117,
+       "n": 74,
+       "tau_ge_0.8": 5
+      },
+      "OUT": {
+       "median_tau": 0.117,
+       "n": 74,
+       "tau_ge_0.8": 5
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 9657,
+      "references_checked": 10077
+     },
+     "responses": 74,
+     "revision": {
+      "traces_with_restart_cue": 10,
+      "traces_with_revision": 61,
+      "traces_with_two_or_more_passes": 20
+     }
+    },
+    "claim1_all_samples": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 1,
+      "coded": 1,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 1,
+      "with_revision_or_restart": 1
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 4,
+      "coded": 6,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 6,
+      "with_revision_or_restart": 6
+     }
+    },
+    "claim1_sample0": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 1,
+      "coded": 1,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 1,
+      "with_revision_or_restart": 1
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 4,
+      "coded": 6,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 6,
+      "with_revision_or_restart": 6
+     }
+    },
+    "wrong": {
+     "coded": 7,
+     "final_answer": {
+      "answer_equals_first_pass": 5,
+      "answer_equals_last_complete": 7,
+      "answer_reached_in_trace": 7,
+      "colouring_answers": 7,
+      "first_pass_complete": 5,
+      "trace_has_complete_colouring": 7
+     },
+     "first_fit": {
+      "assignments": 95,
+      "expected_if_random_proper": 46.6,
+      "first_fit": 63,
+      "proper": 86,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 5
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.133,
+       "n": 7,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.133,
+       "n": 7,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.083,
+       "n": 7,
+       "tau_ge_0.8": 0
+      },
+      "OUT": {
+       "median_tau": 0.083,
+       "n": 7,
+       "tau_ge_0.8": 0
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 985,
+      "references_checked": 1091
+     },
+     "responses": 7,
+     "revision": {
+      "traces_with_restart_cue": 1,
+      "traces_with_revision": 7,
+      "traces_with_two_or_more_passes": 2
+     }
+    }
+   },
+   "C E5": {
+    "all": {
+     "coded": 22,
+     "final_answer": {
+      "answer_equals_first_pass": 12,
+      "answer_equals_last_complete": 21,
+      "answer_reached_in_trace": 21,
+      "colouring_answers": 22,
+      "first_pass_complete": 12,
+      "trace_has_complete_colouring": 21
+     },
+     "first_fit": {
+      "assignments": 425,
+      "expected_if_random_proper": 199.9,
+      "first_fit": 327,
+      "proper": 401,
+      "traces_all_first_fit": 1,
+      "traces_first_pass_complete": 12
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.159,
+       "n": 22,
+       "tau_ge_0.8": 0
+      },
+      "EDGE": {
+       "median_tau": 0.123,
+       "n": 22,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.049,
+       "n": 22,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.181,
+       "n": 22,
+       "tau_ge_0.8": 6
+      },
+      "OUT": {
+       "median_tau": 0.181,
+       "n": 22,
+       "tau_ge_0.8": 6
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 1511,
+      "references_checked": 1584
+     },
+     "responses": 23,
+     "revision": {
+      "traces_with_restart_cue": 3,
+      "traces_with_revision": 19,
+      "traces_with_two_or_more_passes": 10
+     }
+    },
+    "give_ups": {
+     "CONTROL": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 4,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 19,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 0
+     }
+    },
+    "give_ups_sample0": {
+     "CONTROL": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 4,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 19,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 0
+     }
+    },
+    "wrong": {
+     "coded": 0,
+     "final_answer": {
+      "answer_equals_first_pass": 0,
+      "answer_equals_last_complete": 0,
+      "answer_reached_in_trace": 0,
+      "colouring_answers": 0,
+      "first_pass_complete": 0,
+      "trace_has_complete_colouring": 0
+     },
+     "first_fit": {
+      "assignments": 0,
+      "expected_if_random_proper": 0,
+      "first_fit": 0,
+      "proper": 0,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 0
+     },
+     "first_pass_order": {},
+     "parser": {
+      "mean_coverage": null,
+      "references_agreeing": 0,
+      "references_checked": 0
+     },
+     "responses": 0,
+     "revision": {
+      "traces_with_restart_cue": 0,
+      "traces_with_revision": 0,
+      "traces_with_two_or_more_passes": 0
+     }
+    }
+   }
+  },
+  "gpt-oss-120b low": {
+   "C E1": {
+    "all": {
+     "coded": 240,
+     "final_answer": {
+      "answer_equals_first_pass": 162,
+      "answer_equals_last_complete": 171,
+      "answer_reached_in_trace": 176,
+      "colouring_answers": 240,
+      "first_pass_complete": 176,
+      "trace_has_complete_colouring": 185
+     },
+     "first_fit": {
+      "assignments": 3649,
+      "expected_if_random_proper": 1970.0,
+      "first_fit": 3286,
+      "proper": 3582,
+      "traces_all_first_fit": 85,
+      "traces_first_pass_complete": 176
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.342,
+       "n": 240,
+       "tau_ge_0.8": 8
+      },
+      "EMITTED": {
+       "median_tau": 0.563,
+       "n": 40,
+       "tau_ge_0.8": 13
+      },
+      "LABEL": {
+       "median_tau": 0.05,
+       "n": 240,
+       "tau_ge_0.8": 44
+      },
+      "LIST": {
+       "median_tau": 0.575,
+       "n": 240,
+       "tau_ge_0.8": 93
+      },
+      "OUT": {
+       "median_tau": 0.958,
+       "n": 200,
+       "tau_ge_0.8": 118
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.978,
+      "references_agreeing": 10692,
+      "references_checked": 10803
+     },
+     "responses": 240,
+     "revision": {
+      "traces_with_restart_cue": 10,
+      "traces_with_revision": 109,
+      "traces_with_two_or_more_passes": 16
+     }
+    },
+    "by_cell": {
+     "c1": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 26,
+       "answer_equals_last_complete": 28,
+       "answer_reached_in_trace": 28,
+       "colouring_answers": 40,
+       "first_pass_complete": 27,
+       "trace_has_complete_colouring": 29
+      },
+      "first_fit": {
+       "assignments": 609,
+       "expected_if_random_proper": 327.3,
+       "first_fit": 550,
+       "proper": 603,
+       "traces_all_first_fit": 15,
+       "traces_first_pass_complete": 27
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.417,
+        "n": 40,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": 0.99,
+        "n": 40,
+        "tau_ge_0.8": 27
+       },
+       "LIST": {
+        "median_tau": 0.99,
+        "n": 40,
+        "tau_ge_0.8": 27
+       },
+       "OUT": {
+        "median_tau": 0.99,
+        "n": 40,
+        "tau_ge_0.8": 27
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.973,
+       "references_agreeing": 2271,
+       "references_checked": 2291
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 2,
+       "traces_with_revision": 19,
+       "traces_with_two_or_more_passes": 3
+      }
+     },
+     "c2": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 28,
+       "answer_equals_last_complete": 28,
+       "answer_reached_in_trace": 31,
+       "colouring_answers": 40,
+       "first_pass_complete": 33,
+       "trace_has_complete_colouring": 33
+      },
+      "first_fit": {
+       "assignments": 629,
+       "expected_if_random_proper": 338.0,
+       "first_fit": 566,
+       "proper": 615,
+       "traces_all_first_fit": 14,
+       "traces_first_pass_complete": 33
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.36,
+        "n": 40,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": -0.008,
+        "n": 40,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 1.0,
+        "n": 40,
+        "tau_ge_0.8": 30
+       },
+       "OUT": {
+        "median_tau": 1.0,
+        "n": 40,
+        "tau_ge_0.8": 30
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.984,
+       "references_agreeing": 1821,
+       "references_checked": 1841
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 20,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c3": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 29,
+       "answer_equals_last_complete": 32,
+       "answer_reached_in_trace": 33,
+       "colouring_answers": 40,
+       "first_pass_complete": 30,
+       "trace_has_complete_colouring": 33
+      },
+      "first_fit": {
+       "assignments": 603,
+       "expected_if_random_proper": 321.6,
+       "first_fit": 542,
+       "proper": 593,
+       "traces_all_first_fit": 13,
+       "traces_first_pass_complete": 30
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.13,
+        "n": 40,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": 0.583,
+        "n": 40,
+        "tau_ge_0.8": 17
+       },
+       "LIST": {
+        "median_tau": 0.175,
+        "n": 40,
+        "tau_ge_0.8": 2
+       },
+       "OUT": {
+        "median_tau": 0.583,
+        "n": 40,
+        "tau_ge_0.8": 17
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.988,
+       "references_agreeing": 1756,
+       "references_checked": 1775
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 3,
+       "traces_with_revision": 22,
+       "traces_with_two_or_more_passes": 4
+      }
+     },
+     "c4": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 32,
+       "answer_equals_last_complete": 33,
+       "answer_reached_in_trace": 33,
+       "colouring_answers": 40,
+       "first_pass_complete": 35,
+       "trace_has_complete_colouring": 36
+      },
+      "first_fit": {
+       "assignments": 623,
+       "expected_if_random_proper": 341.6,
+       "first_fit": 574,
+       "proper": 612,
+       "traces_all_first_fit": 15,
+       "traces_first_pass_complete": 35
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.138,
+        "n": 40,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": -0.075,
+        "n": 40,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.133,
+        "n": 40,
+        "tau_ge_0.8": 1
+       },
+       "OUT": {
+        "median_tau": 0.992,
+        "n": 40,
+        "tau_ge_0.8": 22
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.984,
+       "references_agreeing": 1721,
+       "references_checked": 1735
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 1,
+       "traces_with_revision": 21,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c5": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 22,
+       "answer_equals_last_complete": 24,
+       "answer_reached_in_trace": 25,
+       "colouring_answers": 40,
+       "first_pass_complete": 23,
+       "trace_has_complete_colouring": 25
+      },
+      "first_fit": {
+       "assignments": 583,
+       "expected_if_random_proper": 313.9,
+       "first_fit": 524,
+       "proper": 571,
+       "traces_all_first_fit": 18,
+       "traces_first_pass_complete": 23
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.486,
+        "n": 40,
+        "tau_ge_0.8": 4
+       },
+       "EMITTED": {
+        "median_tau": 0.563,
+        "n": 40,
+        "tau_ge_0.8": 13
+       },
+       "LABEL": {
+        "median_tau": -0.014,
+        "n": 40,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.519,
+        "n": 40,
+        "tau_ge_0.8": 11
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.961,
+       "references_agreeing": 1376,
+       "references_checked": 1404
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 3,
+       "traces_with_revision": 18,
+       "traces_with_two_or_more_passes": 4
+      }
+     },
+     "c6": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 25,
+       "answer_equals_last_complete": 26,
+       "answer_reached_in_trace": 26,
+       "colouring_answers": 40,
+       "first_pass_complete": 28,
+       "trace_has_complete_colouring": 29
+      },
+      "first_fit": {
+       "assignments": 602,
+       "expected_if_random_proper": 327.6,
+       "first_fit": 530,
+       "proper": 588,
+       "traces_all_first_fit": 10,
+       "traces_first_pass_complete": 28
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.342,
+        "n": 40,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": -0.013,
+        "n": 40,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.808,
+        "n": 40,
+        "tau_ge_0.8": 22
+       },
+       "OUT": {
+        "median_tau": 0.808,
+        "n": 40,
+        "tau_ge_0.8": 22
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.975,
+       "references_agreeing": 1747,
+       "references_checked": 1757
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 1,
+       "traces_with_revision": 9,
+       "traces_with_two_or_more_passes": 3
+      }
+     }
+    },
+    "by_cell_wrong": {
+     "c3": {
+      "coded": 15,
+      "final_answer": {
+       "answer_equals_first_pass": 10,
+       "answer_equals_last_complete": 11,
+       "answer_reached_in_trace": 12,
+       "colouring_answers": 15,
+       "first_pass_complete": 11,
+       "trace_has_complete_colouring": 12
+      },
+      "first_fit": {
+       "assignments": 231,
+       "expected_if_random_proper": 125.9,
+       "first_fit": 207,
+       "proper": 228,
+       "traces_all_first_fit": 4,
+       "traces_first_pass_complete": 11
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.05,
+        "n": 15,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 1.0,
+        "n": 15,
+        "tau_ge_0.8": 9
+       },
+       "LIST": {
+        "median_tau": -0.017,
+        "n": 15,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 1.0,
+        "n": 15,
+        "tau_ge_0.8": 9
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.979,
+       "references_agreeing": 572,
+       "references_checked": 584
+      },
+      "responses": 15,
+      "revision": {
+       "traces_with_restart_cue": 1,
+       "traces_with_revision": 9,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c4": {
+      "coded": 18,
+      "final_answer": {
+       "answer_equals_first_pass": 15,
+       "answer_equals_last_complete": 15,
+       "answer_reached_in_trace": 15,
+       "colouring_answers": 18,
+       "first_pass_complete": 17,
+       "trace_has_complete_colouring": 17
+      },
+      "first_fit": {
+       "assignments": 281,
+       "expected_if_random_proper": 156.6,
+       "first_fit": 258,
+       "proper": 276,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 17
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.142,
+        "n": 18,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": -0.058,
+        "n": 18,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.2,
+        "n": 18,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.925,
+        "n": 18,
+        "tau_ge_0.8": 10
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.976,
+       "references_agreeing": 777,
+       "references_checked": 787
+      },
+      "responses": 18,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 11,
+       "traces_with_two_or_more_passes": 0
+      }
+     }
+    },
+    "wrong": {
+     "coded": 105,
+     "final_answer": {
+      "answer_equals_first_pass": 59,
+      "answer_equals_last_complete": 63,
+      "answer_reached_in_trace": 68,
+      "colouring_answers": 105,
+      "first_pass_complete": 71,
+      "trace_has_complete_colouring": 75
+     },
+     "first_fit": {
+      "assignments": 1568,
+      "expected_if_random_proper": 860.5,
+      "first_fit": 1388,
+      "proper": 1538,
+      "traces_all_first_fit": 31,
+      "traces_first_pass_complete": 71
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.3,
+       "n": 105,
+       "tau_ge_0.8": 3
+      },
+      "EMITTED": {
+       "median_tau": 0.726,
+       "n": 16,
+       "tau_ge_0.8": 7
+      },
+      "LABEL": {
+       "median_tau": 0.1,
+       "n": 105,
+       "tau_ge_0.8": 23
+      },
+      "LIST": {
+       "median_tau": 0.67,
+       "n": 105,
+       "tau_ge_0.8": 43
+      },
+      "OUT": {
+       "median_tau": 0.981,
+       "n": 89,
+       "tau_ge_0.8": 55
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.964,
+      "references_agreeing": 4276,
+      "references_checked": 4335
+     },
+     "responses": 105,
+     "revision": {
+      "traces_with_restart_cue": 6,
+      "traces_with_revision": 62,
+      "traces_with_two_or_more_passes": 7
+     }
+    }
+   },
+   "C E2": {
+    "all": {
+     "coded": 599,
+     "final_answer": {
+      "answer_equals_first_pass": 401,
+      "answer_equals_last_complete": 408,
+      "answer_reached_in_trace": 417,
+      "colouring_answers": 599,
+      "first_pass_complete": 427,
+      "trace_has_complete_colouring": 433
+     },
+     "first_fit": {
+      "assignments": 9224,
+      "expected_if_random_proper": 5050.6,
+      "first_fit": 8493,
+      "proper": 9110,
+      "traces_all_first_fit": 209,
+      "traces_first_pass_complete": 427
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.35,
+       "n": 599,
+       "tau_ge_0.8": 22
+      },
+      "LABEL": {
+       "median_tau": 0.05,
+       "n": 599,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 1.0,
+       "n": 599,
+       "tau_ge_0.8": 407
+      },
+      "OUT": {
+       "median_tau": 1.0,
+       "n": 599,
+       "tau_ge_0.8": 407
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.972,
+      "references_agreeing": 25526,
+      "references_checked": 25632
+     },
+     "responses": 600,
+     "revision": {
+      "traces_with_restart_cue": 7,
+      "traces_with_revision": 158,
+      "traces_with_two_or_more_passes": 19
+     }
+    },
+    "claim1_all_samples": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 88,
+      "coded": 124,
+      "first_pass_all_first_fit": 94,
+      "first_pass_list_order": 103,
+      "list_order_and_all_first_fit": 82,
+      "responses": 124,
+      "with_revision_or_restart": 21
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 226,
+      "coded": 350,
+      "first_pass_all_first_fit": 62,
+      "first_pass_list_order": 222,
+      "list_order_and_all_first_fit": 23,
+      "responses": 351,
+      "with_revision_or_restart": 116
+     }
+    },
+    "claim1_sample0": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 44,
+      "coded": 64,
+      "first_pass_all_first_fit": 47,
+      "first_pass_list_order": 55,
+      "list_order_and_all_first_fit": 42,
+      "responses": 64,
+      "with_revision_or_restart": 12
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 118,
+      "coded": 172,
+      "first_pass_all_first_fit": 29,
+      "first_pass_list_order": 109,
+      "list_order_and_all_first_fit": 9,
+      "responses": 173,
+      "with_revision_or_restart": 52
+     }
+    },
+    "wrong": {
+     "coded": 474,
+     "final_answer": {
+      "answer_equals_first_pass": 314,
+      "answer_equals_last_complete": 320,
+      "answer_reached_in_trace": 328,
+      "colouring_answers": 474,
+      "first_pass_complete": 338,
+      "trace_has_complete_colouring": 343
+     },
+     "first_fit": {
+      "assignments": 7292,
+      "expected_if_random_proper": 4000.5,
+      "first_fit": 6683,
+      "proper": 7195,
+      "traces_all_first_fit": 156,
+      "traces_first_pass_complete": 338
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.342,
+       "n": 474,
+       "tau_ge_0.8": 16
+      },
+      "LABEL": {
+       "median_tau": 0.05,
+       "n": 474,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 1.0,
+       "n": 474,
+       "tau_ge_0.8": 325
+      },
+      "OUT": {
+       "median_tau": 1.0,
+       "n": 474,
+       "tau_ge_0.8": 325
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.973,
+      "references_agreeing": 19693,
+      "references_checked": 19787
+     },
+     "responses": 475,
+     "revision": {
+      "traces_with_restart_cue": 6,
+      "traces_with_revision": 133,
+      "traces_with_two_or_more_passes": 15
+     }
+    }
+   },
+   "C E5": {
+    "all": {
+     "coded": 331,
+     "final_answer": {
+      "answer_equals_first_pass": 49,
+      "answer_equals_last_complete": 57,
+      "answer_reached_in_trace": 59,
+      "colouring_answers": 82,
+      "first_pass_complete": 55,
+      "trace_has_complete_colouring": 62
+     },
+     "first_fit": {
+      "assignments": 5878,
+      "expected_if_random_proper": 3020.7,
+      "first_fit": 5074,
+      "proper": 5593,
+      "traces_all_first_fit": 47,
+      "traces_first_pass_complete": 57
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.246,
+       "n": 331,
+       "tau_ge_0.8": 2
+      },
+      "EDGE": {
+       "median_tau": 0.046,
+       "n": 331,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.0,
+       "n": 331,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 1.0,
+       "n": 331,
+       "tau_ge_0.8": 269
+      },
+      "OUT": {
+       "median_tau": 1.0,
+       "n": 331,
+       "tau_ge_0.8": 269
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.661,
+      "references_agreeing": 13561,
+      "references_checked": 13773
+     },
+     "responses": 400,
+     "revision": {
+      "traces_with_restart_cue": 11,
+      "traces_with_revision": 292,
+      "traces_with_two_or_more_passes": 71
+     }
+    },
+    "give_ups": {
+     "CONTROL": {
+      "attempt_first_fit": "643/784",
+      "attempt_first_fit_expected_if_random_proper": 393.2,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 38
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 47,
+      "categories": {
+       "attempt_no_dead_end_found": 1,
+       "attempt_with_repair_or_restart": 44,
+       "no_attempt": 8,
+       "single_attempt_dead_end": 2
+      },
+      "impossible": 55,
+      "llm_coded": 55,
+      "llm_reason": {
+       "guess": 8,
+       "stuck_search": 47
+      },
+      "llm_states_impossible": {
+       "unclear": 12,
+       "yes": 43
+      },
+      "median_reasoning_chars": 5451,
+      "responses": 80,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "2851/3329",
+      "attempt_first_fit_expected_if_random_proper": 1732.2,
+      "attempt_first_pass_all_first_fit": 34,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 2,
+       "EDGE": 0,
+       "LIST": 161
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 202,
+      "categories": {
+       "attempt_no_dead_end_found": 2,
+       "attempt_with_repair_or_restart": 185,
+       "no_attempt": 61,
+       "single_attempt_dead_end": 15
+      },
+      "impossible": 263,
+      "llm_coded": 263,
+      "llm_reason": {
+       "counting_claim": 3,
+       "guess": 59,
+       "stuck_search": 201
+      },
+      "llm_states_impossible": {
+       "no": 6,
+       "unclear": 56,
+       "yes": 201
+      },
+      "median_reasoning_chars": 4705,
+      "responses": 320,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 35
+     }
+    },
+    "give_ups_sample0": {
+     "CONTROL": {
+      "attempt_first_fit": "346/417",
+      "attempt_first_fit_expected_if_random_proper": 210.6,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 19
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 24,
+      "categories": {
+       "attempt_with_repair_or_restart": 23,
+       "no_attempt": 5,
+       "single_attempt_dead_end": 1
+      },
+      "impossible": 29,
+      "llm_coded": 29,
+      "llm_reason": {
+       "guess": 5,
+       "stuck_search": 24
+      },
+      "llm_states_impossible": {
+       "unclear": 5,
+       "yes": 24
+      },
+      "median_reasoning_chars": 5859,
+      "responses": 40,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "1484/1733",
+      "attempt_first_fit_expected_if_random_proper": 903.5,
+      "attempt_first_pass_all_first_fit": 16,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 1,
+       "EDGE": 0,
+       "LIST": 80
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 103,
+      "categories": {
+       "attempt_no_dead_end_found": 1,
+       "attempt_with_repair_or_restart": 93,
+       "no_attempt": 28,
+       "single_attempt_dead_end": 9
+      },
+      "impossible": 131,
+      "llm_coded": 131,
+      "llm_reason": {
+       "counting_claim": 2,
+       "guess": 26,
+       "stuck_search": 103
+      },
+      "llm_states_impossible": {
+       "no": 2,
+       "unclear": 32,
+       "yes": 97
+      },
+      "median_reasoning_chars": 4813,
+      "responses": 160,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 14
+     }
+    },
+    "wrong": {
+     "coded": 264,
+     "final_answer": {
+      "answer_equals_first_pass": 5,
+      "answer_equals_last_complete": 11,
+      "answer_reached_in_trace": 11,
+      "colouring_answers": 15,
+      "first_pass_complete": 6,
+      "trace_has_complete_colouring": 11
+     },
+     "first_fit": {
+      "assignments": 4392,
+      "expected_if_random_proper": 2271.8,
+      "first_fit": 3729,
+      "proper": 4152,
+      "traces_all_first_fit": 35,
+      "traces_first_pass_complete": 8
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.241,
+       "n": 264,
+       "tau_ge_0.8": 2
+      },
+      "EDGE": {
+       "median_tau": 0.039,
+       "n": 264,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.002,
+       "n": 264,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 1.0,
+       "n": 264,
+       "tau_ge_0.8": 213
+      },
+      "OUT": {
+       "median_tau": 1.0,
+       "n": 264,
+       "tau_ge_0.8": 213
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.594,
+      "references_agreeing": 9757,
+      "references_checked": 9911
+     },
+     "responses": 333,
+     "revision": {
+      "traces_with_restart_cue": 10,
+      "traces_with_revision": 241,
+      "traces_with_two_or_more_passes": 61
+     }
+    }
+   }
+  },
+  "gpt-oss-20b high (dev)": {
+   "C E1": {
+    "all": {
+     "coded": 22,
+     "final_answer": {
+      "answer_equals_first_pass": 14,
+      "answer_equals_last_complete": 22,
+      "answer_reached_in_trace": 22,
+      "colouring_answers": 22,
+      "first_pass_complete": 15,
+      "trace_has_complete_colouring": 22
+     },
+     "first_fit": {
+      "assignments": 304,
+      "expected_if_random_proper": 146.1,
+      "first_fit": 210,
+      "proper": 286,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 15
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.1,
+       "n": 22,
+       "tau_ge_0.8": 0
+      },
+      "EMITTED": {
+       "median_tau": 0.192,
+       "n": 4,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.1,
+       "n": 22,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.075,
+       "n": 22,
+       "tau_ge_0.8": 2
+      },
+      "OUT": {
+       "median_tau": 0.092,
+       "n": 18,
+       "tau_ge_0.8": 0
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 3194,
+      "references_checked": 3255
+     },
+     "responses": 22,
+     "revision": {
+      "traces_with_restart_cue": 1,
+      "traces_with_revision": 19,
+      "traces_with_two_or_more_passes": 8
+     }
+    },
+    "by_cell": {
+     "c1": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 3,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 61,
+       "expected_if_random_proper": 29.9,
+       "first_fit": 44,
+       "proper": 59,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 3
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.233,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.083,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.083,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.083,
+        "n": 4,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 603,
+       "references_checked": 618
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 4,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c2": {
+      "coded": 3,
+      "final_answer": {
+       "answer_equals_first_pass": 2,
+       "answer_equals_last_complete": 3,
+       "answer_reached_in_trace": 3,
+       "colouring_answers": 3,
+       "first_pass_complete": 2,
+       "trace_has_complete_colouring": 3
+      },
+      "first_fit": {
+       "assignments": 37,
+       "expected_if_random_proper": 18.1,
+       "first_fit": 28,
+       "proper": 36,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 2
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": -0.2,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.183,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.0,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.0,
+        "n": 3,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 250,
+       "references_checked": 255
+      },
+      "responses": 3,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 3,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c3": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 2,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 3,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 56,
+       "expected_if_random_proper": 23.8,
+       "first_fit": 30,
+       "proper": 50,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 3
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.142,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.025,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.158,
+        "n": 4,
+        "tau_ge_0.8": 1
+       },
+       "OUT": {
+        "median_tau": 0.025,
+        "n": 4,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 493,
+       "references_checked": 511
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 1,
+       "traces_with_revision": 3,
+       "traces_with_two_or_more_passes": 2
+      }
+     },
+     "c4": {
+      "coded": 3,
+      "final_answer": {
+       "answer_equals_first_pass": 1,
+       "answer_equals_last_complete": 3,
+       "answer_reached_in_trace": 3,
+       "colouring_answers": 3,
+       "first_pass_complete": 1,
+       "trace_has_complete_colouring": 3
+      },
+      "first_fit": {
+       "assignments": 40,
+       "expected_if_random_proper": 20.2,
+       "first_fit": 27,
+       "proper": 36,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 1
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.236,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.117,
+        "n": 3,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.0,
+        "n": 3,
+        "tau_ge_0.8": 1
+       },
+       "OUT": {
+        "median_tau": 0.117,
+        "n": 3,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 600,
+       "references_checked": 608
+      },
+      "responses": 3,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 2,
+       "traces_with_two_or_more_passes": 2
+      }
+     },
+     "c5": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 3,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 57,
+       "expected_if_random_proper": 28.0,
+       "first_fit": 39,
+       "proper": 56,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 3
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.233,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "EMITTED": {
+        "median_tau": 0.192,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": -0.083,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.192,
+        "n": 4,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 555,
+       "references_checked": 563
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 3,
+       "traces_with_two_or_more_passes": 1
+      }
+     },
+     "c6": {
+      "coded": 4,
+      "final_answer": {
+       "answer_equals_first_pass": 3,
+       "answer_equals_last_complete": 4,
+       "answer_reached_in_trace": 4,
+       "colouring_answers": 4,
+       "first_pass_complete": 3,
+       "trace_has_complete_colouring": 4
+      },
+      "first_fit": {
+       "assignments": 53,
+       "expected_if_random_proper": 26.1,
+       "first_fit": 42,
+       "proper": 49,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 3
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.1,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LABEL": {
+        "median_tau": 0.158,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.133,
+        "n": 4,
+        "tau_ge_0.8": 0
+       },
+       "OUT": {
+        "median_tau": 0.133,
+        "n": 4,
+        "tau_ge_0.8": 0
+       }
+      },
+      "parser": {
+       "mean_coverage": 1.0,
+       "references_agreeing": 693,
+       "references_checked": 700
+      },
+      "responses": 4,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 4,
+       "traces_with_two_or_more_passes": 1
+      }
+     }
+    },
+    "by_cell_wrong": {
+     "c3": {
+      "coded": 0,
+      "final_answer": {
+       "answer_equals_first_pass": 0,
+       "answer_equals_last_complete": 0,
+       "answer_reached_in_trace": 0,
+       "colouring_answers": 0,
+       "first_pass_complete": 0,
+       "trace_has_complete_colouring": 0
+      },
+      "first_fit": {
+       "assignments": 0,
+       "expected_if_random_proper": 0,
+       "first_fit": 0,
+       "proper": 0,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 0
+      },
+      "first_pass_order": {},
+      "parser": {
+       "mean_coverage": null,
+       "references_agreeing": 0,
+       "references_checked": 0
+      },
+      "responses": 0,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 0,
+       "traces_with_two_or_more_passes": 0
+      }
+     },
+     "c4": {
+      "coded": 0,
+      "final_answer": {
+       "answer_equals_first_pass": 0,
+       "answer_equals_last_complete": 0,
+       "answer_reached_in_trace": 0,
+       "colouring_answers": 0,
+       "first_pass_complete": 0,
+       "trace_has_complete_colouring": 0
+      },
+      "first_fit": {
+       "assignments": 0,
+       "expected_if_random_proper": 0,
+       "first_fit": 0,
+       "proper": 0,
+       "traces_all_first_fit": 0,
+       "traces_first_pass_complete": 0
+      },
+      "first_pass_order": {},
+      "parser": {
+       "mean_coverage": null,
+       "references_agreeing": 0,
+       "references_checked": 0
+      },
+      "responses": 0,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 0,
+       "traces_with_two_or_more_passes": 0
+      }
+     }
+    },
+    "wrong": {
+     "coded": 0,
+     "final_answer": {
+      "answer_equals_first_pass": 0,
+      "answer_equals_last_complete": 0,
+      "answer_reached_in_trace": 0,
+      "colouring_answers": 0,
+      "first_pass_complete": 0,
+      "trace_has_complete_colouring": 0
+     },
+     "first_fit": {
+      "assignments": 0,
+      "expected_if_random_proper": 0,
+      "first_fit": 0,
+      "proper": 0,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 0
+     },
+     "first_pass_order": {},
+     "parser": {
+      "mean_coverage": null,
+      "references_agreeing": 0,
+      "references_checked": 0
+     },
+     "responses": 0,
+     "revision": {
+      "traces_with_restart_cue": 0,
+      "traces_with_revision": 0,
+      "traces_with_two_or_more_passes": 0
+     }
+    }
+   },
+   "C E2": {
+    "all": {
+     "coded": 56,
+     "final_answer": {
+      "answer_equals_first_pass": 34,
+      "answer_equals_last_complete": 55,
+      "answer_reached_in_trace": 56,
+      "colouring_answers": 56,
+      "first_pass_complete": 40,
+      "trace_has_complete_colouring": 56
+     },
+     "first_fit": {
+      "assignments": 786,
+      "expected_if_random_proper": 412.7,
+      "first_fit": 610,
+      "proper": 731,
+      "traces_all_first_fit": 10,
+      "traces_first_pass_complete": 40
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.2,
+       "n": 56,
+       "tau_ge_0.8": 1
+      },
+      "LABEL": {
+       "median_tau": 0.077,
+       "n": 56,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.133,
+       "n": 56,
+       "tau_ge_0.8": 5
+      },
+      "OUT": {
+       "median_tau": 0.133,
+       "n": 56,
+       "tau_ge_0.8": 5
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 8062,
+      "references_checked": 8359
+     },
+     "responses": 56,
+     "revision": {
+      "traces_with_restart_cue": 14,
+      "traces_with_revision": 46,
+      "traces_with_two_or_more_passes": 24
+     }
+    },
+    "claim1_all_samples": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 0,
+      "coded": 0,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 0,
+      "with_revision_or_restart": 0
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 1,
+      "coded": 4,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 4,
+      "with_revision_or_restart": 4
+     }
+    },
+    "claim1_sample0": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 0,
+      "coded": 0,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 0,
+      "with_revision_or_restart": 0
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 1,
+      "coded": 4,
+      "first_pass_all_first_fit": 0,
+      "first_pass_list_order": 0,
+      "list_order_and_all_first_fit": 0,
+      "responses": 4,
+      "with_revision_or_restart": 4
+     }
+    },
+    "wrong": {
+     "coded": 4,
+     "final_answer": {
+      "answer_equals_first_pass": 1,
+      "answer_equals_last_complete": 4,
+      "answer_reached_in_trace": 4,
+      "colouring_answers": 4,
+      "first_pass_complete": 2,
+      "trace_has_complete_colouring": 4
+     },
+     "first_fit": {
+      "assignments": 55,
+      "expected_if_random_proper": 27.2,
+      "first_fit": 42,
+      "proper": 51,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 2
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.189,
+       "n": 4,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": -0.017,
+       "n": 4,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": -0.084,
+       "n": 4,
+       "tau_ge_0.8": 0
+      },
+      "OUT": {
+       "median_tau": -0.084,
+       "n": 4,
+       "tau_ge_0.8": 0
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 600,
+      "references_checked": 623
+     },
+     "responses": 4,
+     "revision": {
+      "traces_with_restart_cue": 1,
+      "traces_with_revision": 3,
+      "traces_with_two_or_more_passes": 3
+     }
+    }
+   },
+   "C E5": {
+    "all": {
+     "coded": 18,
+     "final_answer": {
+      "answer_equals_first_pass": 10,
+      "answer_equals_last_complete": 18,
+      "answer_reached_in_trace": 18,
+      "colouring_answers": 18,
+      "first_pass_complete": 10,
+      "trace_has_complete_colouring": 18
+     },
+     "first_fit": {
+      "assignments": 375,
+      "expected_if_random_proper": 168.8,
+      "first_fit": 233,
+      "proper": 323,
+      "traces_all_first_fit": 1,
+      "traces_first_pass_complete": 10
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.098,
+       "n": 18,
+       "tau_ge_0.8": 0
+      },
+      "EDGE": {
+       "median_tau": 0.069,
+       "n": 18,
+       "tau_ge_0.8": 0
+      },
+      "LABEL": {
+       "median_tau": 0.046,
+       "n": 18,
+       "tau_ge_0.8": 0
+      },
+      "LIST": {
+       "median_tau": 0.12,
+       "n": 18,
+       "tau_ge_0.8": 3
+      },
+      "OUT": {
+       "median_tau": 0.12,
+       "n": 18,
+       "tau_ge_0.8": 3
+      }
+     },
+     "parser": {
+      "mean_coverage": 1.0,
+      "references_agreeing": 1880,
+      "references_checked": 1941
+     },
+     "responses": 18,
+     "revision": {
+      "traces_with_restart_cue": 3,
+      "traces_with_revision": 15,
+      "traces_with_two_or_more_passes": 8
+     }
+    },
+    "give_ups": {
+     "CONTROL": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 3,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 15,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 0
+     }
+    },
+    "give_ups_sample0": {
+     "CONTROL": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 3,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "0/0",
+      "attempt_first_fit_expected_if_random_proper": 0,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 0
+      },
+      "attempt_used_colour_over_3": 0,
+      "attempts": 0,
+      "categories": {},
+      "impossible": 0,
+      "llm_coded": 0,
+      "llm_reason": {},
+      "llm_states_impossible": {},
+      "median_reasoning_chars": null,
+      "responses": 15,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 0
+     }
+    },
+    "wrong": {
+     "coded": 0,
+     "final_answer": {
+      "answer_equals_first_pass": 0,
+      "answer_equals_last_complete": 0,
+      "answer_reached_in_trace": 0,
+      "colouring_answers": 0,
+      "first_pass_complete": 0,
+      "trace_has_complete_colouring": 0
+     },
+     "first_fit": {
+      "assignments": 0,
+      "expected_if_random_proper": 0,
+      "first_fit": 0,
+      "proper": 0,
+      "traces_all_first_fit": 0,
+      "traces_first_pass_complete": 0
+     },
+     "first_pass_order": {},
+     "parser": {
+      "mean_coverage": null,
+      "references_agreeing": 0,
+      "references_checked": 0
+     },
+     "responses": 0,
+     "revision": {
+      "traces_with_restart_cue": 0,
+      "traces_with_revision": 0,
+      "traces_with_two_or_more_passes": 0
+     }
+    }
+   }
+  },
+  "gpt-oss-20b low": {
+   "C E1": {
+    "all": {
+     "coded": 236,
+     "final_answer": {
+      "answer_equals_first_pass": 143,
+      "answer_equals_last_complete": 164,
+      "answer_reached_in_trace": 171,
+      "colouring_answers": 236,
+      "first_pass_complete": 168,
+      "trace_has_complete_colouring": 190
+     },
+     "first_fit": {
+      "assignments": 3481,
+      "expected_if_random_proper": 1850.1,
+      "first_fit": 2924,
+      "proper": 3337,
+      "traces_all_first_fit": 37,
+      "traces_first_pass_complete": 168
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.4,
+       "n": 236,
+       "tau_ge_0.8": 21
+      },
+      "EMITTED": {
+       "median_tau": 0.75,
+       "n": 39,
+       "tau_ge_0.8": 18
+      },
+      "LABEL": {
+       "median_tau": 0.083,
+       "n": 236,
+       "tau_ge_0.8": 35
+      },
+      "LIST": {
+       "median_tau": 0.642,
+       "n": 236,
+       "tau_ge_0.8": 96
+      },
+      "OUT": {
+       "median_tau": 0.767,
+       "n": 197,
+       "tau_ge_0.8": 93
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.979,
+      "references_agreeing": 12832,
+      "references_checked": 13037
+     },
+     "responses": 237,
+     "revision": {
+      "traces_with_restart_cue": 27,
+      "traces_with_revision": 144,
+      "traces_with_two_or_more_passes": 34
+     }
+    },
+    "by_cell": {
+     "c1": {
+      "coded": 39,
+      "final_answer": {
+       "answer_equals_first_pass": 20,
+       "answer_equals_last_complete": 21,
+       "answer_reached_in_trace": 23,
+       "colouring_answers": 39,
+       "first_pass_complete": 26,
+       "trace_has_complete_colouring": 28
+      },
+      "first_fit": {
+       "assignments": 582,
+       "expected_if_random_proper": 308.2,
+       "first_fit": 498,
+       "proper": 564,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 26
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.467,
+        "n": 39,
+        "tau_ge_0.8": 4
+       },
+       "LABEL": {
+        "median_tau": 0.939,
+        "n": 39,
+        "tau_ge_0.8": 22
+       },
+       "LIST": {
+        "median_tau": 0.939,
+        "n": 39,
+        "tau_ge_0.8": 22
+       },
+       "OUT": {
+        "median_tau": 0.939,
+        "n": 39,
+        "tau_ge_0.8": 22
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.971,
+       "references_agreeing": 1908,
+       "references_checked": 1947
+      },
+      "responses": 39,
+      "revision": {
+       "traces_with_restart_cue": 4,
+       "traces_with_revision": 21,
+       "traces_with_two_or_more_passes": 3
+      }
+     },
+     "c2": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 26,
+       "answer_equals_last_complete": 28,
+       "answer_reached_in_trace": 29,
+       "colouring_answers": 40,
+       "first_pass_complete": 30,
+       "trace_has_complete_colouring": 32
+      },
+      "first_fit": {
+       "assignments": 595,
+       "expected_if_random_proper": 312.4,
+       "first_fit": 509,
+       "proper": 575,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 30
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.45,
+        "n": 40,
+        "tau_ge_0.8": 3
+       },
+       "LABEL": {
+        "median_tau": 0.013,
+        "n": 40,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.925,
+        "n": 40,
+        "tau_ge_0.8": 25
+       },
+       "OUT": {
+        "median_tau": 0.925,
+        "n": 40,
+        "tau_ge_0.8": 25
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.981,
+       "references_agreeing": 2173,
+       "references_checked": 2193
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 3,
+       "traces_with_revision": 27,
+       "traces_with_two_or_more_passes": 5
+      }
+     },
+     "c3": {
+      "coded": 40,
+      "final_answer": {
+       "answer_equals_first_pass": 24,
+       "answer_equals_last_complete": 30,
+       "answer_reached_in_trace": 31,
+       "colouring_answers": 40,
+       "first_pass_complete": 26,
+       "trace_has_complete_colouring": 32
+      },
+      "first_fit": {
+       "assignments": 571,
+       "expected_if_random_proper": 305.1,
+       "first_fit": 447,
+       "proper": 527,
+       "traces_all_first_fit": 3,
+       "traces_first_pass_complete": 26
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.3,
+        "n": 40,
+        "tau_ge_0.8": 3
+       },
+       "LABEL": {
+        "median_tau": 0.467,
+        "n": 40,
+        "tau_ge_0.8": 13
+       },
+       "LIST": {
+        "median_tau": 0.333,
+        "n": 40,
+        "tau_ge_0.8": 5
+       },
+       "OUT": {
+        "median_tau": 0.467,
+        "n": 40,
+        "tau_ge_0.8": 13
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.983,
+       "references_agreeing": 2336,
+       "references_checked": 2366
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 3,
+       "traces_with_revision": 29,
+       "traces_with_two_or_more_passes": 9
+      }
+     },
+     "c4": {
+      "coded": 39,
+      "final_answer": {
+       "answer_equals_first_pass": 32,
+       "answer_equals_last_complete": 35,
+       "answer_reached_in_trace": 35,
+       "colouring_answers": 39,
+       "first_pass_complete": 34,
+       "trace_has_complete_colouring": 37
+      },
+      "first_fit": {
+       "assignments": 606,
+       "expected_if_random_proper": 320.9,
+       "first_fit": 520,
+       "proper": 581,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 34
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.367,
+        "n": 39,
+        "tau_ge_0.8": 3
+       },
+       "LABEL": {
+        "median_tau": 0.0,
+        "n": 39,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.276,
+        "n": 39,
+        "tau_ge_0.8": 4
+       },
+       "OUT": {
+        "median_tau": 0.15,
+        "n": 39,
+        "tau_ge_0.8": 9
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.972,
+       "references_agreeing": 2288,
+       "references_checked": 2311
+      },
+      "responses": 40,
+      "revision": {
+       "traces_with_restart_cue": 4,
+       "traces_with_revision": 21,
+       "traces_with_two_or_more_passes": 3
+      }
+     },
+     "c5": {
+      "coded": 39,
+      "final_answer": {
+       "answer_equals_first_pass": 23,
+       "answer_equals_last_complete": 30,
+       "answer_reached_in_trace": 31,
+       "colouring_answers": 39,
+       "first_pass_complete": 26,
+       "trace_has_complete_colouring": 33
+      },
+      "first_fit": {
+       "assignments": 538,
+       "expected_if_random_proper": 284.6,
+       "first_fit": 445,
+       "proper": 521,
+       "traces_all_first_fit": 6,
+       "traces_first_pass_complete": 26
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.5,
+        "n": 39,
+        "tau_ge_0.8": 7
+       },
+       "EMITTED": {
+        "median_tau": 0.75,
+        "n": 39,
+        "tau_ge_0.8": 18
+       },
+       "LABEL": {
+        "median_tau": 0.017,
+        "n": 39,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.733,
+        "n": 39,
+        "tau_ge_0.8": 16
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.989,
+       "references_agreeing": 1979,
+       "references_checked": 2007
+      },
+      "responses": 39,
+      "revision": {
+       "traces_with_restart_cue": 6,
+       "traces_with_revision": 21,
+       "traces_with_two_or_more_passes": 8
+      }
+     },
+     "c6": {
+      "coded": 39,
+      "final_answer": {
+       "answer_equals_first_pass": 18,
+       "answer_equals_last_complete": 20,
+       "answer_reached_in_trace": 22,
+       "colouring_answers": 39,
+       "first_pass_complete": 26,
+       "trace_has_complete_colouring": 28
+      },
+      "first_fit": {
+       "assignments": 589,
+       "expected_if_random_proper": 318.8,
+       "first_fit": 505,
+       "proper": 569,
+       "traces_all_first_fit": 7,
+       "traces_first_pass_complete": 26
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.333,
+        "n": 39,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": -0.083,
+        "n": 39,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 1.0,
+        "n": 39,
+        "tau_ge_0.8": 24
+       },
+       "OUT": {
+        "median_tau": 1.0,
+        "n": 39,
+        "tau_ge_0.8": 24
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.981,
+       "references_agreeing": 2148,
+       "references_checked": 2213
+      },
+      "responses": 39,
+      "revision": {
+       "traces_with_restart_cue": 7,
+       "traces_with_revision": 25,
+       "traces_with_two_or_more_passes": 6
+      }
+     }
+    },
+    "by_cell_wrong": {
+     "c3": {
+      "coded": 19,
+      "final_answer": {
+       "answer_equals_first_pass": 11,
+       "answer_equals_last_complete": 14,
+       "answer_reached_in_trace": 15,
+       "colouring_answers": 19,
+       "first_pass_complete": 13,
+       "trace_has_complete_colouring": 16
+      },
+      "first_fit": {
+       "assignments": 275,
+       "expected_if_random_proper": 146.4,
+       "first_fit": 210,
+       "proper": 251,
+       "traces_all_first_fit": 1,
+       "traces_first_pass_complete": 13
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.3,
+        "n": 19,
+        "tau_ge_0.8": 2
+       },
+       "LABEL": {
+        "median_tau": 0.257,
+        "n": 19,
+        "tau_ge_0.8": 6
+       },
+       "LIST": {
+        "median_tau": 0.267,
+        "n": 19,
+        "tau_ge_0.8": 1
+       },
+       "OUT": {
+        "median_tau": 0.257,
+        "n": 19,
+        "tau_ge_0.8": 6
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.987,
+       "references_agreeing": 940,
+       "references_checked": 956
+      },
+      "responses": 19,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 16,
+       "traces_with_two_or_more_passes": 4
+      }
+     },
+     "c4": {
+      "coded": 14,
+      "final_answer": {
+       "answer_equals_first_pass": 13,
+       "answer_equals_last_complete": 13,
+       "answer_reached_in_trace": 13,
+       "colouring_answers": 14,
+       "first_pass_complete": 13,
+       "trace_has_complete_colouring": 13
+      },
+      "first_fit": {
+       "assignments": 223,
+       "expected_if_random_proper": 115.7,
+       "first_fit": 180,
+       "proper": 208,
+       "traces_all_first_fit": 1,
+       "traces_first_pass_complete": 13
+      },
+      "first_pass_order": {
+       "BFS": {
+        "median_tau": 0.417,
+        "n": 14,
+        "tau_ge_0.8": 1
+       },
+       "LABEL": {
+        "median_tau": -0.05,
+        "n": 14,
+        "tau_ge_0.8": 0
+       },
+       "LIST": {
+        "median_tau": 0.408,
+        "n": 14,
+        "tau_ge_0.8": 3
+       },
+       "OUT": {
+        "median_tau": 0.108,
+        "n": 14,
+        "tau_ge_0.8": 2
+       }
+      },
+      "parser": {
+       "mean_coverage": 0.929,
+       "references_agreeing": 598,
+       "references_checked": 600
+      },
+      "responses": 15,
+      "revision": {
+       "traces_with_restart_cue": 0,
+       "traces_with_revision": 8,
+       "traces_with_two_or_more_passes": 0
+      }
+     }
+    },
+    "wrong": {
+     "coded": 106,
+     "final_answer": {
+      "answer_equals_first_pass": 59,
+      "answer_equals_last_complete": 64,
+      "answer_reached_in_trace": 70,
+      "colouring_answers": 106,
+      "first_pass_complete": 76,
+      "trace_has_complete_colouring": 82
+     },
+     "first_fit": {
+      "assignments": 1584,
+      "expected_if_random_proper": 838.9,
+      "first_fit": 1302,
+      "proper": 1516,
+      "traces_all_first_fit": 14,
+      "traces_first_pass_complete": 76
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.4,
+       "n": 106,
+       "tau_ge_0.8": 7
+      },
+      "EMITTED": {
+       "median_tau": 0.758,
+       "n": 12,
+       "tau_ge_0.8": 5
+      },
+      "LABEL": {
+       "median_tau": 0.042,
+       "n": 106,
+       "tau_ge_0.8": 19
+      },
+      "LIST": {
+       "median_tau": 0.717,
+       "n": 106,
+       "tau_ge_0.8": 48
+      },
+      "OUT": {
+       "median_tau": 0.831,
+       "n": 94,
+       "tau_ge_0.8": 48
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.972,
+      "references_agreeing": 5096,
+      "references_checked": 5174
+     },
+     "responses": 107,
+     "revision": {
+      "traces_with_restart_cue": 9,
+      "traces_with_revision": 75,
+      "traces_with_two_or_more_passes": 13
+     }
+    }
+   },
+   "C E2": {
+    "all": {
+     "coded": 593,
+     "final_answer": {
+      "answer_equals_first_pass": 337,
+      "answer_equals_last_complete": 364,
+      "answer_reached_in_trace": 383,
+      "colouring_answers": 593,
+      "first_pass_complete": 404,
+      "trace_has_complete_colouring": 436
+     },
+     "first_fit": {
+      "assignments": 8881,
+      "expected_if_random_proper": 4754.6,
+      "first_fit": 7571,
+      "proper": 8519,
+      "traces_all_first_fit": 116,
+      "traces_first_pass_complete": 404
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.429,
+       "n": 593,
+       "tau_ge_0.8": 49
+      },
+      "LABEL": {
+       "median_tau": 0.017,
+       "n": 593,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.867,
+       "n": 593,
+       "tau_ge_0.8": 320
+      },
+      "OUT": {
+       "median_tau": 0.867,
+       "n": 593,
+       "tau_ge_0.8": 320
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.968,
+      "references_agreeing": 31792,
+      "references_checked": 32335
+     },
+     "responses": 599,
+     "revision": {
+      "traces_with_restart_cue": 57,
+      "traces_with_revision": 339,
+      "traces_with_two_or_more_passes": 63
+     }
+    },
+    "claim1_all_samples": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 56,
+      "coded": 87,
+      "first_pass_all_first_fit": 59,
+      "first_pass_list_order": 78,
+      "list_order_and_all_first_fit": 57,
+      "responses": 87,
+      "with_revision_or_restart": 34
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 218,
+      "coded": 415,
+      "first_pass_all_first_fit": 31,
+      "first_pass_list_order": 190,
+      "list_order_and_all_first_fit": 12,
+      "responses": 421,
+      "with_revision_or_restart": 284
+     }
+    },
+    "claim1_sample0": {
+     "equal_ff_list": {
+      "answer_is_first_pass": 26,
+      "coded": 40,
+      "first_pass_all_first_fit": 29,
+      "first_pass_list_order": 37,
+      "list_order_and_all_first_fit": 29,
+      "responses": 40,
+      "with_revision_or_restart": 14
+     },
+     "other_wrong": {
+      "answer_is_first_pass": 118,
+      "coded": 214,
+      "first_pass_all_first_fit": 13,
+      "first_pass_list_order": 101,
+      "list_order_and_all_first_fit": 4,
+      "responses": 216,
+      "with_revision_or_restart": 142
+     }
+    },
+    "wrong": {
+     "coded": 502,
+     "final_answer": {
+      "answer_equals_first_pass": 274,
+      "answer_equals_last_complete": 298,
+      "answer_reached_in_trace": 314,
+      "colouring_answers": 502,
+      "first_pass_complete": 337,
+      "trace_has_complete_colouring": 366
+     },
+     "first_fit": {
+      "assignments": 7490,
+      "expected_if_random_proper": 4010.1,
+      "first_fit": 6340,
+      "proper": 7157,
+      "traces_all_first_fit": 90,
+      "traces_first_pass_complete": 337
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.429,
+       "n": 502,
+       "tau_ge_0.8": 41
+      },
+      "LABEL": {
+       "median_tau": 0.011,
+       "n": 502,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.85,
+       "n": 502,
+       "tau_ge_0.8": 268
+      },
+      "OUT": {
+       "median_tau": 0.85,
+       "n": 502,
+       "tau_ge_0.8": 268
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.966,
+      "references_agreeing": 26412,
+      "references_checked": 26938
+     },
+     "responses": 508,
+     "revision": {
+      "traces_with_restart_cue": 47,
+      "traces_with_revision": 305,
+      "traces_with_two_or_more_passes": 57
+     }
+    }
+   },
+   "C E5": {
+    "all": {
+     "coded": 165,
+     "final_answer": {
+      "answer_equals_first_pass": 4,
+      "answer_equals_last_complete": 6,
+      "answer_reached_in_trace": 6,
+      "colouring_answers": 16,
+      "first_pass_complete": 4,
+      "trace_has_complete_colouring": 6
+     },
+     "first_fit": {
+      "assignments": 2279,
+      "expected_if_random_proper": 1230.4,
+      "first_fit": 1649,
+      "proper": 1944,
+      "traces_all_first_fit": 9,
+      "traces_first_pass_complete": 8
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.333,
+       "n": 165,
+       "tau_ge_0.8": 6
+      },
+      "EDGE": {
+       "median_tau": 0.071,
+       "n": 165,
+       "tau_ge_0.8": 6
+      },
+      "LABEL": {
+       "median_tau": 0.036,
+       "n": 165,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.412,
+       "n": 165,
+       "tau_ge_0.8": 57
+      },
+      "OUT": {
+       "median_tau": 0.412,
+       "n": 165,
+       "tau_ge_0.8": 57
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.262,
+      "references_agreeing": 3095,
+      "references_checked": 3255
+     },
+     "responses": 400,
+     "revision": {
+      "traces_with_restart_cue": 8,
+      "traces_with_revision": 128,
+      "traces_with_two_or_more_passes": 33
+     }
+    },
+    "give_ups": {
+     "CONTROL": {
+      "attempt_first_fit": "241/355",
+      "attempt_first_fit_expected_if_random_proper": 200.1,
+      "attempt_first_pass_all_first_fit": 1,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 1,
+       "LIST": 9
+      },
+      "attempt_used_colour_over_3": 1,
+      "attempts": 27,
+      "categories": {
+       "attempt_no_dead_end_found": 7,
+       "attempt_with_repair_or_restart": 18,
+       "no_attempt": 48,
+       "single_attempt_dead_end": 2
+      },
+      "impossible": 75,
+      "llm_coded": 75,
+      "llm_reason": {
+       "guess": 45,
+       "stuck_search": 30
+      },
+      "llm_states_impossible": {
+       "no": 6,
+       "unclear": 24,
+       "yes": 45
+      },
+      "median_reasoning_chars": 384,
+      "responses": 80,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "1192/1634",
+      "attempt_first_fit_expected_if_random_proper": 878.3,
+      "attempt_first_pass_all_first_fit": 7,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 6,
+       "EDGE": 4,
+       "LIST": 40
+      },
+      "attempt_used_colour_over_3": 4,
+      "attempts": 122,
+      "categories": {
+       "attempt_no_dead_end_found": 15,
+       "attempt_with_repair_or_restart": 98,
+       "no_attempt": 182,
+       "single_attempt_dead_end": 9
+      },
+      "impossible": 304,
+      "llm_coded": 304,
+      "llm_reason": {
+       "counting_claim": 1,
+       "guess": 163,
+       "other": 2,
+       "structural_claim": 4,
+       "stuck_search": 134
+      },
+      "llm_states_impossible": {
+       "no": 4,
+       "unclear": 111,
+       "yes": 189
+      },
+      "median_reasoning_chars": 422,
+      "responses": 320,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 9
+     }
+    },
+    "give_ups_sample0": {
+     "CONTROL": {
+      "attempt_first_fit": "124/198",
+      "attempt_first_fit_expected_if_random_proper": 112.2,
+      "attempt_first_pass_all_first_fit": 0,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 0,
+       "EDGE": 0,
+       "LIST": 6
+      },
+      "attempt_used_colour_over_3": 1,
+      "attempts": 14,
+      "categories": {
+       "attempt_no_dead_end_found": 1,
+       "attempt_with_repair_or_restart": 11,
+       "no_attempt": 23,
+       "single_attempt_dead_end": 2
+      },
+      "impossible": 37,
+      "llm_coded": 37,
+      "llm_reason": {
+       "guess": 21,
+       "stuck_search": 16
+      },
+      "llm_states_impossible": {
+       "no": 3,
+       "unclear": 8,
+       "yes": 26
+      },
+      "median_reasoning_chars": 443,
+      "responses": 40,
+      "stuck_ff_list_vertex_blocked_in_first_pass": null
+     },
+     "STUCK": {
+      "attempt_first_fit": "530/729",
+      "attempt_first_fit_expected_if_random_proper": 375.0,
+      "attempt_first_pass_all_first_fit": 2,
+      "attempt_order_tau_ge_0.8": {
+       "BFS": 2,
+       "EDGE": 4,
+       "LIST": 19
+      },
+      "attempt_used_colour_over_3": 3,
+      "attempts": 53,
+      "categories": {
+       "attempt_no_dead_end_found": 8,
+       "attempt_with_repair_or_restart": 41,
+       "no_attempt": 103,
+       "single_attempt_dead_end": 4
+      },
+      "impossible": 156,
+      "llm_coded": 156,
+      "llm_reason": {
+       "counting_claim": 1,
+       "guess": 91,
+       "other": 1,
+       "structural_claim": 2,
+       "stuck_search": 61
+      },
+      "llm_states_impossible": {
+       "no": 2,
+       "unclear": 61,
+       "yes": 93
+      },
+      "median_reasoning_chars": 350,
+      "responses": 160,
+      "stuck_ff_list_vertex_blocked_in_first_pass": 5
+     }
+    },
+    "wrong": {
+     "coded": 163,
+     "final_answer": {
+      "answer_equals_first_pass": 3,
+      "answer_equals_last_complete": 4,
+      "answer_reached_in_trace": 4,
+      "colouring_answers": 14,
+      "first_pass_complete": 3,
+      "trace_has_complete_colouring": 4
+     },
+     "first_fit": {
+      "assignments": 2244,
+      "expected_if_random_proper": 1212.3,
+      "first_fit": 1619,
+      "proper": 1910,
+      "traces_all_first_fit": 9,
+      "traces_first_pass_complete": 7
+     },
+     "first_pass_order": {
+      "BFS": {
+       "median_tau": 0.333,
+       "n": 163,
+       "tau_ge_0.8": 6
+      },
+      "EDGE": {
+       "median_tau": 0.071,
+       "n": 163,
+       "tau_ge_0.8": 6
+      },
+      "LABEL": {
+       "median_tau": 0.038,
+       "n": 163,
+       "tau_ge_0.8": 1
+      },
+      "LIST": {
+       "median_tau": 0.412,
+       "n": 163,
+       "tau_ge_0.8": 56
+      },
+      "OUT": {
+       "median_tau": 0.412,
+       "n": 163,
+       "tau_ge_0.8": 56
+      }
+     },
+     "parser": {
+      "mean_coverage": 0.258,
+      "references_agreeing": 3077,
+      "references_checked": 3237
+     },
+     "responses": 398,
+     "revision": {
+      "traces_with_restart_cue": 8,
+      "traces_with_revision": 126,
+      "traces_with_two_or_more_passes": 32
+     }
+    }
+   }
+  }
+ },
+ "description": "Trace coding for colouring; see the docstring of analysis/trace_coding.py and docs/TRACES.md",
+ "settings": {
+  "Qwen3-14B thinking": [
+   "2026-11-18-pc20-qwen3-14b-thinking-high",
+   "2026-11-18-pc40-qwen3-14b-thinking-high"
+  ],
+  "Qwen3-32B thinking": [
+   "2026-11-18-pc20-qwen3-32b-thinking-high",
+   "2026-11-18-pc40-qwen3-32b-thinking-high"
+  ],
+  "gpt-oss-120b high (dev)": [
+   "2026-11-18-dev-gpt-oss-120b-thinking-high"
+  ],
+  "gpt-oss-120b low": [
+   "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+   "2026-11-18-pc40-gpt-oss-120b-thinking-low",
+   "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low",
+   "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low"
+  ],
+  "gpt-oss-20b high (dev)": [
+   "2026-11-18-dev-gpt-oss-20b-thinking-high"
+  ],
+  "gpt-oss-20b low": [
+   "2026-11-18-pc20-gpt-oss-20b-thinking-low",
+   "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+   "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+   "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low"
+  ]
+ },
+ "tau_follow": 0.8
+}

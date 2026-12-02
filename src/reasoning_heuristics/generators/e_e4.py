@@ -22,11 +22,12 @@ Members (the doc's reference curves, simulated on the same items):
   fixed point, or when SP does not converge within 100 rounds). Decimation FAIL -> UNSAT.
 - C1 `GREEDY` (first mention, abort at a dead end), C2 `UC`, `GUC`, `SC`.
 - D `SEARCH` (DPLL-b, first-mention order, polarity value, budget default SAT-FILL: the last
-  conflict-free state completed by polarity) at b = 16 and 64, and complete.
+  conflict-free state completed by polarity) at b = 16 and 64.
 - F `WALK-k` at k = 50 and 500: 10 seeded runs each, as a distribution over final assignments
   (solutions or near misses; never UNSAT).
 - EXACT (uniform over the solutions), `RANDOM` (a uniformly random assignment),
-  `NOISY-EXACT` (READ, p = 0.01, on the witness channel), A1 `ALWAYS-UNSAT`.
+  `NOISY-EXACT` (b4_b's witness-channel `NOISY-EXACT-W`, p = 0.01: the exact answer survives the m
+  clause reads with probability (1 - p)^m, otherwise an invalid answer), A1 `ALWAYS-UNSAT`.
 
 Every item records `params.failure_profile`: each deterministic member's category S / U / N / V
 (solved or correct UNSAT; claims UNSAT; 1-3 violated clauses; more), the profile the doc's
@@ -34,15 +35,22 @@ analysis is stated in, and every E member's trace carries its violated-clause co
 
 Readings and deviations:
 
-- `DPLL-b` and `WALK-k` budgets are fixed here (b ∈ {16, 64, ∞}, k ∈ {50, 500}); the doc matches
+- `DPLL-b` and `WALK-k` budgets are fixed here (b ∈ {16, 64}, k ∈ {50, 500}); the doc matches
   them to each model's tokens, which needs the model's traces. The SEARCH budget default
-  completes by polarity, the example library's "partial + polarity".
-- BP-∞ follows §1.3 (200 rounds, then a δ = 0.5 retry) in `BP-∞+round`. Inside the decimation
-  members (BP-DEC-MAX-∞, SP-DEC's handover) every BP-∞ run is damped (δ = 0.5) from the start: the
+  completes by polarity, the example library's "partial + polarity". A complete DPLL (the
+  library's DPLL-inf) is not listed: it is never budget-matched, its failure profile is EXACT's
+  (S everywhere), and its refutations of the UNSAT pair members were a fifth of the generation
+  time.
+- BP-∞: §1.3 iterates to a 1e-6 change within 200 rounds and retries with δ = 0.5. Here every
+  BP-∞ run (`BP-∞+round`, BP-DEC-MAX-∞, SP-DEC's handover) is damped (δ = 0.5) from the start: the
   fixed points are the same, and near threshold undamped BP oscillates for all 200 rounds and the
   §1.3 rule ends in the damped run anyway, so this only drops the wasted undamped rounds (half of
   the generation time). Every BP run starts uninformative; runs that never converge are counted
   in each decimation member's trace.
+- R-assign ties: BP-t+round sets a tied variable (|β| <= 1e-9) to False, the design's pre-registered
+  deterministic variant, not the primary seeded coin scored ½ each way. Ties matter only at t = 0:
+  about 11% of BP-0 values tie on these formulas (POLARITY's equal counts), none at t >= 1. Each
+  member's trace records its tie count.
 - `PERCEPTION-NOISE` and the trace-coded process measures (tokens vs α) are not item predictions
   here; the mixture's `NOISY-EXACT` is.
 - Generation-time knee check: none. The doc says each family's knee is simulated on our
@@ -84,7 +92,7 @@ def cells(params: dict[str, Any]) -> list[str]:
 def members() -> list[tuple[str, str, dict[str, Any]]]:
     out = [(f"E BP-{t}+round", "BP+ROUND", {"t": t}) for t in range(6)]
     out += [
-        ("E BP-inf+round", "BP+ROUND", {"t": None}),
+        ("E BP-inf+round", "BP+ROUND", {"t": None, "damping": 0.5}),
         ("E BP-DEC-MAX-2", "BP-DEC", {"rule": "MAX", "t": 2}),
         ("E BP-DEC-MAX-inf", "BP-DEC", {"rule": "MAX", "t": None, "damping": 0.5}),
         ("E BP-DEC-OUT-2", "BP-DEC", {"rule": "OUT", "t": 2}),
@@ -95,7 +103,6 @@ def members() -> list[tuple[str, str, dict[str, Any]]]:
         ("C2 SC", "SC", {}),
         ("D DPLL-16", "SEARCH", {"b": 16, "order": "MENTION", "value": "POLARITY", "default": "SAT-FILL"}),
         ("D DPLL-64", "SEARCH", {"b": 64, "order": "MENTION", "value": "POLARITY", "default": "SAT-FILL"}),
-        ("D DPLL-complete", "SEARCH", {"b": None, "order": "MENTION", "value": "POLARITY"}),
         ("F WALK-50", "WALK-ASSIGN", {"flips": 50, "runs": 10, "seed": 0}),
         ("F WALK-500", "WALK-ASSIGN", {"flips": 500, "runs": 10, "seed": 0}),
         ("EXACT", "EXACT", {}),
@@ -110,7 +117,6 @@ ROLES = {
     "E BP-DEC-MAX-inf": "BP-DEC predicts success below its simulated knee, then false UNSAT on SAT items with no near misses.",
     "E SP-DEC": "SP-DEC hands over to BP-DEC-MAX at the trivial fixed point, so at these n it mostly equals it.",
     "F WALK-500": "WALK predicts near misses (1-3 violated clauses) when unsolved, never UNSAT.",
-    "D DPLL-complete": "Complete DPLL is exact (one particular solution).",
     "C2 UC": "C2 predicts early dead ends: UNSAT claims on SAT items at low α.",
 }
 

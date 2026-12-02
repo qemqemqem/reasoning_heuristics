@@ -1,0 +1,42 @@
+{
+ "vertical": "B1/G",
+ "eval_id": "E3",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "P-d4·early·fwd",
+  "P-d4·early·rev",
+  "P-d4·late·fwd",
+  "P-d4·late·rev",
+  "P-d4·catch",
+  "P-d12·early·fwd",
+  "P-d12·early·rev",
+  "P-d12·late·fwd",
+  "P-d12·late·rev",
+  "P-d12·catch",
+  "O·cond·hi",
+  "O·cond·lo",
+  "O·disj·hi",
+  "O·disj·lo",
+  "O·catch",
+  "Q·last",
+  "Q·first",
+  "Q·catch"
+ ],
+ "generation": {
+  "attempts": 20,
+  "accepted": 20,
+  "rejections": {}
+ },
+ "path": "data/items/dev/B1G_E3_dev_s1.jsonl",
+ "validation": {
+  "items": 90,
+  "sets": 20,
+  "items_passed": 90,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "vertical": "I",
+ "eval_id": "E3",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "C-NEUTRAL",
+  "C-HINT",
+  "C-SCRAMBLE",
+  "L-NEUTRAL",
+  "L-HINT"
+ ],
+ "generation": {
+  "attempts": 4,
+  "accepted": 1,
+  "rejections": {
+   "FF-LIST, FF-LABEL or UC-DET dead-ends": 1,
+   "the six fingerprints are not valid and pairwise distinct": 2
+  }
+ },
+ "path": "data/items/smoke/I_E3_smoke_s1.jsonl",
+ "validation": {
+  "items": 5,
+  "sets": 1,
+  "items_passed": 5,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

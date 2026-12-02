@@ -1,5 +1,5 @@
 """Message-passing members for E E4-E6 (E §1.3): BP-t, WP-t and SP-t on SAT, rounding, BP- and
-SP-guided decimation, E-in-D, and the witness-channel versions of WALK, RANDOM and NOISY-EXACT.
+SP-guided decimation, E-in-D, and the witness-channel versions of WALK and RANDOM.
 
 Registry names (domain "sat"), chosen so they do not collide with the E1-E3 members:
 
@@ -9,7 +9,8 @@ Registry names (domain "sat"), chosen so they do not collide with the E1-E3 memb
     DPLL-VALUE    DPLL with a static value rule: BP-t sign (E-in-D) or first-mention sign
     WALK-ASSIGN   WalkSAT runs as a distribution over the final assignments (never UNSAT)
     RANDOM-ASSIGN a uniformly random assignment ({"SAT": 1}: "a random witness", never UNSAT)
-    NOISY-EXACT-W exact with a slip: a valid solution (EXACT's set) or the opposite claim
+
+(The witness-channel NOISY-EXACT is b4_b's `NOISY-EXACT-W`.)
 
 **Determinism.** Every quantity is built from IEEE additions, multiplications and divisions in a
 fixed order (elementwise numpy over edges, sequential loops over the short padded axes); there
@@ -411,12 +412,14 @@ def bp_round(task: SatTask, params: dict[str, Any]) -> Prediction:
     """BP-t + R-assign (ties -> False, E §1.3's pre-registered deterministic variant); R-sat: UNSAT
     iff a CONFLICT appears within the rounds. t = None is BP-∞. Fixed values are kept in the
     answer; with `condition` False (E6's one-pass reading of a committed output value) BP does not
-    condition on them: it runs on the formula alone and the committed values overwrite its picks."""
+    condition on them: it runs on the formula alone and the committed values overwrite its picks.
+    `damping` > 0 runs BP-∞ damped from the start, as `BP-DEC` can."""
     cnf = effective_cnf(task)
     fg = factor_graph(cnf)
     start = _start(task, cnf)
-    res = bp(fg, params.get("t"), start if params.get("condition", True) else {})
-    trace = {"t": params.get("t"), "rounds": res["rounds"], "converged": res["converged"], "damped": res["damped"],
+    t = params.get("t")
+    res = bp(fg, t, start if params.get("condition", True) else {}, params.get("damping", 0.0) if t is None else 0.0)
+    trace = {"t": t, "rounds": res["rounds"], "converged": res["converged"], "damped": res["damped"],
              "conflict": res["conflict"]}
     if res["conflict"]:
         trace.update(profile(cnf, "UNSAT"))
@@ -707,16 +710,3 @@ def random_assign(task: SatTask, params: dict[str, Any]) -> Prediction:
     """A uniformly random assignment ("SAT" = a random witness, as RANDOM's SAT outcome is read on
     witness channels); never UNSAT."""
     return Prediction(None, {"set_valued": False}, {"SAT": 1.0})
-
-
-@member("NOISY-EXACT-W", "nuisance", D, "systematic search with sporadic evaluation slips; errors symmetric", deterministic=False)
-def noisy_exact_w(task: SatTask, params: dict[str, Any]) -> Prediction:
-    """NOISY-EXACT on a witness channel (READ variant): with eps = (1 - (1-p)^m)/2 the decision
-    slips. SAT item: a solution (EXACT's set, "_exact") w.p. 1 - eps, UNSAT w.p. eps. UNSAT item:
-    UNSAT w.p. 1 - eps, a random witness ("SAT") w.p. eps."""
-    cnf = effective_cnf(task)
-    p = params.get("p", 0.01)
-    eps = 0.5 * (1 - (1 - p) ** cnf.m)
-    sat = S.solve(cnf, task.fixed_dict()) is not None
-    dist = {"_exact": 1 - eps, "UNSAT": eps} if sat else {"UNSAT": 1 - eps, "SAT": eps}
-    return Prediction(None, {"variant": "READ", "L": cnf.m, "eps": round(eps, 6)}, dist)
