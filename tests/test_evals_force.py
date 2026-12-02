@@ -11,6 +11,7 @@ import ast
 import gzip
 import hashlib
 import json
+import re
 import math
 from decimal import Decimal
 from pathlib import Path
@@ -253,7 +254,9 @@ def test_forcing_routes_are_kept_apart_from_the_source_pins():
         route = FORCING_ROUTES[slug]
         assert route.provider == DEEPINFRA_BF16 and (route.price.prompt, route.price.completion) == price
         assert route.context_length == 131072
-        assert get_model(slug).provider["order"] == ["dekallm/bf16"]  # the source runs' pin is unchanged
+        # the source runs' pins (DeepInfra since DekaLLM left OpenRouter on 2026-12-02) are not the forcing routes' business
+        assert get_model(slug).provider["order"] == {"openai/gpt-oss-20b": ["deepinfra/bf16/flex"],
+                                                     "openai/gpt-oss-120b": ["deepinfra/bf16"]}[slug]
     for slug in ("qwen/qwen3-32b", "qwen/qwen3-14b"):  # their source pin, which passes raw prompts through
         cfg, route = get_model(slug), FORCING_ROUTES[slug]
         assert route.provider == cfg.provider and route.provider["order"] == ["deepinfra/fp8/flex"]
@@ -434,12 +437,13 @@ def test_a_raw_prompt_check_that_cannot_run_refuses_too(tmp_path, key):
     assert not t.forced and len(t.checks) == 1 and not (src.parent / "forced-2").exists()
 
 
-def test_force_1_on_gpt_oss_is_refused_where_dekallm_wraps_the_prompt(tmp_path, key):
-    t = Transport(wraps=("dekallm/bf16",))  # as DekaLLM does (2026-11-18)
+def test_force_1_on_gpt_oss_is_refused_where_the_source_pin_wraps_the_prompt(tmp_path, key):
+    tag = get_model("openai/gpt-oss-20b").provider["order"][0]
+    t = Transport(wraps=(tag,))  # as DekaLLM, gpt-oss's pin until 2026-12-02, did (2026-11-18)
     src = source_run(tmp_path, t)
-    with pytest.raises(SystemExit, match=r"\['dekallm/bf16'\] \(served by DekaLLM\)"):
+    with pytest.raises(SystemExit, match=re.escape(f"['{tag}'] (served by DeepInfra)")):
         force(src, t, "--template", "force-1")
-    assert not t.forced and [req["provider"]["order"] for _, req in t.checks] == [["dekallm/bf16"]] * 2
+    assert not t.forced and [req["provider"]["order"] for _, req in t.checks] == [[tag]] * 2
     assert not (src.parent / "forced").exists()
 
 
@@ -580,13 +584,14 @@ def test_the_dry_run_makes_no_call_and_writes_nothing(tmp_path, key, capsys, mon
     assert force_main([str(src), "--dry-run"], client=client(NoCalls())) == 0
     text = capsys.readouterr().out
     assert "3 calls" in text and "1 stopped there without a trace" in text and "$" in text
-    assert "Forced calls go to ['deepinfra/bf16']" in text and "the source run went to ['dekallm/bf16']" in text
+    source_pin = get_model("openai/gpt-oss-20b").provider["order"]
+    assert "Forced calls go to ['deepinfra/bf16']" in text and f"the source run went to {source_pin}" in text
     assert force_main([str(src), "--dry-run", "--select", "done", "--per-unit", "1", "--samples", "2"], client=client(NoCalls())) == 0
     text = capsys.readouterr().out
     assert "2 responses finished with a reasoning trace and an answer" in text and "--per-unit 1 keeps" in text
     assert "1 records from 1 units x 2 samples = 2 calls" in text
     assert force_main([str(src), "--dry-run", "--template", "force-1"], client=client(NoCalls())) == 0
-    assert "Forced calls go to ['dekallm/bf16']" in capsys.readouterr().out
+    assert f"Forced calls go to {source_pin}" in capsys.readouterr().out  # force-1: the source run's pin
     assert not (src.parent / "forced").exists() and not (src.parent / "forced-2").exists()
 
 
@@ -622,7 +627,8 @@ def test_force_1_is_reproduced_as_it_was(tmp_path, key):
     assert [r["category"] for r in scored] == ["ok", "ok", "truncated"] and not any(FORCE_2_FIELDS & set(r) for r in scored)
     m = manifest_of(out)
     assert m["forced"] == {"template": "force-1", "endpoint": "https://openrouter.ai/api/v1/completions", "max_tokens": 4096}
-    assert m["provider_routing"] == m["source"]["provider_routing"] == pin and m["price"]["prompt"] == 0.029
+    assert m["provider_routing"] == m["source"]["provider_routing"] == pin
+    assert m["price"]["prompt"] == get_model("openai/gpt-oss-20b").pinned_price.prompt
     assert m["counts"]["selected"] == 3 and m["counts"]["skipped_no_trace"] == 1 and m["counts"]["renewed_reasoning"] == 1
 
     calls = len(t.calls)

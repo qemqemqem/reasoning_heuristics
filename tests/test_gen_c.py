@@ -10,7 +10,7 @@ from reasoning_heuristics.counterfactual import edits as E
 from reasoning_heuristics.generators import c_e1, c_e2, c_e3, c_e5
 from reasoning_heuristics.generators.common import predict_all
 from reasoning_heuristics.heuristics.base import run
-from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask
+from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, load_task
 from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.coloring.render import render_neighbours
 from reasoning_heuristics.problems.entailment import formula as F
@@ -184,3 +184,31 @@ def test_e5_smoke_validates():
     items, stats = c_e5.generate("smoke", 2)
     assert {it.cell for it in items} == set(c_e5.cells({}))
     assert run_checks(items, c_e5.check_set)["failures"] == []  # includes lineage (no known gaps left)
+
+
+def test_e5_fewest_twins():
+    """`col_fewest_twins` adds a fewest-colours twin per COL item: same graph, listing, edge order and answer order,
+    a prompt that differs only in the question, first fit in the listed order wrong exactly on the STUCK twins; the
+    k = 3 items are byte for byte the ones generated without the option."""
+    plain, _ = c_e5.generate("smoke", 3, parts=["COL"])
+    items, _ = c_e5.generate("smoke", 3, parts=["COL"], col_fewest_twins=True)
+    assert {it.cell for it in items} == set(c_e5.cells({"parts": ["COL"], "col_fewest_twins": True}))
+    assert len(c_e5.cells({"parts": ["COL"], "col_fewest_twins": True})) == 2 * len(c_e5.COL_CELLS)
+    by_id = {it.item_id: it.to_json() for it in items}
+    assert all(by_id[it.item_id] == it.to_json() for it in plain)
+    assert run_checks(items, c_e5.check_set)["failures"] == []
+    sib = {it.cell: it for it in items if not it.cell.endswith("/FEWEST")}
+    for tw in (it for it in items if it.cell.endswith("/FEWEST")):
+        s = sib[tw.cell[: -len("/FEWEST")]]
+        ts, tt = load_task(s.instance), load_task(tw.instance)
+        assert (tt.k, ts.k) == (None, 3) and tt.graph.vertices == ts.graph.vertices
+        assert list(tt.graph.edges) == list(ts.graph.edges) and tt.answer_order == ts.answer_order
+        assert tw.prompt == s.prompt.replace(c_e5.COL_K3_QUESTION, c_e5.COL_FEWEST_QUESTION).replace(
+            "write IMPOSSIBLE or one line", "write one line")
+        assert tw.source_hash == s.content_hash and tw.base_hash == s.base_hash and tw.content_hash != s.content_hash
+        ff = len(set(tw.predictions["FF-LIST (C1)"]["answer"].values()))
+        assert (ff > 3) == tw.cell.startswith("COL/STUCK") and tw.ground_truth["chromatic_number"] == 3
+        assert "ALWAYS-IMPOSSIBLE (A1 give-up)" not in tw.predictions and "IMPOSSIBLE" not in tw.answer_format
+    # a set missing a twin fails the set check
+    one_set = [it for it in items if it.set_id == items[0].set_id and it.cell != "COL/CONTROL/vA/eA/FEWEST"]
+    assert c_e5.check_set(one_set)

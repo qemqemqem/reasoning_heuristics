@@ -18,6 +18,22 @@ v**; B-edge reverses the edge list. CONTROL: a different graph on which FF-3-LIS
 matched on n, m (+-1) and order-free hardness = the search nodes of degree-order
 backtracking (within 25%, or 2 nodes). Cells STUCK/vA/eA, vB/eA, vA/eB, vB/eB, CONTROL/vA/eA.
 
+Fewest-colours twins (option `col_fewest_twins`, off by default; added 2026-12-02 for the
+pre-registered rerun, docs/preregistration/2026-12-02-rerun.md). Each COL item gets a twin,
+cell `COL/<cell>/FEWEST`: the same graph, vertex listing, edge order and answer order, asking
+for as few colours as possible instead of colours 1..3 (no IMPOSSIBLE answer). The two prompts
+differ only in the question sentence and in "IMPOSSIBLE or" on the answer line. This is the
+evidence report's "use 3 colours against as few as possible on the same graphs" contrast
+(docs/reports/2026-12-02-heuristics-evidence §9): on a STUCK graph first fit in the listed
+order needs more than three colours, so its fewest-colours answer is a valid, wrong colouring, while
+under k = 3 its failure is visible; on a CONTROL graph it is optimal in both. A twin is derived
+from its k = 3 sibling (source_hash) and adds no random draws, so the k = 3 items are the same
+with the option on or off. Twin members (`col_fewest_members`): the k = 3 list's members read
+without k (first fit in the listed and the edge-mention order, DSATUR, first fit plus repair,
+DPLL in the listed order, drop-last-q, phantom edges, EXACT, RANDOM, NOISY-EXACT). The k-only
+ABORT / INFEAS variants, ONLINE-FF (which without k never uses a third colour) and the A1
+give-up have no fewest-colours reading and are not listed.
+
 E5-SAT (default n = 25, α = 3.5, satisfiable items only). DEAD: UC-DET and GREEDY-MENTION
 both dead-end. DEAD-PERM: the same formula with the clause order permuted so that
 GREEDY's dead end (variable or falsified clause) moves. CONTROL: a formula on which both
