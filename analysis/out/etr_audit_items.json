@@ -9192,6 +9192,95 @@
    "wrong_unique": 100
   },
   {
+   "computed": 160,
+   "confounded": false,
+   "eval": "E5",
+   "items": 160,
+   "kind": "entailment_task",
+   "label": "B4 ETR (ETR overlay)",
+   "nc": 0,
+   "nearest": "B4 FIRST",
+   "nearest_ties": 98,
+   "tie": 108,
+   "tier": "prereg-2026-12-02",
+   "top_partners": [
+    [
+     "B4 FIRST",
+     98
+    ],
+    [
+     "exact",
+     98
+    ],
+    [
+     "A1 NONE",
+     10
+    ]
+   ],
+   "unique": 52,
+   "vertical": "A/H",
+   "wrong": 62,
+   "wrong_unique": 52
+  },
+  {
+   "computed": 160,
+   "confounded": false,
+   "eval": "E5",
+   "items": 160,
+   "kind": "entailment_task",
+   "label": "B4 ETR (textbook reading) (ETR overlay)",
+   "nc": 0,
+   "nearest": "A3 TT[exact]",
+   "nearest_ties": 46,
+   "tie": 50,
+   "tier": "prereg-2026-12-02",
+   "top_partners": [
+    [
+     "A3 TT[exact]",
+     46
+    ],
+    [
+     "A1 NONE",
+     4
+    ]
+   ],
+   "unique": 110,
+   "vertical": "A/H",
+   "wrong": 160,
+   "wrong_unique": 110
+  },
+  {
+   "computed": 160,
+   "confounded": false,
+   "eval": "E5",
+   "items": 160,
+   "kind": "entailment_task",
+   "label": "B4 ETR-1p (ETR overlay)",
+   "nc": 0,
+   "nearest": "B4 FIRST",
+   "nearest_ties": 108,
+   "tie": 124,
+   "tier": "prereg-2026-12-02",
+   "top_partners": [
+    [
+     "B4 FIRST",
+     108
+    ],
+    [
+     "exact",
+     108
+    ],
+    [
+     "A1 NONE",
+     16
+    ]
+   ],
+   "unique": 36,
+   "vertical": "A/H",
+   "wrong": 52,
+   "wrong_unique": 36
+  },
+  {
    "computed": 4,
    "confounded": false,
    "eval": "E5",

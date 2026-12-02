@@ -253,7 +253,8 @@ What is specific to ETR is the selection rule: keep the alternative that later i
 
 - **The open-format evals are where ETR is most distinct.** On A/H E5 ETR-default gives an answer no listed member gives on 40 of 100 items, the textbook reading on 56, and every such answer is wrong.
   - These are illusory literals. For example, two premises "either A, or B" and "either A, or C" make ETR keep only the A alternative of the first.
-  - With the textbook reading, ETR's answer differs from A3 TT[exact] on 64 of 100 items. On the frozen pre-registration set it differs on 57 of the 80 I items and on 57 of the 80 I+R items.
+  - With the textbook reading, ETR's answer differs from A3 TT[exact] on 64 of 100 items.
+  - On the frozen pre-registration set (160 I and I+R items; `analysis/out/etr_audit_items.txt`, tier prereg-2026-12-02) the textbook reading differs from TT[exact] on 114 items. Under the stated reading, ETR gives an answer no listed member gives on 52, because the redefined connective still leaves disjunctions, "not both A and B", for the answer step to drop from.
 - **On the three-way B1/G evals ETR adds nothing new.** The rule lists are long and in no proof order, and PyETR fires a conditional only if its antecedent is already held when the conditional is read, with one reversed retry. So on B1/G E1 it derives nothing on any determined item and answers UNDETERMINED on all 230, like NONE. With only the 3 premises of one item's proof it answers TRUE; adding one unrelated fact as the first premise is enough to break it. On E3 and E5 it ties with one member everywhere (EXACT, UP-PASS-1 or BC-10).
 
 *ETR-CNF on SAT items (post hoc; dev and pilot tiers):*

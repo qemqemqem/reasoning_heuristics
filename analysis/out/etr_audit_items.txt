@@ -1,6 +1,6 @@
 # ETR audit: committed items and the overlay
 
-*Written by `python analysis/etr_audit.py items` (115 item files, 362 s). Definitions in the script's docstring. No API calls.*
+*Written by `python analysis/etr_audit.py items` (121 item files, 305 s). Definitions in the script's docstring. No API calls.*
 
 ## Part 1. ETR predictions listed on committed items
 
@@ -86,6 +86,9 @@
 | pc20 | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 80 | 0 | 46 | 34 | 66 | 46 | A3 TT[exact] (28) |
 | pc20 | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 80 | 0 | 22 | 58 | 32 | 22 | exact (48) |
 | pc20 | A/H E5 | sat | ETR-CNF (ETR overlay) | 100 | 0 | 100 | 0 | 100 | 100 | - |
+| prereg-2026-12-02 | A/H E5 | entailment | B4 ETR (ETR overlay) | 160 | 0 | 52 | 108 | 62 | 52 | B4 FIRST (98) |
+| prereg-2026-12-02 | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 160 | 0 | 110 | 50 | 160 | 110 | A3 TT[exact] (46) |
+| prereg-2026-12-02 | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 160 | 0 | 36 | 124 | 52 | 36 | B4 FIRST (108) |
 | smoke | A/H E5 | entailment | B4 ETR (ETR overlay) | 4 | 0 | 2 | 2 | 2 | 2 | B4 FIRST (2) |
 | smoke | A/H E5 | entailment | B4 ETR (textbook reading) (ETR overlay) | 4 | 0 | 4 | 0 | 4 | 4 | - |
 | smoke | A/H E5 | entailment | B4 ETR-1p (ETR overlay) | 4 | 0 | 0 | 4 | 0 | 0 | exact (4) = on every item |
