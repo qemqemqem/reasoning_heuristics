@@ -1,0 +1,41 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E6",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "COL/n20/COLOURABLE",
+  "COL/n20/UNCOLOURABLE",
+  "COL/n30/COLOURABLE",
+  "COL/n30/UNCOLOURABLE",
+  "VER/WALK",
+  "VER/D-FILL",
+  "VER/C",
+  "VER/NE",
+  "VER/PERCEPTION",
+  "VER/POLARITY",
+  "VER/CONTROL"
+ ],
+ "generation": {
+  "attempts": 55,
+  "accepted": 25,
+  "rejections": {
+   "COL n=30: COLOURABLE already full": 3,
+   "VER: no wrong answer from C": 1,
+   "VER: repeated clause": 16,
+   "VER: two sources give the same assignment": 5,
+   "VER: unsatisfiable": 5
+  }
+ },
+ "path": "data/items/dev/DF_E6_dev_s1.jsonl",
+ "validation": {
+  "items": 55,
+  "sets": 25,
+  "items_passed": 55,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

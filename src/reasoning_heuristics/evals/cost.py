@@ -68,13 +68,16 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # docs/verticals/I_cross_formalism.md cost table (BE; E7 is 8,000 on C and L-SW and 12,000 on G-GROUP, averaged
     # over the three encodings); direct: our assumption from the answer's size
     ("I", "E7", "SAT"): (9300, 80), ("I", "E8", "ENT"): (1500, 10),
+    # docs/verticals/D_F_search.md §5 compute table (BE; direct: our assumption, JSON answer size)
+    ("D/F", "E4", "SAT"): (9000, 60), ("D/F", "E5", "SAT"): (17000, 120),
+    ("D/F", "E6", "SAT"): (1500, 20), ("D/F", "E6", "COL"): (12200, 400),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
     "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT)",
-    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE); direct assumed from E1's row and the answer size",
+    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; E6 probes at CoT-2k); direct assumed from E1's row and the answer size",
     "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes assumed",
 }
 

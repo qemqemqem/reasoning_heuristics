@@ -391,6 +391,30 @@ class _SubsetCodec:
         return ",".join(sorted(n for n, b in zip(self.names, vec) if b))
 
 
+class _ClauseSetCodec:
+    """D/F E6 verification probes: a set of clauses, keyed "C3,C17" (by clause number) or "NONE"."""
+
+    def __init__(self, m: int):
+        self.names = [f"C{i}" for i in range(1, m + 1)]
+        self.pos = {v: i for i, v in enumerate(self.names)}
+
+    def key(self, answer: Any) -> str | None:
+        return answer if isinstance(answer, str) else None
+
+    def parse(self, key: str) -> np.ndarray:
+        vec = np.zeros(len(self.names), dtype=bool)
+        if key == "NONE":
+            return vec
+        for name in key.split(","):
+            if name not in self.pos or vec[self.pos[name]]:
+                raise ValueError(f"not a set of this formula's clauses: {key[:60]!r}")
+            vec[self.pos[name]] = True
+        return vec
+
+    def encode(self, vec: np.ndarray) -> str:
+        return ",".join(n for n, b in zip(self.names, vec) if b) or "NONE"
+
+
 class _LiteralSetCodec:
     """A/H E5 'what follows': a sorted list of literal strings, or NOTHING for the empty set."""
 
@@ -879,7 +903,11 @@ def space_for(item: dict[str, Any]) -> Space:
         k = inst["k"]
         return PartitionSpace(inst["graph"]["vertices"], k, ("IMPOSSIBLE",) if k is not None else ())
     if kind == "sat_task":
+        if item.get("answer_format") == "violated_json":  # D/F E6 probes: the set of violated clauses
+            return BitSpace(_ClauseSetCodec(len(inst["cnf"]["clauses"])))
         names = inst["declared"] if inst.get("declared") else inst["cnf"]["var_names"]
+        if item.get("answer_format") == "sat_core_json":  # D/F E5: UNSAT with a valid, an invalid or no core
+            return BitSpace(_SatCodec(names), ("UNSAT", "UNSAT/valid-core", "UNSAT/invalid-core"))
         return BitSpace(_SatCodec(names), ("UNSAT",))
     if kind == "knapsack_task":
         return BitSpace(_SubsetCodec(inst["knapsack"]["names"]))
