@@ -192,7 +192,7 @@ def sample_core(rng: np.random.Generator, n: int, alpha: tuple[float, float], ma
     if bias[c_star] >= max_bias:
         return None, "no BP-uninformative backbone variable"
     return {"clauses": clauses, "n": n, "alpha": round(a, 4), "c_star": c_star, "c_star_value": bb[c_star],
-            "c_star_bias": round(bias[c_star], 6), "backbone_size": len(bb)}, ""
+            "c_star_bias": round(bias[c_star], 6) + 0.0, "backbone_size": len(bb)}, ""
 
 
 def place(order: list[int], block: list[int], positions: list[int]) -> list[int]:

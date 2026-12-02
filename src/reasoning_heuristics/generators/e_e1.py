@@ -256,7 +256,7 @@ def sparse_set(tier: str, bseed: int, channel: str, d: int, placement: str, s: b
             stats.reject(f"E1-S: truth of v is {truth_v}")
             return None
         betas = {t: mp_a.bp_run(task.cnf, t)["beta"][v - 1] for t in range(0, 9)}
-        bp_steps[w] = {t: round(x, 6) for t, x in betas.items()}
+        bp_steps[w] = {t: mp_a.r6(x) for t, x in betas.items()}
         for t, beta in betas.items():
             ok = abs(beta) <= mp_a.TIE if t < d else (beta > mp_a.TIE) == want[w] and abs(beta) > mp_a.TIE
             if not ok:
@@ -285,7 +285,7 @@ def sparse_set(tier: str, bseed: int, channel: str, d: int, placement: str, s: b
     for w, task in tasks.items():
         prompt = U.render_cnf(task.cnf, question, U.VALUE_INSTRUCTION)
         gt = {**truth(task), "answer": mp_a.target_truth(task),
-              "exact_p_true": round(mp_a.exact_marginal(task.cnf, v), 6),
+              "exact_p_true": mp_a.r6(mp_a.exact_marginal(task.cnf, v)),
               "check": ("either value is correct (a preference question; both values extend to solutions)" if channel == "soft"
                         else "the backbone value of the target")}
         ref = tasks["base+growth" if w.endswith("+growth") else "base"].cnf.clauses
@@ -398,7 +398,7 @@ def core_set(tier: str, bseed: int, d: int, tau: bool, core: dict[str, Any], p: 
         if any(len(c) == 1 for c in task.cnf.clauses):
             raise AssertionError("E1-C items have no unit clauses")
         betas = {t: mp_a.bp_run(task.cnf, t)["beta"][v - 1] for t in (*range(0, 9), None)}
-        bp_by[(o, s)] = {("inf" if t is None else t): round(x, 6) for t, x in betas.items()}
+        bp_by[(o, s)] = {("inf" if t is None else t): mp_a.r6(x) for t, x in betas.items()}
         if s != "neutral":
             want = tau if s == "toward" else not tau
             for t in [t for t in BP_CHECK_TS if t >= d] + [None]:

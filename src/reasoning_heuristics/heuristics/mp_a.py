@@ -92,6 +92,11 @@ BP_MAX_ROUNDS, BP_TOL = 200, 1e-6
 CACHE = 8192
 
 
+def r6(x: float) -> float:
+    """A float as stored on an item: 6 decimals, and never -0.0 (JSON writes the sign)."""
+    return round(x, 6) + 0.0
+
+
 # --- the formula as arrays -------------------------------------------------------------------------
 
 
@@ -155,13 +160,18 @@ def _value(task: SatTask, value: bool) -> dict[str, bool]:
 
 
 def _group_products(fg: FactorGraph, f: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Per (variable, sign) group: the sum of log f over non-zero factors and the number of zero
-    factors; and per edge its log f and whether it is zero."""
+    """Per (variable, sign) group: the product of the non-zero factors and the number of zero
+    factors; and per edge its factor with zeros replaced by 1, and whether it is zero.
+
+    Only correctly rounded arithmetic (×, ÷, +, −) in a fixed order is used: no exp or log, whose
+    vectorised implementations differ in the last bit between CPUs (AVX2 vs AVX-512), so BP's
+    numbers, and every tie and order built on them, are the same on every machine."""
     zero = f <= 0.0
-    logf = np.where(zero, 0.0, np.log(np.where(zero, 1.0, f)))
-    S = np.bincount(fg.group, weights=logf, minlength=2 * fg.n)
+    nz = np.where(zero, 1.0, f)
+    P = np.ones(2 * fg.n)
+    np.multiply.at(P, fg.group, nz)  # sequential, in edge order
     Z = np.bincount(fg.group, weights=zero.astype(float), minlength=2 * fg.n)
-    return S, Z, logf, zero
+    return P, Z, nz, zero
 
 
 def _clause_update(fg: FactorGraph, u: np.ndarray) -> np.ndarray:
@@ -172,10 +182,10 @@ def _clause_update(fg: FactorGraph, u: np.ndarray) -> np.ndarray:
 def _var_update(fg: FactorGraph, eta: np.ndarray) -> np.ndarray:
     """μ[i→a](literal of i in a false) ∝ Π_{b∋i, b≠a, same sign}(1 − η_b), normalised against
     Π_{b∋i, opposite sign}(1 − η_b). A cavity with both weights zero sends ½."""
-    S, Z, logf, zero = _group_products(fg, 1.0 - eta)
+    P, Z, nz, zero = _group_products(fg, 1.0 - eta)
     g, go = fg.group, fg.group ^ 1
-    same = np.where(Z[g] - zero > 0, 0.0, np.exp(S[g] - logf))
-    opp = np.where(Z[go] > 0, 0.0, np.exp(S[go]))
+    same = np.where(Z[g] - zero > 0, 0.0, P[g] / nz)
+    opp = np.where(Z[go] > 0, 0.0, P[go])
     den = same + opp
     return np.where(den > 0, same / np.where(den > 0, den, 1.0), 0.5)
 
@@ -183,8 +193,8 @@ def _var_update(fg: FactorGraph, eta: np.ndarray) -> np.ndarray:
 def _marginals(fg: FactorGraph, eta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """(M(True), M(False)) per variable, unnormalised: M(σ) = Π over clauses where σ falsifies
     the variable's literal of (1 − η)."""
-    S, Z, _, _ = _group_products(fg, 1.0 - eta)
-    prod = np.where(Z > 0, 0.0, np.exp(S))
+    P, Z, _, _ = _group_products(fg, 1.0 - eta)
+    prod = np.where(Z > 0, 0.0, P)
     return prod[0::2], prod[1::2]  # True is hurt by negative occurrences (group 2i), False by positive
 
 
@@ -285,7 +295,7 @@ def bp_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     cnf = _require_plain(task)
     v = _target(task)
     res = bp_run(cnf, params.get("t"), params.get("damping", 0.0))
-    extra = {"beta": round(res["beta"][v], 6), "p_true": round(res["p_true"][v], 6),
+    extra = {"beta": r6(res["beta"][v]), "p_true": r6(res["p_true"][v]),
              **{k: res[k] for k in ("rounds", "converged", "damping") if k in res}}
     if v in res["conflict"]:
         return Prediction("UNSAT", {**extra, "conflict": True})
@@ -297,7 +307,7 @@ def bp_causal_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     cnf = _require_plain(task)
     v = _target(task)
     res = bp_causal_run(cnf, params["t"])
-    extra = {"beta": round(res["beta"][v], 6), "p_true": round(res["p_true"][v], 6)}
+    extra = {"beta": r6(res["beta"][v]), "p_true": r6(res["p_true"][v])}
     if v in res["conflict"]:
         return Prediction("UNSAT", {**extra, "conflict": True})
     return _sign_answer(task, res["beta"][v], extra)
@@ -564,7 +574,7 @@ def local_exact_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     v = _target(task) + 1
     ball = ball_clauses(cnf, v, params["r"])
     nt, nf = split_counts(ball, v)
-    extra = {"ball_clauses": len(ball), "p_true_local": round(nt / (nt + nf), 6) if nt + nf else None}
+    extra = {"ball_clauses": len(ball), "p_true_local": r6(nt / (nt + nf)) if nt + nf else None}
     if nt + nf == 0:
         return Prediction("UNSAT", extra)
     if nt != nf:
@@ -756,7 +766,7 @@ def e_in_d_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     comp = cnf.with_clauses(component_of(cnf, v))
     mention = comp.mention_order()
     pos = {x: i for i, x in enumerate(mention)}
-    order = sorted(mention, key=lambda x: (-abs(beta[x - 1]) if abs(beta[x - 1]) > TIE else 0.0, pos[x]))
+    order = sorted(mention, key=lambda x: (-round(abs(beta[x - 1]), 9) if abs(beta[x - 1]) > TIE else 0.0, pos[x]))
     first = {x: beta[x - 1] >= -TIE for x in range(1, cnf.n + 1)}
     values, trace = dpll(comp, order, first, params.get("b"))
     if values is None:
@@ -837,7 +847,7 @@ def sampler_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     p = exact_marginal(_require_plain(task), _target(task) + 1)
     if p is None:
         return Prediction("UNSAT", {})
-    return Prediction(None, {"p_true": round(p, 6)}, {"True": p, "False": 1 - p})
+    return Prediction(None, {"p_true": r6(p)}, {"True": p, "False": 1 - p})
 
 
 @member("EXACT/value", "null", SAT, "a complete correct derivation (propagation to fixpoint or full search) ending at the truth")
@@ -858,10 +868,10 @@ def noisy_exact_value(task: SatTask, params: dict[str, Any]) -> Prediction:
     truth = target_truth(task)
     if truth in ("True", "False"):
         other = "False" if truth == "True" else "True"
-        return Prediction(None, {"eps": round(eps, 6), "L": cnf.m}, {truth: 1 - eps, other: eps})
+        return Prediction(None, {"eps": r6(eps), "L": cnf.m}, {truth: 1 - eps, other: eps})
     if truth == "UNSAT":
         return Prediction("UNSAT", {"truth": truth})
-    return Prediction(None, {"eps": round(eps, 6), "L": cnf.m}, dict(COIN))
+    return Prediction(None, {"eps": r6(eps), "L": cnf.m}, dict(COIN))
 
 
 @member("PERCEPTION-NOISE/value", "nuisance", SAT, "correct reasoning applied to a misquoted clause (the trace restates one literal wrongly)", deterministic=False)
@@ -1059,7 +1069,7 @@ def noisy_exact_colouring_decision(task: ColouringTask, params: dict[str, Any]) 
     eps = 0.5 * (1 - (1 - p) ** g.m)
     truth = "POSSIBLE" if _col_decision(task, g) else "IMPOSSIBLE"
     other = "IMPOSSIBLE" if truth == "POSSIBLE" else "POSSIBLE"
-    return Prediction(None, {"L": g.m, "eps": round(eps, 6)}, {truth: 1 - eps, other: eps})
+    return Prediction(None, {"L": g.m, "eps": r6(eps)}, {truth: 1 - eps, other: eps})
 
 
 @member("PERCEPTION-NOISE/decision", "nuisance", COL, "correct reasoning applied to a misquoted pair (one person in a clash read as someone else)", deterministic=False)

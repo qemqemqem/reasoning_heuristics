@@ -191,7 +191,7 @@ def skeleton_set(tier: str, bseed: int, p: dict[str, Any], stats: GenStats) -> l
             stats.reject("E2: sign(BP-t) != B for some t >= 1")
             return None
         tasks[key] = task
-        bp[key] = {("inf" if t is None else t): round(x, 6) for t, x in betas.items()}
+        bp[key] = {("inf" if t is None else t): mp_a.r6(x) for t, x in betas.items()}
     sid = set_hash(bseed, "E2")
     base_hash = content_hash(tasks[BASE_CELL])
     specs = U.value_members(bp_ts=(0, 1, 2, 4, None), causal_ts=(2,), local_rs=(1,), wp_ts=(1,), up_ks=(3,),
