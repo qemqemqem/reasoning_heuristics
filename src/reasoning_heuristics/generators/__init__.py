@@ -29,6 +29,9 @@ REGISTRY: dict[tuple[str, str], str] = {
     # B4/C4 restrict and online
     ("B4/C4", "E1"): "reasoning_heuristics.generators.b4_e1",
     ("B4/C4", "E2"): "reasoning_heuristics.generators.b4_e2",
+    ("B4/C4", "E3"): "reasoning_heuristics.generators.b4_e3",
+    ("B4/C4", "E4"): "reasoning_heuristics.generators.b4_e4",
+    ("B4/C4", "E5"): "reasoning_heuristics.generators.b4_e5",
 
     # B1/G relax and decompose
 

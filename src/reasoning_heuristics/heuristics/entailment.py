@@ -60,8 +60,10 @@ def alts(p: F.Formula) -> list[State]:
     if op == "or":
         return [frozenset(cat_lits(d)) for d in p[1]]
     if op == "if":
-        a, b = cat_lits(p[1]), cat_lits(p[2])
-        return [frozenset(a + b)] + [frozenset({neg(x)}) for x in a]
+        a = cat_lits(p[1])
+        # A disjunctive consequent ("E only if A or B", B4/C4 E5's closure) gives one A∪D per disjunct D.
+        heads = [cat_lits(d) for d in p[2][1]] if p[2][0] == "or" else [cat_lits(p[2])]
+        return [frozenset(a + b) for b in heads] + [frozenset({neg(x)}) for x in a]
     if op == "iff":
         a, b = cat_lits(p[1]), cat_lits(p[2])
         if len(a) != 1 or len(b) != 1:
@@ -315,6 +317,9 @@ def mm_initial(p: F.Formula) -> tuple[list[State], bool]:
         both = [frozenset().union(*c) for r in range(2, len(ds) + 1) for c in itertools.combinations(ds, r)]
         return ds + [m for m in both if consistent(m)], False
     if p[0] == "if":
+        if p[2][0] == "or":  # "E only if A or B" (B4/C4 E5): the antecedent with each initial model of the disjunction
+            ante = frozenset(cat_lits(p[1]))
+            return [ante | m for m in mm_initial(p[2])[0] if consistent(ante | m)], True
         return [frozenset(cat_lits(p[1]) + cat_lits(p[2]))], True
     if p[0] == "iff":
         a, b = cat_lits(p[1]), cat_lits(p[2])
@@ -347,6 +352,7 @@ def conjoin_models(state: list, models: list) -> list:
     to, otherwise m; implicit x implicit = implicit. Nulls are dropped."""
     in_state, in_models = _represented(state), _represented(models)
     out: list = []
+    seen: set = set()  # membership for `out` (B4/C4 E3's chains reach thousands of models)
     for s in state:
         for m in models:
             if s == IMPLICIT and m == IMPLICIT:
@@ -357,7 +363,8 @@ def conjoin_models(state: list, models: list) -> list:
                 r = None if {a for a, _ in s} & in_models else s
             else:
                 r = s | m if consistent(s | m) else None
-            if r is not None and r not in out:
+            if r is not None and r not in seen:
+                seen.add(r)
                 out.append(r)
     return out
 
