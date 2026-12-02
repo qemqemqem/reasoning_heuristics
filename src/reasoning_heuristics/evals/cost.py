@@ -47,11 +47,14 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/D_F_search.md §5 (BE; direct 60 as the doc gives for E1, assumed for E2 and E3)
+    ("D/F", "E1", "SAT"): (16000, 60), ("D/F", "E2", "SAT"): (14000, 60), ("D/F", "E3", "SAT"): (12000, 60),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; direct assumed from E1's row)",
 }
 
 
