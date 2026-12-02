@@ -47,11 +47,16 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/B1_G_relax_decompose.md §6 cost table (BE-32k); direct: our assumption (answer size)
+    ("B1/G", "E4", "COL"): (16000, 150), ("B1/G", "E4", "SAT"): (16000, 100),
+    ("B1/G", "E5", "COL"): (8000, 150), ("B1/G", "E5", "SAT"): (8000, 100), ("B1/G", "E5", "ENT"): (8000, 5),
+    ("B1/G", "E6", "KNAP"): (12000, 40),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 cost table (BE-32k); direct sizes assumed from the answer",
 }
 
 
