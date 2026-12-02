@@ -164,7 +164,12 @@ def sat_solutions(cnf: Any, names: list[str], fixed: dict[str, bool]) -> Callabl
 def knapsack_solutions(names: list[str], values: list[int], weights: list[int], capacity: int, covering: bool) -> list[str]:
     n = len(names)
     if n > 22:
-        raise OverflowError("knapsack too large for brute force")
+        if covering or n > 40:
+            raise OverflowError("knapsack too large for brute force")
+        # packing, 23-40 items (B1/G E6 has n = 24): every optimal subset by meet in the middle
+        from reasoning_heuristics.validate.independent import _optimal_subsets_mitm
+
+        return [",".join(sub) for sub in _optimal_subsets_mitm(names, values, weights, capacity)[1]]
     best, sols = None, []
     for mask in range(1 << n):
         w = sum(weights[i] for i in range(n) if mask >> i & 1)
@@ -322,6 +327,7 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
     out: dict[str, Pred] = {}
     exact_label = None
     sets: dict[str, SolutionSet | None] = {}
+    violations = channel_of(item) == "violations"
     witness = isinstance(space, STRUCTURED) and channel_of(item) == "answer" \
         and item["instance"]["kind"] in ("coloring_task", "sat_task", "knapsack_task")
     for label, rec in item["predictions"].items():
@@ -370,12 +376,17 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
             for k, v in dist.items():
                 if k in ("_other", "_exact") or space.valid(k):
                     kk = k
+                elif violations and space.valid(space.key(k)):
+                    kk = space.key(k)  # a bare decision with a reading on the violations channel (SAT on a feasible item)
                 elif k in ("SAT", "POSSIBLE") or k.startswith("CHI="):
                     kk = "_uniform"  # RANDOM's "a witness" outcome: a uniformly random structured answer
                 else:
                     raise ValueError(f"{item['item_id']} {label}: distribution key {k[:40]!r} is not an answer")
                 mapped[kk] = mapped.get(kk, 0.0) + v
             out[label] = Pred("dist", dist=mapped)
+            continue
+        if violations and ans in ("SAT", "POSSIBLE"):
+            out[label] = Pred("uniform")  # a feasibility claim on an infeasible item: its witness is unknown
             continue
         if ans is not None:
             raise ValueError(f"{item['item_id']} {label}: answer {str(ans)[:40]!r} is not an answer on this channel")

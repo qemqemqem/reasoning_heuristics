@@ -61,6 +61,10 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("B4/C4", "E6", "COL"): (9000, 120), ("B4/C4", "E6", "SAT"): (9000, 120),
     # docs/verticals/B1_G_relax_decompose.md §6 (BE-32k; DIRECT ≈ 15)
     ("B1/G", "E1", "ENT"): (6000, 15), ("B1/G", "E2", "ENT"): (4500, 15), ("B1/G", "E3", "ENT"): (5000, 15),
+    # docs/verticals/B1_G_relax_decompose.md §6 cost table (BE-32k); direct: our assumption (answer size)
+    ("B1/G", "E4", "COL"): (16000, 150), ("B1/G", "E4", "SAT"): (16000, 100),
+    ("B1/G", "E5", "COL"): (8000, 150), ("B1/G", "E5", "SAT"): (8000, 100), ("B1/G", "E5", "ENT"): (8000, 5),
+    ("B1/G", "E6", "KNAP"): (12000, 40),
     # docs/verticals/D_F_search.md §5 (BE; direct 60 as the doc gives for E1, assumed for E2 and E3)
     ("D/F", "E1", "SAT"): (16000, 60), ("D/F", "E2", "SAT"): (14000, 60), ("D/F", "E3", "SAT"): (12000, 60),
     # docs/verticals/D_F_search.md §5 (BE; direct assumed from the JSON answer size). E8's BASE items share E7's SAT
@@ -78,7 +82,7 @@ SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
-    "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT)",
+    "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT; E4-E6 direct sizes assumed from the answer)",
     "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE); direct assumed from E1's row and the answer size",
     "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes assumed",
 }

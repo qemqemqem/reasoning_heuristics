@@ -89,6 +89,7 @@ def _ensure_loaded() -> None:
     from reasoning_heuristics.heuristics import c  # noqa: F401  (C E4's witness-channel SAT members)
     from reasoning_heuristics.heuristics import b4_a  # noqa: F401  (B4/C4 E4 monadic members)
     from reasoning_heuristics.heuristics import b4_b  # noqa: F401  (B4/C4 E6 CSP members)
+    from reasoning_heuristics.heuristics import b1_b  # noqa: F401  (B1/G E4-E6 members)
     from reasoning_heuristics.heuristics import df_a  # noqa: F401  (D/F E1-E3 members, gen-df-a)
     from reasoning_heuristics.heuristics import df_c  # noqa: F401  (D/F E7/E8 seeded and trace-state members)
     from reasoning_heuristics.heuristics import xf_a  # noqa: F401  (I cross-formalism: CNF / logic members on colourings)

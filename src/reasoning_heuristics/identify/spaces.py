@@ -391,6 +391,46 @@ class _SubsetCodec:
         return ",".join(sorted(n for n, b in zip(self.names, vec) if b))
 
 
+class _ViolationCodec:
+    """B1/G E4-E5 `violations` channel: the set of violated constraints, as a bit vector over the
+    item's constraints in list order (edges `u-v` / clauses `C<i>`). Keys are the generator's
+    (`generators.common.violation_key`): `proper` for the empty set, `violates <list>` otherwise; a
+    near miss adds or removes violated constraints."""
+
+    def __init__(self, item: dict[str, Any]):
+        from reasoning_heuristics.generators.common import violation_key
+        from reasoning_heuristics.heuristics.tasks import load_task
+
+        inst = item["instance"]
+        self.task = load_task(inst)
+        self.feasible = item["extra"]["channel_spec"]["feasible"]
+        self._violation_key = violation_key
+        if inst["kind"] == "coloring_task":
+            self.names = [f"{u}-{v}" for u, v in inst["graph"]["edges"]]
+        else:
+            self.names = [f"C{i + 1}" for i in range(len(inst["cnf"]["clauses"]))]
+        self.pos = {v: i for i, v in enumerate(self.names)}
+
+    def key(self, answer: Any) -> str | None:
+        return self._violation_key(self.task, answer, self.feasible) if answer is not None else None
+
+    def parse(self, key: str) -> np.ndarray:
+        vec = np.zeros(len(self.names), dtype=bool)
+        if key == "proper":
+            return vec
+        if not key.startswith("violates "):
+            raise ValueError(f"not a violation set: {key[:60]!r}")
+        for name in key[len("violates "):].split(", "):
+            if name not in self.pos or vec[self.pos[name]]:
+                raise ValueError(f"not a set of this item's constraints: {key[:60]!r}")
+            vec[self.pos[name]] = True
+        return vec
+
+    def encode(self, vec: np.ndarray) -> str:
+        bad = [n for n, b in zip(self.names, vec) if b]
+        return "violates " + ", ".join(bad) if bad else "proper"
+
+
 class _LiteralSetCodec:
     """A/H E5 'what follows': a sorted list of literal strings, or NOTHING for the empty set."""
 
@@ -873,6 +913,8 @@ def space_for(item: dict[str, Any]) -> Space:
             return None
 
         return FiniteSpace([str(c) for c in range(1, top + 2)], colour_key)
+    if channel == "violations":
+        return BitSpace(_ViolationCodec(item), ("IMPOSSIBLE",) if kind == "coloring_task" else ("UNSAT",))
     if channel != "answer":
         raise NotImplementedError(f"channel {channel!r}")
     if kind == "coloring_task":
