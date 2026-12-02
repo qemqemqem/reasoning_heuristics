@@ -1440,7 +1440,7 @@ This is behavioural: prefilled continuations on open models.
 
 **Sizes.** Full study: about 100 sets (1,200 items). dev tier: 5 sets (60 items); smoke: 1 set.
 
-- **Measured yield** (30 draws on dev seeds): 24 accepted; rejected: 3 with the ladder not exact under MOMS (a decoy changed MOMS's tie-breaks inside the core), 2 with a pair whose satellites give no bridge, 1 with a decoy no more frequent than a core variable.
+- **Measured yield** (30 draws on dev seeds): 24 accepted; rejected: 3 with the ladder not exact under MOMS (once one decoy is decided, a satellite that several bridges use can outrank the other decoy in the binary clauses left, adding a decision), 2 with a pair whose satellites give no bridge, 1 with a decoy no more frequent than a core variable.
 - One set costs about 3 s of CPU, plus about 1.5 s to validate.
 
 **Threats.**
@@ -1507,6 +1507,9 @@ This is behavioural: prefilled continuations on open models.
 
 **Sizes.** Full study: about 100 triples per n and 50 sets per k. dev tier: 5 per cell (45 triple items, 90 counting items); smoke: 1 per cell.
 
+- **Measured yield** (dev seeds): 15 triples from 49 draws. Every rejected draw had an isolated person or a 4-clique in OBSTRUCTED; the clique planting and the colourable climb never failed (the climb took 10–159 swaps).
+- Measured search work: colouring search (DSATUR) refutes OBSTRUCTED in about 9 nodes at every n, so search within a small budget gets it right; the pigeonhole search counts are as given above.
+
 **Threats.**
 
 - **The Grötzsch graph is famous.** A model that recognises it can recall that it is 4-chromatic (A/H E10's `RECALL`); the random extra pairs and random names make that harder but not impossible. The odd wheel at n = 10 is small and easy to see.
@@ -1571,7 +1574,7 @@ The example library ([D_F_search_questions.md](D_F_search_questions.md)) was pro
 | E7 | SAT: random 3-SAT at about 0.8 *n\**_BE with 1–4 solutions. TSP: n ∈ {10, 12, 14} cities on an integer grid 0–60, rounded Euclidean distances given as a table | **S_h:** flip h variables of a solution s₀. Accept if the nearest solution is at distance h and WalkSAT from the seed reaches s₀ in ≥ 50% of 60 runs, with a median ≤ 2h flips. **SD:** greedy descent (WalkSAT, p = 0) from 3,000 random starts; keep V = 1, LM0 endpoints at Hamming ≥ n/3 from every solution; take the one with the largest median flips to a solution; **accept only if that median is ≥ 10× S8's.** **SR:** V ∈ [m/10, m/6]. **TSP S-2opt:** a FIRST-improvement 2-opt optimum 6–18% above optimal. **TSP S-cross:** 2–3 crossings, with a FIRST descent ending at a non-global optimum | The same prompt with the seed line swapped | n = 12: the deepest decoy had a median of 12 flips, so **no n = 12 decoy passes the SD rule**. WALK-k escapes 98% of the time, while MIN-CONFLICTS stays stuck (0%). Use n ≥ 20; yield to be measured. TSP (n = 8): a valid S-2opt / S-cross set at the 19th instance |
 | E8 | Source traces: BE traces of same-split E2/E4 items, balanced across D/F/C labels and correctness | Cuts only at sentence boundaries. Relevant edit = flip the last written value of the most recent decided variable. Control edit = reword one connective | Prefix + forced answer; prefix + edit + resume within the remaining budget | — |
 | E10 | E5's K_live (5 variables, 11–16 clauses) and its SAT twin; 3 decoy pair gadgets (2 decoys + 3 satellites, 12 clauses each); one bridge per core variable; learning gadget a, a′ (2 satellites), w₁, w₂ | The ladder is exact under the 6 primary variants (N_CHR(j) = 2^j (N₀ + 2) − 2; CBJ and LEARN + j); N_LEARN < N_CBJ on the LEARN arm; decoys more frequent than every core variable | Rung j uses the first j/2 pairs; SAT = one literal of K flipped; LEARN = Q (K without its ¬z clauses) + R | 24 of 30 draws accepted; about 3 s of CPU per 12-item set |
-| E11 | Triples: W₅ (n = 10) or the Grötzsch graph (n ≥ 16) plus random pairs to mean degree U(3.8, 4.2). Pigeonhole: K_{k+1} with k rooms, k ∈ {5, 6, 7} | OBSTRUCTED: no 4-clique; CLIQUE: a 4-clique planted by swaps; COLOURABLE: 3-colourable, no 4-clique, triangles = OBSTRUCTED's | Double-edge swaps in place (degrees exact); SAT-CTRL = k people; EASY-UNSAT = k − 1 people pre-placed; CNF = the same instance encoded | To be measured |
+| E11 | Triples: W₅ (n = 10) or the Grötzsch graph (n ≥ 16) plus random pairs to mean degree U(3.8, 4.2). Pigeonhole: K_{k+1} with k rooms, k ∈ {5, 6, 7} | OBSTRUCTED: no 4-clique; CLIQUE: a 4-clique planted by swaps; COLOURABLE: 3-colourable, no 4-clique, triangles = OBSTRUCTED's | Double-edge swaps in place (degrees exact); SAT-CTRL = k people; EASY-UNSAT = k − 1 people pre-placed; CNF = the same instance encoded | Triples: 15 of 49 draws accepted (the rest had an isolated person or a 4-clique); counting sets: every draw |
 
 ### 2.10 Coverage: which sets can push which theory's weight down
 

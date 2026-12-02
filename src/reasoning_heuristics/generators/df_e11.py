@@ -303,7 +303,7 @@ def cnf_members() -> list:
         ("DPLL-b[MOMS,MAJ,CHR] b=64, Δ=FILL (D)", "dfe:DPLL-b", {"order": "MOMS", "value": "MAJ", "bt": "CHR", "b": 64, "default": "FILL"}),
         ("DPLL-b[MOMS,MAJ,CHR] b=1024, Δ=UNSAT (D)", "dfe:DPLL-b", {"order": "MOMS", "value": "MAJ", "bt": "CHR", "b": 1024, "default": "UNSAT"}),
         ("DPLL-b[MOMS,MAJ,CHR] b=1024, Δ=FILL (D)", "dfe:DPLL-b", {"order": "MOMS", "value": "MAJ", "bt": "CHR", "b": 1024, "default": "FILL"}),
-        ("DPLL-b[MOMS,MAJ,LEARN] b=1024, Δ=FILL (D)", "dfe:DPLL-b", {"order": "MOMS", "value": "MAJ", "bt": "LEARN", "b": 1024, "default": "FILL"}),
+        ("DPLL-b[MOMS,MAJ,LEARN] b=256, Δ=FILL (D)", "dfe:DPLL-b", {"order": "MOMS", "value": "MAJ", "bt": "LEARN", "b": 256, "default": "FILL"}),
         ("B1 UP-3", "UP-k", {"k": 3}),
         ("C0 POLARITY", "POLARITY", {}),
         ("C1 GREEDY", "GREEDY", {"order": "MENTION", "mode": "ABORT"}),
@@ -351,9 +351,7 @@ def counting_items(rng, k: int, bseed: int, tier: str) -> list:
                 cnf, meaning = php_cnf(rng, ppl, k, fixed)
                 task = SatTask(cnf)
                 prompt = X.render_cnf(cnf)
-                st, _, tr = DE.search(cnf, "MOMS", "MAJ", "CHR", b=1024)
                 params = {**common, "variables": meaning, "n": cnf.n, "m": cnf.m,
-                          "dpll_nodes": tr["nodes"] if st != "BUDGET" else ">= 1024",
                           "counting_certificate": DE.counting_certificate(cnf)}
                 kw = dict(domain="SAT (pigeonhole CNF)", framing="bare CNF", answer_format=SAT_FORMAT,
                           specs=cnf_members(), channel=SAT_CHANNEL)
