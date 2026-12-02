@@ -14,5 +14,8 @@ python -m reasoning_heuristics.generate --vertical C  --eval E1 --tier dev --see
   - Item ids, prompts, content hashes and outcome classes are unchanged, and the colouring and knapsack items are identical.
   - On SAT items, the member gained its prediction, trace, hypothesis and `disconfirms` column. The `disconfirms` row "answer = UNSAT" is now measured against the new member.
   - The sweep and the runs made before the regeneration recorded the earlier files' sha256, so `evals.score` reports item drift for them. Re-score with `--items-at-run-sha` to use the earlier files, or with `--allow-item-drift` to use these.
+- A/H E5 was regenerated on 2026-12-02 (fix-b4c4-e6-sets), after unlisted-solution class keys were given one canonical order.
+  - Two SAT/P items changed, and only in the name of one class: `_in:exact+A3 TT[exact]` is now `_in:A3 TT[exact]+exact`, the key the scorer computes from the item's channel. Its label now reads "in A3 TT[exact] and exact's solution set", and its `disconfirms` row is renamed with the same numbers. The other 338 items are identical, and the report now records the repo path.
+  - With the old spelling, the scorer would have stopped on any unlisted answer valid under both rules. None of the committed pc20 runs has one. Runs made before the regeneration report item drift; re-score them as above.
 - Only C E1 and C E2 share a prefix with the committed dev sets: C E1 contains all 60 dev items, C E2 75 of 200. A/H E5's base sequence depends on the per-cell count.
 - They are dev items: fine for preliminary results and calibration; the pre-registered study uses the test split.
