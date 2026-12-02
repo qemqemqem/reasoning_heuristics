@@ -182,7 +182,7 @@ Each module's docstring states its design and every reading of the vertical doc 
 
 **Shared caveats.**
 
-- B1/G E1–E3 and E5's entailment arm use the three-way answer format (TRUE / FALSE / UNDETERMINED). Since scorer-1.11.0 the scorer reads "cannot be determined", "unknown" and the like there as UNDETERMINED, not as a give-up; and on the I vertical's exam / slot encodings it reads "Botany: slot 2" as {Botany: 2}.
+- B1/G E1–E3 and E5's entailment arm use the three-way answer format (TRUE / FALSE / UNDETERMINED). Since scorer-1.11.0 the scorer reads "cannot be determined", "unknown" and the like there as UNDETERMINED, not as a give-up; and on the I vertical's exam / slot encodings it reads "Botany: slot 2" as {Botany: 2}. Since scorer-1.13.0 it also reads "It is TRUE." and the like on the three-way items, exams listed per slot on the I vertical ("Slot 1: Botany, Latin", when unambiguous), and "Eli: slot 2" (and "Eli: shift 2" at k = 2) on B1/G E4 / E5's people / slots items.
 - The I vertical uses one encoding convention (#88): every encoding of a base poses one canonical task (one content hash), and colouring answers are read through `params.answer_map` as a partition of the graph or IMPOSSIBLE, C included. I E4–E6 were built on another convention (C as a SAT task, exam-named vertices) and moved onto I E1–E3's.
 - The D/F members carry `DFA-` and `dfb:` prefixes, and D/F E1–E3's DPLL differs from `heuristics/search.py`'s `SEARCH` on useless decisions. A later pass is to consolidate them under the doc's names.
 
