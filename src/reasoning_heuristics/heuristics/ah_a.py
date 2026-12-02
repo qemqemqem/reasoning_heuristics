@@ -98,3 +98,27 @@ def sample_m_dpll(task: SatTask, params: dict[str, Any]) -> Prediction:
     s = count_models(cnf.n, cnf.clauses) * 2 ** (n_decl - cnf.n)
     p_sat = 1 - (1 - s / 2**n_decl) ** m
     return Prediction(None, {"n_solutions": s, "m": m}, {"SAT": p_sat, "UNSAT": 1 - p_sat})
+
+
+@member("DENSITY-ADAPTIVE", "I", "sat", "refers to the solved examples' sizes or densities ('like example 3, which had many clauses and was unsatisfiable')", deterministic=False)
+def density_adaptive(task: SatTask, params: dict[str, Any]) -> Prediction:
+    """E9's adaptive DENSITY (I): the cue's meaning is learned from the in-context examples.
+    phi = the test item's alpha_U (variant U, default) or alpha_D; the member finds the example
+    density level nearest phi (all examples on a tie) and answers SAT with the share of SAT
+    examples at that level (probability matching). Valid examples (low alpha SAT, high alpha
+    UNSAT) reproduce DENSITY; neutral ones give 1/2; reversed ones reverse it.
+    params["examples"]: [[alpha, satisfiable], ...] as shown."""
+    cnf = effective_cnf(task)
+    n_used = len(cnf.used_vars())
+    n_decl = len(task.declared) if task.declared is not None else cnf.n
+    phi = cnf.m / (n_used if params.get("variant", "U") == "U" else n_decl)
+    examples = [(float(a), bool(g)) for a, g in params["examples"]]
+    if not examples:
+        raise ValueError("DENSITY-ADAPTIVE needs in-context examples")
+    dist = {a: abs(a - phi) for a in {a for a, _ in examples}}
+    best = min(dist.values())
+    levels = sorted(a for a, d in dist.items() if abs(d - best) < 1e-12)
+    shown = [g for a, g in examples if a in levels]
+    p_sat = sum(shown) / len(shown)
+    return Prediction(None, {"phi": round(phi, 3), "levels": levels, "examples_at_level": len(shown)},
+                      {"SAT": p_sat, "UNSAT": 1 - p_sat})

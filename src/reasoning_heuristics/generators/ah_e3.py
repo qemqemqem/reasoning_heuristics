@@ -27,9 +27,9 @@ n = 30-40; at the grid's sparsest cells s/3^n is about (2/3)^m, so SAMPLE-8 puts
 "possible" at n = 10 and < 0.1% from n = 15 up: on this channel it is ALWAYS-IMPOSSIBLE.
 
 Recorded per item (`params`): the grid cell, n, m, alpha_U / alpha_D (SAT) or mean degree U / D
-(COL), prompt tokens; SAT hardness covariates (solution count, log2 solution density, DPLL steps
-with and without the pure-literal rule). Greedy, UC, WalkSAT and DPLL-b outcomes are the members'
-own predictions. The generation stats report the empirical P(positive) per cell.
+(COL), prompt tokens; SAT hardness covariates (solution count, log2 solution density). Greedy, UC, WalkSAT and DPLL-b outcomes are the members'
+own predictions, and NOISY-EXACT-STEP's trace feature L is the complete DPLL's step count. The
+generation stats report the empirical P(positive) per cell.
 
 Not built: the sweep's study size (40 items per cell; dev is 5) and the doc's optional n = 50
 (`sat_ns` / `col_ns` take any sizes).
@@ -45,7 +45,6 @@ from reasoning_heuristics.generators import ah_common as A
 from reasoning_heuristics.generators.common import GenStats, MemberSpec, make_item, set_hash
 from reasoning_heuristics.hashing import sha
 from reasoning_heuristics.heuristics.ah_a import count_models
-from reasoning_heuristics.heuristics.sat import dpll_steps
 from reasoning_heuristics.heuristics.tasks import ColouringTask, SatTask, load_task
 from reasoning_heuristics.lexicon import PEOPLE, fixed_width_names
 from reasoning_heuristics.problems.coloring import graph as G
@@ -115,7 +114,6 @@ def _sat_item(rng, bseed: int, tier: str, n: int, alpha: float, walk_runs: int, 
     params = {"grid": {"n": n, "alpha": alpha}, "n_decl": n, "n_used": n_used, "m": m,
               "alpha_U": round(m / n_used, 3), "alpha_D": round(m / n, 3),
               "n_solutions": s, "log2_solution_density": round(math.log2(s) - n, 3) if s else None,
-              "dpll_steps": dpll_steps(cnf), "dpll_steps_pure_literal": dpll_steps(cnf, pure_literal=True),
               "prompt_tokens": tokens.count(prompt), "tokenizer_proxy": tokens.PROXY_NAME,
               "length_theta": SAT_LENGTH_THETA, "rejection": "none (natural random 3-SAT)"}
     cell = cell_name("SAT", n, alpha)
