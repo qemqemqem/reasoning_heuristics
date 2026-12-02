@@ -5,8 +5,10 @@
 No API calls. For each hypothesis the simulation draws fresh data sets of the pre-registered sizes from what the models
 did on the pilot items (data/items/pc20, pc40; runs data/runs/2026-11-18-pc*-* and 2026-11-19-repeat-pc*-*), runs the
 confirmatory statistics of analysis/prereg_confirmatory.py on them, and applies its decision rule (Holm over the eight
-hypotheses, every run, the smallest effects of interest). Reported per hypothesis: P(confirmed), P(disconfirmed),
-P(inconclusive); per run: P(supports), P(contradicts), the median estimate and the median standard error.
+hypotheses, every run, the smallest effects of interest), in the configuration's runs (prereg_confirmatory.CONFIGS,
+the same `recommended` and `fallback` the confirmatory script takes as --runs). Reported per hypothesis:
+P(confirmed), P(disconfirmed), P(inconclusive); per run: P(supports), P(contradicts), the median estimate, and at the
+pilot's rates the median half-width of the 95% interval (from the first PRECISION_REPS data sets).
 
 How a data set is drawn (a nonparametric bootstrap over the unit the statistic clusters on):
 - gpt-oss at low effort has two samples per pilot item (the repeat runs, PR #51): units (items, bases or sets) are
@@ -53,6 +55,8 @@ def _load_confirmatory():
 C = _load_confirmatory()
 OUT = C.OUT
 RHO = 0.3
+DRAWS = 2000  # relabellings per randomisation test (a Monte Carlo p-value is valid for any number)
+PRECISION_REPS = 100  # data sets at the pilot's rates whose 95% intervals are computed
 PILOT_RUNS = {  # setting -> (pc20 run, pc40 run); the repeat runs hold both samples
     "gpt-oss-20b low": ("2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low", "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low"),
     "gpt-oss-120b low": ("2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low", "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low"),
@@ -60,11 +64,8 @@ PILOT_RUNS = {  # setting -> (pc20 run, pc40 run); the repeat runs hold both sam
     "Qwen3-32B thinking": ("2026-11-18-pc20-qwen3-32b-thinking-high", "2026-11-18-pc40-qwen3-32b-thinking-high"),
 }
 # the pre-registered sizes (data/items/prereg-2026-12-02/MANIFEST.json): units per hypothesis
-SIZES = {"recommended": {"H1": 300, "H2a": 80, "H2b": 80, "H2c": 80, "H3": 600, "H4": 80, "H5a": 80, "H5b": 80}}
-CONFIGS = {
-    "recommended": {"runs": C.ALL_RUNS, "sizes": SIZES["recommended"]},
-    "fallback": {"runs": ["gpt-oss-20b low", "gpt-oss-120b low", "Qwen3-32B thinking"], "sizes": SIZES["recommended"]},
-}
+SIZES = {"H1": 300, "H2a": 80, "H2b": 80, "H2c": 80, "H3": 600, "H4": 80, "H5a": 80, "H5b": 80}
+CONFIGS = {name: {"runs": list(runs), "sizes": SIZES} for name, runs in C.CONFIGS.items()}
 
 
 def load_gz(p: Path) -> list[dict[str, Any]]:
@@ -89,15 +90,16 @@ def samples_of(setting: str) -> int:
 
 
 def unit_h1(items, recs, n_s):
-    """Per item and sample: (wrong colouring, equal to FF-LIST's), and the item's RO-FF chance of FF-LIST's colouring
-    (0 where FF-LIST is optimal)."""
-    rows, chance = [], []
+    """Per item and sample: (wrong colouring, equal to FF-LIST's); per item, whether FF-LIST is wrong and random-order
+    first fit's probability of FF-LIST's colouring (prereg_confirmatory.ro_ff_probability)."""
+    rows, chance, ff_wrong = [], [], []
     for it in items:
         chi = it["ground_truth"]["chromatic_number"]
         ff = it["predictions"]["FF-LIST"]["answer"]
         ffk = C.answer_key("coloring", ff)
         ffw = len(set(ff.values())) > chi
-        chance.append(it["predictions"]["RO-FF (C3)"]["distribution"].get(ffk, 0.0) if ffw else 0.0)
+        ff_wrong.append(ffw)
+        chance.append(C.ro_ff_probability(it, ffk) if ffw else 0.0)
         r = []
         for s in range(n_s):
             x = recs.get((it["item_id"], s))
@@ -105,7 +107,7 @@ def unit_h1(items, recs, n_s):
             wrong = k is not None and x.get("correct") is False
             r.append([float(wrong), float(wrong and ffw and k == ffk)])
         rows.append(r)
-    return np.array(rows), np.array(chance)
+    return np.array(rows), np.array(chance), np.array(ff_wrong, bool)
 
 
 def unit_h2a(items, recs, n_s):
@@ -198,23 +200,21 @@ def resample(n_units: int, size: int, rng: np.random.Generator) -> np.ndarray:
 # --- one simulated run per hypothesis ------------------------------------------------------------------------------
 
 
-def sim_h1(px, chance, size, rng, one_sample, null=False):
+def sim_h1(px, chance, ff_wrong, size, rng, one_sample, null=False, bounds=False):
     ix = resample(len(px), size, rng)
     x = px[ix]
-    ch = chance[ix]
+    ch, fw = chance[ix], ff_wrong[ix]
     if one_sample:
-        x = second_sample(x, rng, strata=(ch > 0).astype(int))
+        x = second_sample(x, rng, strata=fw.astype(int))
     w = x[..., 0].sum(axis=1)
     o = x[..., 1].sum(axis=1)
     if null:  # thin FF-LIST's matches to a share of 0.05 of the wrong colourings
         theta = o.sum() / max(w.sum(), 1)
         o = rng.binomial(o.astype(int), min(1.0, 0.05 / theta) if theta > 0 else 0.0).astype(float)
-    p_list = np.repeat(ch, w.astype(int))[np.repeat(ch, w.astype(int)) > 0]
-    f = {"w": w, "o": o, "p_chance": p_list}
-    return C.stats_h1(f)
+    return C.stats_h1({"w": w, "o": o, "ff_wrong": fw, "p_ro_ff": ch}, bounds=bounds)
 
 
-def sim_h2a(pM, pok, size, rng, one_sample, null=False, null_c=False, draws=2000):
+def sim_h2a(pM, pok, size, rng, one_sample, null=False, null_c=False, draws=DRAWS, bounds=False):
     """pM[unit, sample, copy, fingerprint] and pok[unit, sample, copy] (an ok colouring) from the pilot. Returns the
     H2a and the H2c results of one simulated data set (both are computed from the same C E1 responses)."""
     ix = resample(len(pM), size, rng)
@@ -231,10 +231,10 @@ def sim_h2a(pM, pok, size, rng, one_sample, null=False, null_c=False, draws=2000
             a, b = X[sw, copy, 0].copy(), X[sw, copy, own].copy()
             X[sw, copy, 0], X[sw, copy, own] = b, a
     f = {"M": X[..., :3], "ok": X[..., 3]}
-    return C.stats_h2a(f, rng=rng, draws=draws), C.stats_h2c(f)
+    return C.stats_h2a(f, rng=rng, draws=draws, bounds=bounds), C.stats_h2c(f, rng=rng, draws=draws)
 
 
-def sim_h2b(rates, size, rng, ok_share=0.8, draws=2000):
+def sim_h2b(rates, size, rng, ok_share=0.8, draws=DRAWS, bounds=False):
     """rates: (a, b, c, d) = P(match pi_L fp | L-XORD), P(pi_L fp | L-XORD-OUT), P(pi' fp | L-XORD-OUT),
     P(pi' fp | L-XORD), each among ok colourings, which are ok_share of the responses."""
     a, b, c, d = rates
@@ -246,10 +246,10 @@ def sim_h2b(rates, size, rng, ok_share=0.8, draws=2000):
         M[:, ci, 0] = (okr & (u < p_l)).astype(float)
         M[:, ci, 1] = (okr & (u >= p_l) & (u < p_l + p_x)).astype(float)
     f = {"M": M, "ok": np.full((n, 2), ok_share)}
-    return C.stats_h2b(f, rng=rng, draws=draws)
+    return C.stats_h2b(f, rng=rng, draws=draws, bounds=bounds)
 
 
-def sim_h3(px, shares, size, rng, null=False):
+def sim_h3(px, shares, size, rng, null=False, bounds=False):
     ix = resample(len(px), size, rng)
     x = px[ix]
     wrong = x[..., 0] > 0
@@ -264,10 +264,10 @@ def sim_h3(px, shares, size, rng, null=False):
         q = np.array([sum(pr * sh[i].get(rk, 0.0) for rk, pr in p_rank.items() if rk > 0) for i in item])
         greedy = (rng.random(W) < q).astype(float)
     f = {"item": item, "rank": rank, "greedy": greedy, "shares": sh, "n_items": size}
-    return C.stats_h3(f)
+    return C.stats_h3(f, bounds=bounds)
 
 
-def sim_h4(px, size, rng, one_sample, null=False, draws=2000):
+def sim_h4(px, size, rng, one_sample, null=False, draws=DRAWS, bounds=False):
     ix = resample(len(px), size, rng)
     x = px[ix]
     if one_sample:
@@ -277,12 +277,13 @@ def sim_h4(px, size, rng, one_sample, null=False, draws=2000):
         x = x.copy()
         x[..., [2, 3]] = np.where(swap[..., None], x[..., [3, 2]], x[..., [2, 3]])
     both = (x[..., 0] > 0) & (x[..., 1] > 0)
-    d = ((x[..., 2] - x[..., 3]) * both).sum(axis=1)
+    diff = (x[..., 2] - x[..., 3]) * both
+    pos, neg = (diff > 0).sum(axis=1).astype(float), (diff < 0).sum(axis=1).astype(float)
     n = both.sum(axis=1).astype(float)
-    return C.stats_h4({"d": d, "n": n}, rng=rng, draws=draws)
+    return C.stats_h4({"d": pos - neg, "n": n, "pos": pos, "neg": neg}, rng=rng, draws=draws, bounds=bounds)
 
 
-def sim_h5a(px, size, rng, one_sample, null=False):
+def sim_h5a(px, size, rng, one_sample, null=False, bounds=False):
     ix = resample(len(px), size, rng)
     x = px[ix]
     if one_sample:
@@ -294,10 +295,10 @@ def sim_h5a(px, size, rng, one_sample, null=False):
         keep = min(1.0, 0.3 * r_s / r_c) if r_c > 0 else 1.0
         x[..., 4] = x[..., 4] * (rng.random(x[..., 4].shape) < keep)
     f = {"s": x[..., 1].sum(axis=1), "ns": x[..., 0].sum(axis=1), "c": x[..., 4].sum(axis=1), "nc": x[..., 3].sum(axis=1)}
-    return C.stats_h5a(f)
+    return C.stats_h5a(f, bounds=bounds)
 
 
-def sim_h5b(px, size, rng, one_sample, delta, rho_pair=0.3):
+def sim_h5b(px, size, rng, one_sample, delta, rho_pair=0.3, bounds=False):
     """k = 3 success from the pilot (stuck and control); fewest-colours success with marginal rate (k = 3 rate - delta)
     per graph type, correlated with the k = 3 outcome of the same graph and sample (phi = rho_pair where possible)."""
     ix = resample(len(px), size, rng)
@@ -306,6 +307,7 @@ def sim_h5b(px, size, rng, one_sample, delta, rho_pair=0.3):
         x = second_sample(x, rng)
     y = np.zeros(size)
     n = np.zeros(size)
+    pos = neg = 0
     for col in (2, 5):  # correct on the stuck graph, on the control
         sk = x[..., col]
         r = sk.mean()
@@ -317,8 +319,14 @@ def sim_h5b(px, size, rng, one_sample, delta, rho_pair=0.3):
         sf = (rng.random(sk.shape) < np.where(sk > 0, p11, p01)).astype(float)
         y += (sk - sf).sum(axis=1)
         n += sk.shape[1]
+        pos += int((sk > sf).sum())
+        neg += int((sk < sf).sum())
     zeros = np.zeros(size)
-    return C.stats_h5b({"y": y, "n": n, "k3_stuck": zeros, "few_stuck": zeros, "k3_control": zeros, "few_control": zeros})
+    n_s = x.shape[1]
+    # every pair complete: each set's two graphs have n_s complete pairs each
+    return C.stats_h5b({"y": y, "n": n, "k3_stuck": zeros, "few_stuck": zeros, "k3_control": zeros, "few_control": zeros,
+                        "pairs_per_graph": np.full(2 * size, float(n_s)), "pos": pos, "neg": neg,
+                        "expected_per_question": 2 * size * n_s, "incomplete_k3": 0, "incomplete_fewest": 0}, bounds=bounds)
 
 
 # --- the simulation ----------------------------------------------------------------------------------------------------
@@ -334,10 +342,9 @@ def load_pilot() -> dict[str, Any]:
     for setting, (r20, r40) in PILOT_RUNS.items():
         n_s = samples_of(setting)
         rec20, rec40 = records(r20), records(r40)
-        h1x, h1c = unit_h1(c2, rec20, n_s)
         M, ok = unit_h2a(c1, rec20, n_s)
         h3 = unit_h3(kn, rec20, n_s) if setting.startswith("gpt-oss") else None
-        out[setting] = {"one_sample": n_s == 1, "h1": (h1x, h1c), "h2a": M, "h2a_ok": ok, "h3": h3,
+        out[setting] = {"one_sample": n_s == 1, "h1": unit_h1(c2, rec20, n_s), "h2a": M, "h2a_ok": ok, "h3": h3,
                         "h4": unit_h4(a5, rec20, n_s), "h5": unit_h5(c5, rec40, n_s)}
         # H2b scenario rates from C E1: first fit in the listing order on c2 (listing = answer), on c4 (listing only),
         # first fit in c4's answer order on c4, and on c2 (where it is not shown)
@@ -346,45 +353,52 @@ def load_pilot() -> dict[str, Any]:
     return out
 
 
-def one_replicate(pilot, cfg, rng, scenario: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def one_replicate(pilot, cfg_name: str, rng, scenario: dict[str, Any], bounds: bool = False) -> dict[str, dict[str, Any]]:
+    cfg = CONFIGS[cfg_name]
     sizes, runs = cfg["sizes"], cfg["runs"]
     res: dict[str, dict[str, Any]] = {h: {} for h in C.HYPOTHESES}
     for s in runs:
         P = pilot[s]
         one = P["one_sample"]
-        res["H1"][s] = sim_h1(*P["h1"], sizes["H1"], rng, one, null=scenario.get("H1") == "null")
-        res["H2a"][s], res["H2c"][s] = sim_h2a(P["h2a"], P["h2a_ok"], sizes["H2a"], rng, one,
-                                               null=scenario.get("H2a") == "null", null_c=scenario.get("H2c") == "null")
+        res["H1"][s] = sim_h1(*P["h1"], sizes["H1"], rng, one, null=scenario.get("H1") == "null", bounds=bounds)
+        res["H2a"][s], res["H2c"][s] = sim_h2a(P["h2a"], P["h2a_ok"], sizes["H2a"], rng, one, null=scenario.get("H2a") == "null",
+                                               null_c=scenario.get("H2c") == "null", bounds=bounds)
         rates = P["h2b_rates"]
         if scenario.get("H2b") == "null":
             rates = (rates[1], rates[1], rates[2], rates[2])
         elif scenario.get("H2b") == "half":
             rates = tuple(r / 2 for r in rates)
-        res["H2b"][s] = sim_h2b(rates, sizes["H2b"], rng, ok_share=scenario.get("H2b_ok", 0.8))
-        if s in C.RUNS_OF["H3"]:
-            res["H3"][s] = sim_h3(*P["h3"], sizes["H3"], rng, null=scenario.get("H3") == "null")
-        res["H4"][s] = sim_h4(P["h4"], sizes["H4"], rng, one, null=scenario.get("H4") == "null")
-        res["H5a"][s] = sim_h5a(P["h5"], sizes["H5a"], rng, one, null=scenario.get("H5a") == "null")
-        res["H5b"][s] = sim_h5b(P["h5"], sizes["H5b"], rng, one, delta=scenario.get("H5b_delta", 0.0))
+        res["H2b"][s] = sim_h2b(rates, sizes["H2b"], rng, ok_share=scenario.get("H2b_ok", 0.8), bounds=bounds)
+        if s in C.runs_of("H3", cfg_name):
+            res["H3"][s] = sim_h3(*P["h3"], sizes["H3"], rng, null=scenario.get("H3") == "null", bounds=bounds)
+        res["H4"][s] = sim_h4(P["h4"], sizes["H4"], rng, one, null=scenario.get("H4") == "null", bounds=bounds)
+        res["H5a"][s] = sim_h5a(P["h5"], sizes["H5a"], rng, one, null=scenario.get("H5a") == "null", bounds=bounds)
+        res["H5b"][s] = sim_h5b(P["h5"], sizes["H5b"], rng, one, delta=scenario.get("H5b_delta", 0.0), bounds=bounds)
     return res
 
 
-def configure(runs: list[str]) -> None:
-    """Point the confirmatory module at this configuration's runs (its alpha for contradictions depends on them)."""
-    C.ALL_RUNS = list(runs)
-    C.RUNS_OF = {h: ([r for r in C.GPT_OSS if r in runs] if h == "H3" else list(runs)) for h in C.HYPOTHESES}
-    C.ALPHA_DIS = {h: C.ALPHA / (C.K * len(C.RUNS_OF[h])) for h in C.HYPOTHESES}
+def half_widths(h: str, r: dict[str, Any]) -> list[float]:
+    """Half the width of the 95% interval(s): for H5a, r_C's and the contrast's."""
+    cis = [r.get("r_control_ci95"), r.get("contrast_ci95")] if h == "H5a" else [r.get("ci95")]
+    out = []
+    for ci in cis:
+        ok = ci and None not in ci and all(math.isfinite(v) for v in ci)
+        out.append((ci[1] - ci[0]) / 2 if ok else float("nan"))
+    return out
 
 
-def simulate(pilot, cfg_name: str, scenario: dict[str, Any], reps: int, seed: int) -> dict[str, Any]:
+def simulate(pilot, cfg_name: str, scenario: dict[str, Any], reps: int, seed: int, precision: bool = False) -> dict[str, Any]:
+    """`reps` data sets of the configuration under the scenario; with precision, the first PRECISION_REPS also get
+    their 95% intervals."""
     cfg = CONFIGS[cfg_name]
-    configure(cfg["runs"])
     rng = np.random.default_rng(seed)
     tallies = {h: {"confirmed": 0, "disconfirmed": 0, "inconclusive": 0} for h in C.HYPOTHESES}
-    per_run = {h: {s: {"supports": 0, "contradicts": 0, "est": [], "se": []} for s in C.RUNS_OF[h]} for h in C.HYPOTHESES}
-    for _ in range(reps):
-        res = one_replicate(pilot, cfg, rng, scenario)
-        dec = C.decide(res)
+    per_run = {h: {s: {"supports": 0, "contradicts": 0, "est": [], "hw": []} for s in C.runs_of(h, cfg_name)}
+               for h in C.HYPOTHESES}
+    for i in range(reps):
+        with_bounds = precision and i < PRECISION_REPS
+        res = one_replicate(pilot, cfg_name, rng, scenario, bounds=with_bounds)
+        dec = C.decide(res, cfg_name)
         for h in C.HYPOTHESES:
             tallies[h][dec[h]["decision"]] += 1
             thr = dec[h]["holm"]["threshold"]
@@ -393,21 +407,24 @@ def simulate(pilot, cfg_name: str, scenario: dict[str, Any], reps: int, seed: in
                 p = r.get("p")
                 pr["supports"] += int(bool(r.get("evaluable")) and p is not None and math.isfinite(p) and p <= thr
                                       and C.reaches_delta(h, r))
-                pr["contradicts"] += int(C.contradicts(h, r))
+                pr["contradicts"] += int(C.contradicts(h, r, cfg_name))
                 e = r["estimate"]
-                pr["est"].append(e[1] if isinstance(e, tuple) else e)
-                se = r.get("se_log_ratio") if h == "H5a" else r.get("se")
-                pr["se"].append(se if se is not None else float("nan"))
+                pr["est"].append(list(e) if isinstance(e, tuple) else [e])
+                if with_bounds and h != "H2c":
+                    pr["hw"].append(half_widths(h, r))
     out = {"config": cfg_name, "runs": cfg["runs"], "sizes": cfg["sizes"], "scenario": scenario, "reps": reps,
            "decisions": {h: {k: v / reps for k, v in t.items()} for h, t in tallies.items()}, "per_run": {}}
     for h, d in per_run.items():
         out["per_run"][h] = {}
         for s, pr in d.items():
-            est = np.array([x for x in pr["est"] if x is not None], float)
-            se = np.array(pr["se"], float)
+            est = np.array([[np.nan if v is None else v for v in e] for e in pr["est"]], float)
+            hw = np.array(pr["hw"], float) if pr["hw"] else None
+            med = [float(np.nanmedian(est[:, j])) if np.isfinite(est[:, j]).any() else None for j in range(est.shape[1])]
             out["per_run"][h][s] = {"supports": pr["supports"] / reps, "contradicts": pr["contradicts"] / reps,
-                                    "median_estimate": float(np.nanmedian(est)) if est.size else None,
-                                    "median_se": float(np.nanmedian(se)) if np.isfinite(se).any() else None}
+                                    "median_estimate": med if h == "H5a" else med[0],
+                                    "median_ci95_half_width": (None if hw is None else
+                                                               [float(np.nanmedian(hw[:, j])) for j in range(hw.shape[1])]
+                                                               if h == "H5a" else float(np.nanmedian(hw[:, 0])))}
     return out
 
 
@@ -440,20 +457,26 @@ def markdown(all_res: list[dict[str, Any]], pilot_summary: dict[str, Any]) -> st
               "| Hypothesis | confirmed | disconfirmed | inconclusive |", "|---|---|---|---|"]
         for h, d in res["decisions"].items():
             L.append(f"| {h} | {d['confirmed']:.2f} | {d['disconfirmed']:.2f} | {d['inconclusive']:.2f} |")
-        L += ["", "| Hypothesis | run | P(supports) | P(contradicts) | median estimate | median SE |", "|---|---|---|---|---|---|"]
+        L += ["", "| Hypothesis | run | P(supports) | P(contradicts) | median estimate | median 95% CI half-width |",
+              "|---|---|---|---|---|---|"]
         for h, d in res["per_run"].items():
             for s, r in d.items():
-                me = "–" if r["median_estimate"] is None else f"{r['median_estimate']:.3f}"
-                ms = "–" if r["median_se"] is None else f"{r['median_se']:.3f}"
-                L.append(f"| {h} | {s} | {r['supports']:.2f} | {r['contradicts']:.2f} | {me} | {ms} |")
+                L.append(f"| {h} | {s} | {r['supports']:.2f} | {r['contradicts']:.2f} | {fmt3(r['median_estimate'])} | "
+                         f"{fmt3(r.get('median_ci95_half_width'))} |")
         L.append("")
     return "\n".join(L)
+
+
+def fmt3(x: Any) -> str:
+    if isinstance(x, list):
+        return " / ".join(fmt3(v) for v in x)
+    return "–" if x is None or (isinstance(x, float) and not math.isfinite(x)) else f"{x:.3f}"
 
 
 def pilot_summary(pilot) -> dict[str, Any]:
     out = {}
     for s, P in pilot.items():
-        x, ch = P["h1"]
+        x, ch, _ = P["h1"]
         h5 = P["h5"]
         out[s] = {"H1_ff_share_of_wrong": round(float(x[..., 1].sum() / max(x[..., 0].sum(), 1)), 3),
                   "H1_wrong_per_item": round(float(x[..., 0].mean()), 3),
@@ -492,7 +515,7 @@ def main(argv: list[str] | None = None) -> int:
         for i, name in enumerate(a.scenarios):
             if cfg != "recommended" and name != "pilot rates":
                 continue  # the fallback is simulated at the pilot rates only
-            r = simulate(pilot, cfg, SCENARIOS[name], a.reps, a.seed + i)
+            r = simulate(pilot, cfg, SCENARIOS[name], a.reps, a.seed + i, precision=name == "pilot rates")
             r["scenario_name"] = name
             all_res.append(r)
             print(f"{cfg} / {name}: " + ", ".join(f"{h} {d['confirmed']:.2f}/{d['disconfirmed']:.2f}" for h, d in r["decisions"].items()),
