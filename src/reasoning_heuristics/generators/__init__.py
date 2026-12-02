@@ -13,19 +13,36 @@ import importlib
 from types import ModuleType
 
 REGISTRY: dict[tuple[str, str], str] = {
+    # The order of this dict is the order of review/summary.md: add new evals inside their vertical's block.
+    # A/H baselines
     ("A/H", "E1"): "reasoning_heuristics.generators.ah_e1",
     ("A/H", "E2"): "reasoning_heuristics.generators.ah_e2",
     ("A/H", "E5"): "reasoning_heuristics.generators.ah_e5",
     ("A/H", "E8"): "reasoning_heuristics.generators.ah_e8",
+
+    # C constructive
     ("C", "E1"): "reasoning_heuristics.generators.c_e1",
     ("C", "E2"): "reasoning_heuristics.generators.c_e2",
     ("C", "E3"): "reasoning_heuristics.generators.c_e3",
     ("C", "E5"): "reasoning_heuristics.generators.c_e5",
+
+    # B4/C4 restrict and online
     ("B4/C4", "E1"): "reasoning_heuristics.generators.b4_e1",
     ("B4/C4", "E2"): "reasoning_heuristics.generators.b4_e2",
+
+    # B1/G relax and decompose
+
+    # D/F search
+
+    # E message passing
+
+    # I cross-formalism
+
 }
 
-ALIASES = {"AH": "A/H", "A_H": "A/H", "A": "A/H", "B4": "B4/C4", "C4": "B4/C4", "B4C4": "B4/C4", "B4_C4": "B4/C4"}
+ALIASES = {"AH": "A/H", "A_H": "A/H", "A": "A/H", "B4": "B4/C4", "C4": "B4/C4", "B4C4": "B4/C4", "B4_C4": "B4/C4",
+           "B1": "B1/G", "G": "B1/G", "B1G": "B1/G", "B1_G": "B1/G",
+           "D": "D/F", "F": "D/F", "DF": "D/F", "D_F": "D/F"}
 
 
 def canonical_vertical(v: str) -> str:

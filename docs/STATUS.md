@@ -4,7 +4,7 @@
 
 ## Summary
 
-The design work, the first stage of generators, the identification engine and the first model runs are done. **Preliminary results are in: [results page](results/2026-11-18-results.html)** **Overview of how the project fits together (2026-11-30): [report PDF](reports/2026-11-30-overview/report.pdf).** (dev split, one sample per item, not pre-registered). About $24 of the $40 budget for 2026-11-17/18 is spent.
+The design work, the first stage of generators, the identification engine and the first model runs are done. **Preliminary results are in: [results page](results/2026-11-18-results.html)** **Overview of how the project fits together (2026-11-30): [report PDF](reports/2026-11-30-overview/report.pdf).** (dev split, one sample per item, not pre-registered). About $30 of the API budget is spent. The budget was $40 and is $60 since 2026-12-01 (Andrew raised it by $20).
 
 - We have:
   - a literature review;
@@ -86,6 +86,15 @@ The [results page](results/2026-11-18-results.html) has the numbers, intervals, 
 
 ## Open decisions
 
+- **Decided 2026-12-01 (Andrew):**
+  - **Generators for all 50 evals**, built by parallel agents, with evals added for any heuristic family the taxonomy review finds missing.
+  - **Heuristic classes:** the families get a coarser class by origin (simple answers such as default and random; graph theory; logic and SAT; and so on), shown in the overview report's appendix. A research review checks for missing sophisticated families.
+  - **A results document** for Andrew: the heuristics, the evidence for each, and the theory of why models might use them. It also goes into the overview report as a preliminary results section.
+  - **Budget +$20 (to $60; about $30 left)** for four steps:
+    1. code the stored reasoning traces;
+    2. the per-item (N-sample) likelihood;
+    3. targeted items where the heuristics disagree;
+    4. a pre-registered rerun on fresh items, two samples per item.
 - **Decided 2026-11-17:**
   - Phase 1 stays mostly on thinking models, with a cheap direct-answer (thinking off) arm on every eval ([decision](decisions/2026-11-17-direct-answer-arm.md)).
   - The runner is a thin custom one (DESIGN §9 question 5).
