@@ -198,8 +198,8 @@ class _Skeleton:
         return [ren(p) for p in premises]
 
 
-def build_unit(unit: str, rng: np.random.Generator, split: str) -> list[tuple[str, list, bool, dict]]:
-    """[(cell, premises, query_first, params)]; the first entry is the base."""
+def build_unit(unit: str, rng: np.random.Generator, split: str) -> tuple[list[tuple[str, list, bool, dict]], _Skeleton]:
+    """([(cell, premises, query_first, params)], skeleton); the first entry is the base."""
     if unit.startswith("P"):
         d = int(unit.split("-d")[1])
         sk = _Skeleton(rng, split, d, twins=True, overlap=False)

@@ -50,7 +50,6 @@ Readings of the doc:
 from __future__ import annotations
 
 import itertools
-import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass

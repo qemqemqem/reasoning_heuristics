@@ -84,7 +84,8 @@ def atom(colour: str, obj: str) -> str:
     return f"{colour} {obj}:{OBJECTS[obj]}"
 
 
-def atom_parts(a: str) -> tuple[str, str]:  # noqa: D401  (colour, object)
+def atom_parts(a: str) -> tuple[str, str]:
+    """(colour, object) of an atom string."""
     subject = a.split(":", 1)[0]
     colour, obj = subject.split(" ", 1)
     return colour, obj
@@ -314,10 +315,6 @@ def type_counts(premises) -> dict[str, int]:
         t = M.surface_type(p)
         out[t] = out.get(t, 0) + 1
     return out
-
-
-def roles_text(cells: dict[str, str]) -> str:
-    return "; ".join(f"{k}: {v}" for k, v in cells.items())
 
 
 def mention_count(premises, a: str) -> int:
