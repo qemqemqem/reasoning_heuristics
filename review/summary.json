@@ -508,5 +508,158 @@
   "leakage_failures": [],
   "smoke_dev_shared_bases": 0,
   "test_items_checked": 48
+ },
+ {
+  "vertical": "E",
+  "eval_id": "E4",
+  "tiers": {
+   "smoke": {
+    "items": 36,
+    "bases": 24,
+    "attempts": 85,
+    "coverage": {
+     "designed_cells": 36,
+     "covered": 36,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 36,
+     "sets": 24,
+     "items_passed": 36,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 180,
+    "bases": 120,
+    "attempts": 383,
+    "coverage": {
+     "designed_cells": 36,
+     "covered": 36,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 180,
+     "sets": 120,
+     "items_passed": 180,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 36
+ },
+ {
+  "vertical": "E",
+  "eval_id": "E5",
+  "tiers": {
+   "smoke": {
+    "items": 4,
+    "bases": 3,
+    "attempts": 200,
+    "coverage": {
+     "designed_cells": 4,
+     "covered": 4,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 4,
+     "sets": 3,
+     "items_passed": 4,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 20,
+    "bases": 15,
+    "attempts": 434,
+    "coverage": {
+     "designed_cells": 4,
+     "covered": 4,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 20,
+     "sets": 15,
+     "items_passed": 20,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 4
+ },
+ {
+  "vertical": "E",
+  "eval_id": "E6",
+  "tiers": {
+   "smoke": {
+    "items": 3,
+    "bases": 1,
+    "attempts": 1,
+    "coverage": {
+     "designed_cells": 3,
+     "covered": 3,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 3,
+     "sets": 1,
+     "items_passed": 3,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 15,
+    "bases": 5,
+    "attempts": 15,
+    "coverage": {
+     "designed_cells": 3,
+     "covered": 3,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 15,
+     "sets": 5,
+     "items_passed": 15,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 3
  }
 ]

@@ -1,0 +1,36 @@
+{
+ "vertical": "E",
+ "eval_id": "E5",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "TREE",
+  "LOOPY",
+  "LIFT/F+G",
+  "LIFT/F~"
+ ],
+ "generation": {
+  "attempts": 200,
+  "accepted": 3,
+  "rejections": {
+   "lift: BP-inf does not converge (fact 2 holds for the fixed point)": 26,
+   "lift: F UNSAT or disconnected, or the 2-lift disconnected": 16,
+   "lift: fewer than 2 marginal shifts >= 0.15": 24,
+   "lift: filler G UNSAT": 1,
+   "loopy: BP-inf within 0.12 of exact on all but 2 variables, or no sign flip": 4,
+   "loopy: UNSAT": 3,
+   "tree: fewer than 2 POLARITY sign errors": 123
+  }
+ },
+ "path": "data/items/smoke/E_E5_smoke_s1.jsonl",
+ "validation": {
+  "items": 4,
+  "sets": 3,
+  "items_passed": 4,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
