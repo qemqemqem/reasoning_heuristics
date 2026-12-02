@@ -24,11 +24,11 @@
   "NF-READ/L"
  ],
  "generation": {
-  "attempts": 30,
+  "attempts": 23,
   "accepted": 15,
   "rejections": {
-   "fewer than 4 colourings": 9,
-   "no needed cell has a query": 6
+   "fewer than 4 colourings": 6,
+   "no needed cell has a query": 2
   }
  },
  "path": "data/items/dev/I_E5_dev_s1.jsonl",

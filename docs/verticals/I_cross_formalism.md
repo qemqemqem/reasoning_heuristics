@@ -68,7 +68,7 @@ H-structure is the special case of H-length with no length effect on π. H-struc
 | **E3** Translation dial | Does making the reduction visible move π toward the graph profile? | C-SCRAMBLE < C-NEUTRAL < C-HINT; L-NEUTRAL < L-HINT. Headers token-matched. |
 | **E4** Dead ends and collapse | Where do false IMPOSSIBLE answers come from in each formalism? | Cells a1 (first-fit dead end that unit propagation rescues), a2 (both dead-end), b (no constructive member fails; only collapse members say IMPOSSIBLE), c / c-twin (uncolourable, and its one-edge colourable twin). |
 | **E5** Backbone entailment | Omission (propagation only) vs commission (one-model reading) — does the split depend on formalism? Is propagation depth counted in graph hops or statement rounds? | Cells F-UP, F-CASE, F-CASE-twin (truth flips, encodings fixed), NF-READ. |
-| **E6** Crossed order | Is E1's cross-encoding agreement produced by order matching alone? | C and L list vertices in a different order from G; agreement must drop by the computed amount. |
+| **E6** Crossed order | Is E1's cross-encoding agreement produced by order matching alone? Does an order-dependent procedure follow the listing order or the order the answer is requested in? | C and L list vertices in a different order from G; agreement must drop by the computed amount. L-XORD (answer line in G's order) vs L-XORD-OUT (answer line in the crossed order) moves only the answer order. |
 | **E7** Reverse direction | With a SAT-native base, where the graph rendering is longest, do the weights follow formalism or length? | Random 3-SAT as CNF, English switch rules, and a "one vertex per group" graph. Cells r1 / r2 split variable-driven from group-driven construction. |
 | **E8** Logic-native gadget | Does B4 weight fall outside logic, beyond what representation-bound members predict? | The B4/C4 E1 gadget as a disjunction of conjunctions, as four English clauses, and as symbolic CNF. English clauses vs symbolic CNF have identical member predictions, so that contrast is a pure weight shift. |
 
@@ -85,8 +85,8 @@ H-structure is the special case of H-length with no length effect on π. H-struc
 ### 0.6 Scale and cost
 
 - **Library:** 81 computed items (G 12, S 12, C 18, L 12, plus 27 items in 14 control encodings).
-- **Core tier per model:** 5,744 generations, about 52M output tokens and 6.5M input tokens: **$6.00 on gpt-oss-20b (batch), $7.29 on gpt-oss-120b (batch)**. The full tier (twice the bases) is $12.00 / $14.58.
-- **Dev batch:** 298 generations, about 2.8M tokens: **$0.29 / $0.35**.
+- **Core tier per model:** 5,844 generations, about 53M output tokens and 6.8M input tokens: **$6.14 on gpt-oss-20b (batch), $7.46 on gpt-oss-120b (batch)**. The full tier (twice the bases) is $12.29 / $14.93.
+- **Dev batch:** 303 generations, about 2.9M tokens: **$0.29 / $0.36**.
 - **Smallest detectable shift at the core tier** (300 bases per encoding in E1; planted-mixture simulation, §2.11): HAI = 0.05 with 85% power, HAI = 0.10 with 100%; about 0.07 for a single member pooled over G+S vs C+L, about 0.10 for a single member between two single encodings. Equivalence at ±0.05 (TOST) has about 0.77 power at this N.
 - **Engineering:** about 19 person-days, most of it shared with the C, B1 and B4/C4 verticals (§4).
 
@@ -117,7 +117,7 @@ H-structure is the special case of H-length with no length effect on π. H-struc
 | C-SCRAMBLE | CNF | symbolic | C with variable numbers permuted (triples no longer adjacent) | 102 | 4.3 | Harder to see the reduction |
 | C-NEUTRAL / C-HINT | CNF | symbolic | C plus a neutral header / a legend naming the reduction (tokens within 1.3%) | 102 | 4.6 | Reduction made explicit |
 | L-NEUTRAL / L-HINT | premises | English | L plus a neutral header / a legend ("each 'if A in slot c then B not in slot c' means A and B clash") | 102 | 9.0 | Relational reading made explicit |
-| C-XORD / L-XORD | CNF / premises | as C / L | Vertices listed in a different order π′ | 102 | as C / L | Order crossed (E6) |
+| C-XORD / L-XORD / L-XORD-OUT | CNF / premises | as C / L | Vertices listed in a different order π′; L-XORD's answer line keeps π_L, L-XORD-OUT's follows π′ | 102 | as C / L | Order crossed (E6); answer order crossed (L-XORD vs L-XORD-OUT) |
 | L-SW, G-GROUP | premises / graph | English / symbolic | E7: SAT-native base as switch rules / one vertex per group | 24–28 / 236–308 (3m vertices plus the edges) | (vs C) 1.8 / 3.2–3.7 | Reverse length direction |
 | L-DNF, L-CNF | premises | English | E8: the gadget as a disjunction of conjunctions / as four clauses | 2 / 5 | ≈ 1 | Form within logic |
 
@@ -146,6 +146,8 @@ H-structure is the special case of H-length with no length effect on π. H-struc
 
 **Why also crossed (E6).** Matching could manufacture agreement: two encodings could agree because both expose the same order, not because the model runs the same procedure. E6 gives C and L a different vertex order π′ on the same instance. Order-dependent members then predict different canonical answers from G's, order-free ones do not, and the expected drop in cross-encoding agreement is computable from the fitted weights (§2.6, E6). Matched order is primary because it is the condition under which invariance of π is testable from answers; crossing is the check that it was not produced by matching.
 
+**The answer line is an order source too.** G, S and L ask for one answer line per vertex in an order, and in C E1 first fit follows that requested answer order rather than the listing order when the two differ: clearly for gpt-oss-120b, weakly or not at all for the other models ([TRACES.md](../TRACES.md) §1 and §4). In every matched encoding the answer order is π_L, so it cannot be told apart from the listing order there; E6 crosses it separately (L-XORD vs L-XORD-OUT).
+
 ### 1.5 Members, and how each is predicted on each encoding
 
 "Native" = the member is defined on that surface and computed there. "Transported" (ᵗ in the library) = the member is not defined on that surface; its prediction is computed by translating the input to its home formalism, applying it there with the encoding's own orders, and mapping the answer back. A transported prediction is exactly what H-translate says the model produces.
@@ -155,6 +157,7 @@ H-structure is the special case of H-length with no length effect on π. H-struc
 | `FF-LIST`, `FF-LIST-INFEAS`, `FF-LABEL`, `LF` (C1); `DSATUR` (C2); `RO-FF` (C3) | graph | native | transported (vertex order = first mention; label order = index order) | transported (label order = alphabetical) | Under C-SCRAMBLE, "label order" in the CNF is the scrambled index order; `FF-LABEL` transported is then undefined (n.a.) and the native INDEX members carry the label-order hypothesis. |
 | `DPLL-LIST`, `DPLL-DSATUR`, `DPLL-LIST-b12` (D) | graph | native (forward checking) | transported | transported | |
 | `DROP-LAST-1` (B1) | graph | native | transported | transported | Dropping the last *statement* in C/L removes one colour of the last edge. With no precolouring this gives the same answer as dropping the edge (colour symmetry); not separable here. |
+| `FF-OUT` (C1, answer order) | graph | native | n.a. (C asks for no answer order) | transported | First fit in the order the answer is requested in. Listed on E6's L cells only: on every matched encoding the answer order is π_L, so FF-OUT = FF-LIST there. |
 | `MIN-CONFLICTS` (F) | graph | native | transported | transported | Distributional (Monte Carlo). |
 | `WP-t` colouring (E/B1) | graph | native | transported | transported | WP-t ≡ UP-2t on C/L (fact 3). |
 | `FF-LIST-READ`, `DSATUR-READ`, `FF-CM` (C1/C2, entailment) | graph | native | transported | transported | READ: build one colouring and read the query off it. CM: try to build a counter-example greedily; answer YES if that fails. |
@@ -183,6 +186,8 @@ H-structure is the special case of H-length with no length effect on π. H-struc
 | `UP-2t` ≡ `WP-t` | Every precoloured item | Propagation depth has two scales | Fitting the depth on both scales (E5) |
 | `MCG` ≡ `GUC-DET`; on the two E7 cells also ≡ `PICK-FIRST` | E7 cells r1, r2 | E7 separates clause/group-driven from variable-driven construction, not the members within each | More E7 cells (generator option) |
 | `DROP-LAST-1` by edge ≡ by statement | No precolouring | Not separable here | Precoloured items (colour symmetry broken) |
+| `DROP-LAST-1` ≡ LIST family | Only where the lexicographically first colouring of the graph minus its last edge gives that edge's ends different colours (then it is the whole graph's lexicographically first colouring too). True on the three library bases, not on every base (§2.6 E1) | Joins the LIST component on those items; elsewhere it is an improper colouring (other) | Items where its colouring is improper |
+| `FF-OUT` ≡ `FF-LIST` | Every matched encoding (answer order = listing order) | One component | E6's L-XORD, where the answer line keeps π_L under the crossed listing π′ |
 | `GREEDY-CM` ≡ `ALWAYS-YES` | All E5 items | One component | E8 (GREEDY-CM is non-degenerate there) |
 
 ### 1.7 Expressibility and RASP-L sketch (written before data)
@@ -268,6 +273,7 @@ A trace code T ("translated": TR1 or TR2 within the first 1,500 thinking tokens;
 | Reduction named (C-NEUTRAL → C-HINT) | = | = (≤ 0.05) | moves to G profile | = | = |
 | Variable numbers scrambled (C → C-SCRAMBLE) | = (INDEX members' predictions change, computed) | = | moves away from G profile if τ falls | = | = |
 | Vertex order crossed (E6) | agreement drops by the computed amount | same | translated traces use the encoding's own order | = | = |
+| Answer order crossed, listing fixed (E6: L-XORD vs L-XORD-OUT) | only the answer-order member's prediction moves (FF-OUT), so answers move by its weight | same | same | = | = |
 | Thinking budget lowered (diagnostic) | — | — | τ falls if translation needs thinking (R-I1 predicts not) | accuracy falls | — |
 
 **Process measures.** Thinking tokens per encoding (expected C, L > G, S); token offset of the first translation event; share of trace content words from each formalism's lexicon over trace windows (§2.5); the truncation rate per cell.
@@ -329,6 +335,7 @@ Every set below exists in the library with every member's prediction on every en
 - **Question.** Among valid answers, does the distribution over fingerprints (LIST, LABEL, DSATUR, LF, GUC, OCC, other valid) stay the same across G, S, C and L?
 - **Design.** Bases: 3-colourable graphs, n = 12, m = 18 in the library (study n calibrated, 12–16). Filter: ≥ 20 colour partitions; the six fingerprints valid and pairwise distinct; `FF-LIST`, `FF-LABEL` and `UC-DET` all succeed (so each family's fingerprint is one valid answer). Each base in G, S, C, L, orders matched. Same answer format family (a witness or IMPOSSIBLE).
 - **Computed cell predictions (all three library bases):** LIST family (`FF-LIST`, `UC-DET`, `DPLL-LIST`, `DPLL-MENTION`, `DROP-LAST-1`) one fingerprint; LABEL family (`FF-LABEL`, `UC-DET-INDEX`, `DPLL-INDEX`) another; `DSATUR` (= `DPLL-DSATUR`), `LF`, `GUC-DET`, `DPLL-OCC` one each; collapse members IMPOSSIBLE; `EXACT` uniform over 38–92 partitions; `MIN-CONFLICTS`, `WALK`, `RO-FF` distributions. The canonical prediction of every member is the same in all four encodings (matched orders): any change in the answer distribution is a change of weights.
+- **`DROP-LAST-1` is not always in the LIST family.** It is the lexicographically first colouring of the graph minus its last edge, so it is the LIST fingerprint exactly when that colouring gives the dropped edge's ends different colours, and otherwise an improper colouring (outcome class other). That held on the three library bases; on 100 generator bases (dev tier) it holds on 87. The filter is kept as designed (it does not select on `DROP-LAST-1`), and every item carries `DROP-LAST-1`'s own computed answer, so the likelihood puts it in the right class either way.
 - **Hypotheses and thresholds.** H-structure: every Δπ within ±0.05, |HAI| ≤ 0.05, R ≥ 0.9, fingerprint distance ≤ 0.05. H-formalism: HAI ≥ 0.10 (lower 95% > 0.05), R ≤ 0.8. H-translate: π on C/L on the segment toward G, answer–trace association OR ≥ 2. H-length: fingerprint distance ≤ 0.05 even where accuracy differs. H-surface: Δπ(S − G) ≈ Δπ(L − C), each ≥ 0.10.
 - **CoT.** Per member as in C (commitment order τ with listing order ≥ 0.8 for LIST; "most constrained" mentions for DSATUR; "shortest clause" choices for GUC); per hypothesis as in §2.5.
 - **Set-level evidence (one base, four responses).** "DSATUR in G and S, GUC-DET in C and L" is 1.1–1.2 log10 against H-structure and 1.5 against H-length; "DSATUR in all four" is 1.2–1.3 against H-formalism; "valid in G and S, IMPOSSIBLE in C and L" is 1.2 against H-structure.
@@ -392,17 +399,21 @@ Every set below exists in the library with every member's prediction on every en
 
 #### E6. Crossed order
 
-- **Question.** Is E1's agreement across encodings an artefact of matched orders?
-- **Design.** E1 bases; C-XORD and L-XORD list vertices (at-least-one block, at-most-one block, conflict groups) in a different order π′, chosen so the LIST fingerprint under π′ differs from G's. G comes from E1.
-- **Computed predictions.** LIST-family and `DROP-LAST-1` predictions follow π′ (new fingerprint); LABEL, DSATUR, LF, OCC unchanged; `GUC-DET` follows the clause order (on one library base it coincides with the new LIST fingerprint).
-- **Prediction (all hypotheses that hold weights fixed).** The cross-encoding agreement drops from its E1 level by Σ_{h order-dependent} π_h·(1 − a_h), where a_h is the agreement of h's predictions across the two orders (0 here, by construction). The observed − predicted drop has a 95% interval including 0 under H-structure. A larger drop means weight moves between members as well.
-- **Translated traces.** Under H-translate, the rebuilt graph lists vertices in π′ (the encoding's own first-mention order), and fingerprints follow π′.
-- **Evidence for / against.** An observed drop equal to the predicted one confirms that E1's agreement reflects shared procedures read off each encoding's own order. Agreement that does *not* drop would mean the model ignores listing order (order-free members carry the weight). A larger drop means weights move as well, which counts for H-formalism.
+- **Question.** Is E1's agreement across encodings an artefact of matched orders? And when a procedure is order-dependent, does it take its order from the listing or from the answer line?
+- **Design.** E1 bases: the generator draws them with E1's filters and seeds, so E1's G, S, C and L items of each base are the matched references (joined on the base hash). Three cells list the vertices (at-least-one block, at-most-one block, conflict groups) in a different order π′, chosen so the LIST fingerprint under π′ differs from G's; they differ in the answer line:
+  - **C-XORD** asks for the set of true variables, so it requests no answer order: only the listing order is crossed.
+  - **L-XORD** asks for the exams in the base order π_L, as the library's L-XORD does: listing order π′, answer order π_L.
+  - **L-XORD-OUT** asks for them in π′: listing and answer order agree again, in the crossed order.
+- **Why the answer order is a manipulation.** In C E1, when the requested answer order differs from the listing order, colourings and first colouring passes follow the answer order, most clearly for gpt-oss-120b ([TRACES.md](../TRACES.md) §1 and §4): its answers equal first fit in the answer order on 14 of 80 such items and first fit in the listing order on none, and its first pass follows the answer order in 39 of 80 traces and the listing order in 3. Qwen3-14B's answers point the same way (9 against 2 of 40); gpt-oss-20b's (4 against 4 of 80) and Qwen3-32B's (4 against 3 of 40) do not separate the two orders. So L-XORD's answer line puts the matched order back into a crossed prompt: a model that follows it would show no drop in agreement there, for a reason that has nothing to do with order-free procedures. With E1's L (listing π_L, answer π_L), the two L cells give three of the four listing × answer combinations on each base: E1's L vs L-XORD moves only the listing order, L-XORD vs L-XORD-OUT only the answer order.
+- **Computed predictions.** The LIST family follows π′ (a new fingerprint, by the choice of π′). The LABEL family (`FF-LABEL`, `UC-DET-INDEX`, `DPLL-INDEX`) is unchanged: labels and variable indices are E1's. DSATUR and LF break ties by listing position, `DPLL-OCC` by mention order, and `GUC-DET` follows the clause order, so each can change: on the library's bases DSATUR, LF and OCC did not, but on 100 generator bases (dev tier) `GUC-DET` changes on 94, DSATUR (= `DPLL-DSATUR`) on 61, LF on 56 and `DPLL-OCC` on 52. `DROP-LAST-1` drops the last edge of π′'s conflict order, which can be a different edge from the matched order's; it equals the LIST fingerprint under π′ on 77 of those bases (87 in the matched order, §2.6 E1). The answer-order member `FF-OUT` (C1, first fit in the requested answer order) predicts E1's LIST fingerprint on L-XORD and first fit in π′ on L-XORD-OUT; every other member predicts the same on the two L cells. Each item records the members whose prediction differs from E1's on its base (`params.changed_vs_G`).
+- **Prediction (all hypotheses that hold weights fixed).** The cross-encoding agreement drops from its E1 level by Σ_{h order-dependent} π_h·(1 − a_h), where a_h is the agreement of h's predictions across the two orders (0 for the members in `changed_vs_G`, 1 for the others). The observed − predicted drop has a 95% interval including 0 under H-structure. A larger drop means weight moves between members as well. Between L-XORD and L-XORD-OUT only `FF-OUT` moves: a procedure that follows the answer order gives E1's LIST fingerprint on L-XORD and π′'s on L-XORD-OUT; one that follows the listing order gives π′'s on both.
+- **Translated traces.** Under H-translate, the rebuilt graph lists vertices in π′ (the encoding's own first-mention order), and fingerprints follow π′, unless the procedure then takes its order from the answer line, which only the L cells can show.
+- **Evidence for / against.** An observed drop equal to the predicted one confirms that E1's agreement reflects shared procedures read off each encoding's own order. Agreement that does *not* drop would mean the model ignores listing order (order-free members carry the weight) or, if it fails to drop on L-XORD only, that it follows the answer line (`FF-OUT` carries the weight, and L-XORD-OUT shows the drop). A larger drop means weights move as well, which counts for H-formalism.
 
 #### E7. Reverse direction: a SAT-native base
 
 - **Question.** With a SAT-native instance, where the graph rendering is longest (3.2–3.7× C), do the weights follow formalism or length?
-- **Design.** Random 3-SAT, n = 8 variables, m ∈ {24, 26, 28}, satisfiable. Encodings: C, L-SW ("At least one of these is true: switch 3 is on, switch 5 is off, switch 7 is on."), G-GROUP. Cells by computed signature: r1 (group/clause-driven members `PICK-FIRST`, `MCG`, `GUC-DET` dead-end; variable-driven `UC-DET`, `GREEDY-MENTION`, `POLARITY` succeed) and r2 (the reverse).
+- **Design.** Random 3-SAT, n = 8 variables, m ∈ {24, 26, 28}, satisfiable. Encodings: C, L-SW ("At least one of these is true: switch 3 is on, switch 5 is off, switch 7 is on."), G-GROUP. Cells by computed signature: r1 (group/clause-driven members `PICK-FIRST`, `MCG`, `GUC-DET` dead-end; variable-driven `UC-DET`, `GREEDY-MENTION`, `POLARITY` succeed) and r2 (the reverse). `POLARITY` and `GREEDY-MENTION` are read -ABORT here as in E1–E6, so in r2 they answer NO (UNSAT). The negative answer is UNSAT on C and IMPOSSIBLE on L-SW and G-GROUP (§2.8's rule; the library's L-SW said NO).
 - **Hypotheses and thresholds.** H-formalism: false NO in r1 higher on G-GROUP, in r2 higher on C/L-SW, each by ≥ 0.10. H-length: G-GROUP least accurate in both cells (no cell × encoding interaction). H-structure: equal weights. H-translate: if the canonical target is graph, C/L-SW are not translated to G-GROUP (no TR events); if it is clausal, G-GROUP traces rewrite groups as clauses (TR1 "one literal per clause") and G-GROUP's pattern moves to C's.
 - **Limit.** The two library cells separate clause/group-driven from variable-driven construction, not the members inside each group (`PICK-FIRST` ≡ `MCG` ≡ `GUC-DET` on both). More cells are a generator option.
 - **Evidence for / against.** A cell × encoding interaction in the formalism direction, with G-GROUP not uniformly worst, supports H-formalism and disconfirms H-length. G-GROUP worst in both cells with no interaction supports H-length and disconfirms H-formalism. Because the length direction is the reverse of E1's, the two sets together separate formalism from length.
@@ -440,13 +451,15 @@ Every set below exists in the library with every member's prediction on every en
 | E3 | E1 bases × dial | Witness | π_G-home by arm; τ by arm; slope of Δπ on Δτ | H-translate: monotone, Δπ ≥ 0.10 | No dial effect with τ moving (against H-translate); HINT effect (against H-formalism) |
 | E4 | Near-threshold cells a1, a2, b, c, c-twin × {G, S, C, L} | Witness or IMPOSSIBLE | Cell contrasts by encoding; collapse rate | H-formalism: collapse ≥ 0.10 on C/L, ≤ 0.03 on G/S | Collapse equal across encodings |
 | E5 | Precoloured backbone cells × {G, S, C, L} | YES / NO | Omission and commission shares; depth on both scales | H-formalism: shares differ ≥ 0.10 | Shares equal (±0.05) |
-| E6 | E1 bases × {C-XORD, L-XORD} | Witness | Agreement drop vs predicted | Observed = predicted (weights fixed) | Larger drop (weights move) |
-| E7 | SAT-native r1, r2 × {C, L-SW, G-GROUP} | Assignment / picks or NO | False NO by cell × encoding | Formalism: interaction ≥ 0.10. Length: G-GROUP worst in both | — |
+| E6 | E1 bases × {C-XORD, L-XORD, L-XORD-OUT} | Witness | Agreement drop vs predicted; answer-order contrast (L-XORD vs L-XORD-OUT) | Observed = predicted (weights fixed) | Larger drop (weights move) |
+| E7 | SAT-native r1, r2 × {C, L-SW, G-GROUP} | Assignment / picks, or UNSAT (C) / IMPOSSIBLE (L-SW, G-GROUP) | False NO by cell × encoding | Formalism: interaction ≥ 0.10. Length: G-GROUP worst in both | — |
 | E8 | B4 gadget M, N, U, V × {L-DNF, L-CNF, C} | YES / NO | Endorsement by cell × form; π_FIRST, π_ETR, π_MATCH by form | Formalism: B4 weights lower on C by ≥ 0.10 | Changes fully explained by members' computed predictions |
 
 ### 2.8 Generator specifications
 
 **Common rules (as in the other verticals).** Content hashes for the canonical instance (graph canonical form; CNF canonical form under renaming); every encoding stores its base's hash, and `set_id` is derived from it; dev and test bases from disjoint seed ranges, split by base so every encoding of a base lands in the same split; every member recomputed on every encoding, and the cell definition asserted; ground truth computed by enumeration and by PySAT and asserted equal; tokens counted per tokenizer and logged.
+
+**One convention in the generators (E1–E6, 2026-12-02).** Every encoding of a colouring base is the same task: the same `instance` and content hash, with the encoding in the prompt and in `params` (orders, numbering, premise form). Each item's `params.answer_map` says how the encoding's words map onto the graph (exam names on S and L, padded labels on G-PAD, variables, atoms or DIMACS numbers to (vertex, colour) on the CNF encodings), so the scorer reads every answer as a colouring of the graph or IMPOSSIBLE (P3), and outcome classes are partitions on every encoding: a colour-renamed copy of a member's colouring counts as that member's answer in C as in G. The crossed encodings of E6 keep the task and pass π′ to the members (`cnf` spec); graph members are transported by running them on the graph relisted in π′ (`IN-ORDER:<member>`). E5 is a YES / NO entailment task in every encoding, again one task per base (the direct encoding's clauses as premises), with the same renderings, exam names and answer maps; its form-bound members (FIRST, ONL) read the encoding's surface form from `params.form`. E7 and E8 are not colouring bases: E7's three encodings are one SAT task read into assignments (decision channel); E8's L-CNF and C are one task and L-DNF is a different formula with the same models, by design. Negative words follow one rule across the vertical: UNSAT on CNF encodings, IMPOSSIBLE on graph and English ones (the library's L and L-SW said NO), NO only on YES / NO questions.
 
 | Eval | Template and parameters | Constraints / rejection | Variant derivation | Surface matching | Yield (measured) |
 |---|---|---|---|---|---|
@@ -455,7 +468,7 @@ Every set below exists in the library with every member's prediction on every en
 | E3 | E1 bases | Scrambled numbering must give the INDEX members a fingerprint distinct from the others | C-SCRAMBLE, C-NEUTRAL, C-HINT, L-NEUTRAL, L-HINT | Header pairs within ±2% tokens | 100% |
 | E4 | n = 12, m ∈ {22, 24, 26} | Cell signature (table in E4); b needs ≥ 6 colourings; c-twin = c minus its last edge, colourable | Four encodings per cell | As E1 | Per 3,000 draws: a1 405, a2 349, b 241, c 275 |
 | E5 | n = 10, m ∈ {14, 15, 16}; two precoloured vertices (1, 2) | ≥ 4 colourings; cell signature; F-UP needs WP-2 but not WP-1; F-CASE twin = first edge whose removal unforces the query | Four encodings per cell | Precolouring stated before the constraints in every encoding | Per 3,000 draws (query candidates): F-UP 5,096, F-CASE 1,717, NF-READ 12,034 |
-| E6 | E1 bases | π′ such that the LIST fingerprint under π′ differs from G's | C-XORD, L-XORD | Same clauses, reordered | First shuffle on 9 of 10 bases, third on 1 |
+| E6 | E1 bases | π′ such that the LIST fingerprint under π′ differs from G's | C-XORD, L-XORD, L-XORD-OUT | Same clauses, reordered; L-XORD's answer line in π_L, L-XORD-OUT's in π′ | First shuffle on 9 of 10 bases, third on 1 (library); generator, 100 bases: first on 94, second on 4, third on 2 |
 | E7 | Random 3-SAT, n = 8, m ∈ {24, 26, 28}, satisfiable | Cell signature r1 / r2 | C, L-SW, G-GROUP | Three-digit labels in G-GROUP (3m can exceed 90) | Per 1,000 draws: 963 satisfiable, r1 172, r2 21 (r2 is the binding cell: about 1 in 50) |
 | E8 | B4/C4 E1 templates, frames from the B4 lexicon | Three forms with equal models (asserted) | L-DNF, L-CNF, C | Lexicon single-token checks as in B4 | 100% |
 
@@ -475,6 +488,7 @@ Every set below exists in the library with every member's prediction on every en
 | Representation-bound member vs selection shift | | | ~ | | ~ | ✓ | | ✓ | |
 | B4 collapse vs A1 `ALWAYS-NO` | | | | | | | | ✓ | ✓ |
 | `FF-LIST` vs `UC-DET` vs `DPLL-LIST` | | | | ✓ | | | | | ✓ |
+| `FF-LIST` (listing order) vs `FF-OUT` (answer order) | | | | | | ✓ | | | ✓ |
 
 Every pair of hypotheses has at least one ✓ set. The weakest separations are listed in §8.
 
@@ -570,8 +584,8 @@ Output tokens are estimates for gpt-oss-20b at high effort, anchored on the othe
 | E4 dev | colouring | 80 | BE | 1 | as above | as above | N |
 | E5 | backbone n = 10 | 960 (4 cells × 60 × 4) | BE | 1 | G 245 · S 262 · C 1,025 · L 2,110 | G/S 5,000 · C/L 10,000 | N |
 | E5 dev | backbone | 64 | BE | 1 | as above | as above | N |
-| E6 | colouring | 200 (100 bases × 2) | BE | 1 | 1,220 / 2,500 | 12,000 | N |
-| E6 dev | colouring | 10 | BE | 1 | as above | as above | N |
+| E6 | colouring | 300 (100 bases × 3) | BE | 1 | 1,220 / 2,500 / 2,500 | 12,000 | N |
+| E6 dev | colouring | 15 | BE | 1 | as above | as above | N |
 | E7 | 3-SAT n = 8 | 360 (2 cells × 60 × 3) | BE | 1 | C 460 · L-SW 840 · G-GROUP 1,600 | 8,000 · 8,000 · 12,000 | N |
 | E7 dev | 3-SAT | 24 | BE | 1 | as above | as above | N |
 | E8 | gadget | 384 (4 cells × 32 frames × 3) | BE | 1 | ≈ 100 | 1,500 | N |
@@ -581,11 +595,11 @@ Output tokens are estimates for gpt-oss-20b at high effort, anchored on the othe
 
 | Tier | Generations | Input tokens | Output tokens | gpt-oss-20b (batch $0.024 / $0.112 per M) | gpt-oss-120b (batch $0.03 / $0.136 per M) |
 |---|---|---|---|---|---|
-| Dev batch | 298 | 0.30M | 2.5M | **$0.29** | **$0.35** |
-| Core tier | 5,744 | 6.5M | 52.2M | **$6.00** | **$7.29** |
-| Full tier (2× bases) | 11,488 | 13.0M | 104.4M | $12.00 | $14.58 |
+| Dev batch | 303 | 0.31M | 2.56M | **$0.29** | **$0.36** |
+| Core tier | 5,844 | 6.75M | 53.4M | **$6.14** | **$7.46** |
+| Full tier (2× bases) | 11,688 | 13.5M | 106.8M | $12.29 | $14.93 |
 
-Per-eval core output: E1 12.2M, E2 4.2M, E3 8.4M, E4 13.8M, E5 7.2M, E6 2.4M, E7 3.4M, E8 0.6M. Trace coding of a 20% sample with gpt-oss-120b (batch) adds about $0.40 per model.
+Per-eval core output: E1 12.2M, E2 4.2M, E3 8.4M, E4 13.8M, E5 7.2M, E6 3.6M, E7 3.4M, E8 0.6M. (E6's third cell, L-XORD-OUT, added 2026-12-02, accounts for 100 generations, 0.25M input and 1.2M output tokens of the core tier.) Trace coding of a 20% sample with gpt-oss-120b (batch) adds about $0.40 per model.
 
 **If cost binds,** run E1, E3, E4 first (≈ $4.0 on gpt-oss-20b, $4.8 on gpt-oss-120b); they carry the three primary quantities. Cut E2 and E6 to 100 bases next.
 
@@ -648,9 +662,9 @@ Not made here; for integration.
 
 **SCOPE.md**
 
-- **§3 volume table.** Add: "I: cross-formalism | ~5,740 generations per model (core) | ~52M output tokens | dev ~2.8M tokens | ~19 person-days (4 annotation) | Phase 2 ~10 (if triggered)".
-- **Cost per model.** gpt-oss-20b core $6.00, gpt-oss-120b core $7.29 (batch); dev $0.29 / $0.35.
-- **$100 plan.** Adds about $13 for both models at the core tier. To stay under $100: run I's core on gpt-oss-20b only in the "real results" stage (+$6), and gpt-oss-120b in the "if good" stage; or run E1, E3, E4 only on both (≈ $8.8).
+- **§3 volume table.** Add: "I: cross-formalism | ~5,840 generations per model (core) | ~53M output tokens | dev ~2.9M tokens | ~19 person-days (4 annotation) | Phase 2 ~10 (if triggered)".
+- **Cost per model.** gpt-oss-20b core $6.14, gpt-oss-120b core $7.46 (batch); dev $0.29 / $0.36.
+- **$100 plan.** Adds about $14 for both models at the core tier. To stay under $100: run I's core on gpt-oss-20b only in the "real results" stage (+$6), and gpt-oss-120b in the "if good" stage; or run E1, E3, E4 only on both (≈ $8.8).
 - **§5 build order.** Stage 2 (after C and B4/C4, whose members and renderers it reuses). E1 and E4 dev batches (≈ $0.15) can run in Stage 1, since they need only C-vertical members plus the CNF renderer.
 - **§6 rules.** Add: "Every member's prediction is computed on every encoding of an item; transported predictions are flagged; slip rates are estimated per encoding."
 - **§7 weak separations.** Add three rows: H-structure vs H-translate (dial and traces only); B4 collapse vs A1 `ALWAYS-NO` on colouring logic (traces only); FF-LIST vs UC-DET vs DPLL in listing order (dead-end cells and traces only).

@@ -6,18 +6,16 @@
  "per_cell": 1,
  "params": {},
  "cells": [
-  "G",
   "C-XORD",
-  "L-XORD"
+  "L-XORD",
+  "L-XORD-OUT"
  ],
  "generation": {
-  "attempts": 115,
+  "attempts": 4,
   "accepted": 1,
   "rejections": {
-   "FF-LIST, FF-LABEL or UC-DET fails": 72,
-   "fewer than 20 partitions": 1,
-   "fingerprints not valid and distinct": 31,
-   "not colourable": 10
+   "FF-LIST, FF-LABEL or UC-DET dead-ends": 1,
+   "the six fingerprints are not valid and pairwise distinct": 2
   }
  },
  "path": "data/items/smoke/I_E6_smoke_s1.jsonl",
