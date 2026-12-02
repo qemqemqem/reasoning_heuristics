@@ -343,7 +343,7 @@ def _run(cnf: CNF, order: str, value: str, b: int | None, w_max: int | None) -> 
 
 
 _RUNS: "OrderedDict[tuple, dict[str, Any]]" = OrderedDict()
-_RUNS_MAX = 64
+_RUNS_MAX = 4096  # a dev set's runs fit, so the validators re-read them instead of searching again
 
 
 def dpll(cnf: CNF, order: str = "MOMS", value: str = "MAJ", b: int | None = None, w_max: int | None = None) -> dict[str, Any]:
@@ -357,7 +357,9 @@ def dpll(cnf: CNF, order: str = "MOMS", value: str = "MAJ", b: int | None = None
     a node budget of 0 or a power of two is read off the longest run so far (its checkpoint at b
     nodes) instead of searching again. The checkpoint at b nodes is exactly what a run with
     budget b returns, unless the state there satisfies every clause (then both stop with SAT);
-    tests/test_gen_df_a.py checks this against direct runs."""
+    tests/test_gen_df_a.py checks this against direct runs. The memo (and the local-search one)
+    holds a dev set's runs, so the validators, which recompute every prediction in the same
+    process, read them back; CI's regeneration in a fresh process checks them byte for byte."""
     if w_max is not None or (b is not None and b != 0 and b & (b - 1)):
         r = _run(cnf, order, value, b, w_max)
         r.pop("checkpoints")
@@ -678,7 +680,7 @@ def _simulate(cnf: CNF, kind: str, init: str, k: int, p: float, pick: str, stoch
         last = vals
     out = (succ, flips, viol, last)
     _SIMS[key] = out
-    if len(_SIMS) > 64:
+    if len(_SIMS) > _RUNS_MAX:
         _SIMS.popitem(last=False)
     return out
 
