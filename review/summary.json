@@ -358,6 +358,57 @@
  },
  {
   "vertical": "C",
+  "eval_id": "E4",
+  "tiers": {
+   "smoke": {
+    "items": 56,
+    "bases": 28,
+    "attempts": 28,
+    "coverage": {
+     "designed_cells": 56,
+     "covered": 56,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 56,
+     "sets": 28,
+     "items_passed": 56,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 280,
+    "bases": 140,
+    "attempts": 140,
+    "coverage": {
+     "designed_cells": 56,
+     "covered": 56,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 280,
+     "sets": 140,
+     "items_passed": 280,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 56
+ },
+ {
+  "vertical": "C",
   "eval_id": "E5",
   "tiers": {
    "smoke": {
