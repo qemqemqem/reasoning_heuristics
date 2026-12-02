@@ -15,7 +15,7 @@ from pyetr.inference import basic_step
 
 from reasoning_heuristics.heuristics.base import run
 from reasoning_heuristics.heuristics.entailment import effective_premises
-from reasoning_heuristics.heuristics.etr import etr_clause_pass, view_text
+from reasoning_heuristics.heuristics.etr import etr_clause_pass, etr_view_pass, view_text
 from reasoning_heuristics.heuristics.tasks import EntailmentTask, SatTask
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
@@ -25,10 +25,13 @@ L = F.lit
 A, B, C, D = "sock:full", "sock:blue", "bat:narrow", "bat:wet"
 
 
-def _pyetr_states(clauses: list[tuple[int, ...]]) -> set[frozenset]:
-    """PyETR's basic step on the clauses as views {x1(), ~x2(), ...}, read back as sets of DIMACS literals."""
-    views = [View.from_str("{" + ",".join(("" if l > 0 else "~") + f"x{abs(l)}()" for l in c) + "}") for c in clauses]
-    out = basic_step(views)
+def _pyetr_states(views: list[list[tuple[int, ...]]]) -> set[frozenset]:
+    """PyETR's basic step on supposition-free views (lists of states of DIMACS literals, written {x1()~x2(), ...}),
+    read back as sets of DIMACS literals."""
+    def state(st):
+        return "".join(("" if l > 0 else "~") + f"x{abs(l)}()" for l in st)
+
+    out = basic_step([View.from_str("{" + ",".join(state(st) for st in v) + "}") for v in views])
     if out.is_falsum:
         return set()
     return {frozenset((1 if a.predicate.verifier else -1) * int(a.predicate.name[1:]) for a in s) for s in out.stage}
@@ -36,15 +39,26 @@ def _pyetr_states(clauses: list[tuple[int, ...]]) -> set[frozenset]:
 
 def test_etr_clause_pass_matches_pyetr_basic_step():
     rng = random.Random(20261202)
-    checked = 0
     for _ in range(150):
         n = rng.randint(2, 5)
         clauses = [tuple(rng.choice((1, -1)) * v for v in rng.sample(range(1, n + 1), rng.randint(1, min(3, n))))
                    for _ in range(rng.randint(1, 7))]
         mine, _ = etr_clause_pass(clauses, "etr")
-        assert mine == _pyetr_states(clauses), clauses
-        checked += 1
-    assert checked == 150
+        assert mine == _pyetr_states([[(l,) for l in c] for c in clauses]), clauses
+
+
+def test_etr_view_pass_matches_pyetr_on_conjunctive_states():
+    """Views whose states hold several literals: given values (one categorical state) and 'either A and B, or C'."""
+    rng = random.Random(7)
+    for _ in range(120):
+        n = rng.randint(2, 5)
+
+        def st():
+            return tuple(rng.choice((1, -1)) * v for v in rng.sample(range(1, n + 1), rng.randint(1, min(3, n))))
+
+        views = [[st() for _ in range(rng.randint(1, 3))] for _ in range(rng.randint(1, 5))]
+        mine, _ = etr_view_pass(views, "etr")
+        assert mine == _pyetr_states(views), views
 
 
 def test_illusory_inference_on_clauses_and_the_falsum_rule():
@@ -67,6 +81,10 @@ def test_etr_cnf_member_answers():
     # ... while a reasoner who drops contradictions as it goes finds the model on the reversed pass (not on the first).
     assert run("sat", "ETR-CNF", SatTask(cnf), {"mode": "filter", "procedure": "1p"}).answer == "UNSAT"
     assert run("sat", "ETR-CNF", SatTask(cnf), {"mode": "filter"}).answer == {"a": False, "b": True, "c": True}
+    # Given values are one categorical premise (all of them hold), not a disjunction: "a; b" given, "not a or c".
+    given = CNF(("a", "b", "c"), ((-1, 3),))
+    assert run("sat", "ETR-CNF", SatTask(given, fixed=(("a", True), ("b", True))), {"procedure": "1p"}).answer \
+        == {"a": True, "b": True, "c": True}
     # Any answer that is not UNSAT satisfies the formula; given values are kept.
     rng = np.random.default_rng(7)
     for _ in range(40):

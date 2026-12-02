@@ -14,7 +14,7 @@ This overlay computes ETR members, from an item's instance, on the items whose c
 | A/H E1, E2 entailment items without an ETR row (the generators skip items over 8 atoms) | `B4 ETR` | ETR-default |
 | B1/G E1, E3, E5 entailment; B1/G E2 cells T2-b3 and T2-b4 (n/c on the items) | `ETR (PyETR)`, `ETR-1p (PyETR)` | ETR/TFU with procedure "default", "1p" |
 | B1/G E2 cells where ETR/TFU is listed | `ETR-1p (PyETR)` | ETR/TFU, procedure "1p" |
-| SAT items scored on the decision or answer channel | `ETR-CNF` | ETR-CNF (the basic step over the clauses; default procedure, PyETR's bookkeeping) |
+| SAT items asking for an assignment or SAT/UNSAT (not D/F E6's violated-clause probes or the forced-prefix specs) | `ETR-CNF` | ETR-CNF (the basic step over the clauses; default procedure, PyETR's bookkeeping) |
 
 Each label carries the suffix " (ETR overlay)", so it never collides with a committed label. Still not computed,
 by rule as in the generators: B4/C4 E3's exclusive chains with m >= 12 and I E5's colouring logic (PyETR does not
@@ -85,9 +85,18 @@ def specs_for(item: dict[str, Any]) -> list[Spec]:
         if (v, e) == ("B1/G", "E2"):
             return list(B1_TFU) if not _has_etr(item) else B1_TFU[1:]
         return []
-    if kind == "sat_task" and channel_of(item) in ("decision", "answer") and "target" not in item["instance"]:
+    if kind == "sat_task" and channel_of(item) in ("decision", "answer") and "target" not in item["instance"] \
+            and _asks_assignment_or_verdict(item):
         return [("ETR-CNF", "ETR-CNF", {"procedure": "default", "mode": "etr"})]
     return []
+
+
+def _asks_assignment_or_verdict(item: dict[str, Any]) -> bool:
+    """A SAT question answered by an assignment or SAT/UNSAT (a core in D/F E5, E10 is fine: UNSAT is on its
+    channel). Not D/F E6's violated-clause probes, nor the spec items answered from a forced or prefilled prefix
+    (A/H E8, C E6, D/F E8, E E6), whose answer is read in another item's context."""
+    fmt = item.get("answer_format", "")
+    return not fmt.startswith("violated") and "forced" not in fmt
 
 
 def label(name: str) -> str:

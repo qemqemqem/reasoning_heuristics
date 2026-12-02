@@ -269,28 +269,31 @@ def etr_one_pass(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
 # surviving state with every variable it leaves open set true. Every surviving state holds a literal of every clause,
 # so that answer satisfies the formula whatever the open variables are set to. Given values (C E5) come first, as one
 # categorical view. params:
-#   procedure  "default": if the pass in listed order ends in falsum, a second pass with the clauses reversed (the
+#   procedure  "default": if the pass in listed order ends in falsum, a second pass with the premises reversed (the
 #              retry of the default procedures, Def. 4.47 step 2); UNSAT only if both end in falsum. "1p": one pass.
 #   mode       "etr" (the theory as PyETR states it), or two sensitivity variants that keep the answer step but repair
 #              the bookkeeping: "filter" drops contradictory states after every update (a reasoner who checks
-#              consistency as it goes), and "absorb" also leaves a kept state unchanged when it already satisfies the
-#              clause, so dropping alternatives is the procedure's only departure from breadth-first search.
+#              consistency as it goes), and "absorb" also leaves a kept state unchanged when it already holds one of
+#              the view's states (a clause it satisfies), so dropping alternatives is the procedure's only departure
+#              from breadth-first search.
 #   cap        the largest number of states held at once (default 50,000); above it the member is not computed
 #              (answer None, trace "n/c"), a rule by size, never by time.
 
 ETR_CNF_CAP = 50_000
 
 
-def etr_clause_pass(clauses: list[tuple[int, ...]], mode: str = "etr", cap: int = ETR_CNF_CAP) -> tuple[set[frozenset] | None, int]:
-    """The final view's consistent states after one pass over `clauses` (None above `cap`), and the peak count.
+def etr_view_pass(views: list[list[tuple[int, ...]]], mode: str = "etr", cap: int = ETR_CNF_CAP) -> tuple[set[frozenset] | None, int]:
+    """The final view's consistent states after one pass over supposition-free views (each a list of states, each
+    state a tuple of DIMACS literals: a clause is one state per literal, given values one state), None above `cap`,
+    and the peak count.
 
     States are bitsets (bit 2(v-1) for v, bit 2(v-1)+1 for not-v). States only grow along a pass, so a contradictory
     state stays contradictory: once every state is contradictory the final falsum factor leaves nothing, and the pass
     stops there with the same result (contradictory states still compete in the answer step until then)."""
     if mode not in ("etr", "filter", "absorb"):
         raise ValueError(f"mode {mode!r}")
-    bit = {lit: 1 << (2 * (abs(lit) - 1) + (lit < 0)) for c in clauses for lit in c}
-    n_vars = max((abs(lit) for c in clauses for lit in c), default=0)
+    bit = {lit: 1 << (2 * (abs(lit) - 1) + (lit < 0)) for view in views for st in view for lit in st}
+    n_vars = max((abs(lit) for lit in bit), default=0)
     pos_mask = sum(1 << (2 * i) for i in range(n_vars))
 
     def contradictory(st: int) -> bool:
@@ -298,17 +301,19 @@ def etr_clause_pass(clauses: list[tuple[int, ...]], mode: str = "etr", cap: int 
 
     states: set[int] = {0}
     peak = 1
-    for clause in clauses:
+    for view in views:
+        deltas = [sum(bit[lit] for lit in set(st)) for st in view]
         mask = 0
-        for lit in clause:
-            mask |= bit[lit]
+        for d in deltas:
+            mask |= d
         overlap = {st: (st & mask).bit_count() for st in states}
         best = max(overlap.values())
         kept = [st for st, o in overlap.items() if o == best]
-        if mode == "absorb" and best > 0:
-            states = set(kept)
+        if mode == "absorb":  # a kept state that already holds one of the view's states is left as it is
+            states = {st for st in kept if any(st & d == d for d in deltas)}
+            states |= {st | d for st in kept if not any(st & d == d for d in deltas) for d in deltas}
         else:
-            states = {st | bit[lit] for st in kept for lit in clause}
+            states = {st | d for st in kept for d in deltas}
         if mode != "etr":
             states = {st for st in states if not contradictory(st)}
         if not states or all(contradictory(st) for st in states):
@@ -317,6 +322,11 @@ def etr_clause_pass(clauses: list[tuple[int, ...]], mode: str = "etr", cap: int 
         if peak > cap:
             return None, peak
     return {frozenset(lit for lit, b in bit.items() if st & b) for st in states if not contradictory(st)}, peak
+
+
+def etr_clause_pass(clauses: list[tuple[int, ...]], mode: str = "etr", cap: int = ETR_CNF_CAP) -> tuple[set[frozenset] | None, int]:
+    """`etr_view_pass` over clauses, each read as the disjunctive view {l1, l2, ...}."""
+    return etr_view_pass([[(lit,) for lit in c] for c in clauses], mode, cap)
 
 
 def _canonical_state(states: set[frozenset]) -> frozenset:
@@ -336,12 +346,13 @@ def etr_cnf(task, params: dict[str, Any]) -> Prediction:
     if task.target is not None:
         raise ValueError("ETR-CNF answers assignments and SAT/UNSAT, not single-variable questions")
     cnf = effective_cnf(task)
-    given = [tuple(cnf.index(v) * (1 if b else -1) for v, b in task.fixed)] if task.fixed else []
-    clauses = [tuple(c) for c in cnf.clauses]
-    passes = [given + clauses] + ([given + clauses[::-1]] if procedure == "default" else [])
+    # given values: one categorical view (a single state), listed before the clauses as the prompts list them
+    given = [[tuple(cnf.index(v) * (1 if b else -1) for v, b in task.fixed)]] if task.fixed else []
+    premises = given + [[(lit,) for lit in c] for c in cnf.clauses]
+    passes = [premises] + ([premises[::-1]] if procedure == "default" else [])
     trace: dict[str, Any] = {"procedure": procedure, "mode": mode, "passes": 0, "peak_states": 0}
-    for premises in passes:
-        states, peak = etr_clause_pass(premises, mode, cap)
+    for views in passes:
+        states, peak = etr_view_pass(views, mode, cap)
         trace["passes"] += 1
         trace["peak_states"] = max(trace["peak_states"], peak)
         if states is None:
