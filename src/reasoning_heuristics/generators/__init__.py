@@ -60,6 +60,7 @@ REGISTRY: dict[tuple[str, str], str] = {
     ("D/F", "E6"): "reasoning_heuristics.generators.df_e6",
     ("D/F", "E7"): "reasoning_heuristics.generators.df_e7",
     ("D/F", "E8"): "reasoning_heuristics.generators.df_e8",
+    ("D/F", "E9"): "reasoning_heuristics.generators.df_e9",
 
     # E message passing
     ("E", "E1"): "reasoning_heuristics.generators.e_e1",

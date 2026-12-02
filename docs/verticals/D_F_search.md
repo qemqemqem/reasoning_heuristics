@@ -30,6 +30,7 @@
 | **E6** Violation profiles | Is a wrong assignment a local-search near-miss, a default fill, a dead end, a slip, or a misreading? | Every infeasible answer compared with each member's simulated distribution; a verification probe; same-item repeats; edge echo for colouring | F vs NE vs PERCEPTION vs D-default vs C |
 | **E7** Seeds | Does the answer depend on the starting candidate, as local search says it must? | The same item with no seed, a seed near a solution (*h* = 2, 4, 8), a decoy local minimum, or a random seed | F vs D vs C vs `ECHO` |
 | **E8** Truncation | Is the trace's own search state what fixes the answer? Is that state "anytime"? | Prefill the trace to fraction *f* and force an answer; flip one written decision and let the model resume | F (anytime) vs D (state + default) vs post-hoc |
+| **E9** Knapsack ladders | Is a wrong packing a truncated branch-and-bound incumbent, a swap local optimum, the greedy packing or the runner-up? Which budget *b* fits? | Near-proportional 0-1 knapsack (n = 16–20): swap-easy control, swap trap, deep bound; permuted listing; a dominated decoy | `BB-b` vs `SWAP-LS` vs C vs `SECOND-BEST` vs EXACT |
 
 **Totals (full study).**
 
@@ -240,6 +241,7 @@ The input is a graph G = (V, E) with *c* colours, vertices in mention order.
   - F is a countermodel search, and its default when none is found is also "follows", so both err by commission.
   - v1-sized items sit below every panel model's budget line, so entailment appears only as an optional rendering of E5 items (§2.7, E5).
 - **Knapsack and scheduling** (branch-and-bound-*b*, swap local search) are left out of Phase 1. Their answer formats are not yet shared with the SAT pipeline, and EHOP already covers greedy on them (report B).
+  - **Exception: E9** (§2.7) adds knapsack `BB-b` and `SWAP-LS`, proposed by the taxonomy review (HEURISTIC_TAXONOMY §6 P1). It uses C E2's knapsack answer format.
 
 ### 1.4 Competitors, as implemented for this vertical
 
@@ -1370,6 +1372,98 @@ This is behavioural: prefilled continuations on open models.
 - **Cutting mid-reasoning** is done only at sentence boundaries.
 - **gpt-oss** needs the harmony analysis channel to be prefilled exactly.
 
+---
+
+#### E9. Knapsack ladders: branch and bound and swap search
+
+*Proposed by the taxonomy review ([HEURISTIC_TAXONOMY.md](../HEURISTIC_TAXONOMY.md) §6 P1) to cover two families the zoo lacks: truncated branch and bound (operations research) and exchange local search (local search). It lifts §1.3's exclusion of knapsack for this one eval. Items use C E2's knapsack prompt and answer format, which `evals/scoring.py` already parses. Generator: `generators/df_e9.py`.*
+
+**Why.** On C E2's knapsack items (n = 10), one swap from the ratio-greedy packing reaches the optimum on 153 of the 228 items where greedy is wrong, and exact branch and bound finishes within 50 nodes on 278 of 300 (taxonomy §5.1). So an optimal answer there does not show exact search. Many unmatched answers in the thinking runs are the second-best packing, which truncated branch and bound passes through, but so does any search that stops one step short, and so does a slip. E9 uses larger items, built so that these explanations predict different packings.
+
+**Hypotheses.**
+
+- **E9-H1 (D, branch and bound):** wrong packings are the incumbents of a depth-first branch and bound stopped after about b nodes, with one b per (model, budget) fitting across items, and b rising with the token budget.
+- **E9-H2 (F, swap search):** wrong packings are local optima of exchange search started from a greedy packing; optimal answers are concentrated on items where one swap from greedy reaches the optimum.
+- **E9-H3 (nuisance):** wrong packings are the runner-up packing ("one step short") or slips, whatever the search.
+
+**Members.**
+
+- **`BB-b(order, bound, b)`** (D2). Depth-first branch and bound: branch on items in `order` (default RATIO: value per kg, descending, ties to the earlier listed item), include branch first. At each node, prune if the bound (default LP, the Dantzig bound: value so far plus the fractional greedy fill of the room left) is at most the incumbent's value. A complete packing replaces the incumbent when it is strictly more valuable. Return the incumbent after b nodes. With RATIO order the first packing is `RATIO-SKIP`, so `BB-1` = `RATIO-SKIP`.
+  - **A node is a branch the search opens:** the root, and every exclusion branch opened after the inclusion branch was explored (a backtrack), pruned or not. The dive inside a branch (include what fits, skip what does not) is free, as unit propagation is free in `DPLL-b` (§1.2). A written branch and bound costs about one line per branch ("without K: bound 415 > 412; dive … = 410"). Counting every recursive call instead would make the first packing cost n + 1 nodes, so `BB-8` would never reach a packing at n ≥ 16.
+  - Listed as a ladder: b ∈ {4, 8, 16, 32, 64, 128}. `BB-8` and `BB-32` are the named rungs.
+- **`SWAP-LS(start, moves, rule)`** (F1). Start from a greedy packing; repeatedly apply an improving move until none is left.
+  - start ∈ {`RATIO-SKIP` (default), `INPUT-FIT`, `VALUE`};
+  - moves ∈ {SWAP: add one item, or exchange one packed item for one unpacked item (default); SWAP+PAIRS: also 2-for-1 and 1-for-2};
+  - rule ∈ {best (largest gain; default), first (first improving move in scan order)}.
+  - Ties and the scan order go by ratio rank, not listing position (smaller moves first, then incoming items best ratio first, then outgoing items worst ratio first), so the member does not depend on the listing.
+- **`SECOND-BEST`** (nuisance). The runner-up packing: the most valuable maximal packing (no left-out item fits) below the optimum. It is what an improvement search that stops one step short, or a slip from the optimum, most often gives.
+- Also listed: the C members of C E2 (`INPUT-FIT`, `RATIO-SKIP`, `RATIO-PREFIX`, `VALUE`, `LARGEST-FIT`, `DIFF`, `RATIO+BEST-SINGLE`) and EXACT.
+
+**Task.** 0-1 knapsack, maximise value, C E2's prompt ("You can carry at most C kg …", items A, B, … as "value v, weight w") and answer line (letters in alphabetical order).
+
+- n ∈ {16, 18, 20}, cycled across bases. Values and weights 10–99.
+- **Values close to proportional to weights:** v = round(r·w + N(0, σ)), clipped to 10–99, one slope r ~ U(0.8, 1.25) per instance, σ = 3. Then the LP bound prunes little. With independent uniform values, branch and bound finds the optimum within a few nodes (median 1–2 at n = 16–20) and no item has five distinct answers (0 of about 530 measured).
+- Capacity ⌊0.45 · Σw⌋. Every ratio v/w distinct (an item whose ratio repeats an earlier one is redrawn), so the ratio order is strict and listing-free.
+- The optimum and the runner-up packing (the most valuable maximal packing below the optimum) are unique on every item, so EXACT and `SECOND-BEST` are each one packing. With near-proportional values several packings often tie one below the optimum: before this rule, 4 of 5 DEEP-BOUND bases in a dev run had a tie. A set-valued `SECOND-BEST` would need a new solution-set rule in the likelihood code and the identification engine.
+
+**Cells,** accepted by rejection sampling on the members' computed packings. t\* is the node at which complete branch and bound first reaches the optimum.
+
+| Cell | Acceptance rule | Role |
+|---|---|---|
+| **SWAP-EASY** (control) | `RATIO-SKIP` ≠ optimum; `SWAP-LS` reaches the optimum in exactly one move | `SWAP-LS` and EXACT tie, greedy is wrong |
+| **SWAP-TRAP** | `RATIO-SKIP`, `SWAP-LS`, `BB-8`, `BB-32`, EXACT pairwise distinct (so swaps stall short of the optimum); 32 < t\* ≤ 64 | `SWAP-LS` vs EXACT; branch and bound gets there one rung past `BB-32` |
+| **DEEP-BOUND** | The same five pairwise distinct; t\* > 64; `BB-32` is neither the runner-up packing nor a swap local optimum | `BB-b` vs "one step short" and slips |
+
+- **Reading of "within about 32 nodes".** P1 asks both that branch and bound reach the optimum within about 32 nodes on the swap trap and that `BB-32` differ from EXACT on every non-control item. Both hold only if the optimum arrives just after node 32, so the trap takes 32 < t\* ≤ 64: `BB-64` = EXACT there. DEEP-BOUND takes t\* > 64, which keeps the cells disjoint.
+- Both non-control cells come from the same near-proportional draws as the control, so the value regime is not a confound between cells.
+
+**Manipulations** (each base gives a set of three items: BASE, PERM, DECOY).
+
+- **PERM: permuted listing.** The same items in a new random order, renamed A, B, … down the new list. The permutation is redrawn until `INPUT-FIT`'s packing changes. Token counts equal BASE's.
+  - **Checked to keep the same items** (`check_set`): the members that read the items in ratio order only (`RATIO-SKIP`, `RATIO-PREFIX`, the three `SWAP-LS` variants that start from `RATIO-SKIP`, every `BB-b`) and EXACT. The ratios are distinct, so there are no ties to move.
+  - **Not checked:** `SECOND-BEST` cannot move either, because the runner-up packing is unique and PERM lists the same items. The other C members and `SWAP-LS` from `INPUT-FIT` or `VALUE` break value or weight ties by listing order, so they may move.
+- **DECOY: a dominated decoy item** (heavier and less valuable than some listed item), inserted at a random position, with the items renamed down the list. It must leave `RATIO-SKIP` and the optimum unchanged, keep the ratios distinct and the optimum and runner-up unique, and change both branch and bound's complete node count and its sequence of improving packings. Decoys that also change `BB-8`'s or `BB-32`'s packing are preferred, and which held is recorded. The decoy is drawn close to its dominating item (value 1–15 lower, weight 1–15 higher), so its ratio falls inside the ranks branch and bound reaches.
+- **Forced budgets** are a run-time condition, not an item set: the forcing machinery (`evals/force.py`, budget passes) cuts traces at fixed token budgets and forces an answer, to fit b against tokens.
+
+**Predictions** (A = answer, T = trace).
+
+| Member | SWAP-EASY | SWAP-TRAP | DEEP-BOUND | PERM | DECOY |
+|---|---|---|---|---|---|
+| `RATIO-SKIP` (C1) | **A:** greedy ✗ | **A:** greedy ✗ | **A:** greedy ✗ | same items | same items |
+| `SWAP-LS` (F) | **A:** ✓ after one swap<br>**T:** one exchange | **A:** a swap local optimum ✗<br>**T:** exchanges, then "no swap helps" | **A:** a swap local optimum ✗ | same items | computed |
+| `BB-8` (D) | computed | **A:** an intermediate packing ≠ every other named member | as SWAP-TRAP | same items | changes on most items |
+| `BB-32` (D) | computed | **A:** a later intermediate ✗; `BB-64` ✓<br>**T:** bounds and prunes ("at most 412 < 415, skip") | **A:** an intermediate that is not second-best and not swap-locally optimal ✗ | same items | changes on most items |
+| `SECOND-BEST` (nuisance) | computed | computed | **A:** ≠ `BB-32` by construction | same items | computed |
+| `INPUT-FIT` (C1) | computed | computed | computed | **moves** | computed |
+| EXACT | ✓ | ✓ | ✓ | same items | same items (the decoy is never in it) |
+
+**What separates the neighbours.**
+
+- `SWAP-LS` from EXACT: SWAP-TRAP and DEEP-BOUND, where swap search stalls; SWAP-EASY is the control on which they tie.
+- `BB-b` from "one step short" and from slips: DEEP-BOUND, where `BB-32`'s packing is not the second-best packing and not a swap local optimum.
+- `BB-b` across b: the ladder, since `BB-8`, `BB-32` and EXACT are distinct on every non-control item; and the forced budgets.
+- Ratio-ordered search from listing-order greedy: PERM moves `INPUT-FIT` only.
+- Branch and bound from every other member: DECOY changes branch and bound's path but not greedy or the optimum.
+- Traces: branch and bound states bounds and prunes; swap search states exchanges ("swap the 40 kg item for the two smaller ones").
+
+**Answer format and metric.** C E2's: the letters after ANSWER:, scored as the chosen set. Per item, the outcome class of the answer on the witness channel; the identification engine fits the mixture and b.
+
+**Sizes.**
+
+- Full study: about 100 bases per cell (300 sets, 900 items), run on the four thinking settings plus the direct contrast (taxonomy §6 P1). dev tier: 5 bases per cell (45 items); smoke: 1 per cell.
+- **Measured yield** (6,000 draws, n cycled over 16, 18, 20):
+  - rejected: the five named members not distinct and not SWAP-EASY 48%, optimum not unique 35%, runner-up not unique 10%, deep but `BB-32` a swap local optimum 0.4%;
+  - accepted: SWAP-EASY 6.0%, SWAP-TRAP 0.82%, DEEP-BOUND 0.13% of draws.
+  - A draw costs about 4 ms of CPU, so a DEEP-BOUND base costs about 3 s.
+  - A decoy that changes the path is found for 42 of 49 SWAP-TRAP bases (41 also change `BB-8` or `BB-32`), 7 of 8 DEEP-BOUND bases (all 7 change one) and 14 of 30 SWAP-EASY bases. A base with no valid decoy is discarded. A permutation that moves `INPUT-FIT` was found for every base tried.
+- n stops at 20 although P1 allows 24: the validator enumerates all subsets (n ≤ 22) and the decoy adds an item.
+
+**Threats.**
+
+- **Near-proportional values** make the items harder for every member, not only for branch and bound. All three cells share the regime, so cell contrasts are not confounded with it, but absolute accuracy is not comparable with C E2's.
+- **The node definition is a modelling choice.** A model that writes every include decision as a step would show a b scaled by about n/2. The fitted b is read on this scale, and trace coding counts branches.
+- **Coincidences outside the named five.** The ladder's other rungs, the `SWAP-LS` variants and `SECOND-BEST` can coincide with one another or with a named member on some items. The likelihood table pools members that give one answer, so those items do not separate them.
+
 ### 2.8 Eval designs (template table)
 
 The template's "supported if / against if" columns are replaced by weight quantities (§2.5).
@@ -1384,6 +1478,7 @@ The template's "supported if / against if" columns are replaced by weight quanti
 | E6 | Infeasible answers from E1–E5 and E7; 300 colouring items | — (plus probe and echo) | Source shares over F, D-FILL, C, NE, PERCEPTION | F share ≥ 0.15 above the NE base rate at > 0.9 | — |
 | E7 | Seeds at h = 2/4/8, decoy, random; colouring and TSP analogues | Assignment / colouring / tour | π_F via the seed slope and decoy-proximal errors; π_ECHO; π_2OPT (TSP) | π_F ≥ 0.15 at 0.8 | π_F ≤ 0.08 |
 | E8 | Prefix cuts and forced answers; edits + resumption | As source | π_POST-HOC; R_m | 30 pp corruption-following at > 0.99 | — |
+| E9 | Near-proportional 0-1 knapsack, n ∈ {16, 18, 20}; cells SWAP-EASY / SWAP-TRAP / DEEP-BOUND × BASE / PERM / DECOY | The chosen letters (C E2) | π_BB and b̂ (ladder, forced budgets); π_SWAP via SWAP-TRAP and DEEP-BOUND; π_SECOND-BEST via DEEP-BOUND | Not computed yet | Not computed yet |
 
 ### 2.9 Generator specifications
 
@@ -1424,6 +1519,7 @@ The example library ([D_F_search_questions.md](D_F_search_questions.md)) was pro
 | E6 | Probes: the item's clauses + "Here is an assignment: …" (the model's own wrong answer) + list the violated clauses. Colouring: random graphs at the measured 50%-colourability density, c = 3, n ∈ {20, 30}, with an edge echo after the answer | Probe only infeasible answers. Controls: feasible assignments, whose correct answer is [] | — | One probe per wrong answer (about 1,500 per model) |
 | E7 | SAT: random 3-SAT at about 0.8 *n\**_BE with 1–4 solutions. TSP: n ∈ {10, 12, 14} cities on an integer grid 0–60, rounded Euclidean distances given as a table | **S_h:** flip h variables of a solution s₀. Accept if the nearest solution is at distance h and WalkSAT from the seed reaches s₀ in ≥ 50% of 60 runs, with a median ≤ 2h flips. **SD:** greedy descent (WalkSAT, p = 0) from 3,000 random starts; keep V = 1, LM0 endpoints at Hamming ≥ n/3 from every solution; take the one with the largest median flips to a solution; **accept only if that median is ≥ 10× S8's.** **SR:** V ∈ [m/10, m/6]. **TSP S-2opt:** a FIRST-improvement 2-opt optimum 6–18% above optimal. **TSP S-cross:** 2–3 crossings, with a FIRST descent ending at a non-global optimum | The same prompt with the seed line swapped | n = 12: the deepest decoy had a median of 12 flips, so **no n = 12 decoy passes the SD rule**. WALK-k escapes 98% of the time, while MIN-CONFLICTS stays stuck (0%). Use n ≥ 20; yield to be measured. TSP (n = 8): a valid S-2opt / S-cross set at the 19th instance |
 | E8 | Source traces: BE traces of same-split E2/E4 items, balanced across D/F/C labels and correctness | Cuts only at sentence boundaries. Relevant edit = flip the last written value of the most recent decided variable. Control edit = reword one connective | Prefix + forced answer; prefix + edit + resume within the remaining budget | — |
+| E9 | Weights 10–99; values round(r·w + N(0, 3)), r ~ U(0.8, 1.25), clipped to 10–99; capacity ⌊0.45Σw⌋; n ∈ {16, 18, 20} | Distinct ratios (repeats redrawn); unique optimum and runner-up packing; the cell rules of §2.7 E9 on the computed packings | PERM: a listing that moves `INPUT-FIT`; DECOY: a dominated item that changes branch and bound's path but not greedy or the optimum | SWAP-EASY 6.0%, SWAP-TRAP 0.82%, DEEP-BOUND 0.13% of draws (about 3 s of CPU per DEEP-BOUND base) |
 
 ### 2.10 Coverage: which sets can push which theory's weight down
 
@@ -1594,6 +1690,8 @@ Phase 2, if triggered, adds about 25 person-days: activation caching at event po
 | E8-TR dev | Same (gpt-oss-20b) | 20 traces × 9 | Same | 1 | 9k | 80 | N |
 | E8-RES | Edit + resume (4 open models) | 200 traces × 3 edit conditions | BE-32k (remaining budget) | 2 | 10k (prefix-cached) | 10k | N |
 | E8-RES dev | Same | 15 traces × 3 | Same | 1 | 10k | 10k | N |
+| E9 | Knapsack ladders: near-proportional 0-1 knapsack, n 16–20, 3 cells × BASE / PERM / DECOY | 900 (300 sets) | BE-32k; direct | 2 / 1 | 0.3k | BE 10k (assumed: C E2's knapsack 6k at n = 10, scaled for 16–20 items); direct 70 | N |
+| E9 dev | Same | 45 (15 sets) | BE-32k | 1 | 0.3k | BE 10k (assumed) | N |
 | TC | Trace coding by LLM on ambiguous windows (Llama-3.3-70B coder) | ≈ 100k windows of 1.5k tokens (all models) | Coder, non-thinking | 1 | 2.5k | 0.3k | N |
 | TC dev | Same | ≈ 300 windows (20 traces) | Same | 1 | 2.5k | 0.3k | N |
 | P2-M1 (Phase 2) | Probes on E4/E2 BE traces | 1,500 traces per model (2 models) | Forward pass over existing traces | 1 | ≈ 9k (prompt + trace) | 0 (no generation) | Y |
@@ -1609,6 +1707,7 @@ Phase 2, if triggered, adds about 25 person-days: activation caching at event po
 | Per primary model, E0–E7 | ≈ 124 M | ≈ 31 M | E1 31 M, E2 14 M, E3 15 M, E4 19 M, E5 13.6 M, E6 9.6 M, E7 20 M, E0 1.8 M |
 | 8 models, E0–E7 | ≈ 0.99 B | ≈ 250 M | Plus ≈ 8% for the 20% third-sample subset → ≈ 1.07 B |
 | E8 (4 models) | ≈ 50 M | ≈ 240 M (mostly cached) | |
+| E9, per primary model | ≈ 18 M | ≈ 0.8 M | Added after the totals were set, and not included in them; output assumed, not measured |
 | TC | ≈ 30 M | ≈ 250 M | |
 | **Phase 1 total** | **≈ 1.15 B** | ≈ 0.75 B | |
 | Dev batch (gpt-oss-20b) | ≈ 6.5 M | ≈ 1.4 M | ≈ 2 H100-hours |

@@ -93,6 +93,7 @@ def _ensure_loaded() -> None:
     from reasoning_heuristics.heuristics import df_a  # noqa: F401  (D/F E1-E3 members, gen-df-a)
     from reasoning_heuristics.heuristics import df_b  # noqa: F401  (D/F E4-E6 members, dfb:*)
     from reasoning_heuristics.heuristics import df_c  # noqa: F401  (D/F E7/E8 seeded and trace-state members)
+    from reasoning_heuristics.heuristics import df_d  # noqa: F401  (D/F E9 knapsack members, gen-df-d)
     from reasoning_heuristics.heuristics import mp_a  # noqa: F401  (E E1-E3 message-passing members)
     from reasoning_heuristics.heuristics import mp_b  # noqa: F401  (E E4-E6 message-passing members)
     from reasoning_heuristics.heuristics import xf_a  # noqa: F401  (I cross-formalism: CNF / logic members on colourings)
