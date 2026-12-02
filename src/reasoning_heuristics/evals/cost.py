@@ -47,11 +47,16 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/D_F_search.md §5 (BE; direct assumed from the JSON answer size). E8's BASE items share E7's SAT
+    # assumption; its prefilled items are not runnable by run.py (forced: 80 tokens, resumed: 10k, per §5)
+    ("D/F", "E7", "SAT"): (10000, 80), ("D/F", "E7", "COL"): (7000, 100), ("D/F", "E7", "TSP"): (9000, 60),
+    ("D/F", "E8", "SAT"): (10000, 80),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "D/F": "docs/verticals/D_F_search.md §5 compute table (BE); direct sizes assumed from the answer",
 }
 
 
@@ -69,6 +74,8 @@ def kind_of(item: dict[str, Any]) -> str:
         return "COL"
     if "knap" in d:
         return "KNAP"
+    if "tsp" in d:
+        return "TSP"
     raise KeyError(f"{item['item_id']}: no output-token assumption for domain {item['domain']!r}")
 
 
