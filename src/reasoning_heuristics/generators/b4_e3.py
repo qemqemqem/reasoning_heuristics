@@ -34,7 +34,11 @@ Readings of the doc, where it is ambiguous:
   verdict is computed once per chain structure (heuristics/etr.yn_verdict memoises PyETR up to
   renaming): every frame poses the same chains under other names.
 - Capacities. ONL(k) is listed for k in {1, 2, 4, 8, 32, 128} (primacy truncation, reset on an
-  empty state) plus ONL(1)-strict. The doc's recency-truncation sensitivity variant is not built.
+  empty state) plus ONL(1)-strict, and the doc's recency-truncation sensitivity variant
+  ONL(k)-rec for k in {2, 8, 32, 128} (keep the last k cases). The doc expects the recency
+  variant to depend on the probe side; computed, it does not on these chains (both probes are
+  decided by the anchors read last), but its cliff sits at larger m than primacy's: on late
+  inclusive chains ONL(8)-rec fails from m = 12, ONL(32)-rec only at m = 16, ONL(128)-rec never.
 - Rate members (NOISY-EXACT, PERCEPTION-NOISE, SAMPLE-3) are computed on the formulas, so their
   rates differ from the library's scratch numbers; they are recomputed by the validators.
 
@@ -67,6 +71,7 @@ ORDERS = ("late", "early", "jit")
 SIDES = ("near", "far")
 ETR_MAX_EXCL = 8  # PyETR is listed on exclusive chains up to this m
 CAPACITIES = (8, 32, 128)  # ONL(k) beyond b4_common's k in {1, 2, 4}
+RECENCY_CAPACITIES = (2, 8, 32, 128)  # ONL(k)-rec: recency truncation
 # theme -> (device, plural, state candidates in preference order; the first in the split's partition is used)
 THEMES = {
     "lamp": ("lamp", "lamps", ("on", "lit", "glowing")),
@@ -158,7 +163,8 @@ def build(theme: str, state: str, names: list[str], W: str, O: str, side: str) -
 def specs(m: int, W: str) -> list:
     out = [s for s in B.members("YN", with_conditionals=False)
            if not (s[1].startswith("ETR") and W == "excl" and m > ETR_MAX_EXCL)]
-    return out + [(f"ONL({k})", "ONL", {"k": k}) for k in CAPACITIES]
+    return (out + [(f"ONL({k})", "ONL", {"k": k}) for k in CAPACITIES]
+            + [(f"ONL({k})-rec", "ONL", {"k": k, "truncation": "recency"}) for k in RECENCY_CAPACITIES])
 
 
 def generate(tier: str, seed: int, per_cell: int | None = None, sizes: list[int] | None = None,
@@ -252,8 +258,7 @@ def check_set(items: list) -> list[str]:
             if d != m:
                 errs.append(f"{O}·{side}: incl and excl differ by {d} proxy tokens, not one per chain premise ({m})")
     # The designed signatures: C4 fails only late and inclusive; ETR fails on inclusive chains in every order.
-    for k in (1, 2, 8, 32, 128):
-        label = f"ONL({k})"
+    for label in [f"ONL({k})" for k in (1, 2, 8, 32, 128)] + [f"ONL({k})-rec" for k in RECENCY_CAPACITIES]:
         if any(by[(W, "early", s)].predictions[label]["answer"] != "YES" for W in WIDTHS for s in SIDES):
             errs.append(f"{label} misses the probe in early order")
     if m >= 12 and any(by[("incl", "late", s)].predictions["ONL(128)"]["answer"] != "NO" for s in SIDES):

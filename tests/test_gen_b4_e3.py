@@ -137,6 +137,9 @@ def test_largest_chain_set_validates():
     assert "ETR-default" not in by["m16·excl·late·far"].predictions
     assert by["m16·incl·late·far"].predictions["ONL(128)"]["answer"] == "NO"
     assert by["m16·incl·early·far"].predictions["ONL(1)"]["answer"] == "YES"
+    assert by["m16·incl·late·near"].predictions["ONL(32)-rec"]["answer"] == "NO"
+    assert by["m16·incl·late·near"].predictions["ONL(128)-rec"]["answer"] == "YES"
+    assert by["m16·excl·late·near"].predictions["ONL(2)-rec"]["answer"] == "YES"
 
 
 def test_deterministic():

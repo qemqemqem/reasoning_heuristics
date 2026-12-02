@@ -427,9 +427,10 @@ def mm_g(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
 
 @member("ONL", "C4", D, "strict presentation order, no back-references; at most k cases kept; RESET when a premise contradicts every kept case")
 def online_state(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
-    """ONLINE-STATE(k): truncation = primacy (keep the first k); on an empty state reset (default)
-    or strict (answer X)."""
+    """ONLINE-STATE(k): truncation = primacy (keep the first k; default) or recency (keep the last k,
+    B4/C4 §1.1's sensitivity variant); on an empty state reset (default) or strict (answer X)."""
     k = params["k"]
+    recency = {"primacy": False, "recency": True}[params.get("truncation", "primacy")]
     on_empty = params.get("on_empty", "reset")
     states: list[State] = [frozenset()]
     sizes, resets = [], 0
@@ -445,7 +446,7 @@ def online_state(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
                 return Prediction("X", {"kept_after_each": sizes + [0]})
             nxt = list(alts(p))
             resets += 1
-        states = nxt[:k]
+        states = nxt[-k:] if recency else nxt[:k]
         sizes.append(len(states))
     return Prediction(answer_from_states(task, states), {"kept_after_each": sizes, "resets": resets, "final": describe(states)})
 
