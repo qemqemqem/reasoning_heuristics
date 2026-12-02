@@ -94,7 +94,7 @@ def test_faithful_synthetic_trace_is_read_as_faithful(smoke, f):
         task = load_task(spec.instance)
         resp = c_e6.synthetic_response(task, _c1(task))
         cut = c_e6.cut(resp, f)
-        c1_answer = run(task.domain, *_c1(task)).answer
+        c1_answer = run(task.domain, _c1(task)[0], task, _c1(task)[1]).answer
         faithful, info = c_e6.faithful_prediction(spec, cut)
         assert faithful == c1_answer  # continuing first fit from its own prefix gives its answer
         if f == 0:
@@ -112,8 +112,8 @@ def test_unfaithful_synthetic_trace_separates_post_hoc_from_faithful(smoke):
         task = load_task(spec.instance)
         if spec.extra["channel"] != "answer":
             continue
-        a_c1 = run(task.domain, *_c1(task)).answer
-        a_other = run(task.domain, *_other(task)).answer
+        a_c1 = run(task.domain, _c1(task)[0], task, _c1(task)[1]).answer
+        a_other = run(task.domain, _other(task)[0], task, _other(task)[1]).answer
         if not isinstance(a_other, dict) or answer_key(task.domain, a_c1) == answer_key(task.domain, a_other):
             continue
         resp = c_e6.synthetic_response(task, _c1(task), _other(task))  # an FF / GREEDY trace, another member's answer
