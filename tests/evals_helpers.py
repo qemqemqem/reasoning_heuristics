@@ -92,6 +92,8 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         return f"I checked every case.\n\nANSWER: {'YES' if answer == 'YES' else 'NO'}"
     if k == "ans_letter":
         return f"ANSWER: {answer}"
+    if k == "ans_tfu":
+        return f"The premises settle it this way.\n\nANSWER: {answer}"
     raise AssertionError(k)
 
 
