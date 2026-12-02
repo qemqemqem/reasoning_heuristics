@@ -59,10 +59,11 @@ from reasoning_heuristics.generators.common import OTHER, Channel, classify_answ
 from reasoning_heuristics.heuristics.answers import answer_key
 from reasoning_heuristics.heuristics.coloring import effective_graph
 from reasoning_heuristics.heuristics.sat import effective_cnf
-from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, load_task
+from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, TspTask, load_task
 from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
+from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
 SCORER_VERSION = "scorer-1.7.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
@@ -79,9 +80,11 @@ JSON_FORMATS = {
     "ent_yn_json": "json_ent_yn",
     "ent_open_json": "json_ent_open",
     'JSON {"items": [...]}': "json_knap",
+    "tour_json": "json_tour",
 }
 JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "follows",
-             "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice"}
+             "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice",
+             "json_tour": "tour"}
 # A/H E4's MC format names the labels shown top to bottom (e.g. "DCBA"): answers are scored as
 # display positions ("A" = the top option), so a label is mapped back to its position.
 ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
@@ -393,6 +396,8 @@ class ItemContext:
             return list(t.cnf.var_names)
         if isinstance(t, KnapsackTask):
             return list(t.knapsack.names)
+        if isinstance(t, TspTask):
+            return list(t.tsp.names)
         return []
 
     @cached_property
@@ -1037,7 +1042,36 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
             flags.append("empty_selection")
             return Parse("ok", [], flags=flags)
         return _items_answer(ctx, [str(v) for v in value], flags)
+    if kind == "json_tour":
+        return _tour_answer(ctx, value, flags)
     raise AssertionError(kind)
+
+
+def _tour_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
+    """D/F E7 tours: `{"tour": [0, 4, 3, ..., 0]}`. The stops must be the instance's city names
+    (ints or strings), each once; a closing return to the first stop is dropped. Missing stops
+    make it `partial`; unknown or repeated stops `parse_fail`. The answer is the canonical tour
+    (from the first-listed city, direction by listing order), as the members write it."""
+    if isinstance(value, str):
+        flags.append("tour_as_string")
+        value = [v for v in re.split(r"[\s,;\-–>→]+", value) if v]
+    if not isinstance(value, list):
+        return Parse("parse_fail", detail=f"tour is {type(value).__name__}", flags=flags)
+    stops = [str(v).strip() for v in value]
+    if len(stops) > 1 and stops[0] == stops[-1]:
+        stops = stops[:-1]
+    unknown = [s for s in stops if s not in ctx.name_map]
+    if unknown:
+        return Parse("parse_fail", detail=f"unknown stop(s): {', '.join(unknown[:10])}", flags=flags)
+    names = [ctx.name_map[s] for s in stops]
+    if len(set(names)) != len(names):
+        return Parse("parse_fail", detail="a stop is visited twice", flags=flags)
+    missing = [n for n in ctx.names if n not in set(names)]
+    if missing:
+        return Parse("partial", detail=f"missing {len(missing)} stop(s): {', '.join(missing[:10])}", flags=flags)
+    if names[0] != ctx.names[0]:
+        flags.append("tour_not_from_first_stop")
+    return Parse("ok", canonical_tour(ctx.task.tsp, names, ctx.task.start), flags=flags)
 
 
 def _sat_witness(ctx: ItemContext, a: Any, flags: list[str]) -> tuple[dict[str, bool] | None, str, str]:
@@ -1148,6 +1182,9 @@ def judge(ctx: ItemContext, ans: Any) -> tuple[bool | None, bool | None, bool | 
         valid = kn.feasible(ans, covering=t.covering)
         optimal = valid and kn.value_of(ans) == gt["optimum"]
         return optimal, valid, optimal
+    if isinstance(t, TspTask):
+        optimal = t.tsp.tour_length(ans) == gt["optimal_length"]
+        return optimal, True, optimal
     if isinstance(t, EntailmentTask):
         want = gt["answer"]
         if isinstance(want, list):

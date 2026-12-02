@@ -10,7 +10,9 @@ counterfactual set, share their instance. `clusters()` joins items that share a 
 a `base_hash` (union-find), and the bootstrap resamples these clusters.
 
 A/H E8 items are trace-faithfulness *specs* (the continuation prompt is built from a model's
-own response), not answer items; `is_answer_item` excludes them.
+own response), not answer items; `is_answer_item` excludes them, and D/F E8's (prefilled
+continuations and their BASE sources) likewise. TSP items (D/F E7) are excluded too until
+`spaces.py` has a tour answer space.
 """
 
 from __future__ import annotations
@@ -41,7 +43,9 @@ def eval_name(item: dict[str, Any]) -> str:
 
 
 def is_answer_item(item: dict[str, Any]) -> bool:
-    return not item["generator"].endswith(".ah_e8")
+    if item["generator"].endswith((".ah_e8", ".df_e8")):
+        return False
+    return (item.get("instance") or {}).get("kind") != "tsp_task"  # no tour answer space yet (spaces.py)
 
 
 def clusters(items: list[dict[str, Any]]) -> np.ndarray:

@@ -73,6 +73,8 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
     if k == "json_ent_mc":  # answers are display positions; the model names the label shown there
         i = ord(answer) - ord("A") if isinstance(answer, str) and len(answer) == 1 else -1
         return json.dumps({"choice": fmt.labels[i]}) if 0 <= i < len(fmt.labels) else None
+    if k == "json_tour":
+        return json.dumps({"tour": [int(x) for x in answer + answer[:1]]}) if isinstance(answer, list) else None
     if k == "ans_col":
         if answer == "IMPOSSIBLE":
             return "ANSWER:\nIMPOSSIBLE" if fmt.allow_impossible else None

@@ -58,6 +58,10 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("B1/G", "E1", "ENT"): (6000, 15), ("B1/G", "E2", "ENT"): (4500, 15), ("B1/G", "E3", "ENT"): (5000, 15),
     # docs/verticals/D_F_search.md §5 (BE; direct 60 as the doc gives for E1, assumed for E2 and E3)
     ("D/F", "E1", "SAT"): (16000, 60), ("D/F", "E2", "SAT"): (14000, 60), ("D/F", "E3", "SAT"): (12000, 60),
+    # docs/verticals/D_F_search.md §5 (BE; direct assumed from the JSON answer size). E8's BASE items share E7's SAT
+    # assumption; its prefilled items are not runnable by run.py (forced: 80 tokens, resumed: 10k, per §5)
+    ("D/F", "E7", "SAT"): (10000, 80), ("D/F", "E7", "COL"): (7000, 100), ("D/F", "E7", "TSP"): (9000, 60),
+    ("D/F", "E8", "SAT"): (10000, 80),
     # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
     # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
     ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
@@ -70,7 +74,7 @@ SOURCES = {
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
     "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT)",
-    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; direct assumed from E1's row)",
+    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE); direct assumed from E1's row and the answer size",
     "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes assumed",
 }
 
@@ -89,6 +93,8 @@ def kind_of(item: dict[str, Any]) -> str:
         return "COL"
     if "knap" in d:
         return "KNAP"
+    if "tsp" in d:
+        return "TSP"
     raise KeyError(f"{item['item_id']}: no output-token assumption for domain {item['domain']!r}")
 
 
