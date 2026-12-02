@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1270 (data/items/dev/AH_E1_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz, data/items/dev/AH_E5_dev_s1.jsonl.gz, data/items/dev/AH_E8_dev_s1.jsonl.gz, data/items/dev/B4C4_E1_dev_s1.jsonl.gz, data/items/dev/B4C4_E2_dev_s1.jsonl.gz, data/items/dev/C_E1_dev_s1.jsonl.gz, data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/C_E3_dev_s1.jsonl.gz, data/items/dev/C_E5_dev_s1.jsonl.gz); skipped {'excluded_eval': 60, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1270 responses, 0 failed calls, 0 from cache.
 - **Spend:** $3.1662 API-reported over 3 invocation(s) (last cap $1.50; dry-run estimate $1.35, worst case $5.85).
-- **Code:** git `62d8345a6eec0691e8eb0c36f085239c09d1f46e`; scorer `scorer-1.5.1` at `e0b1720b2f4387cadc86c4544081f6dc778aaa0e`.
+- **Code:** git `62d8345a6eec0691e8eb0c36f085239c09d1f46e`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 
@@ -22,10 +22,10 @@ Correct is among `ok` responses only; the other categories are never counted as 
 | B4/C4 | E1 | 140 | 139 | 1 | 0 | 139/139 (100%) |
 | B4/C4 | E2 | 240 | 240 | 0 | 0 | 240/240 (100%) |
 | C | E1 | 60 | 46 | 0 | 14 | 45/46 (98%) |
-| C | E2 | 200 | 70 | 1 | 129 | 66/70 (94%) |
+| C | E2 | 200 | 71 | 0 | 129 | 66/71 (93%) |
 | C | E3 | 270 | 96 | 0 | 174 | 96/96 (100%) |
 | C | E5 | 85 | 65 | 0 | 20 | 65/65 (100%) |
-| **All** | | **1270** | **806** | **2** | **462** | **799/806 (99%)** |
+| **All** | | **1270** | **807** | **1** | **462** | **799/807 (99%)** |
 
 ## Tokens per response
 
@@ -60,13 +60,14 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 23, max 861; 124 responses (10%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 23, max 861; 123 responses (10%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
 | Flag | Responses |
 |---|---|
 | `latex_unwrapped` | 74 |
+| `no_answer_label` | 1 |
 | `extra_text_in_block` | 1 |
 | `no_answer_marker` | 1 |
 
@@ -75,7 +76,6 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | Item | Category | Detail |
 |---|---|---|
 | `B4C4-E1-974339c483-M-M2·CD·MC` | parse_fail | no answer block |
-| `C-E2-313138f638-COL_FF-vs-DSATUR_BASE` | parse_fail | no answer block |
 
 ## Truncation by cell (censored, SCOPE §6 rule 2)
 

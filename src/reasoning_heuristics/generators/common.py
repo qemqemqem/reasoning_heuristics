@@ -13,8 +13,8 @@ Outcome classes, on the item's scoring channel (`extra.outcome_classes`: label -
 - a set-valued member whose solution set has one element is deterministic: that solution is a
   class of its own;
 - on a witness channel, the *unlisted* members of the solution sets form their own classes,
-  one per combination of sets they belong to (key "_in:<labels>"), so a valid answer no member
-  listed is never pooled with an invalid one;
+  one per combination of sets they belong to (key "_in:<labels>", the sets taken in sorted label
+  order: see `_Sets`), so a valid answer no member listed is never pooled with an invalid one;
 - "_other": an answer that is none of these (not listed, and in no solution set).
 
 Probabilities before the slip, p_h(o):
@@ -44,7 +44,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, permutations
 from typing import Any, Callable
 
 from reasoning_heuristics.hashing import sha, to_jsonable
@@ -457,11 +457,20 @@ class LikelihoodTable:
 
 
 class _Sets:
-    """The distinct solution sets of one item's witness channel (identical sets merged)."""
+    """The distinct solution sets of one item's witness channel (identical sets merged).
+
+    The sets are taken in sorted label order, never in `channel.set_valued`'s order, so that an
+    unlisted-solution class gets one key and one label (`region_key`, `_region_label`) whether the
+    channel is the generator's (members in the order it inserted them) or the scorer's, rebuilt from
+    the stored item (`channel_from_json`; items are written with sorted keys). Until 2026-12-02 the
+    insertion order was used: items with two distinct sets stored their overlap class as e.g.
+    `_in:EXACT+ADD-CONSTRAINT` while the rebuilt channel computed `_in:ADD-CONSTRAINT+EXACT`, and the
+    scorer failed on any unlisted answer in both sets (`classify_answer` still reads those items)."""
 
     def __init__(self, channel: Channel):
         self.channel = channel
-        real = {lbl: s for lbl, s in channel.set_valued.items() if s.class_counts is None and s.size > 1}
+        real = {lbl: channel.set_valued[lbl] for lbl in sorted(channel.set_valued)
+                if channel.set_valued[lbl].class_counts is None and channel.set_valued[lbl].size > 1}
         groups: list[list[str]] = []
         for lbl in real:
             for g in groups:
@@ -646,21 +655,30 @@ def disconfirms(preds: dict[str, dict[str, Any]], channel: Channel, eps: float =
 
 def classify_answer(channel: Channel, class_keys: set[str] | list[str], answer: Any) -> str:
     """The outcome-class key of a parsed answer on an item (the scorer's readout): its channel
-    value when that is a class, else the unlisted-solution class of the sets that contain it,
-    else other."""
+    value when that is a class, else the unlisted-solution class of the solution sets that contain
+    it, else other.
+
+    An unlisted-solution class is named by the sets it lies in. Items written before 2026-12-02 name
+    a class of two distinct sets in their generator's order (`_in:EXACT+ADD-CONSTRAINT`) instead of
+    the canonical one (`_in:ADD-CONSTRAINT+EXACT`, see `_Sets`). Both name the same class, so either
+    is accepted. An unlisted answer that lies in solution sets for which the item has no class
+    raises: the item's stored classes contradict its own sets (a set size or overlap is wrong)."""
     value = channel.key(answer) if answer is not None else None
     if value is None:
         return OTHER
     if value in class_keys:
         return value
-    if channel.name == "answer" and any(k.startswith(REGION) for k in class_keys):
+    if channel.name == "answer" and any(s.class_counts is None and s.size > 1 for s in channel.set_valued.values()):
         sig = _Sets(channel).signature(value)
         if sig:
-            rk = region_key(sig)
-            if rk not in class_keys:
-                raise ValueError(f"answer {value!r} lies in solution set(s) {sig} that have no unlisted class: "
-                                 "the stored set sizes are inconsistent")
-            return rk
+            named = [rk for rk in dict.fromkeys(region_key(order) for order in permutations(sig)) if rk in class_keys]
+            if len(named) != 1:
+                sets = " and ".join(" = ".join(g) for g in sig)
+                raise ValueError(
+                    f"answer {value!r} is an unlisted solution in {sets}'s solution set(s), but the item has "
+                    + (f"no outcome class {region_key(sig)!r} for it: its stored classes contradict its set sizes or "
+                       "overlaps" if not named else f"two classes for it: {named}"))
+            return named[0]
     return OTHER
 
 
