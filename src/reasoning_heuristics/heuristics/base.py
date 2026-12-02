@@ -86,6 +86,7 @@ def _ensure_loaded() -> None:
     from reasoning_heuristics.heuristics import ah_a  # noqa: F401  (A/H E3, E4, E9 members)
     from reasoning_heuristics.heuristics import xf_c  # noqa: F401  (I E7 group-native members)
     from reasoning_heuristics.heuristics import ah_c  # noqa: F401  (A/H E10 RECALL and the famous-instance catalogue)
+    from reasoning_heuristics.heuristics import b4_b  # noqa: F401  (B4/C4 E6 CSP members)
 
     _LOADED = True
 

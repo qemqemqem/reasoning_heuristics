@@ -106,9 +106,12 @@ def _knap_optimum(knapsack: Any, covering: bool) -> int:
     return (solve_covering_dp(knapsack) if covering else solve_dp(knapsack))[0]
 
 
-def rule_colouring(task: Any, key: str, graph: str = "stated", colours: int = 0, exactly: bool = False) -> bool:
+def rule_colouring(task: Any, key: str, graph: str = "stated", colours: int = 0, exactly: bool = False,
+                   extra_edges: list | tuple = ()) -> bool:
     """A proper colouring (as a partition key) of the stated or textbook graph with exactly /
-    at most `colours` classes, consistent with the task's fixed colours up to renaming."""
+    at most `colours` classes, consistent with the task's fixed colours up to renaming.
+    `extra_edges` are further pairs that must get different colours (B4/C4 E6a ADD-CONSTRAINT's
+    phantom edges)."""
     if not key or "=" in key:
         return False
     g = _graph(task, graph)
@@ -121,6 +124,8 @@ def rule_colouring(task: Any, key: str, graph: str = "stated", colours: int = 0,
     if any(g.has_edge(u, v) for c in classes for i, u in enumerate(c) for v in c[i + 1:]):
         return False
     cls_of = {v: i for i, c in enumerate(classes) for v in c}
+    if any(cls_of[u] == cls_of[v] for u, v in extra_edges):
+        return False
     colour_of: dict[int, int] = {}
     for v, c in task.fixed:
         if colour_of.setdefault(cls_of[v], c) != c:
@@ -128,8 +133,10 @@ def rule_colouring(task: Any, key: str, graph: str = "stated", colours: int = 0,
     return len(set(colour_of.values())) == len(colour_of)
 
 
-def rule_assignment(task: Any, key: str, cnf: str = "stated") -> bool:
-    """A complete assignment key satisfying the stated or textbook formula and the fixed values."""
+def rule_assignment(task: Any, key: str, cnf: str = "stated", extra_clauses: list | tuple = ()) -> bool:
+    """A complete assignment key satisfying the stated or textbook formula and the fixed values.
+    `extra_clauses` ([[name, value], ...] per clause) must hold too (B4/C4 E6c BICOND-SAT's
+    converses)."""
     from reasoning_heuristics.problems.sat.cnf import satisfies
 
     if not key or "=" not in key:
@@ -141,7 +148,7 @@ def rule_assignment(task: Any, key: str, cnf: str = "stated") -> bool:
     c = _cnf(task, cnf)
     if set(a) != set(c.var_names) or any(a[v] != b for v, b in task.fixed):
         return False
-    return satisfies(c, a)
+    return satisfies(c, a) and all(any(a[n] == bool(b) for n, b in cl) for cl in extra_clauses)
 
 
 def rule_subset(task: Any, key: str, objective: str = "stated") -> bool:
