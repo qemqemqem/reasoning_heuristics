@@ -1,0 +1,3979 @@
+{
+ "pilot": {
+  "gpt-oss-20b low": {
+   "H1_ff_share_of_wrong": 0.171,
+   "H1_wrong_per_item": 0.847,
+   "H2b_scenario_rates(a,b,c,d)": [
+    0.05,
+    0.0,
+    0.15,
+    0.05
+   ],
+   "H5_stuck_giveup": 0.963,
+   "H5_control_giveup": 0.938,
+   "H5_k3_correct_stuck": 0.0,
+   "H5_k3_correct_control": 0.0,
+   "samples_per_pilot_item": 2
+  },
+  "gpt-oss-120b low": {
+   "H1_ff_share_of_wrong": 0.261,
+   "H1_wrong_per_item": 0.792,
+   "H2b_scenario_rates(a,b,c,d)": [
+    0.175,
+    0.0,
+    0.325,
+    0.0
+   ],
+   "H5_stuck_giveup": 0.8,
+   "H5_control_giveup": 0.688,
+   "H5_k3_correct_stuck": 0.15,
+   "H5_k3_correct_control": 0.3,
+   "samples_per_pilot_item": 2
+  },
+  "Qwen3-14B thinking": {
+   "H1_ff_share_of_wrong": 0.493,
+   "H1_wrong_per_item": 0.67,
+   "H2b_scenario_rates(a,b,c,d)": [
+    0.15,
+    0.0,
+    0.3,
+    0.1
+   ],
+   "H5_stuck_giveup": 0.571,
+   "H5_control_giveup": 0.486,
+   "H5_k3_correct_stuck": 0.3,
+   "H5_k3_correct_control": 0.45,
+   "samples_per_pilot_item": 1
+  },
+  "Qwen3-32B thinking": {
+   "H1_ff_share_of_wrong": 0.435,
+   "H1_wrong_per_item": 0.613,
+   "H2b_scenario_rates(a,b,c,d)": [
+    0.05,
+    0.0,
+    0.4,
+    0.15
+   ],
+   "H5_stuck_giveup": 0.6,
+   "H5_control_giveup": 0.625,
+   "H5_k3_correct_stuck": 0.325,
+   "H5_k3_correct_control": 0.3,
+   "samples_per_pilot_item": 1
+  }
+ },
+ "results": [
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {},
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.921,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.079
+    },
+    "H2b": {
+     "confirmed": 0.763,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.237
+    },
+    "H2c": {
+     "confirmed": 0.027,
+     "disconfirmed": 0.006,
+     "inconclusive": 0.967
+    },
+    "H3": {
+     "confirmed": 0.998,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.002
+    },
+    "H4": {
+     "confirmed": 0.816,
+     "disconfirmed": 0.003,
+     "inconclusive": 0.181
+    },
+    "H5a": {
+     "confirmed": 0.903,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.097
+    },
+    "H5b": {
+     "confirmed": 0.833,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.167
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.171687,
+      "median_se": 0.017052
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.261146,
+      "median_se": 0.022127
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.494987,
+      "median_se": 0.028434
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.435505,
+      "median_se": 0.0295
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.921,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034441
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.496875,
+      "median_se": 0.051395
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.471875,
+      "median_se": 0.045836
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.048373
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.764,
+      "contradicts": 0.0,
+      "median_estimate": 0.125,
+      "median_se": 0.033723
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.044244
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.048697
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047878
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.053,
+      "contradicts": 0.006,
+      "median_estimate": 0.5,
+      "median_se": 0.097819
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.820704,
+      "median_se": 0.042458
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.456,
+      "contradicts": 0.0,
+      "median_estimate": 0.571429,
+      "median_se": 0.048639
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.106982,
+      "median_se": 0.020706
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.131983,
+      "median_se": 0.023352
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.925,
+      "contradicts": 0.0,
+      "median_estimate": 0.150585,
+      "median_se": 0.036016
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041645
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.989,
+      "contradicts": 0.0,
+      "median_estimate": 0.209006,
+      "median_se": 0.037634
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.892,
+      "contradicts": 0.003,
+      "median_estimate": 0.153333,
+      "median_se": 0.03368
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974194,
+      "median_se": 0.026392
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.86056,
+      "median_se": 0.069386
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.905,
+      "contradicts": 0.0,
+      "median_estimate": 0.852824,
+      "median_se": 0.136527
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.032788,
+      "median_se": 0.107507
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.982,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027406
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.928,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031755
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.919,
+      "contradicts": 0.0,
+      "median_estimate": -0.003125,
+      "median_se": 0.03105
+     }
+    }
+   },
+   "scenario_name": "pilot rates"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H1": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 0.0,
+     "disconfirmed": 1.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.914,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.086
+    },
+    "H2b": {
+     "confirmed": 0.743,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.257
+    },
+    "H2c": {
+     "confirmed": 0.03,
+     "disconfirmed": 0.005,
+     "inconclusive": 0.965
+    },
+    "H3": {
+     "confirmed": 0.997,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.003
+    },
+    "H4": {
+     "confirmed": 0.99,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.01
+    },
+    "H5a": {
+     "confirmed": 0.905,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.095
+    },
+    "H5b": {
+     "confirmed": 0.821,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.179
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 0.0,
+      "contradicts": 0.974,
+      "median_estimate": 0.050201,
+      "median_se": 0.009714
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.0,
+      "contradicts": 0.962,
+      "median_estimate": 0.04906,
+      "median_se": 0.01008
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.891,
+      "median_estimate": 0.050439,
+      "median_se": 0.010934
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.853,
+      "median_estimate": 0.050136,
+      "median_se": 0.011465
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.914,
+      "contradicts": 0.0,
+      "median_estimate": 0.148438,
+      "median_se": 0.03462
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051358
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.475,
+      "median_se": 0.045851
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.048387
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.744,
+      "contradicts": 0.0,
+      "median_estimate": 0.11875,
+      "median_se": 0.033753
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.043975
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.048535
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047713
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.059,
+      "contradicts": 0.005,
+      "median_estimate": 0.5,
+      "median_se": 0.096897
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.822851,
+      "median_se": 0.042249
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.453,
+      "contradicts": 0.0,
+      "median_estimate": 0.574074,
+      "median_se": 0.048447
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.106068,
+      "median_se": 0.020717
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.131347,
+      "median_se": 0.023293
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.147714,
+      "median_se": 0.0359
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041808
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.209305,
+      "median_se": 0.037847
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.994,
+      "contradicts": 0.0,
+      "median_estimate": 0.155844,
+      "median_se": 0.033764
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974194,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.860656,
+      "median_se": 0.069804
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.907,
+      "contradicts": 0.0,
+      "median_estimate": 0.856604,
+      "median_se": 0.135543
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 1.041886,
+      "median_se": 0.106638
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.97,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027682
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.913,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031891
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.926,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.03097
+     }
+    }
+   },
+   "scenario_name": "H1 null (FF-LIST share 0.05)"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H2a": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.877,
+     "inconclusive": 0.123
+    },
+    "H2b": {
+     "confirmed": 0.731,
+     "disconfirmed": 0.002,
+     "inconclusive": 0.267
+    },
+    "H2c": {
+     "confirmed": 0.0,
+     "disconfirmed": 1.0,
+     "inconclusive": 0.0
+    },
+    "H3": {
+     "confirmed": 0.997,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.003
+    },
+    "H4": {
+     "confirmed": 0.991,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.009
+    },
+    "H5a": {
+     "confirmed": 0.884,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.116
+    },
+    "H5b": {
+     "confirmed": 0.787,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.213
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.171206,
+      "median_se": 0.016996
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.261954,
+      "median_se": 0.022179
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.492537,
+      "median_se": 0.028455
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.435247,
+      "median_se": 0.029556
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.001,
+      "contradicts": 0.602,
+      "median_estimate": 0.0,
+      "median_se": 0.030179
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.004,
+      "contradicts": 0.394,
+      "median_estimate": -0.003125,
+      "median_se": 0.038745
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.009,
+      "contradicts": 0.31,
+      "median_estimate": 0.0,
+      "median_se": 0.041641
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.013,
+      "contradicts": 0.238,
+      "median_estimate": 0.0,
+      "median_se": 0.044451
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.733,
+      "contradicts": 0.002,
+      "median_estimate": 0.11875,
+      "median_se": 0.033979
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.043914
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.275,
+      "median_se": 0.048502
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.995,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047894
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.0,
+      "contradicts": 0.933,
+      "median_estimate": 0.166667,
+      "median_se": 0.06399
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.0,
+      "contradicts": 0.283,
+      "median_estimate": 0.347826,
+      "median_se": 0.068019
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.325,
+      "median_estimate": 0.358491,
+      "median_se": 0.061062
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.995,
+      "median_estimate": 0.183013,
+      "median_se": 0.043234
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 0.105993,
+      "median_se": 0.020725
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.131642,
+      "median_se": 0.02326
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.148148,
+      "median_se": 0.035839
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041814
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.20915,
+      "median_se": 0.037807
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.992,
+      "contradicts": 0.0,
+      "median_estimate": 0.154601,
+      "median_se": 0.033511
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.026392
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.861789,
+      "median_se": 0.069118
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.885,
+      "contradicts": 0.0,
+      "median_estimate": 0.856582,
+      "median_se": 0.136361
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.033899,
+      "median_se": 0.107222
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.961,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027356
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.907,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031729
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.906,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.03124
+     }
+    }
+   },
+   "scenario_name": "H2a null (answer line irrelevant)"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H2c": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.951,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.049
+    },
+    "H2b": {
+     "confirmed": 0.743,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.257
+    },
+    "H2c": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.02,
+     "inconclusive": 0.98
+    },
+    "H3": {
+     "confirmed": 0.998,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.002
+    },
+    "H4": {
+     "confirmed": 0.99,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.01
+    },
+    "H5a": {
+     "confirmed": 0.893,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.107
+    },
+    "H5b": {
+     "confirmed": 0.823,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.177
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.171512,
+      "median_se": 0.016982
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.258368,
+      "median_se": 0.022118
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.490979,
+      "median_se": 0.028397
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434607,
+      "median_se": 0.029545
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.952,
+      "contradicts": 0.0,
+      "median_estimate": 0.146875,
+      "median_se": 0.031081
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.328125,
+      "median_se": 0.053167
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.296875,
+      "median_se": 0.050268
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.375,
+      "median_se": 0.052082
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.743,
+      "contradicts": 0.0,
+      "median_estimate": 0.11875,
+      "median_se": 0.033753
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.043936
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.275,
+      "median_se": 0.048636
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047852
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.046,
+      "contradicts": 0.005,
+      "median_estimate": 0.5,
+      "median_se": 0.087373
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.052,
+      "contradicts": 0.005,
+      "median_estimate": 0.5,
+      "median_se": 0.065881
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.061,
+      "contradicts": 0.005,
+      "median_estimate": 0.5,
+      "median_se": 0.052517
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.062,
+      "contradicts": 0.005,
+      "median_estimate": 0.5,
+      "median_se": 0.065391
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.10593,
+      "median_se": 0.020681
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.132366,
+      "median_se": 0.023313
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.150794,
+      "median_se": 0.036018
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041808
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.203885,
+      "median_se": 0.037434
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.994,
+      "contradicts": 0.0,
+      "median_estimate": 0.1531,
+      "median_se": 0.033249
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974194,
+      "median_se": 0.026392
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.860465,
+      "median_se": 0.069276
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.896,
+      "contradicts": 0.0,
+      "median_estimate": 0.834962,
+      "median_se": 0.135659
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 1.033521,
+      "median_se": 0.106884
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.974,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.02727
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.919,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031758
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.92,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031131
+     }
+    }
+   },
+   "scenario_name": "H2c null (no preference between the orders)"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H2b": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.926,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.074
+    },
+    "H2b": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.706,
+     "inconclusive": 0.294
+    },
+    "H2c": {
+     "confirmed": 0.012,
+     "disconfirmed": 0.004,
+     "inconclusive": 0.984
+    },
+    "H3": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H4": {
+     "confirmed": 0.994,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.006
+    },
+    "H5a": {
+     "confirmed": 0.884,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.116
+    },
+    "H5b": {
+     "confirmed": 0.742,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.258
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.171053,
+      "median_se": 0.016984
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.260915,
+      "median_se": 0.022185
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.491442,
+      "median_se": 0.028333
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434247,
+      "median_se": 0.029545
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.926,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034577
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051701
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.471875,
+      "median_se": 0.045753
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.396875,
+      "median_se": 0.048457
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.004,
+      "contradicts": 0.439,
+      "median_estimate": 0.0,
+      "median_se": 0.036123
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.027,
+      "contradicts": 0.179,
+      "median_estimate": 0.0,
+      "median_se": 0.049009
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.023,
+      "contradicts": 0.225,
+      "median_estimate": 0.0,
+      "median_se": 0.047479
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.026,
+      "contradicts": 0.162,
+      "median_estimate": 0.0,
+      "median_se": 0.052012
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.036,
+      "contradicts": 0.004,
+      "median_estimate": 0.512224,
+      "median_se": 0.097629
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.820225,
+      "median_se": 0.042604
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.363,
+      "contradicts": 0.0,
+      "median_estimate": 0.566352,
+      "median_se": 0.048142
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.106676,
+      "median_se": 0.020748
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.132853,
+      "median_se": 0.0233
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.150376,
+      "median_se": 0.036061
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041808
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.203947,
+      "median_se": 0.037603
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.155405,
+      "median_se": 0.033592
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.97411,
+      "median_se": 0.026392
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.859375,
+      "median_se": 0.069647
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.886,
+      "contradicts": 0.0,
+      "median_estimate": 0.854027,
+      "median_se": 0.136897
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 1.03653,
+      "median_se": 0.107017
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.951,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027593
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.878,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031729
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.882,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031272
+     }
+    }
+   },
+   "scenario_name": "H2b null"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H2b": "half"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.943,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.057
+    },
+    "H2b": {
+     "confirmed": 0.039,
+     "disconfirmed": 0.143,
+     "inconclusive": 0.818
+    },
+    "H2c": {
+     "confirmed": 0.009,
+     "disconfirmed": 0.002,
+     "inconclusive": 0.989
+    },
+    "H3": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H4": {
+     "confirmed": 0.995,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.005
+    },
+    "H5a": {
+     "confirmed": 0.892,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.108
+    },
+    "H5b": {
+     "confirmed": 0.782,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.218
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.170442,
+      "median_se": 0.01699
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.261398,
+      "median_se": 0.022136
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.492556,
+      "median_se": 0.028447
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.436521,
+      "median_se": 0.029526
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.943,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034654
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051778
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.471875,
+      "median_se": 0.045951
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.048299
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.065,
+      "contradicts": 0.143,
+      "median_estimate": 0.05625,
+      "median_se": 0.023856
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.2,
+      "median_se": 0.033161
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.88,
+      "contradicts": 0.0,
+      "median_estimate": 0.1375,
+      "median_se": 0.035327
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.734,
+      "contradicts": 0.0,
+      "median_estimate": 0.125,
+      "median_se": 0.036342
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.045,
+      "contradicts": 0.002,
+      "median_estimate": 0.5,
+      "median_se": 0.097786
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.823529,
+      "median_se": 0.042169
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.443,
+      "contradicts": 0.0,
+      "median_estimate": 0.57365,
+      "median_se": 0.049521
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.107057,
+      "median_se": 0.020733
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.133425,
+      "median_se": 0.023384
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.151515,
+      "median_se": 0.036002
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.04195
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.207792,
+      "median_se": 0.037353
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.157188,
+      "median_se": 0.033659
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974194,
+      "median_se": 0.026121
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.858268,
+      "median_se": 0.069438
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.896,
+      "contradicts": 0.0,
+      "median_estimate": 0.846533,
+      "median_se": 0.135734
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 1.043728,
+      "median_se": 0.107088
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.979,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027414
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.887,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.032
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.907,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.03128
+     }
+    }
+   },
+   "scenario_name": "H2b at half the C E1 rates"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H2b_ok": 0.4
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.942,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.058
+    },
+    "H2b": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 1.0
+    },
+    "H2c": {
+     "confirmed": 0.007,
+     "disconfirmed": 0.003,
+     "inconclusive": 0.99
+    },
+    "H3": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H4": {
+     "confirmed": 0.993,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.007
+    },
+    "H5a": {
+     "confirmed": 0.899,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.101
+    },
+    "H5b": {
+     "confirmed": 0.77,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.23
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.171252,
+      "median_se": 0.017007
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.25846,
+      "median_se": 0.022103
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.493766,
+      "median_se": 0.028414
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.433155,
+      "median_se": 0.029557
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.942,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034519
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051577
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.46875,
+      "median_se": 0.045835
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.048208
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.059375,
+      "median_se": 0.024155
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.2,
+      "median_se": 0.032915
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.1375,
+      "median_se": 0.035327
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.11875,
+      "median_se": 0.03613
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.031,
+      "contradicts": 0.002,
+      "median_estimate": 0.506098,
+      "median_se": 0.097023
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.823529,
+      "median_se": 0.042381
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.357,
+      "contradicts": 0.001,
+      "median_estimate": 0.571429,
+      "median_se": 0.049716
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.105428,
+      "median_se": 0.020696
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.130203,
+      "median_se": 0.023358
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.150376,
+      "median_se": 0.036205
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041814
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.20767,
+      "median_se": 0.03788
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.994,
+      "contradicts": 0.0,
+      "median_estimate": 0.158061,
+      "median_se": 0.033872
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.865079,
+      "median_se": 0.069585
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.899,
+      "contradicts": 0.0,
+      "median_estimate": 0.849372,
+      "median_se": 0.135305
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.041886,
+      "median_se": 0.106715
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.959,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027575
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.891,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031913
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.902,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031079
+     }
+    }
+   },
+   "scenario_name": "H2b, 40% ok colourings"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H3": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.938,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.062
+    },
+    "H2b": {
+     "confirmed": 0.756,
+     "disconfirmed": 0.002,
+     "inconclusive": 0.242
+    },
+    "H2c": {
+     "confirmed": 0.009,
+     "disconfirmed": 0.007,
+     "inconclusive": 0.984
+    },
+    "H3": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.718,
+     "inconclusive": 0.282
+    },
+    "H4": {
+     "confirmed": 0.992,
+     "disconfirmed": 0.001,
+     "inconclusive": 0.007
+    },
+    "H5a": {
+     "confirmed": 0.871,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.129
+    },
+    "H5b": {
+     "confirmed": 0.761,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.239
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.17154,
+      "median_se": 0.017066
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.260963,
+      "median_se": 0.022189
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.489387,
+      "median_se": 0.028385
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434284,
+      "median_se": 0.029516
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.938,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034727
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.496875,
+      "median_se": 0.05145
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.478125,
+      "median_se": 0.045998
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.048494
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.758,
+      "contradicts": 0.002,
+      "median_estimate": 0.11875,
+      "median_se": 0.03387
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.044026
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.048535
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047816
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.037,
+      "contradicts": 0.007,
+      "median_estimate": 0.5,
+      "median_se": 0.097629
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.821605,
+      "median_se": 0.042701
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.41,
+      "contradicts": 0.0,
+      "median_estimate": 0.576271,
+      "median_se": 0.04916
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.007,
+      "contradicts": 0.538,
+      "median_estimate": -0.000589,
+      "median_se": 0.017947
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.002,
+      "contradicts": 0.393,
+      "median_estimate": 0.000993,
+      "median_se": 0.020171
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.150188,
+      "median_se": 0.036215
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.59375,
+      "median_se": 0.04195
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.205479,
+      "median_se": 0.037486
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.994,
+      "contradicts": 0.001,
+      "median_estimate": 0.15894,
+      "median_se": 0.033689
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974194,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.857143,
+      "median_se": 0.069461
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.874,
+      "contradicts": 0.0,
+      "median_estimate": 0.844344,
+      "median_se": 0.135034
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 1.044694,
+      "median_se": 0.108199
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.961,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027379
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.886,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031898
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.897,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031272
+     }
+    }
+   },
+   "scenario_name": "H3 null (no greedy pull)"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H4": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.933,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.067
+    },
+    "H2b": {
+     "confirmed": 0.73,
+     "disconfirmed": 0.001,
+     "inconclusive": 0.269
+    },
+    "H2c": {
+     "confirmed": 0.01,
+     "disconfirmed": 0.009,
+     "inconclusive": 0.981
+    },
+    "H3": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H4": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.861,
+     "inconclusive": 0.139
+    },
+    "H5a": {
+     "confirmed": 0.879,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.121
+    },
+    "H5b": {
+     "confirmed": 0.753,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.247
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.170276,
+      "median_se": 0.016982
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.259875,
+      "median_se": 0.022175
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4914,
+      "median_se": 0.02841
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434124,
+      "median_se": 0.029541
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.933,
+      "contradicts": 0.0,
+      "median_estimate": 0.146875,
+      "median_se": 0.034706
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.496875,
+      "median_se": 0.051562
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.475,
+      "median_se": 0.046089
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.048084
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.733,
+      "contradicts": 0.001,
+      "median_estimate": 0.11875,
+      "median_se": 0.033753
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.044026
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.275,
+      "median_se": 0.048591
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 0.24375,
+      "median_se": 0.047896
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.034,
+      "contradicts": 0.008,
+      "median_estimate": 0.5,
+      "median_se": 0.097023
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.818182,
+      "median_se": 0.042899
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.393,
+      "contradicts": 0.001,
+      "median_estimate": 0.573333,
+      "median_se": 0.049087
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.105605,
+      "median_se": 0.020689
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.131027,
+      "median_se": 0.023299
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.007,
+      "contradicts": 0.363,
+      "median_estimate": 0.0,
+      "median_se": 0.039321
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.029,
+      "contradicts": 0.097,
+      "median_estimate": -0.00625,
+      "median_se": 0.060913
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.003,
+      "contradicts": 0.437,
+      "median_estimate": 0.0,
+      "median_se": 0.036806
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.556,
+      "median_estimate": 0.0,
+      "median_se": 0.032368
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.864,
+      "median_se": 0.069498
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.88,
+      "contradicts": 0.0,
+      "median_estimate": 0.855126,
+      "median_se": 0.135573
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.041886,
+      "median_se": 0.106766
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.953,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027406
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.878,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.032039
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.9,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031123
+     }
+    }
+   },
+   "scenario_name": "H4 null (I = I+R)"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H5a": "null"
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.936,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.064
+    },
+    "H2b": {
+     "confirmed": 0.759,
+     "disconfirmed": 0.001,
+     "inconclusive": 0.24
+    },
+    "H2c": {
+     "confirmed": 0.015,
+     "disconfirmed": 0.008,
+     "inconclusive": 0.977
+    },
+    "H3": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H4": {
+     "confirmed": 0.996,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.004
+    },
+    "H5a": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.992,
+     "inconclusive": 0.008
+    },
+    "H5b": {
+     "confirmed": 0.756,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.244
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.170755,
+      "median_se": 0.017037
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.260915,
+      "median_se": 0.02215
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.489234,
+      "median_se": 0.028424
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434038,
+      "median_se": 0.029474
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.936,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.03459
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051462
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.475,
+      "median_se": 0.045998
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.39375,
+      "median_se": 0.048165
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.761,
+      "contradicts": 0.001,
+      "median_estimate": 0.11875,
+      "median_se": 0.033753
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.0442
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.048636
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.994,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.04777
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.039,
+      "contradicts": 0.005,
+      "median_estimate": 0.5,
+      "median_se": 0.097051
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.821429,
+      "median_se": 0.042151
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.343,
+      "contradicts": 0.003,
+      "median_estimate": 0.566228,
+      "median_se": 0.049527
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.105413,
+      "median_se": 0.020767
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.132044,
+      "median_se": 0.023369
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.149606,
+      "median_se": 0.035996
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041808
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.207792,
+      "median_se": 0.037799
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 0.154839,
+      "median_se": 0.033556
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 0.0,
+      "contradicts": 0.938,
+      "median_estimate": 0.303226,
+      "median_se": 0.124978
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.0,
+      "contradicts": 0.767,
+      "median_estimate": 0.302242,
+      "median_se": 0.148297
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.236,
+      "median_estimate": 0.30021,
+      "median_se": 0.209583
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.356,
+      "median_estimate": 0.296703,
+      "median_se": 0.191735
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.959,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027334
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.869,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031867
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.907,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.031193
+     }
+    }
+   },
+   "scenario_name": "H5a null (control give-ups 0.3 of stuck)"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H5b_delta": 0.1
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.934,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.066
+    },
+    "H2b": {
+     "confirmed": 0.736,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.264
+    },
+    "H2c": {
+     "confirmed": 0.03,
+     "disconfirmed": 0.005,
+     "inconclusive": 0.965
+    },
+    "H3": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H4": {
+     "confirmed": 0.995,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.005
+    },
+    "H5a": {
+     "confirmed": 0.915,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.085
+    },
+    "H5b": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.172447,
+      "median_se": 0.017014
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.259023,
+      "median_se": 0.022191
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.492611,
+      "median_se": 0.028452
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434783,
+      "median_se": 0.029476
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.934,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034619
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.05163
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.46875,
+      "median_se": 0.045732
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.396875,
+      "median_se": 0.048023
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.736,
+      "contradicts": 0.0,
+      "median_estimate": 0.11875,
+      "median_se": 0.033723
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.044023
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.048654
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047713
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.055,
+      "contradicts": 0.004,
+      "median_estimate": 0.5,
+      "median_se": 0.098069
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.821241,
+      "median_se": 0.042586
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.434,
+      "contradicts": 0.001,
+      "median_estimate": 0.571429,
+      "median_se": 0.048793
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.104607,
+      "median_se": 0.020746
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.132029,
+      "median_se": 0.023354
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.150794,
+      "median_se": 0.036209
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.04195
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.209459,
+      "median_se": 0.037814
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.995,
+      "contradicts": 0.0,
+      "median_estimate": 0.155405,
+      "median_se": 0.033619
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974194,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.860294,
+      "median_se": 0.069405
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.916,
+      "contradicts": 0.0,
+      "median_estimate": 0.849581,
+      "median_se": 0.13469
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.041895,
+      "median_se": 0.10693
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.1,
+      "median_se": 0.025155
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.1,
+      "median_se": 0.030812
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.1,
+      "median_se": 0.029604
+     }
+    }
+   },
+   "scenario_name": "H5b Delta = +0.10"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H5b_delta": -0.1
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.934,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.066
+    },
+    "H2b": {
+     "confirmed": 0.762,
+     "disconfirmed": 0.001,
+     "inconclusive": 0.237
+    },
+    "H2c": {
+     "confirmed": 0.012,
+     "disconfirmed": 0.009,
+     "inconclusive": 0.979
+    },
+    "H3": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H4": {
+     "confirmed": 0.996,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.004
+    },
+    "H5a": {
+     "confirmed": 0.889,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.111
+    },
+    "H5b": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 1.0
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.170297,
+      "median_se": 0.016989
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.260417,
+      "median_se": 0.022119
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.489362,
+      "median_se": 0.02838
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.433333,
+      "median_se": 0.029462
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.934,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.03468
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.503125,
+      "median_se": 0.051558
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.471875,
+      "median_se": 0.045992
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.39375,
+      "median_se": 0.048105
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.764,
+      "contradicts": 0.001,
+      "median_estimate": 0.11875,
+      "median_se": 0.033753
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.043795
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.047894
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047878
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.032,
+      "contradicts": 0.008,
+      "median_estimate": 0.5,
+      "median_se": 0.096824
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.822222,
+      "median_se": 0.042253
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.379,
+      "contradicts": 0.001,
+      "median_estimate": 0.567568,
+      "median_se": 0.048719
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.106645,
+      "median_se": 0.020734
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.131109,
+      "median_se": 0.023332
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.150585,
+      "median_se": 0.036292
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041858
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.211076,
+      "median_se": 0.037782
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 0.155625,
+      "median_se": 0.033438
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.860465,
+      "median_se": 0.069726
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.889,
+      "contradicts": 0.0,
+      "median_estimate": 0.843989,
+      "median_se": 0.136138
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.043478,
+      "median_se": 0.108342
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 0.066,
+      "contradicts": 0.0,
+      "median_estimate": -0.1,
+      "median_se": 0.016547
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.023,
+      "contradicts": 0.0,
+      "median_estimate": -0.1,
+      "median_se": 0.029059
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.022,
+      "contradicts": 0.0,
+      "median_estimate": -0.1,
+      "median_se": 0.032372
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.015,
+      "contradicts": 0.0,
+      "median_estimate": -0.1,
+      "median_se": 0.032253
+     }
+    }
+   },
+   "scenario_name": "H5b Delta = -0.10"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H5b_delta": -0.2
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.934,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.066
+    },
+    "H2b": {
+     "confirmed": 0.757,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.243
+    },
+    "H2c": {
+     "confirmed": 0.017,
+     "disconfirmed": 0.003,
+     "inconclusive": 0.98
+    },
+    "H3": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H4": {
+     "confirmed": 0.993,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.007
+    },
+    "H5a": {
+     "confirmed": 0.898,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.102
+    },
+    "H5b": {
+     "confirmed": 0.0,
+     "disconfirmed": 0.996,
+     "inconclusive": 0.004
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.170521,
+      "median_se": 0.016964
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.260171,
+      "median_se": 0.022179
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.491358,
+      "median_se": 0.028409
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434278,
+      "median_se": 0.029455
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.934,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034654
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051438
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.478125,
+      "median_se": 0.045835
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.403125,
+      "median_se": 0.048192
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.76,
+      "contradicts": 0.0,
+      "median_estimate": 0.11875,
+      "median_se": 0.033569
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.043936
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.28125,
+      "median_se": 0.048636
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.047878
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.045,
+      "contradicts": 0.003,
+      "median_estimate": 0.5,
+      "median_se": 0.096927
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.823529,
+      "median_se": 0.042507
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.344,
+      "contradicts": 0.0,
+      "median_estimate": 0.571429,
+      "median_se": 0.049407
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.106687,
+      "median_se": 0.0207
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.132868,
+      "median_se": 0.023337
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.153846,
+      "median_se": 0.036273
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041814
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.207923,
+      "median_se": 0.037834
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.993,
+      "contradicts": 0.0,
+      "median_estimate": 0.154104,
+      "median_se": 0.033688
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.85944,
+      "median_se": 0.069452
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.899,
+      "contradicts": 0.0,
+      "median_estimate": 0.844155,
+      "median_se": 0.134543
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 1.042329,
+      "median_se": 0.107983
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 0.0,
+      "contradicts": 0.961,
+      "median_estimate": -0.2,
+      "median_se": 0.022122
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.0,
+      "contradicts": 0.67,
+      "median_estimate": -0.203125,
+      "median_se": 0.030159
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.564,
+      "median_estimate": -0.2,
+      "median_se": 0.03216
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 0.56,
+      "median_estimate": -0.2,
+      "median_se": 0.032436
+     }
+    }
+   },
+   "scenario_name": "H5b Delta = -0.20"
+  },
+  {
+   "config": "recommended",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-14B thinking",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {
+    "H5b_delta": -0.4
+   },
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.943,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.057
+    },
+    "H2b": {
+     "confirmed": 0.725,
+     "disconfirmed": 0.002,
+     "inconclusive": 0.273
+    },
+    "H2c": {
+     "confirmed": 0.012,
+     "disconfirmed": 0.006,
+     "inconclusive": 0.982
+    },
+    "H3": {
+     "confirmed": 0.998,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.002
+    },
+    "H4": {
+     "confirmed": 0.993,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.007
+    },
+    "H5a": {
+     "confirmed": 0.88,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.12
+    },
+    "H5b": {
+     "confirmed": 0.0,
+     "disconfirmed": 1.0,
+     "inconclusive": 0.0
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.170635,
+      "median_se": 0.016983
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.259646,
+      "median_se": 0.022128
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.492753,
+      "median_se": 0.028465
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.434896,
+      "median_se": 0.029574
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.943,
+      "contradicts": 0.0,
+      "median_estimate": 0.15,
+      "median_se": 0.034684
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.496875,
+      "median_se": 0.051404
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.475,
+      "median_se": 0.045998
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.39375,
+      "median_se": 0.048022
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.729,
+      "contradicts": 0.002,
+      "median_estimate": 0.11875,
+      "median_se": 0.033753
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.043975
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.275,
+      "median_se": 0.048535
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.24375,
+      "median_se": 0.047894
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.038,
+      "contradicts": 0.003,
+      "median_estimate": 0.5,
+      "median_se": 0.097142
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.825198,
+      "median_se": 0.042088
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.357,
+      "contradicts": 0.003,
+      "median_estimate": 0.571429,
+      "median_se": 0.048997
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.10609,
+      "median_se": 0.020762
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.131924,
+      "median_se": 0.023401
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.998,
+      "contradicts": 0.0,
+      "median_estimate": 0.151515,
+      "median_se": 0.035992
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.6,
+      "median_se": 0.041696
+     },
+     "Qwen3-14B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.206452,
+      "median_se": 0.037664
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.995,
+      "contradicts": 0.0,
+      "median_estimate": 0.159236,
+      "median_se": 0.034053
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.026392
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.857143,
+      "median_se": 0.069558
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.884,
+      "contradicts": 0.0,
+      "median_estimate": 0.8452,
+      "median_se": 0.135109
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.997,
+      "contradicts": 0.0,
+      "median_estimate": 1.040404,
+      "median_se": 0.107294
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 0.0,
+      "contradicts": 1.0,
+      "median_estimate": -0.4,
+      "median_se": 0.027395
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.0,
+      "contradicts": 1.0,
+      "median_estimate": -0.4,
+      "median_se": 0.02977
+     },
+     "Qwen3-14B thinking": {
+      "supports": 0.0,
+      "contradicts": 1.0,
+      "median_estimate": -0.4,
+      "median_se": 0.030357
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.0,
+      "contradicts": 1.0,
+      "median_estimate": -0.4,
+      "median_se": 0.031002
+     }
+    }
+   },
+   "scenario_name": "H5b Delta = -0.40"
+  },
+  {
+   "config": "fallback",
+   "runs": [
+    "gpt-oss-20b low",
+    "gpt-oss-120b low",
+    "Qwen3-32B thinking"
+   ],
+   "sizes": {
+    "H1": 300,
+    "H2a": 80,
+    "H2b": 80,
+    "H2c": 80,
+    "H3": 600,
+    "H4": 80,
+    "H5a": 80,
+    "H5b": 80
+   },
+   "scenario": {},
+   "reps": 1000,
+   "decisions": {
+    "H1": {
+     "confirmed": 1.0,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.0
+    },
+    "H2a": {
+     "confirmed": 0.921,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.079
+    },
+    "H2b": {
+     "confirmed": 0.742,
+     "disconfirmed": 0.001,
+     "inconclusive": 0.257
+    },
+    "H2c": {
+     "confirmed": 0.022,
+     "disconfirmed": 0.004,
+     "inconclusive": 0.974
+    },
+    "H3": {
+     "confirmed": 0.998,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.002
+    },
+    "H4": {
+     "confirmed": 0.842,
+     "disconfirmed": 0.003,
+     "inconclusive": 0.155
+    },
+    "H5a": {
+     "confirmed": 0.999,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.001
+    },
+    "H5b": {
+     "confirmed": 0.912,
+     "disconfirmed": 0.0,
+     "inconclusive": 0.088
+    }
+   },
+   "per_run": {
+    "H1": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.171206,
+      "median_se": 0.016989
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.259494,
+      "median_se": 0.022126
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.433682,
+      "median_se": 0.029492
+     }
+    },
+    "H2a": {
+     "gpt-oss-20b low": {
+      "supports": 0.921,
+      "contradicts": 0.0,
+      "median_estimate": 0.146875,
+      "median_se": 0.034647
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.5,
+      "median_se": 0.051562
+     },
+     "Qwen3-32B thinking": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.396875,
+      "median_se": 0.048271
+     }
+    },
+    "H2b": {
+     "gpt-oss-20b low": {
+      "supports": 0.746,
+      "contradicts": 0.001,
+      "median_estimate": 0.11875,
+      "median_se": 0.033804
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.4,
+      "median_se": 0.0442
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.996,
+      "contradicts": 0.0,
+      "median_estimate": 0.2375,
+      "median_se": 0.0481
+     }
+    },
+    "H2c": {
+     "gpt-oss-20b low": {
+      "supports": 0.054,
+      "contradicts": 0.004,
+      "median_estimate": 0.5,
+      "median_se": 0.096873
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 1.0,
+      "median_se": 0.0
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.443,
+      "contradicts": 0.0,
+      "median_estimate": 0.571429,
+      "median_se": 0.048834
+     }
+    },
+    "H3": {
+     "gpt-oss-20b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.105307,
+      "median_se": 0.020728
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 0.130119,
+      "median_se": 0.023294
+     }
+    },
+    "H4": {
+     "gpt-oss-20b low": {
+      "supports": 0.93,
+      "contradicts": 0.0,
+      "median_estimate": 0.151515,
+      "median_se": 0.036092
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.60625,
+      "median_se": 0.041713
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.903,
+      "contradicts": 0.003,
+      "median_estimate": 0.158061,
+      "median_se": 0.033991
+     }
+    },
+    "H5a": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.974026,
+      "median_se": 0.02628
+     },
+     "gpt-oss-120b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.861538,
+      "median_se": 0.069254
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.999,
+      "contradicts": 0.0,
+      "median_estimate": 1.048077,
+      "median_se": 0.106661
+     }
+    },
+    "H5b": {
+     "gpt-oss-20b low": {
+      "supports": 1.0,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.0
+     },
+     "gpt-oss-120b low": {
+      "supports": 0.97,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.027379
+     },
+     "Qwen3-32B thinking": {
+      "supports": 0.943,
+      "contradicts": 0.0,
+      "median_estimate": 0.0,
+      "median_se": 0.030962
+     }
+    }
+   },
+   "scenario_name": "pilot rates"
+  }
+ ]
+}
