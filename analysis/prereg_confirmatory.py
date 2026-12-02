@@ -45,7 +45,7 @@ H3  C E2 knapsack (gpt-oss runs only). theta = (wrong packings equal to a greedy
     evidence report's near-optimality null (analysis/findings_checks.py, knapsack_near_optimality). p: z test, items as
     clusters. DELTA 0.05.
 H4  A/H E5 entailment, framings I and I+R paired by base and sample (both answers ok). theta = textbook rate under I
-    minus under I+R. p: sign flips per base. DELTA 0.05.
+    minus under I+R. p: sign flips per base. DELTA 0.10.
 H5a C E5 3-colouring, STUCK/vA/eA against its matched CONTROL/vA/eA (k = 3, IMPOSSIBLE allowed; every graph is
     3-colourable). Two predictions, both needed: the control give-up rate r_C > 0.2, and r_C / r_S > 0.5 (most
     give-ups on stuck graphs are not caused by list-order first fit's dead end). p: the larger of the two one-sided
@@ -111,7 +111,7 @@ RUNS_OF = {h: (GPT_OSS if h == "H3" else ALL_RUNS) for h in HYPOTHESES}
 SETS_OF = {"H1": "C_E2-COL", "H2a": "C_E1-COL", "H2b": "I_E6-L", "H2c": "C_E1-COL", "H3": "C_E2-KNAP", "H4": "AH_E5-ENT",
            "H5a": "C_E5-COL", "H5b": "C_E5-COL"}
 THETA0 = {"H1": None, "H2a": 0.0, "H2b": 0.0, "H2c": 0.5, "H3": 0.0, "H4": 0.0, "H5a": (0.2, 0.5), "H5b": -0.10}
-DELTA = {"H1": 0.10, "H2a": 0.10, "H2b": 0.10, "H2c": 0.5, "H3": 0.05, "H4": 0.05, "H5a": (0.2, 0.5), "H5b": -0.10}
+DELTA = {"H1": 0.10, "H2a": 0.10, "H2b": 0.10, "H2c": 0.5, "H3": 0.05, "H4": 0.10, "H5a": (0.2, 0.5), "H5b": -0.10}
 ALPHA_DIS = {h: ALPHA / (K * len(RUNS_OF[h])) for h in HYPOTHESES}
 PERMUTATIONS = 20_000
 PERM_SEED = 20261202
