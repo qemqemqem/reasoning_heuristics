@@ -108,7 +108,7 @@ class _Skeleton:
     """Roles and premises of one skeleton; `layout` places them in slots."""
 
     def __init__(self, rng: np.random.Generator, split: str, d: int, twins: bool, overlap: bool, polarity: bool = True):
-        self.rng, self.d, self.polarity = rng, d, polarity
+        self.rng, self.d = rng, d
         cols = U.colours_for(split)
         left = dict(QUOTA)
         if overlap:

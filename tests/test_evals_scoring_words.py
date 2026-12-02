@@ -161,6 +161,9 @@ def test_three_way_open_phrases_are_undetermined(text):
     ("ANSWER: cannot be determined, the premises are contradictory", "declared_impossible", None),
     ("ANSWER: contradictory", "declared_impossible", None),
     ("ANSWER: maybe", "parse_fail", None),
+    # a verdict word before the phrase: not read as UNDETERMINED (these lines score as they did under 1.10.0)
+    ("ANSWER: It is TRUE, though uncertain", "parse_fail", None),
+    ("ANSWER: The answer is FALSE, since the lamp cannot be determined to be on", "declared_impossible", None),
 ])
 def test_three_way_words_and_give_ups(text, category, parsed):
     rec = score_text(TFU, text)

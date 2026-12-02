@@ -619,7 +619,10 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         word = m.group(1).upper() if m else ""
         if word in TFU_WORDS:
             return Parse("ok", word)
-        if _TFU_OPEN.search(first) and not _TFU_GIVEUP.search(first):  # "cannot be determined", "unknown", ...
+        # "cannot be determined", "unknown", ... unless the line gave up, or said TRUE / FALSE first
+        # ("It is TRUE, though uncertain" stays unread)
+        found = _TFU_OPEN.search(first)
+        if found and not _TFU_GIVEUP.search(first) and not re.search(r"(?i)\b(?:true|false)\b", first[:found.start()]):
             return Parse("ok", "UNDETERMINED", flags=["undetermined_as_phrase"])
         return _declared_or_fail(ctx, first, "not TRUE, FALSE or UNDETERMINED")
     if kind == "ans_letter":

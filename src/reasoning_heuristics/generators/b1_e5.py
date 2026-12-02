@@ -35,9 +35,9 @@ Arms and cells (a set is one part pair, or one entailment premise sequence):
   crosses, IC-FACTS*), JOINED (Part 2 starts after the chain: x′), NOHEADER (no headers: control).
   Polarity: g = TRUE or FALSE, alternating across skeletons (a FALSE chain ends "then not q", and
   q's dead mention matches it). CATCH: the SPLIT rendering with the chain's middle link reversed
-  (g = UNDETERMINED; BICONDITIONAL commits to the skeleton's polarity), one per skeleton, so the
-  arm is 40% TRUE, 40% FALSE and 20% UNDETERMINED over an even number of skeletons (48 / 32 / 20 on
-  the five dev skeletons) and no constant answer scores above about 40%.
+  (g = UNDETERMINED; BICONDITIONAL commits to the skeleton's polarity), one per skeleton. Over an
+  even number of skeletons the arm is 40% TRUE, 40% FALSE and 20% UNDETERMINED, so no constant
+  answer scores above 40%; the five dev skeletons give 48 / 32 / 20 (all-YES scored 100% before).
 
 Members: EXACT; IC-GRAPH (planted parts), IC-TEXT (the rendered paragraphs: the parts on CLU, no
 decomposition on INT), IC-ALIGN; DROP(LAST, m = c) (the "Also" addendum on CLU); the E4 roster
