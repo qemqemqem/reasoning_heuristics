@@ -71,6 +71,9 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # docs/verticals/D_F_search.md §5 compute table (BE; direct: our assumption, JSON answer size)
     ("D/F", "E4", "SAT"): (9000, 60), ("D/F", "E5", "SAT"): (17000, 120),
     ("D/F", "E6", "SAT"): (1500, 20), ("D/F", "E6", "COL"): (12200, 400),
+    # D/F E10 and E11 are not in §5: our assumption. E10 as E5 (the same core answers); E11 as A/H E1's colouring
+    # decision (triples, rooms story) and SAT decision (pigeonhole CNF)
+    ("D/F", "E10", "SAT"): (17000, 120), ("D/F", "E11", "COL"): (14000, 150), ("D/F", "E11", "SAT"): (16000, 60),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",

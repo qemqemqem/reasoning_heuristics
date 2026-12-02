@@ -91,6 +91,7 @@ def _ensure_loaded() -> None:
     from reasoning_heuristics.heuristics import xf_a  # noqa: F401  (I cross-formalism: CNF / logic members on colourings)
     from reasoning_heuristics.heuristics import xf_c  # noqa: F401  (I E7 group-native members)
     from reasoning_heuristics.heuristics import df_b  # noqa: F401  (D/F E4-E6 members, dfb:*)
+    from reasoning_heuristics.heuristics import df_e  # noqa: F401  (D/F E10, E11 members, dfe:*)
 
     _LOADED = True
 
