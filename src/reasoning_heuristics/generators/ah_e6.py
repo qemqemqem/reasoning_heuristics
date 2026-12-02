@@ -26,11 +26,11 @@ systematic-search cost eta decorrelated from rho?
   then chosen greedily to minimise the largest |corr(rho, x)| over the selected non-entailed
   items, x in {kappa, eta, ETR, FREQ} (the doc's three, plus the FREQ cue; coordinate descent
   follows the greedy pass, and random restarts while the target is missed). PyETR is slow
-  (~40 ms a call), so stage 1 selects on kappa, eta and FREQ and runs PyETR on the selected
-  conclusions only; if a target is then missed, stage 2 runs it on every candidate of the
-  chosen sets and re-picks their conclusions on all four, and stage 3 does so over the whole
-  pool (`selection_stage`). If the pool still misses, it grows by per_cell sets at a time, up
-  to `max_pool_factor` (10) x the target. A batch of >= 5 sets (dev and up) must reach
+  (~40 ms a call), so it runs lazily: an unknown verdict counts as "does not follow" (the
+  common one), PyETR runs on every candidate of each newly chosen set, and the selection is
+  redone until every chosen set's verdicts are known (`selection_rounds`); the reported
+  correlations use real verdicts only. If the pool misses the target, it grows by per_cell sets
+  at a time, up to `max_pool_factor` (10) x the target. A batch of >= 5 sets (dev and up) must reach
   |corr| < 0.1 for all four or generation fails; a smoke batch (one set, five non-entailed
   items) gets the best the pool allows, and `met` says whether it reached the target. The
   achieved correlations are in the generation stats (`decorrelation`). A variable that is
@@ -347,7 +347,7 @@ def _combo_arrays(ps: PremiseSet, max_combos: int, rng) -> tuple[list[tuple[int,
     if len(combos) > max_combos:
         combos = [combos[i] for i in sorted(rng.choice(len(combos), size=max_combos, replace=False))]
     rho = np.array([[ps.levels[lv][i].rho for lv, i in zip(NON_ENTAILED, cb)] for cb in combos])
-    # ETR not computed yet (stage 1 of the selection) enters as 0 and is not in that stage's objective
+    # an ETR verdict not computed yet enters as 0 ("does not follow"; select_decorrelated fills it lazily)
     x = np.array([[[getattr(ps.levels[lv][i], v) or 0 for v in DECORRELATE] for lv, i in zip(NON_ENTAILED, cb)] for cb in combos],
                  dtype=float)
     return combos, rho, x
@@ -411,21 +411,22 @@ def select(pool: list[PremiseSet], target: int, max_combos: int, rng, objective:
 
 
 def select_decorrelated(pool: list[PremiseSet], target: int, max_combos: int, rng) -> tuple[list, dict[str, float], int]:
-    """The ETR-economical selection: stage 1 selects on kappa, eta and FREQ and runs PyETR on the
-    chosen conclusions only; if a target is missed, stage 2 runs it on every candidate of the
-    chosen sets and re-picks their conclusions on all four, and stage 3 does so over the pool."""
-    chosen = select(pool, target, max_combos, rng, objective=tuple(v for v in ENFORCED if v != "etr"))
-    for ps, pick in chosen:
-        fill_etr(ps, [c for lv, c in pick.items() if lv != "rho=0"])
-    decor, stage = decorrelation(chosen), 1
-    for stage_pool in ([ps for ps, _ in chosen], pool):
-        if all(abs(decor[v]) < MAX_ABS_CORR for v in ENFORCED) or target < ENFORCE_MIN_SETS:
-            break
-        for ps in stage_pool:
+    """Selection with lazy PyETR calls: a candidate whose ETR verdict is not known yet counts as
+    "does not follow" (the common verdict); after each selection PyETR runs on every candidate
+    of the newly chosen sets and the selection is redone, until every chosen set's verdicts are
+    known. The reported correlations therefore use real verdicts only. Returns (chosen,
+    correlations, rounds)."""
+    known: set[int] = set()
+    rounds = 0
+    while True:
+        rounds += 1
+        chosen = select(pool, target, max_combos, rng, objective=ENFORCED)
+        new = [ps for ps, _ in chosen if id(ps) not in known]
+        if not new:
+            return chosen, decorrelation(chosen), rounds
+        for ps in new:
             fill_etr(ps, [c for lv in NON_ENTAILED for c in ps.levels[lv]])
-        chosen = select(stage_pool, target, max_combos, rng, objective=ENFORCED)
-        decor, stage = decorrelation(chosen), stage + 1
-    return chosen, decor, stage
+            known.add(id(ps))
 
 
 def _objective(slots: list[tuple[int, int]], arrays, obj: list[int]) -> float:
@@ -585,14 +586,14 @@ def generate(tier: str, seed: int, per_cell: int | None = None, domains: list[st
             grow(pool, pool_factor * per_cell)
             sel_rng = rng_for(base_seed(tier, seed, 0), "AH-E6-SELECT")
             while True:
-                chosen, decor, stage = select_decorrelated(pool, per_cell, max_combos, sel_rng)
+                chosen, decor, rounds = select_decorrelated(pool, per_cell, max_combos, sel_rng)
                 bad = {v: decor[v] for v in ENFORCED if abs(decor[v]) >= MAX_ABS_CORR}
                 if not bad or per_cell < ENFORCE_MIN_SETS or len(pool) >= max_pool_factor * per_cell:
                     break
                 grow(pool, len(pool) + per_cell)  # the pool misses the target: draw per_cell more sets
             extra["decorrelation"] = {"pool": len(pool), "selected": len(chosen), "non_entailed_items": 5 * len(chosen),
                                       "corr_rho_with": decor, "enforced": list(ENFORCED), "max_abs": MAX_ABS_CORR,
-                                      "selection_stage": stage, "met": not bad}
+                                      "selection_rounds": rounds, "met": not bad}
             if bad and per_cell >= ENFORCE_MIN_SETS:
                 raise RuntimeError(f"A/H E6 ENT: selection left |corr(rho, x)| >= {MAX_ABS_CORR}: {bad} "
                                    f"(pool {len(pool)}); raise max_pool_factor or per_level")
