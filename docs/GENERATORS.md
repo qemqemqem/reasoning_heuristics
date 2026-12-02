@@ -1,8 +1,8 @@
 # Generators: how to run them, and the item schema
 
-Since 2026-12-02 every designed eval has a generator: 54 evals in seven verticals, one module each in `src/reasoning_heuristics/generators/`, registered in `generators/__init__.py` (`REGISTRY`). They are the original 50 evals plus four that the taxonomy review proposed ([HEURISTIC_TAXONOMY.md](HEURISTIC_TAXONOMY.md) §6): A/H E10, and D/F E9, E10 and E11 (#83). SCOPE §5 split the verticals into Stage 1 (A/H, C, B4/C4) and Stage 2 (B1/G, D/F, E, I); both are built.
+Since 2026-12-02 every designed eval has a generator: 55 evals in seven verticals, one module each in `src/reasoning_heuristics/generators/`, registered in `generators/__init__.py` (`REGISTRY`). They are the original 50 evals plus four that the taxonomy review proposed ([HEURISTIC_TAXONOMY.md](HEURISTIC_TAXONOMY.md) §6): A/H E10, and D/F E9, E10 and E11 (#83); and C E7, solver-order answer lines, which tests the literature report's account that the writing order becomes the solving order ([literature/G_greedy_single_pass.md](literature/G_greedy_single_pass.md) §4; [verticals/C_constructive.md](verticals/C_constructive.md), E7). SCOPE §5 split the verticals into Stage 1 (A/H, C, B4/C4) and Stage 2 (B1/G, D/F, E, I); both are built.
 
-Each generator builds item sets at the smoke (1 item per design cell) and dev (5 per cell) tiers, from disjoint seeds: 1,266 smoke and 6,330 dev items in all, every one passing validation ([review/summary.md](../review/summary.md)). Every ground truth and every prediction is computed by code and recomputed by the validators. [The table below](#the-generators-eval-by-eval) lists every eval with its cells, item counts, whether it runs as plain prompts, and its known deviations from the design.
+Each generator builds item sets at the smoke (1 item per design cell) and dev (5 per cell) tiers, from disjoint seeds: 1,278 smoke and 6,390 dev items in all, every one passing validation ([review/summary.md](../review/summary.md)). Every ground truth and every prediction is computed by code and recomputed by the validators. [The table below](#the-generators-eval-by-eval) lists every eval with its cells, item counts, whether it runs as plain prompts, and its known deviations from the design.
 
 ## Running
 
@@ -117,7 +117,7 @@ All are generator parameters, not defaults:
 
 ## The generators, eval by eval
 
-Each module's docstring states its design and every reading of the vertical doc it had to choose; the review packets (`review/<V>_<E>.md`) reproduce the docstring above five rendered dev items. The table summarises the 54 registered evals, in `REGISTRY` order (the order of `review/summary.md`).
+Each module's docstring states its design and every reading of the vertical doc it had to choose; the review packets (`review/<V>_<E>.md`) reproduce the docstring above five rendered dev items. The table summarises the 55 registered evals, in `REGISTRY` order (the order of `review/summary.md`).
 
 - **Cells built:** the design cells the generator fills, from `review/summary.json`. Every cell is covered at both tiers, so smoke has one item per cell and dev five.
 - **Designed, not built:** cells or arms of the vertical doc's design that no generator builds yet.
@@ -142,6 +142,7 @@ Each module's docstring states its design and every reading of the vertical doc 
 | C | E4 | Threshold knees and item-level co-failure | `c_e4` | 56 | — | 56 / 280 | prompts | colouring balanced on DSATUR, not FF (FF-3 almost never succeeds above c = 3.5); UC-DET fails ~30% even at α = 2.0, so 8/3 is not its knee at these sizes; node matching is a weak control |
 | C | E5 | Dead ends, false "impossible", controlled states | `c_e5` | 17 | E5-P (a runner condition) | 17 / 85 | prompts | bases selected on FF-3, GREEDY, UC and GREEDY-CM behaviour (SCOPE §6 rule 6) |
 | C | E6 | Trace faithfulness and commitment timing | `c_e6` | 45 | knapsack and entailment hosts | 45 / 225 | **specs** | the runner needs selection by spec and the cut trace text; the K1 commitment parser is untested on real traces |
+| C | E7 | Solver-order answer lines: does the writing order become the solving order? | `c_e7` | 12 | — | 12 / 60 | prompts | six copies of one labelled graph: the answer line in the listing, DSATUR's, largest-first or a random order, the graph relisted in DSATUR's order, or the DSATUR-order answer line moved first (s6, which breaks C E1's last-list confound); strata by whether first fit in the listing is optimal, with DSATUR optimal on every base; first fit in DSATUR's order is DSATUR's prediction, so it is not listed twice; pilot set of 80 bases in `data/items/c-e7-pilot/` |
 | B4/C4 | E1 | Disjunction gadget | `b4_e1` | 28 | MC for the N cells (4; undefined there) | 28 / 140 | prompts | MC options rotated in a Latin square across frames; the doc's A2 POSITION member not listed |
 | B4/C4 | E2 | Conditional four-inference profile | `b4_e2` | 48 | — | 48 / 240 | prompts | neutral note length-matched (the library's is 11 tokens shorter); GREEDY-MODEL on "iff" uses computed values; causal-pair judge not run |
 | B4/C4 | E3 | Online capacity: anchored disjunction chains | `b4_e3` | 60 | — | 60 / 300 | prompts | no three-way YES / NO / CONTRADICTORY scoring (X maps to NO); no ETR rows on exclusive chains with m ≥ 12 |
@@ -181,7 +182,7 @@ Each module's docstring states its design and every reading of the vertical doc 
 | I | E7 | Reverse direction: a SAT-native base | `i_e7` | 6 | — | 6 / 30 | prompts | full cell signature by default (about 15 bases per 1,000 draws per cell); POLARITY read -ABORT (UNSAT in r2), as in I E1–E6; L-SW's negative word is IMPOSSIBLE (the library's: NO) |
 | I | E8 | A logic-native gadget in three logical forms | `i_e8` | 12 | — | 12 / 60 | prompts | plain "or" in L-CNF (an exclusive reading would change g on M·L-CNF); C prompts identical across frames by default |
 
-**Totals:** 54 evals, 1,266 cells, 1,266 smoke and 6,330 dev items.
+**Totals:** 55 evals, 1,278 cells, 1,278 smoke and 6,390 dev items.
 
 **Shared caveats.**
 
@@ -224,7 +225,7 @@ This section covers the ten evals built first (A/H E1, E2, E5, E8; C E1, E2, E3,
   - C E1-COL needs FF to use χ + 1 colours in some order;
   - C E5 needs FF-3 stuck, GREEDY and UC to dead-end, and GREEDY-CM to miss the countermodel.
 
-  SCOPE §6 rule 6 says never select on one heuristic's errors. The filters are kept as the docs specify, and recorded on every item (`params.filters`) so analyses can condition on them. Several later evals also select bases or define cells by named members' behaviour, as their designs ask (for example C E4, D/F E4, I E1 and I E4–E7); their docstrings say which.
+  SCOPE §6 rule 6 says never select on one heuristic's errors. The filters are kept as the docs specify, and recorded on every item (`params.filters`) so analyses can condition on them. Several later evals also select bases or define cells by named members' behaviour, as their designs ask (for example C E4, C E7, D/F E4, I E1 and I E4–E7); their docstrings say which.
 
 **Zoo members.** Where a vertical doc is silent or contradicts itself, the reference implementation (`heuristics/`) reads it as follows:
 

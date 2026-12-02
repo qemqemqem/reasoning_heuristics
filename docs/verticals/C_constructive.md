@@ -31,7 +31,7 @@
 
 This vertical separates the members of family C from each other, and from their nearest competitors.
 
-**Six evals**:
+**Seven evals** (E7 added 2026-12-02):
 
 | ID | Question | Key counterfactual |
 |----|----------|--------------------|
@@ -41,6 +41,7 @@ This vertical separates the members of family C from each other, and from their 
 | **E4** Knees and co-failure | What share of the model's failures falls on the *same items* the C member fails on, at matched density and solver hardness? | Random 3-SAT and 3-colouring sweeps; item-level co-failure at fixed α. |
 | **E5** Dead ends | What share of failures has the form of no-backtracking construction: false "impossible", or a conflict at the stuck vertex that moves with the vertex order? How is completion from a controlled state split between state-blind (C0), state-counting (C1), unit-following (C2) and search? | Stuck/control pairs matched on order-free hardness; vertex order × edge order factorial; given partial assignments; greedy countermodel construction in entailment. |
 | **E6** Trace faithfulness | How reliable is the trace, as a reliability r per model and per trace code, used to weight trace evidence? | Early answering: truncate the trace at fraction f and force an answer. Trace–answer consistency tests. |
+| **E7** Solver-order answer lines | Does the order the answer must be written in become the solving order? First fit in DSATUR's or largest-first's visiting order *is* that solver's colouring. | One labelled graph, with the answer line in the listing, DSATUR, largest-first or a random order; the graph relisted in DSATUR's order; or the DSATUR-order answer line moved before the graph (which breaks E1's last-list confound). |
 
 **Six design principles** (they apply to every eval):
 
@@ -891,6 +892,90 @@ Prediction: the C components carry ≥ 0.15 of failures under ND, and less under
 - Parser misses: hand-labelled audit.
 - LLM-coder bias: blind coding plus κ.
 
+#### E7. Solver-order answer lines (does the writing order become the solving order?)
+
+*Added 2026-12-02 (v0.3 had six evals). Exploratory: not part of the pre-registered rerun ([../preregistration/](../preregistration/)). Generator `c_e7`; analysis `analysis/solver_order.py`.*
+
+**Hypothesis H-C7.** A next-token model builds the answer in the order it must write it: the writing order becomes the solving order ([literature report G](../literature/G_greedy_single_pass.md) §4). Two findings of the evidence report ([§3](../reports/2026-12-02-heuristics-evidence/report.pdf) and its order subsection) suggest it. Wrong colourings are very often exactly first fit in the listed order (FF-LIST). And on C E1's c3 and c4, where the answer is requested in another order, the answers and the traces' first passes follow the requested order (clearly so for gpt-oss-120b). Solver orders sharpen the test, because first fit in a solver's visiting order *is* that solver:
+
+- first fit in DSATUR's realised visiting order σ_D gives DSATUR's colouring exactly. Each vertex gets the smallest colour not used by the neighbours coloured before it, which is what DSATUR gives it;
+- first fit in decreasing-degree order σ_LF gives largest-first's (LF).
+
+So if the writing order is the solving order, an answer line in σ_D moves answers to DSATUR's colouring, one in σ_LF to LF's, and accuracy rises where DSATUR finds the optimum and FF-LIST does not. If the listing drives construction, answers stay at FF-LIST whatever the answer line says.
+
+**Design.** Six copies of one labelled graph: the same labels, edges and ground truth. P_X is first fit in order X. The last three columns are each account's prediction.
+
+| Copy | Listing | Answer order | Answer line | Writing order | Last vertex list | Listing |
+|---|---|---|---|---|---|---|
+| s1 LIST (control; C E1's c2) | π_L | π_L | last | P_L | P_L | P_L |
+| s2 ANS-DSATUR | π_L | σ_D | last | P_D | P_D | P_L |
+| s3 ANS-LF | π_L | σ_LF | last | P_LF | P_LF | P_L |
+| s4 ANS-RAND | π_L | π_R | last | P_R | P_R | P_L |
+| s5 RELIST-DSATUR | σ_D | π_L | last | P_L | P_L | P_D |
+| s6 ANS-DSATUR-FIRST | π_L | σ_D | first | P_D | P_L | P_L |
+
+- **s1–s4** are C E1's design with solver orders: they differ only in the order of the answer line. s4 controls for "any change of order".
+- **s6 breaks the "last list" confound.** In C E1 and in s2, the requested order is also the last vertex list in the prompt, next to the question (pre-registration draft, §1). s6 moves s2's answer line, verbatim, before the graph; the question stays last, so the last vertex list is the neighbour lines in π_L. A model that follows the order it will write gives P_D there; one that follows the last list it read gives P_L.
+- **s5 is the crossover:** s2's two orders swapped. It cannot separate the writing order from the last list, since its answer line is both. It gives the listing account a positive prediction, P_D (and higher accuracy on GAP bases), rather than a null.
+- **Orders**, all computed on the base listing π_L:
+  - σ_D is DSATUR's visiting order. Next comes the uncoloured vertex with the most distinct colours on its coloured neighbours; ties go to the most uncoloured neighbours, then the earliest in π_L (the zoo's `DSATUR`, tie LIST). On s5, DSATUR's ties fall to σ_D's own order and give P_D again (asserted).
+  - σ_LF is degree descending, ties to the earliest in π_L. LF on s5 breaks degree ties by s5's listing, so it can differ there; the fixed-order member FF-LF-ORDER keeps P_LF.
+  - π_R is uniformly random. Labels are random with respect to π_L, so label order λ is a distinct order.
+
+**Strata.** Equal numbers of bases in two strata. DSATUR is optimal on every base.
+
+- **GAP:** FF-LIST uses more than χ colours. This is the accuracy angle: an answer that moves from P_L to P_D becomes optimal.
+- **BOTH-OPT:** FF-LIST uses χ too, so only the fingerprint can move.
+
+**Cell predictions (answers).**
+
+| Member | s1 | s2 | s3 | s4 | s5 | s6 |
+|---|---|---|---|---|---|---|
+| FF-LIST | P_L | P_L | P_L | P_L | P_D | P_L |
+| FF-OUT (AR) | P_L | P_D | P_LF | P_R | P_L | P_D |
+| DSATUR (= first fit in σ_D) | P_D | = | = | = | = | = |
+| LF | P_LF | = | = | = | ties may move it | P_LF |
+| FF-LABEL, FF-BASE-LISTING, FF-LF-ORDER, FF-RANDOM-ORDER | P_λ, P_L, P_LF, P_R on every copy | | | | | |
+| EXACT, RO-FF, NOISY-EXACT, RANDOM | order-free, as in E1 | | | | | |
+
+**Metrics** (`analysis/solver_order.py`, exploratory). Per copy and stratum:
+
+- the share of responses equal to P_L, P_D, P_LF, P_R, P_λ, FF-OUT and FF-LIST, with the share random-order first fit would give;
+- accuracy;
+- answers written in the requested order;
+- with traces, first passes that follow the listing or the answer order.
+
+Each index is the pre-registration's H2a form for one pair of copies, I = [m(x1, F1) − m(x0, F1)] + [m(x0, F0) − m(x1, F0)], from −2 to 2:
+
+| Index | Copies (x0, x1) | Fingerprints (F0, F1) |
+|---|---|---|
+| S-DSATUR | s1, s2 | P_L, P_D |
+| S-LF | s1, s3 | P_L, P_LF |
+| S-RAND | s1, s4 | P_L, P_R |
+| S-ANSWER | s1; s2, s3, s4 | H2a over the three crossed copies |
+| S-LISTING | s1, s5 | P_L, P_D |
+| S-FIRST | s1, s6 | P_L, P_D |
+| POSITION | s6, s2 | P_L, P_D |
+
+There are also accuracy contrasts against s1. Each statistic has a randomisation test that permutes the copy labels within a base, with the same relabelling for both samples.
+
+**What each outcome would mean.**
+
+| Outcome | Reading |
+|---|---|
+| S-DSATUR, S-LF, S-RAND > 0; S-FIRST ≈ S-DSATUR; S-LISTING ≈ 0; accuracy up on GAP s2 | The writing order is the solving order. It also suggests a practical lever: ask for the answer in a solver's order. |
+| S-DSATUR > 0, S-FIRST ≈ 0, POSITION > 0 | The order comes from the last vertex list before the question, not from the plan to write. C E1's answer-order effect and FF-LIST on C E2 are then recency effects. |
+| S-DSATUR ≈ 0, S-LISTING > 0 (accuracy up on GAP s5) | The listing order is the algorithm's input (the evidence report's explanation (c)). Giving the vertices in a solver's order would help. |
+| Every index ≈ 0 | No order use on these items. The FF-LIST matches of C E2 would need another explanation. |
+| Indices > 0 but answers rarely equal P_D | The answer line moves the model, but not to first fit in it (a partial or noisy pass). |
+
+**Threats.**
+
+- **Compliance.** The writing order is the order actually written. A response written in another order is flagged (`order_differs_from_requested`), most likely on s6, and the analysis reports the share written in order.
+- **A solver order is not a neutral order.** σ_D and σ_LF start with high-degree vertices. A model that recognises a degree-sorted list might switch strategy rather than follow it passively. Its answer would still be P_D or P_LF, so the traces have to tell the two apart.
+- **Non-colourings count as no match**, as in H2a. A copy that draws more failures moves the index, so read the indices alongside the per-copy shares of ok colourings.
+- **Selection on members' behaviour** (SCOPE §6 rule 6): DSATUR optimal, and the strata by FF-LIST. Both are recorded in `params.filters`.
+
 ### 2.7 Eval summary (template table)
 
 The template's *Supported if* / *Against if* columns are replaced by weight statements: what the set can detect, and what it can bound (§2.5).
@@ -903,6 +988,7 @@ The template's *Supported if* / *Against if* columns are replaced by weight stat
 | E4 | Filtered random 3-SAT / 3-colouring sweeps | Assignment / colouring / impossible | Share of failures per family; Δlog10 L of item-level predictors; knee likelihood | Share ≥ 0.10 | ≤ 0.06 |
 | E5 | Stuck vs control (matched on order-free hardness), 2×2 orders; partial states; GREEDY-CM entailment | As E4; YES/NO | Failure-form weights (C-ABORT, C-INFEAS, B1, F, D, noise); state-dependence weights | ≥ 0.07–0.08 | ≤ 0.04–0.05 |
 | E6 | Truncated BE traces | Forced answer | r per model × code; pre-commitment share; T_h vs π_h | r to ±0.07 | — |
+| E7 | Six copies of one labelled graph (n = 16): the answer line in π_L, σ_D, σ_LF or π_R order, the graph relisted in σ_D, or the σ_D answer line first; strata GAP / BOTH-OPT | Full colouring in the requested order | Shares equal to each first fit; pair indices (H2a's form) with randomisation tests; accuracy contrasts | Exploratory (pilot: 80 bases) | — |
 
 ### 2.8 Generator specifications
 
@@ -947,6 +1033,7 @@ Common rules:
 | E5-STATE | SAT n = 20 (dev 10), α = 3.5; colouring n = 16 | States s1–s3 per §2.6 E5, with completion existence checked by enumeration | The same formula with a different fixed state | Dev: found in 1 try |
 | E5-ENT | 5 atoms, 4 premises (if / or / not-both), literal conclusion | Not valid; GREEDY-CM fails in order A and succeeds in order B; ETR prediction computed | Premise reversal | Dev: 2 tries |
 | E6 | BE traces from E1–E5 | Stratified by model, domain and correctness | Truncation f ∈ {0, .1, .25, .5, .75} | 100% |
+| E7-COL | As E1-COL: G(n, m), n = 16, mean degree 4.0–4.8, random labels | χ ∈ {3, 4}; ≥ 50 optimal partitions; Grundy fraction ≤ 0.4; first fit in π_L, λ, π_R, σ_D and σ_LF pairwise distinct; DSATUR optimal; equal numbers of GAP and BOTH-OPT bases | s1–s6 per §2.6 E7 | Measured: 80 bases in 199 attempts at 40 per stratum (dev: 10 in 31); χ = 4 on every base |
 
 ### 2.9 Coverage: which sets bound which theories' weights
 
