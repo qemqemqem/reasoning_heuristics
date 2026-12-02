@@ -45,6 +45,10 @@ from reasoning_heuristics.identify.spaces import BitSpace, FiniteSpace, Partitio
 
 STRUCTURED = (BitSpace, PartitionSpace)
 MAX_SOLUTIONS = 2_000_000
+# A SAT item whose stored solution count (ground_truth["n_solutions"]) exceeds this is not enumerated:
+# EXACT is `na` there, and so is every member whose distribution puts mass on EXACT's set (`_exact`).
+# D/F E4's d = 4, t = 2 trap pairs have 2^14 * 16 or more solutions by construction.
+MAX_ENUMERATED_SAT = 100_000
 
 
 @dataclass
@@ -326,6 +330,7 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
     """Every member's prediction on this item (raises on a record it cannot interpret)."""
     out: dict[str, Pred] = {}
     exact_label = None
+    too_many: set[str] = set()  # set-valued members whose solution set is too large to enumerate
     sets: dict[str, SolutionSet | None] = {}
     violations = channel_of(item) == "violations"
     witness = isinstance(space, STRUCTURED) and channel_of(item) == "answer" \
@@ -358,6 +363,11 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
         if witness and sv is None and (declared := _spec_set(item, label)) is not None:
             sv, extra = declared
         if witness and sv is not None:
+            n_stored = (item.get("ground_truth") or {}).get("n_solutions")
+            if item["instance"]["kind"] == "sat_task" and isinstance(n_stored, int) and n_stored > MAX_ENUMERATED_SAT:
+                out[label] = Pred("na", note=f"{n_stored} solutions: more than {MAX_ENUMERATED_SAT}, not enumerated")
+                too_many.add(label)
+                continue
             if sv not in sets:
                 sets[sv] = solution_set(item, textbook=(sv == "textbook"), extra=extra)
             sol = sets[sv]
@@ -391,10 +401,13 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
         if ans is not None:
             raise ValueError(f"{item['item_id']} {label}: answer {str(ans)[:40]!r} is not an answer on this channel")
         out[label] = Pred("na", note="no prediction")
-    for p in out.values():
+    for label, p in list(out.items()):
         if p.kind == "dist" and "_exact" in p.dist:
             if exact_label is None:
                 raise ValueError(f"{item['item_id']}: a distribution uses _exact but the item has no EXACT member")
+            if exact_label in too_many:
+                out[label] = Pred("na", note="its distribution uses EXACT's solution set, which is not enumerated")
+                continue
             p.exact = out[exact_label]
     return out
 
