@@ -62,6 +62,12 @@ REGISTRY: dict[tuple[str, str], str] = {
     ("D/F", "E8"): "reasoning_heuristics.generators.df_e8",
 
     # E message passing
+    ("E", "E1"): "reasoning_heuristics.generators.e_e1",
+    ("E", "E2"): "reasoning_heuristics.generators.e_e2",
+    ("E", "E3"): "reasoning_heuristics.generators.e_e3",
+    ("E", "E4"): "reasoning_heuristics.generators.e_e4",
+    ("E", "E5"): "reasoning_heuristics.generators.e_e5",
+    ("E", "E6"): "reasoning_heuristics.generators.e_e6",
 
     # I cross-formalism
     ("I", "E1"): "reasoning_heuristics.generators.i_e1",

@@ -939,6 +939,16 @@ def space_for(item: dict[str, Any]) -> Space:
         return FiniteSpace([str(c) for c in range(1, top + 2)], colour_key)
     if channel == "violations":
         return BitSpace(_ViolationCodec(item), ("IMPOSSIBLE",) if kind == "coloring_task" else ("UNSAT",))
+    if channel == "target-value":  # E E1/E2: one variable's truth value
+        target = item["params"]["target"]
+
+        def value_key(a: Any) -> str | None:
+            if isinstance(a, dict):
+                v = a.get(target)
+                return None if v is None else ("True" if v else "False")
+            return a if a in ("True", "False") else None
+
+        return FiniteSpace(["True", "False"], value_key)
     if channel != "answer":
         raise NotImplementedError(f"channel {channel!r}")
     if kind == "coloring_task":

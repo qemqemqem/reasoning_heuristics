@@ -74,6 +74,13 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # assumption; its prefilled items are not runnable by run.py (forced: 80 tokens, resumed: 10k, per §5)
     ("D/F", "E7", "SAT"): (10000, 80), ("D/F", "E7", "COL"): (7000, 100), ("D/F", "E7", "TSP"): (9000, 60),
     ("D/F", "E8", "SAT"): (10000, 80),
+    # docs/verticals/E_message_passing.md §5 (think-hi priors; direct: a one-word or one-key JSON answer). E1 blends
+    # E1-S (6,000) and E1-C (22,000) by their dev-batch item counts; E3 thinking runs use the think-8k figure.
+    ("E", "E1", "SAT"): (10000, 4), ("E", "E2", "SAT"): (22000, 4),
+    ("E", "E3", "COL"): (2500, 8), ("E", "E3", "SAT"): (2500, 8),
+    # docs/verticals/E_message_passing.md §5 dev-batch rows (think-hi; E4's direct 180 is the doc's). E5 and E6 items
+    # ask for a whole assignment, so their direct size is assumed from the answer (the doc's 3 is a one-token query)
+    ("E", "E4", "SAT"): (21000, 180), ("E", "E5", "SAT"): (8000, 150), ("E", "E6", "SAT"): (8000, 150),
     # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
     # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
     ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
@@ -92,6 +99,8 @@ SOURCES = {
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
     "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT; E4-E6 direct sizes assumed from the answer)",
     "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; E6 probes at CoT-2k); direct assumed from E1's row and the answer size",
+    "E": "docs/verticals/E_message_passing.md §5 compute budget (think-hi priors and dev-batch rows; E1 blends E1-S and "
+         "E1-C); direct assumed from the answer size where the item asks for a whole assignment",
     "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings; E4-E6 pooled over "
          "the encodings sharing a kind); direct sizes assumed from the answer",
 }

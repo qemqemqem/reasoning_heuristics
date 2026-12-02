@@ -58,8 +58,15 @@ class SatTask:
     declared: tuple[str, ...] | None = None  # declared variables (A/H E2 padding level U)
     inverted: bool = False  # A/H E5: "a rule holds when at least one condition is false"
     inverted_clauses: tuple[int, ...] = ()  # A/H E5 P: 0-based clauses marked ★, read with the inverted rule
+    # E E1/E2: the question asks for one variable's value ("which value does v take?"), so the
+    # target is part of the question (and of the content key).
+    target: str | None = None
 
     domain = "sat"
+
+    def __post_init__(self) -> None:
+        if self.target is not None and self.target not in self.cnf.var_names:
+            raise ValueError(f"target {self.target!r} is not a variable of the formula")
 
     def fixed_dict(self) -> dict[str, bool]:
         return dict(self.fixed)
@@ -69,7 +76,8 @@ class SatTask:
                 "answer_order": list(self.answer_order) if self.answer_order is not None else None,
                 "declared": list(self.declared) if self.declared is not None else None,
                 "inverted": self.inverted,
-                **({"inverted_clauses": list(self.inverted_clauses)} if self.inverted_clauses else {})}
+                **({"inverted_clauses": list(self.inverted_clauses)} if self.inverted_clauses else {}),
+                **({"target": self.target} if self.target is not None else {})}
 
     def content_key(self) -> dict[str, Any]:
         key = {"cnf": self.cnf.content_key(), "fixed": sorted(self.fixed),
@@ -77,6 +85,8 @@ class SatTask:
         if self.inverted_clauses:  # marked clauses, as content (name-sorted literals of each marked clause)
             key["inverted_clauses"] = sorted(sorted((self.cnf.name(l), l > 0) for l in self.cnf.clauses[i])
                                              for i in self.inverted_clauses)
+        if self.target is not None:  # a single-variable question: which variable is asked is content
+            key["target"] = self.target
         return key
 
 
@@ -142,7 +152,7 @@ def load_task(data: dict[str, Any]):
         return SatTask(CNF.from_json(data["cnf"]), tuple((v, b) for v, b in data["fixed"]),
                        tuple(data["answer_order"]) if data["answer_order"] is not None else None,
                        tuple(data["declared"]) if data.get("declared") is not None else None,
-                       data.get("inverted", False), tuple(data.get("inverted_clauses", ())))
+                       data.get("inverted", False), tuple(data.get("inverted_clauses", ())), data.get("target"))
     if kind == "entailment_task":
         return EntailmentTask(tuple(F.from_json(p) for p in data["premises"]),
                               F.from_json(data["probe"]) if data["probe"] is not None else None,

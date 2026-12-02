@@ -16,8 +16,8 @@ from reasoning_heuristics.heuristics.tasks import load_task
 from reasoning_heuristics.problems.coloring import graph as G
 
 FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "json_ent_mc", "json_tour", "ans_col",
-           "ans_sat", "ans_knap", "ans_single_colour", "ans_yn", "ans_letter", "ans_true_atoms", "ans_true_vars",
-           "ans_switches_on", "ans_group_picks", "ans_tfu", "json_sat_core", "json_violated"]
+           "ans_sat", "ans_knap", "ans_single_colour", "ans_single_value", "ans_yn", "ans_letter", "ans_true_atoms",
+           "ans_true_vars", "ans_switches_on", "ans_group_picks", "ans_tfu", "json_sat_core", "json_violated"]
 
 
 def score_text(item, content, **kw):
@@ -50,6 +50,8 @@ def independent_class_key(item, answer):
             bad = [f"C{i + 1}" for i, c in enumerate(inst["cnf"]["clauses"])
                    if not any(answer[names[abs(l) - 1]] == (l > 0) for l in c)]
         return "violates " + ", ".join(bad) if bad else "proper"
+    if ch == "target-value":
+        return str(answer[item["params"]["target"]]) if isinstance(answer, dict) else None
     return answer_key(load_task(item["instance"]).domain, answer)
 
 
@@ -105,7 +107,7 @@ def test_member_predictions_score_back_to_their_outcome_class(kind):
                 assert rec["outcome_class"] == next(k for k, v in classes.items() if v == "_other")
             # no reading on the channel (IMPOSSIBLE on a bit channel): the match shows on the answer key only
             assert label in (rec["members_matched"] if want is not None else rec["answer_key_matches"])
-            if kind != "ans_single_colour" and not (it["extra"]["channel"] == "decision" and isinstance(ans, str)
+            if kind not in ("ans_single_colour", "ans_single_value") and not (it["extra"]["channel"] == "decision" and isinstance(ans, str)
                                                     and rec["parsed"] != ans):
                 assert rec["answer_key"] == answer_key(load_task(it["instance"]).domain, ans), (it["item_id"], label)
             checked += 1
