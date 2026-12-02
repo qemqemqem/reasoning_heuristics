@@ -63,7 +63,9 @@ SETS: dict[str, dict[str, Any]] = {
                  "keep": ["COL/c2-RELABEL", "COL/c3-ANS-LABEL", "COL/c4-ANS-RAND"], "runs": ALL_RUNS, "hypotheses": ["H2a"]},
     "I_E6-L": {"vertical": "I", "eval": "E6", "per_cell": 80, "params": {}, "keep": ["L-XORD", "L-XORD-OUT"],
                "runs": ALL_RUNS, "hypotheses": ["H2b"]},
-    "AH_E5-ENT": {"vertical": "A/H", "eval": "E5", "per_cell": 80, "params": {"domains": ["ENT"]},
+    # 4 spare bases: an entailment base is small (5-6 atoms, 2-3 premises), and the first build found one isomorphic to a
+    # pilot item; a set with any item that fails the freshness check is dropped, and the first 80 clean sets are kept
+    "AH_E5-ENT": {"vertical": "A/H", "eval": "E5", "per_cell": 84, "keep_sets": 80, "params": {"domains": ["ENT"]},
                   "keep": ["ENT/I", "ENT/I+R"], "runs": ALL_RUNS, "hypotheses": ["H4"]},
     "C_E5-COL": {"vertical": "C", "eval": "E5", "per_cell": 80, "params": {"parts": ["COL"], "col_fewest_twins": True},
                  "keep": ["COL/STUCK/vA/eA", "COL/CONTROL/vA/eA", "COL/STUCK/vA/eA/FEWEST", "COL/CONTROL/vA/eA/FEWEST"],
@@ -174,6 +176,37 @@ def freshness(new: list[Item]) -> dict[str, Any]:
             "failures": {k: v for k, v in hits.items()}, "passed": not any(hits.values())}
 
 
+def failing_ids(fresh: dict[str, Any]) -> set[str]:
+    f = fresh["failures"]
+    ids = {x["item_id"] for x in f["leakage_check"]} | {x["item_id"] for x in f["hash_collisions_among_new_items"]}
+    for k in ("content_hash_in_committed_sets", "content_hash_sent_to_a_model", "prompt_hash_sent_to_a_model",
+              "base_seed_of_a_committed_set"):
+        ids |= set(f[k])
+    return ids
+
+
+def drop_unfresh(staged: dict[str, list[Item]], fresh: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """For the sets with spare units (`keep_sets`): drop every set (set_id) holding an item that failed the freshness
+    check, then keep the first `keep_sets` sets in generator order. Any failure elsewhere stops the build."""
+    bad = failing_ids(fresh)
+    dropped: dict[str, dict[str, Any]] = {}
+    for name, sub in staged.items():
+        hit = {it.set_id for it in sub if it.item_id in bad}
+        spec = SETS.get(name, {})
+        if hit and "keep_sets" not in spec:
+            raise SystemExit(f"{name}: items failed the freshness check and the set has no spare units: {sorted(bad)[:6]}")
+        if "keep_sets" not in spec:
+            continue
+        order = list(dict.fromkeys(it.set_id for it in sub if it.set_id not in hit))
+        if len(order) < spec["keep_sets"]:
+            raise SystemExit(f"{name}: only {len(order)} fresh sets, {spec['keep_sets']} needed")
+        keep = set(order[: spec["keep_sets"]])
+        staged[name] = [it for it in sub if it.set_id in keep]
+        dropped[name] = {"failed_freshness": sorted(it.item_id for it in sub if it.set_id in hit),
+                         "spare_sets_not_kept": sorted(set(order[spec["keep_sets"]:]))}
+    return dropped
+
+
 def item_rows(name: str, items: list[Item]) -> list[str]:
     return [f"{name}\t{it.item_id}\t{it.cell}\t{it.content_hash}\t{it.presentation_hash}\t{it.base_hash}\t{it.seed}"
             for it in items]
@@ -224,6 +257,22 @@ def build(scratch: Path, out: Path = OUT) -> dict[str, Any]:
         items = [Item.from_json(d) for d in read_gz(REPO / rel)]
         manifest["plumbing"][name] = {"file": rel, "committed": True, "sha256": sha256_file(REPO / rel), "items": len(items)}
     fresh = freshness(kept)
+    if not fresh["passed"]:
+        print("first freshness check: " + json.dumps(fresh["failures"], indent=1)[:4000], flush=True)
+        dropped = drop_unfresh(staged, fresh)
+        kept = [it for sub in staged.values() for it in sub]
+        first = fresh
+        fresh = freshness(kept)
+        fresh["first_check"] = {"failures": first["failures"], "dropped": dropped}
+        for name, d in dropped.items():
+            sub = staged[name]
+            cells: dict[str, int] = {}
+            for it in sub:
+                cells[it.cell] = cells.get(it.cell, 0) + 1
+            manifest["sets"][name]["kept"] = {"items": len(sub), "cells": cells, "bases": len({it.base_hash for it in sub}),
+                                              "sets": len({it.set_id for it in sub})}
+            manifest["sets"][name]["dropped_for_freshness"] = d
+        rows = rows[:1] + [r for name, sub in staged.items() for r in item_rows(name, sub)]
     manifest["freshness"] = fresh
     if not fresh["passed"]:
         print(json.dumps(fresh["failures"], indent=1)[:4000])
@@ -303,6 +352,8 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("--tiny needs --out elsewhere than the committed directory")
         for spec in SETS.values():
             spec["per_cell"] = 2
+            if "keep_sets" in spec:
+                spec["keep_sets"] = 2
     if a.mode == "verify":
         errs = verify()
         print("\n".join(errs) if errs else "the committed item files match MANIFEST.json")
