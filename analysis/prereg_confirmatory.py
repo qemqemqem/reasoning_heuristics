@@ -31,11 +31,11 @@ H1  C E2 colouring. theta = wrong colourings equal to first fit in the listed or
 H2a C E1 colouring, copies c2 (answer in the listing order), c3 (label order), c4 (random order); same graph, labels
     and listing. Answer-order index per (base, sample): for each crossed copy x in {c3, c4}, the gain of first fit in
     x's answer order on x over c2, plus the loss of first fit in the listing order on x against c2; averaged over the
-    two copies. 0 when the answer line changes nothing. p: the copy labels permuted within each (base, sample)
-    (exact null under exchangeability), 20,000 draws. SE: bases as clusters. DELTA 0.10.
+    two copies. 0 when the answer line changes nothing. p: the copy labels permuted at random within each base, the
+    same permutation for both samples (exact under exchangeable copies), 20,000 draws. SE: bases as clusters. DELTA 0.10.
 H2b I E6, L-XORD (statements in pi', answer line in pi_L) against L-XORD-OUT (both in pi'). Index per (base, sample):
     [L-XORD - L-XORD-OUT] matches to first fit in pi_L (the base's LIST fingerprint) + [L-XORD-OUT - L-XORD] matches
-    to the listing order's colouring under pi' (DPLL-LIST in pi'). p: sign flips per (base, sample). DELTA 0.10.
+    to the listing order's colouring under pi' (DPLL-LIST in pi'). p: one random sign flip per base. DELTA 0.10.
 H2c C E1 crossed copies c3 and c4 (the evidence report's §3.4 count). s = responses equal to first fit in the answer
     order / those equal to first fit in the answer order or in the listing order. Null s = 0.5 (no preference between
     the two orders); z test, bases as clusters (ratio estimator). THETA0 = DELTA = 0.5: a run contradicts when the
@@ -366,10 +366,12 @@ def stats_h2a(f: dict[str, np.ndarray], rng: np.random.Generator | None = None, 
     n_units = M.shape[0]
     bases = n_units // SAMPLES
     A = np.stack([index_h2a(M[:, list(p), :]) for p in PERMS3], axis=1)  # column 0 is the identity
-    a_b = A[:, 0].reshape(bases, SAMPLES).mean(axis=1) if bases else np.array([])
+    # one permutation per base, the same for both samples: valid even if a prompt's two samples are dependent
+    A_b = A.reshape(bases, SAMPLES, len(PERMS3)).mean(axis=1) if bases else np.zeros((0, len(PERMS3)))
+    a_b = A_b[:, 0]
     est, se = mean_se(a_b)
     rng = rng or np.random.default_rng(PERM_SEED)
-    p = perm_pvalue(A, len(PERMS3), rng, draws)
+    p = perm_pvalue(A_b, len(PERMS3), rng, draws)
     ok_share = float(ok.mean()) if ok.size else float("nan")
     comp = {"listing_fp_on_c2": float(M[:, 0, 0].mean()) if n_units else None,
             "listing_fp_on_c3_c4": float(M[:, 1:, 0].mean()) if n_units else None,
@@ -429,11 +431,10 @@ def stats_h2b(f: dict[str, np.ndarray], rng: np.random.Generator | None = None, 
     n_units = M.shape[0]
     bases = n_units // SAMPLES
     a = index_h2b(M)
-    A = np.stack([a, -a], axis=1)
     a_b = a.reshape(bases, SAMPLES).mean(axis=1) if bases else np.array([])
     est, se = mean_se(a_b)
     rng = rng or np.random.default_rng(PERM_SEED + 1)
-    p = perm_pvalue(A, 2, rng, draws)
+    p = perm_pvalue(np.stack([a_b, -a_b], axis=1), 2, rng, draws)  # one sign flip per base, both samples together
     ok_share = float(ok.mean()) if ok.size else float("nan")
     comp = {"pi_L_fp_on_L-XORD": float(M[:, 0, 0].mean()) if n_units else None,
             "pi_L_fp_on_L-XORD-OUT": float(M[:, 1, 0].mean()) if n_units else None,
