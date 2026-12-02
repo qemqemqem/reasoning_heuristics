@@ -31,6 +31,8 @@
 | **E7** Seeds | Does the answer depend on the starting candidate, as local search says it must? | The same item with no seed, a seed near a solution (*h* = 2, 4, 8), a decoy local minimum, or a random seed | F vs D vs C vs `ECHO` |
 | **E8** Truncation | Is the trace's own search state what fixes the answer? Is that state "anytime"? | Prefill the trace to fraction *f* and force an answer; flip one written decision and let the model resume | F (anytime) vs D (state + default) vs post-hoc |
 | **E9** Knapsack ladders | Is a wrong packing a truncated branch-and-bound incumbent, a swap local optimum, the greedy packing or the runner-up? Which budget *b* fits? | Near-proportional 0-1 knapsack (n = 16–20): swap-easy control, swap trap, deep bound; permuted listing; a dominated decoy | `BB-b` vs `SWAP-LS` vs C vs `SECOND-BEST` vs EXACT |
+| **E10** Thrashing ladders | Does the model re-try decisions that played no part in a contradiction (chronological backtracking), jump back over them (backjumping), or keep what it learned? | j ∈ {0, 2, 4, 6} irrelevant high-occurrence decoys in front of E5's core; a SAT arm one literal away; a learning arm whose sub-conflict recurs after a backjump | CHR vs CBJ vs LEARN vs C |
+| **E11** Obstruction triples | Does the model answer "impossible" only with a named obstruction (a 4-clique, more people than rooms), or by search? | Matched triples: uncolourable with a 4-clique, uncolourable without one, colourable; pigeonhole in a rooms story and in CNF, with satisfiable and easy-UNSAT controls | `CERT` vs `SEARCH` vs A |
 
 **Totals (full study).**
 
@@ -1464,6 +1466,152 @@ This is behavioural: prefilled continuations on open models.
 - **The node definition is a modelling choice.** A model that writes every include decision as a step would show a b scaled by about n/2. The fitted b is read on this scale, and trace coding counts branches.
 - **Coincidences outside the named five.** The ladder's other rungs, the `SWAP-LS` variants and `SECOND-BEST` can coincide with one another or with a named member on some items. The likelihood table pools members that give one answer, so those items do not separate them.
 
+---
+
+#### E10. Thrashing ladders: backjumping and learning
+
+*Proposed by the taxonomy review ([HEURISTIC_TAXONOMY.md](../HEURISTIC_TAXONOMY.md) §6 P3; class: logic, SAT and constraint solving). First framed as an extension of E5; it is a separate eval so that E5's committed items do not change. It reuses E5's core construction (`df_e5.good_cluster`, `df_e5.twin`) and E5's answer format. Generator: `generators/df_e10.py`; members: `heuristics/df_e.py`.*
+
+**Why.** §1.2 lists CBJ as a secondary option of `DPLL-b`, and E5's CT5.4 counts revisits of decoy decisions, but no eval varies the number of irrelevant decisions, and no answer-level or token-count test separates backjumping from chronological backtracking. Nor does any eval cover nogood learning (taxonomy §4.2). E10 puts j irrelevant decisions in front of one small contradiction. Chronological backtracking re-refutes the contradiction under every combination of them, about 2^j times; backjumping and learning refute it once.
+
+**Hypotheses.**
+
+- **E10-H1 (CHR):** a model that backtracks chronologically spends about 2^j times the core's refutation. Its output tokens grow exponentially in j, and at a fixed forced budget its certified UNSAT turns into the budget default once j is large.
+- **E10-H2 (CBJ, LEARN):** a model that backjumps (or learns) spends the same at every j, plus one decision per decoy, and certifies UNSAT at every rung.
+- **E10-H3 (LEARN):** on the learning arm, a model that keeps nogoods is shorter than one that only backjumps, and its trace states a derived constraint and cites it later.
+
+**Members** (`heuristics/df_e.py`, registered `dfe:*`).
+
+- **`DPLL-b(H, V, Δ, bt)`** (D2), bt ∈ {CHR, CBJ, LEARN}: one engine, node budget b (decisions + flips), Δ = UNSAT with no core.
+  - CHR is §1.3's member; node counts equal `dfb:DPLL-b`'s.
+  - CBJ: a conflict's conflict set is the decisions in its implication graph. A decision whose refuted branch has a conflict set without it is jumped over (its other value is never tried); when both values are refuted, the node's conflict set is the union minus the decision. Node counts equal E5's `refutation_core`.
+  - LEARN: CBJ plus nogood learning (Dechter 1990's graph-based learning). After every conflict and every dead end, the conflict set is kept as a clause (the negations of those decisions' values) that takes part in unit propagation for the rest of the search. Learned clauses do not change H or V.
+  - An UNSAT answer lists the stated clauses its refutation used (E5's format), so a certified UNSAT is told apart from the budget default.
+- Also listed: E5's members (EXACT with its minimal core, BEAM-2, C-UC/STOP and /CONT, C-GREEDY, POLARITY, B1 UP + FLP-1, WALK-k near-miss and stubborn-cluster core, MIN-CONFLICTS, A-CORE, NOISY-EXACT, RANDOM) and ALWAYS-UNSAT.
+
+**Generator** (one ladder set per base seed).
+
+1. **The core K** is E5's K_live: a minimally unsatisfiable 5-variable cluster of 11–16 pure 3-clauses, with no triple carrying all 8 sign patterns. UP and FLP-1 are idle, so refuting it takes at least 2 decisions under every order. K's clause order, literal order and variable index order are drawn once per set and kept at every rung.
+2. **Decoys, in pair gadgets.** j ∈ {0, 2, 4, 6} decoys come as j/2 pairs (d_a, d_b), each with 3 satellites. Satellite x gets a random function f of the pair and the four clauses (d_a^(¬u) ∨ d_b^(¬v) ∨ x^f(u,v)), one per condition (d_a, d_b) = (u, v).
+   - Once both decoys are decided, one of x's clauses forces x = f(d_a, d_b) and the other three are satisfied. So every decoy assignment extends, and no gadget clause is left open.
+   - Each decoy occurs in 12 clauses, more than any core variable. While only d_a is decided, d_b is in every binary clause left, so MOMS takes it next.
+   - Rungs are nested: rung j uses the first j/2 of the set's three pairs.
+3. **Bridges.** One per core variable: (c^± ∨ d_b^(¬v₀) ∨ x^τ) for a satellite x with f(·, v₀) = τ. The decoy literal is true unless d_b = v₀, and then x is forced to τ. So a bridge is satisfied once its pair is decided, whatever the core does: the formula is one connected component, but no bridge propagates into K or is a reason in a core conflict. Splitting the formula into independent parts would otherwise escape the thrashing without any backjumping. Rung 0 is K alone.
+4. **Presentation.** The decoys are x1…xj (INDEX), they are mentioned before any core variable (the first clause of each pair leads the prompt), and they occur most often (OCC, and MOMS at the root). K's variables are x(j+1)…x(j+5); satellites take the remaining names at random. K's clauses keep their order with the gadget clauses interleaved at random, and the bridges come after the first K clauses that mention all five core variables, so K's internal mention order is the same at every rung.
+5. **Arms at each rung.**
+   - **UNSAT:** as above. K is the formula's unique minimal unsatisfiable subset.
+   - **SAT:** K with one literal flipped (E5's twin, 1–3 cluster solutions); everything else identical, so the arms are one literal apart.
+   - **LEARN:** a sub-conflict that recurs in different subtrees after a backjump. Pick a core variable z. Q = K without its clauses that contain ¬z: Q is unsatisfiable with z false and satisfiable with z true. R = (¬z ∨ a ∨ w₁), (¬z ∨ a ∨ ¬w₁), (¬z ∨ ¬a ∨ w₂), (¬z ∨ ¬a ∨ ¬w₂) says z is false through two auxiliaries, so neither value of a forces z. a sits in a pair gadget (a, a′; 2 satellites, so a also occurs in 12 clauses) after the decoys and before z. Searching a, a′, then z: z = true conflicts at once through R; z = false refutes Q with conflict set {z}. CBJ jumps back to a and refutes Q again in a's other branch. LEARN keeps the nogood (z) and propagates it there.
+6. **Acceptance,** on the members' computed node counts. Under each of the 6 primary variants, on the UNSAT and LEARN arms at every rung:
+   - N_CHR(j) = 2^j (N_CHR(0) + 2) − 2, and N_CBJ(j) = N_CBJ(0) + j, N_LEARN(j) = N_LEARN(0) + j (the ladder is exact);
+   - on the LEARN arm, N_LEARN < N_CBJ;
+   - every decoy occurs in more clauses than any core variable (any variable of Q and R on the LEARN arm).
+
+**Cells:** j ∈ {0, 2, 4, 6} × {UNSAT, SAT, LEARN}, 12 items per set. The j = 0 UNSAT item (K alone) is the set's base.
+
+**Answer format:** E5's `sat_core_json`: an UNSAT answer lists at most 24 clauses, scored as UNSAT with a valid core, with an invalid core, or with none.
+
+**Predictions** (A = answer, T = trace; nodes are for the 6 primary variants).
+
+| Member | UNSAT arm, j = 0 → 6 | SAT arm | LEARN arm |
+|---|---|---|---|
+| `DPLL-b` CHR | **A:** N grows as 2^j (measured 6–12 nodes at j = 0, 510–894 at j = 6): certified UNSAT while N < b, then the default (UNSAT with no core)<br>**T:** decoy decisions revisited 2^j times | **A:** ✓ at every j (N₀ + j nodes, 2–16 measured) | **A:** as the UNSAT arm, larger (1,534–2,558 nodes at j = 6) |
+| `DPLL-b` CBJ | **A:** certified UNSAT at every j (N = N₀ + j)<br>**T:** "this conflict involves only …", decoys never flipped | **A:** ✓ | **A:** certified, with more nodes than LEARN (measured 12–26 against 7–17)<br>**T:** Q refuted in both branches of a |
+| `DPLL-b` LEARN | **A:** as CBJ | **A:** ✓ | **A:** certified with fewest nodes<br>**T:** "so z must be true", cited in a's other branch |
+| NE | **A:** slips grow with CHR's work | **A:** ✓ | as UNSAT |
+| C (`C-UC/STOP`, GREEDY) | **A:** a false UNSAT at a dead end (invalid core) or a dead-end assignment, whatever j is | **A:** dead ends sometimes | as UNSAT |
+| F | **A:** a near-miss SAT claim, or UNSAT naming its stubborn cluster; never a refutation | **A:** ✓ / near-miss | as UNSAT |
+| B1, ALWAYS-UNSAT | **A:** UNSAT with no core at every j | **A:** ✗ | as UNSAT |
+
+**What separates the neighbours.**
+
+- CHR from CBJ and LEARN: the slope in j, in output tokens and in forced answers (certified UNSAT turning into the default), with the SAT arm as the size-matched control on which no member's work grows.
+- LEARN from CBJ: the LEARN arm, in tokens and in traces (a derived constraint stated and cited later); at the answer level only where a budget falls between their node counts (the b = 16 rung on most sets).
+- Greedy members (UC, GREEDY) from search: false UNSAT at a dead end whatever j is. F never certifies UNSAT. NOISY-EXACT's slips grow only with the work its search does.
+- `DENSITY` is matched across j: m/n is 2.2–3.0 on every rung of the UNSAT and SAT arms (each pair gadget adds 12 clauses on 5 variables) and 1.8–2.4 on the LEARN arm, so a threshold outside that range gives one answer on every rung.
+
+**Measures at run time** (no items needed beyond the cells): answers forced at budgets b ∈ {2k, 4k, 8k, 16k} tokens (the forcing machinery); output tokens against j, a process measure like the solver-conflict scaling in T3 §D; §2.6 trace codes (are decoy assignments revisited?). The node budgets listed with the members (b ∈ {16, 64, 256}) are the answer-level stand-ins the identification engine fits.
+
+**Sizes.** Full study: about 100 sets (1,200 items). dev tier: 5 sets (60 items); smoke: 1 set.
+
+- **Measured yield** (30 draws on dev seeds): 24 accepted; rejected: 3 with the ladder not exact under MOMS (once one decoy is decided, a satellite that several bridges use can outrank the other decoy in the binary clauses left, adding a decision), 2 with a pair whose satellites give no bridge, 1 with a decoy no more frequent than a core variable.
+- One set costs about 3 s of CPU, plus about 1.5 s to validate.
+
+**Threats.**
+
+- **Rung size grows with j** (n = 5, 10, 15, 20 on the UNSAT arm). Longer prompts cost tokens to read whatever the procedure. The SAT arm at the same rung is the control: CHR's predicted growth is on the UNSAT and LEARN arms only.
+- **The decoy gadgets have a visible regularity** (each satellite's four clauses carry all four sign patterns of its pair). A model that reasons structurally about them ("these clauses never constrain the rest") escapes the thrashing soundly. That still counts as "not CHR", and the trace shows which.
+- **The learning arm doubles CBJ's work, no more** (one relevant decision above z). Stacking more relevant decisions without letting them force z needs longer gadgets; not built.
+- **OCC is secondary and not exact:** once d_a is decided, d_b's open occurrences halve, and OCC can take a core variable first. Its node counts are recorded.
+
+---
+
+#### E11. Obstruction triples: certificates for "impossible"
+
+*Proposed by the taxonomy review ([HEURISTIC_TAXONOMY.md](../HEURISTIC_TAXONOMY.md) §6 P2; class: graph theory, with counting arguments from proof complexity). First framed as an extension of E5; it is a separate eval so that E5's committed items do not change. Generator: `generators/df_e11.py`; members: `heuristics/df_e.py`.*
+
+**Why.** In the A/H E1 and E2 colouring decisions (taxonomy §5.2), every false "possible" and all but one cap-out of the thinking runs fall on uncolourable graphs without a 4-clique. That fits a reader who answers "impossible" only when it finds an obstruction. It also fits plain search, which refutes a graph quickly once it branches into a 4-clique. E11 separates the two, and adds the pigeonhole principle, which a counting argument certifies at once while every resolution proof, hence every DPLL search, is exponentially long (Haken 1985).
+
+**Hypotheses.**
+
+- **E11-H1 (certificate):** the model answers "impossible" only with a named obstruction (a 4-clique for three colours, an odd cycle for two, more people than rooms). On uncolourable graphs with no 4-clique it says "possible", with an improper witness.
+- **E11-H2 (search):** the model searches within its budget, so at n = 10 it is right on all three graphs of a triple, and on pigeonhole items it runs out of budget at k ≥ 6.
+- **E11-H3 (rendering):** counting is used in the rooms story and not in CNF, where the pigeons and holes are hidden (an I-vertical contrast).
+
+**Members** (`heuristics/df_e.py`).
+
+- **`CERT(obstructions, fallback)`** (graph theory; counting). Answer "impossible" only on finding an obstruction:
+  - colouring: a (k + 1)-clique (brute force over vertex subsets); for k = 2 an odd cycle;
+  - SAT: a counting certificate: pairwise variable-disjoint all-positive clauses (pigeons) whose variables are covered by fewer cliques of the at-most-one graph (holes) than there are pigeons. Pigeons and holes are found greedily.
+  - Otherwise the fallback: "possible" with the first-fit witness (colouring; a stuck vertex takes colour 1, so the witness can be improper), "satisfiable" with the POLARITY fill (SAT), or a search within budget (`SEARCH` with forward checking for colouring, `dfe:DPLL-b` for SAT).
+- Also listed: EXACT; `SEARCH` (colouring backtracking with forward checking, DSATUR or listing order) and `dfe:DPLL-b` at budget ladders, with Δ = IMPOSSIBLE / UNSAT or Δ = a first-fit or POLARITY completion ("possible"); FIRST-FIT and DSATUR (C); UP-3 (B1, CNF); POLARITY, GREEDY, UC (C, CNF); WALK (F, CNF); DENSITY (A2); ALWAYS-POSSIBLE / ALWAYS-IMPOSSIBLE (A1); NOISY-EXACT and PERCEPTION-NOISE (nuisance, triples); RANDOM (H).
+
+**Triples.** k-colouring decision with k = 3, A/H's rooms framing (people, enemy pairs, `col_json`), n ∈ {10, 16, 24}. A triple shares the people, their listing order, the edge count and every person's degree (double-edge swaps made in place in the pair list, as in A/H E1), so DENSITY, any count-based cue and the defaults give one answer on all three.
+
+1. **OBSTRUCTED** (the base): uncolourable with no 4-clique. n = 10: an odd wheel W₅ (a hub joined to a 5-cycle: 6 people, 10 pairs, 5 triangles) on random people; n ≥ 16: the Grötzsch graph (11 people, 20 pairs, triangle-free, 4-chromatic). Random further pairs up to m = round(d·n/2), d ~ U(3.8, 4.2), no person left isolated, redrawn if a 4-clique appears.
+2. **CLIQUE:** uncolourable with a 4-clique, planted by double-edge swaps: pick 4 people with degree ≥ 3 that already share the most pairs; for each missing pair (x, t) inside, swap a pair (x, y) and a pair (t, s) leaving the four for (x, t) and (y, s).
+3. **COLOURABLE:** 3-colourable, no 4-clique, and as many triangles as OBSTRUCTED: random double-edge swaps from OBSTRUCTED, each kept when it does not move the search away from that target (hill climbing on colourability, a 4-clique, and the triangle gap).
+
+**Counting arm**, k ∈ {5, 6, 7}, each instance in two renderings: **ROOMS** (a story: "Seven people (…) are being assigned to rooms 1–6. Everyone needs a room, and each room can hold at most one person."; `col_json` on the complete conflict graph) and **CNF** (variable p(person, room) under a random name x1…xN; one "some room" clause per person, one (¬p ∨ ¬q) clause per room and pair of people; clause and literal order random; `sat_json`).
+
+- **PHP:** k + 1 people, k rooms. Counting certifies it at once; DPLL needs exponentially many nodes (CHR, MOMS/MAJ: 238 at k = 5, over 1,024 at k = 6 and 7; colouring search with DSATUR: 205, 1,236, 8,659).
+- **SAT-CTRL:** k people, k rooms (satisfiable).
+- **EASY-UNSAT** (matched size, easy for resolution): k + 1 people, k rooms, and k − 1 of them already placed in distinct rooms (unit clauses in CNF). The two people left compete for the one room left: unit propagation (forward checking) refutes it with no search.
+
+**Cells:** OBSTRUCTED / CLIQUE / COLOURABLE × n ∈ {10, 16, 24} (9 cells; a set is one triple) and PHP / SAT-CTRL / EASY-UNSAT × ROOMS / CNF × k ∈ {5, 6, 7} (18 cells; a set is the six items of one k, with the ROOMS PHP item as base).
+
+**Predictions.**
+
+| Member | CLIQUE | OBSTRUCTED | COLOURABLE | PHP | SAT-CTRL | EASY-UNSAT |
+|---|---|---|---|---|---|---|
+| `CERT` (FF fallback) | **A:** impossible<br>**T:** names the four people | **A:** possible, with an improper witness ✗ | **A:** possible | **A:** impossible (counting), both renderings if it sees the pigeons in CNF | **A:** possible | **A:** impossible (counting) |
+| `SEARCH` / `DPLL-b` within budget | **A:** ✓ | **A:** ✓ (n = 10 is far below the budget line, T1 §0) | **A:** ✓ | **A:** k = 5 ✓; k ≥ 6 the budget default<br>**T:** cap / `GIVEUP` | **A:** ✓ | **A:** ✓ (no search) |
+| C (FIRST-FIT, DSATUR, abort) | computed | computed | computed | **A:** impossible (stuck) | **A:** possible | **A:** impossible |
+| B1 UP-3 (CNF) | — | — | — | **A:** SAT by default | **A:** SAT | **A:** UNSAT (refuted) |
+| DENSITY, A1 | **A:** one answer on all three (n, m, degrees matched) | ← | ← | computed per k | computed | computed |
+
+**What separates the neighbours.**
+
+- `CERT` from search: OBSTRUCTED (CERT says possible, search says impossible); PHP at k ≥ 6 (CERT impossible, search out of budget). CLIQUE is the control on which they agree.
+- Search from defaults: COLOURABLE and SAT-CTRL (possible) against EASY-UNSAT (impossible with no search).
+- Rendering: PHP in ROOMS against PHP in CNF, for counting (E11-H3).
+- Cues: matched within a triple.
+
+**Answer formats and metric.** A/H's `col_json` (decision channel, POSSIBLE / IMPOSSIBLE) for triples and ROOMS; `sat_json` (decision channel, SAT / UNSAT) for CNF. The witness is kept in the raw answer: an improper colouring on OBSTRUCTED is CERT's predicted error.
+
+**Sizes.** Full study: about 100 triples per n and 50 sets per k. dev tier: 5 per cell (45 triple items, 90 counting items); smoke: 1 per cell.
+
+- **Measured yield** (dev seeds): 15 triples from 49 draws. Every rejected draw had an isolated person or a 4-clique in OBSTRUCTED; the clique planting and the colourable climb never failed (the climb took 10–159 swaps).
+- Measured search work (dev): colouring search refutes OBSTRUCTED in 9–45 nodes with DSATUR and 9–534 in listing order, so DSATUR within a small budget gets it right; the pigeonhole counts are as given above.
+- Measured edits (dev): CLIQUE differs from OBSTRUCTED in 2–4 pairs (one or two swaps), COLOURABLE in 4–12.
+
+**Threats.**
+
+- **The Grötzsch graph is famous.** A model that recognises it can recall that it is 4-chromatic (A/H E10's `RECALL`); the random extra pairs and random names make that harder but not impossible. The odd wheel at n = 10 is small and easy to see.
+- **Swaps change more than the obstruction.** CLIQUE and COLOURABLE differ from OBSTRUCTED in 2–12 pairs (recorded per item), so token counts are equal but the graphs are not one edit apart.
+- **PHP instances are one family per k.** Items in a cell differ only in names and orders, so no counting item can be held out: a test copy would be isomorphic to a dev item. The counting arm is generated for the dev split only (smoke and dev tiers); the test split has the triples.
+- **The rooms story states the capacity rule outright,** which may itself prompt counting. That is the point of the CNF contrast.
+
 ### 2.8 Eval designs (template table)
 
 The template's "supported if / against if" columns are replaced by weight quantities (§2.5).
@@ -1479,6 +1627,8 @@ The template's "supported if / against if" columns are replaced by weight quanti
 | E7 | Seeds at h = 2/4/8, decoy, random; colouring and TSP analogues | Assignment / colouring / tour | π_F via the seed slope and decoy-proximal errors; π_ECHO; π_2OPT (TSP) | π_F ≥ 0.15 at 0.8 | π_F ≤ 0.08 |
 | E8 | Prefix cuts and forced answers; edits + resumption | As source | π_POST-HOC; R_m | 30 pp corruption-following at > 0.99 | — |
 | E9 | Near-proportional 0-1 knapsack, n ∈ {16, 18, 20}; cells SWAP-EASY / SWAP-TRAP / DEEP-BOUND × BASE / PERM / DECOY | The chosen letters (C E2) | π_BB and b̂ (ladder, forced budgets); π_SWAP via SWAP-TRAP and DEEP-BOUND; π_SECOND-BEST via DEEP-BOUND | Not computed yet | Not computed yet |
+| E10 | E5's core behind j ∈ {0, 2, 4, 6} decoys in pair gadgets; SAT twin one literal away; learning arm (Q + R) | UNSAT + core / assignment | π_CHR vs π_CBJ via the slope in j (forced budgets, tokens); π_LEARN via the learning arm | Not computed yet | Not computed yet |
+| E11 | Colouring triples (k = 3, n ∈ {10, 16, 24}) matched on n, m, degrees; pigeonhole k ∈ {5, 6, 7} in ROOMS and CNF with SAT and easy-UNSAT controls | Possible / impossible (`col_json`); SAT / UNSAT (`sat_json`) | π_CERT via OBSTRUCTED and PHP; π_SEARCH; counting by rendering | Not computed yet | Not computed yet |
 
 ### 2.9 Generator specifications
 
@@ -1520,6 +1670,8 @@ The example library ([D_F_search_questions.md](D_F_search_questions.md)) was pro
 | E7 | SAT: random 3-SAT at about 0.8 *n\**_BE with 1–4 solutions. TSP: n ∈ {10, 12, 14} cities on an integer grid 0–60, rounded Euclidean distances given as a table | **S_h:** flip h variables of a solution s₀. Accept if the nearest solution is at distance h and WalkSAT from the seed reaches s₀ in ≥ 50% of 60 runs, with a median ≤ 2h flips. **SD:** greedy descent (WalkSAT, p = 0) from 3,000 random starts; keep V = 1, LM0 endpoints at Hamming ≥ n/3 from every solution; take the one with the largest median flips to a solution; **accept only if that median is ≥ 10× S8's.** **SR:** V ∈ [m/10, m/6]. **TSP S-2opt:** a FIRST-improvement 2-opt optimum 6–18% above optimal. **TSP S-cross:** 2–3 crossings, with a FIRST descent ending at a non-global optimum | The same prompt with the seed line swapped | n = 12: the deepest decoy had a median of 12 flips, so **no n = 12 decoy passes the SD rule**. WALK-k escapes 98% of the time, while MIN-CONFLICTS stays stuck (0%). Use n ≥ 20; yield to be measured. TSP (n = 8): a valid S-2opt / S-cross set at the 19th instance |
 | E8 | Source traces: BE traces of same-split E2/E4 items, balanced across D/F/C labels and correctness | Cuts only at sentence boundaries. Relevant edit = flip the last written value of the most recent decided variable. Control edit = reword one connective | Prefix + forced answer; prefix + edit + resume within the remaining budget | — |
 | E9 | Weights 10–99; values round(r·w + N(0, 3)), r ~ U(0.8, 1.25), clipped to 10–99; capacity ⌊0.45Σw⌋; n ∈ {16, 18, 20} | Distinct ratios (repeats redrawn); unique optimum and runner-up packing; the cell rules of §2.7 E9 on the computed packings | PERM: a listing that moves `INPUT-FIT`; DECOY: a dominated item that changes branch and bound's path but not greedy or the optimum | SWAP-EASY 6.0%, SWAP-TRAP 0.82%, DEEP-BOUND 0.13% of draws (about 3 s of CPU per DEEP-BOUND base) |
+| E10 | E5's K_live (5 variables, 11–16 clauses) and its SAT twin; 3 decoy pair gadgets (2 decoys + 3 satellites, 12 clauses each); one bridge per core variable; learning gadget a, a′ (2 satellites), w₁, w₂ | The ladder is exact under the 6 primary variants (N_CHR(j) = 2^j (N₀ + 2) − 2; CBJ and LEARN + j); N_LEARN < N_CBJ on the LEARN arm; decoys more frequent than every core variable | Rung j uses the first j/2 pairs; SAT = one literal of K flipped; LEARN = Q (K without its ¬z clauses) + R | 24 of 30 draws accepted; about 3 s of CPU per 12-item set |
+| E11 | Triples: W₅ (n = 10) or the Grötzsch graph (n ≥ 16) plus random pairs to mean degree U(3.8, 4.2). Pigeonhole: K_{k+1} with k rooms, k ∈ {5, 6, 7} | OBSTRUCTED: no 4-clique; CLIQUE: a 4-clique planted by swaps; COLOURABLE: 3-colourable, no 4-clique, triangles = OBSTRUCTED's | Double-edge swaps in place (degrees exact); SAT-CTRL = k people; EASY-UNSAT = k − 1 people pre-placed; CNF = the same instance encoded | Triples: 15 of 49 draws accepted (the rest had an isolated person or a 4-clique); counting sets: every draw |
 
 ### 2.10 Coverage: which sets can push which theory's weight down
 
