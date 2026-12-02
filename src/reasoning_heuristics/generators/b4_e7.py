@@ -36,8 +36,11 @@ Hosts. YES/NO items of the B4/C4 source evals (default E1 and E2, the ones built
 which the probe does not follow (g = NO) and at least one B4 / C4 member answers YES, so a model
 can err "in the direction of a member" (doc). Hosts come from the source eval's own generator at
 the same tier and seed (so `--seed s` here references the items of the E1 / E2 files with seed s),
-`hosts_per_frame` (2) per frame from ceil(per_cell / 2) frames, cycling through the eligible
-cells. Per host: one set with every intervention.
+`hosts_per_frame` (2) per frame from ceil(per_cell / 2) frames. Host j takes the j-th eligible cell
+in an order interleaved across second-premise types and disjunct positions (E1) or conditional
+forms and inferences (E2), so the hosts cover M, U and V cells and the AC and DA cells of every
+"if" form before a premise order repeats one. Per host: one set with every
+intervention.
 
 Readings of the doc and deviations (also in the PR):
 - Sources. The doc draws from E1L, E2, E3 and E5 cells. E1L is not built; E3-E5 are being built
@@ -201,18 +204,18 @@ def generate(tier: str, seed: int, per_cell: int | None = None, sources: list[st
         frames = math.ceil(per_cell / hosts_per_frame)
         made, s = mod.generate(tier, seed, frames)
         source_stats[src] = {"frames": frames, "items": len(made), "attempts": s["attempts"]}
-        order = {c: i for i, c in enumerate(mod.cells({}))}
-        by_frame: dict[int, list] = {}
+        by_frame: dict[int, dict[str, Any]] = {}
         for it in made:
             if eligible(it):
-                by_frame.setdefault(it.seed, []).append(it)
-        hosts, turn = [], 0
-        for fseed in sorted(by_frame, key=list(by_frame).index):
-            cand = sorted(by_frame[fseed], key=lambda it: order[it.cell])
-            for _ in range(hosts_per_frame):
-                if cand and len(hosts) < per_cell:
-                    hosts.append(cand.pop(turn % len(cand)))
-                    turn += 1
+                by_frame.setdefault(it.seed, {})[it.cell] = it
+        rotation = interleaved([c for c in mod.cells({}) if any(c in f for f in by_frame.values())])
+        hosts = []
+        for j in range(per_cell):
+            frame = list(by_frame.values())[j // hosts_per_frame] if j // hosts_per_frame < len(by_frame) else {}
+            pick = next((frame[c] for c in rotation[j % len(rotation):] + rotation if c in frame and frame[c] not in hosts),
+                        None) if rotation else None
+            if pick is not None:
+                hosts.append(pick)
         if len(hosts) < per_cell:
             raise RuntimeError(f"{src}: {len(hosts)} eligible hosts in {frames} frames, {per_cell} needed")
         for host in hosts:
@@ -225,6 +228,17 @@ def generate(tier: str, seed: int, per_cell: int | None = None, sources: list[st
             items += made_set
             stats.accepted += 1
     return items, {**stats.to_json(), "sources": source_stats}
+
+
+def interleaved(cell_names: list[str]) -> list[str]:
+    """Cells interleaved across everything but their last component (E1: T and P, e.g. "M1"; E2:
+    the form and the inference), so successive hosts cover those before an order repeats one:
+    M1·DC, M2·DC, U1·DC, ..., then M1·CD, ...; A→B·AC·cf, A→B·DA·cf, A→¬B·AC·cf, ..."""
+    groups: dict[str, list[str]] = {}
+    for c in cell_names:
+        groups.setdefault(c.rsplit("·", 1)[0], []).append(c)
+    rank = {c: (i, list(groups).index(g)) for g, cs in groups.items() for i, c in enumerate(cs)}
+    return sorted(cell_names, key=rank.__getitem__)
 
 
 def _spec(host, src: str, kind: str, tier: str):
