@@ -39,6 +39,8 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("A/H", "E2", "SAT"): (16000, 60), ("A/H", "E2", "COL"): (12000, 150), ("A/H", "E2", "ENT"): (7000, 10),
     ("A/H", "E5", "SAT"): (10000, 60), ("A/H", "E5", "COL"): (7000, 150), ("A/H", "E5", "ENT"): (7000, 40),
     ("A/H", "E5", "KNAP"): (6000, 30),
+    # A/H E10 is not in §7: our assumption, below E5's rows (famous instances are small: n <= 14, <= 5 items)
+    ("A/H", "E10", "COL"): (6000, 120), ("A/H", "E10", "KNAP"): (4000, 30),
     # docs/verticals/C_constructive.md cost table (BE; ND = no thinking)
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),
