@@ -65,9 +65,9 @@ needs from the runner:
    run.py skips them as it skips A/H E8.
 
 Readings (also in the PR):
-- The C1 member and its continuation use the listing order (FF-LIST, GREEDY-MENTION), the
-  member E1-E5 identify as the modal C1; continuing with another member (FF-OUT, LF, DSATUR) needs
-  only a different `C1` spec.
+- The C1 member and its continuation use the listing order (FF-LIST, GREEDY-MENTION): C §1.6 R2's
+  modal prediction for reasoning models is a greedy first pass in listing order. Continuing with
+  another member (FF-OUT, LF, DSATUR) needs only a different `c1_member` on the spec.
 - The doc's reliability r per model x code from F-T1 to F-T5 is analysis over every BE trace
   (no items); this module supplies the K1 commitment parser and F-T1, not the LLM-coded codes.
 - E3's I arm lists no EXACT (as its host), so "LATENT EXACT" is unavailable there.
@@ -331,10 +331,11 @@ def trace_state(commits: list[tuple[str, Any, int]]) -> dict[str, Any]:
 
 
 def last_complete_state(text: str, task: Any) -> dict[str, Any] | None:
-    """K9: the state at the last commitment after which every item has a value, or None."""
+    """K9: the state at the last commitment after which every item has a value (starting from the
+    prompt's fixed values, C E5's partial states), or None."""
     names = set(task.graph.vertices if task.domain == "coloring" else task.cnf.var_names)
-    state: dict[str, Any] = {}
-    last = None
+    state: dict[str, Any] = dict(task.fixed)
+    last = dict(state) if set(state) == names else None
     for label, value, _ in commitments(text, task):
         state[label] = value
         if set(state) == names:
@@ -420,7 +421,7 @@ def final_state_consistency(item: Item, response_text: str) -> bool | None:
     state = last_complete_state(thinking_text(response_text), load_task(item.instance))
     if state is None or not isinstance(final, dict):
         return None
-    return all(final.get(k) == v for k, v in state.items())
+    return all(state.get(k) == v for k, v in final.items())  # every answered item (one on C E3's arm I)
 
 
 # --- synthetic traces (fake-model controls, C §2.4.3) -----------------------------------------------------
@@ -446,7 +447,9 @@ def synthetic_response(task: Any, trace_member: tuple[str, dict[str, Any]], answ
     if not isinstance(ans, dict):
         raise ValueError(f"{answer_member} gives no full answer here ({ans!r})")
     names = list(task.answer_order) if task.answer_order else list(ans)
-    if d == "coloring":
+    if d == "coloring" and getattr(task, "target", None) is not None:  # C E3 arm I: the target's colour only
+        block = str(ans[task.target])
+    elif d == "coloring":
         block = "\n".join(f"{x}: {ans[x]}" for x in names)
     else:
         block = ", ".join(f"{x}={_value_text(d, ans[x])}" for x in names)
