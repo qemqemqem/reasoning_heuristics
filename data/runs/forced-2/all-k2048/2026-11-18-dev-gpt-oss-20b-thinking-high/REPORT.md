@@ -8,16 +8,16 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 115 (data/items/dev/AH_E1_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz, data/items/dev/AH_E5_dev_s1.jsonl.gz, data/items/dev/AH_E8_dev_s1.jsonl.gz, data/items/dev/B4C4_E1_dev_s1.jsonl.gz, data/items/dev/B4C4_E2_dev_s1.jsonl.gz, data/items/dev/C_E1_dev_s1.jsonl.gz, data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/C_E3_dev_s1.jsonl.gz, data/items/dev/C_E5_dev_s1.jsonl.gz); skipped {'no_trace': 0, 'no_content': 0, 'no_room': 0}.
 - **Status:** complete; 101 responses, 0 failed calls, 0 from cache.
 - **Spend:** $0.0115 API-reported over 2 invocation(s) (last cap $0.05; dry-run estimate $0.01, worst case $0.07).
-- **Code:** git `95999b544d9e2d01e836b4ec922c091cdbb76b48`; scorer `scorer-1.5.2` at `95999b544d9e2d01e836b4ec922c091cdbb76b48`.
+- **Code:** git `95999b544d9e2d01e836b4ec922c091cdbb76b48`; scorer `scorer-1.14.0` at `091b5809adf493366f919dc30e2f1154e1727fe0`.
 
 ## Forced final answers
 
-The responses of `2026-11-18-dev-gpt-oss-20b-thinking-high` that finished with a reasoning trace and an answer, or stopped at the cap with one, each trace cut to its first 2048 tokens by the model's tokenizer (`o200k_harmony`) and the answer forced there (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 115 selected; 0 skipped (no trace); 0 skipped (no content); 0 skipped (no room). Of 101 forced responses, 99 answered and 2 went back to reasoning and stopped at max_tokens again (`truncated` below). 93 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
+The responses of `2026-11-18-dev-gpt-oss-20b-thinking-high` that finished with a reasoning trace and an answer, or stopped at the cap with one, each trace cut to its first 2048 tokens by the model's tokenizer (`o200k_harmony`) and the answer forced there (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 115 selected; 0 skipped (no trace); 0 skipped (no content); 0 skipped (no room). Of 101 forced responses, 99 answered and 2 went back to reasoning and stopped at max_tokens again (`truncated` below). 94 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
 
 - **Routing:** forced calls `{'order': ['deepinfra/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`; the source run `{'order': ['dekallm/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`.
 - **Budget:** 14 of the selected traces were within budget and not sent: their natural answers stand. 101 were cut and sent. `budget.jsonl.gz` has each trace's fate and token counts.
 - **Raw-prompt check:** the same text gave 93 prompt tokens as a raw prompt and 147 as a chat user message, so the provider passed the raw prompt through.
-- **Agreement with the natural answer:** 15 of the 56 forced responses whose source response is `ok` gave its answer (`same_as_natural`: the same answer key, both ok).
+- **Agreement with the natural answer:** 16 of the 56 forced responses whose source response is `ok` gave its answer (`same_as_natural`: the same answer key, both ok).
 
 These records are a stratum of their own. The source run's records stay as they are (a truncated one stays `truncated`: censored, SCOPE §6 rule 2).
 
@@ -29,13 +29,13 @@ Correct is among `ok` responses only; the other categories are never counted as 
 |---|---|---|---|---|---|---|---|---|
 | A/H | E1 | 15 | 15 | 0 | 0 | 0 | 0 | 9/15 (60%) |
 | A/H | E2 | 15 | 15 | 0 | 0 | 0 | 0 | 8/15 (53%) |
-| A/H | E5 | 20 | 16 | 2 | 0 | 1 | 1 | 6/16 (38%) |
+| A/H | E5 | 20 | 17 | 1 | 0 | 1 | 1 | 7/17 (41%) |
 | B4/C4 | E1 | 1 | 1 | 0 | 0 | 0 | 0 | 1/1 (100%) |
 | C | E1 | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 (0%) |
 | C | E2 | 15 | 14 | 0 | 0 | 0 | 1 | 3/14 (21%) |
 | C | E3 | 5 | 5 | 0 | 0 | 0 | 0 | 0/5 (0%) |
 | C | E5 | 20 | 17 | 2 | 1 | 0 | 0 | 1/17 (6%) |
-| **All** | | **101** | **93** | **4** | **1** | **1** | **2** | **28/93 (30%)** |
+| **All** | | **101** | **94** | **3** | **1** | **1** | **2** | **29/94 (31%)** |
 
 ## Tokens per response
 
@@ -68,7 +68,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 154, max 4,586; 22 responses (22%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 153, max 4,586; 22 responses (22%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
@@ -79,6 +79,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `order_differs_from_requested` | 3 |
 | `no_answer_marker` | 3 |
 | `witness_malformed` | 1 |
+| `repaired_json` | 1 |
 | `fenced_answer_no_marker` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
@@ -87,7 +88,6 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 |---|---|---|
 | `AH-E5-19256cba91-SAT-SAT_I+R` | partial | no assignment |
 | `AH-E5-c0cbfc3e6e-ENT-ENT_N` | parse_fail | unrecognised fact(s): ['door is closed'] |
-| `AH-E5-c0cbfc3e6e-ENT-ENT_I` | parse_fail | no answer block |
 | `C-E5-cff1984132-SAT_DEAD-PERM` | declared_impossible | no answer block; Cannot determine |
 | `C-E5-c226e60135-SAT_DEAD-PERM` | parse_fail | no answer block |
 | `C-E5-4f7ee728ed-STATE_SAT_s1` | parse_fail | variable x17 given two values (False, True) |

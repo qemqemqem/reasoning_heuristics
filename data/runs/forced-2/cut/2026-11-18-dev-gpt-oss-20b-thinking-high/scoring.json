@@ -1,28 +1,28 @@
 {
-  "scorer_version": "scorer-1.5.2",
+  "scorer_version": "scorer-1.14.0",
   "git": {
-    "sha": "75fb55fb5ebeafb80486f7fb27a1954c03404897",
+    "sha": "091b5809adf493366f919dc30e2f1154e1727fe0",
     "dirty": false,
-    "branch": "forced2-acceptance-2026-11-18"
+    "branch": "HEAD"
   },
   "versions": {
     "python": "3.12.12",
-    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "platform": "Linux-6.12.10-76061203-generic-x86_64-with-glibc2.39",
     "reasoning_heuristics": "0.1.0",
-    "scorer": "scorer-1.5.2",
+    "scorer": "scorer-1.14.0",
     "tokenizer_proxy": "regex-digit-split-v1",
-    "python-sat": "1.9.dev22",
+    "python-sat": "1.9.dev23",
     "pyetr": "1.0.0",
     "numpy": "2.5.5",
     "networkx": "3.7",
     "jsonschema": "4.26.0"
   },
-  "scored_at": "2026-11-18T20:23:14Z",
-  "items_source": "working tree",
+  "scored_at": "2026-12-02T19:18:13Z",
+  "items_source": "git a06c21a3b8e27d69a64a65f5193ea64c108cbb9b",
   "records": 462,
   "categories": {
-    "ok": 439,
-    "parse_fail": 15,
+    "ok": 445,
+    "parse_fail": 9,
     "partial": 6,
     "truncated": 1,
     "declared_impossible": 1

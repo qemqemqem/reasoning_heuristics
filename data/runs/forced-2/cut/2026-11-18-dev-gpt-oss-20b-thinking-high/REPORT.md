@@ -8,11 +8,11 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 462 (data/items/dev/AH_E1_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz, data/items/dev/AH_E5_dev_s1.jsonl.gz, data/items/dev/AH_E8_dev_s1.jsonl.gz, data/items/dev/B4C4_E1_dev_s1.jsonl.gz, data/items/dev/B4C4_E2_dev_s1.jsonl.gz, data/items/dev/C_E1_dev_s1.jsonl.gz, data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/C_E3_dev_s1.jsonl.gz, data/items/dev/C_E5_dev_s1.jsonl.gz); skipped {'no_trace': 0, 'no_room': 0}.
 - **Status:** complete; 462 responses, 0 failed calls, 0 from cache.
 - **Spend:** $0.4792 API-reported over 1 invocation(s) (last cap $1.00; dry-run estimate $0.47, worst case $0.73).
-- **Code:** git `75fb55fb5ebeafb80486f7fb27a1954c03404897`; scorer `scorer-1.5.2` at `75fb55fb5ebeafb80486f7fb27a1954c03404897`.
+- **Code:** git `75fb55fb5ebeafb80486f7fb27a1954c03404897`; scorer `scorer-1.14.0` at `091b5809adf493366f919dc30e2f1154e1727fe0`.
 
 ## Forced final answers
 
-The responses of `2026-11-18-dev-gpt-oss-20b-thinking-high` that stopped at the cap with a reasoning trace, replayed with the thinking closed (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 462 selected; 0 skipped (no trace); 0 skipped (no room). Of 462 forced responses, 461 answered and 1 went back to reasoning and stopped at max_tokens again (`truncated` below). 439 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
+The responses of `2026-11-18-dev-gpt-oss-20b-thinking-high` that stopped at the cap with a reasoning trace, replayed with the thinking closed (template `force-2`, `https://openrouter.ai/api/v1/completions`, max_tokens 4096, logit_bias `{'200005': -100, '200006': -100, '200007': -100}`): 462 selected; 0 skipped (no trace); 0 skipped (no room). Of 462 forced responses, 461 answered and 1 went back to reasoning and stopped at max_tokens again (`truncated` below). 445 parsed (`ok`); 0 carried reasoning again (`renewed_reasoning`, which should be 0 under force-2).
 
 - **Routing:** forced calls `{'order': ['deepinfra/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`; the source run `{'order': ['dekallm/bf16'], 'allow_fallbacks': False, 'require_parameters': True, 'quantizations': ['bf16']}`.
 - **Raw-prompt check:** the same text gave 93 prompt tokens as a raw prompt and 147 as a chat user message, so the provider passed the raw prompt through.
@@ -29,10 +29,10 @@ Correct is among `ok` responses only; the other categories are never counted as 
 | A/H | E2 | 68 | 66 | 2 | 0 | 0 | 0 | 39/66 (59%) |
 | A/H | E5 | 30 | 28 | 1 | 0 | 1 | 0 | 14/28 (50%) |
 | C | E1 | 14 | 14 | 0 | 0 | 0 | 0 | 6/14 (43%) |
-| C | E2 | 129 | 121 | 7 | 0 | 0 | 1 | 62/121 (51%) |
-| C | E3 | 174 | 165 | 3 | 1 | 5 | 0 | 10/165 (6%) |
-| C | E5 | 20 | 19 | 1 | 0 | 0 | 0 | 4/19 (21%) |
-| **All** | | **462** | **439** | **15** | **1** | **6** | **1** | **152/439 (35%)** |
+| C | E2 | 129 | 125 | 3 | 0 | 0 | 1 | 63/125 (50%) |
+| C | E3 | 174 | 166 | 2 | 1 | 5 | 0 | 10/166 (6%) |
+| C | E5 | 20 | 20 | 0 | 0 | 0 | 0 | 4/20 (20%) |
+| **All** | | **462** | **445** | **9** | **1** | **6** | **1** | **153/445 (34%)** |
 
 ## Tokens per response
 
@@ -59,7 +59,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 39, max 3,887; 64 responses (14%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 39, max 3,887; 63 responses (14%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
@@ -67,13 +67,20 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 |---|---|
 | `no_answer_marker` | 56 |
 | `extra_text_in_block` | 36 |
-| `order_differs_from_requested` | 31 |
+| `order_differs_from_requested` | 32 |
 | `witness_malformed` | 13 |
 | `fenced_answer_no_marker` | 10 |
 | `latex_unwrapped` | 9 |
 | `witness_partial` | 3 |
+| `no_answer_label` | 2 |
 | `repeated_vertex` | 2 |
+| `answer_before_marker` | 1 |
+| `trailing_remark` | 1 |
+| `html_tags` | 1 |
+| `answer_later_in_block` | 1 |
+| `table_rows` | 1 |
 | `impossible_as_phrase` | 1 |
+| `label_variant` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
 
@@ -85,14 +92,9 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `AH-E5-c329f0fa25-SAT-SAT_I+R` | parse_fail | no answer block |
 | `AH-E5-1c8b9b665a-SAT-SAT_I+R` | partial | 10 digits for 12 variables |
 | `C-E2-5b9e32dcea-SAT_GREEDY-vs-POLARITY_G-ONLY` | parse_fail | no `variable: value` pairs: 'a=T,b=T,c=F,d=T,e=T,f=F,g=T,h=F,i=T,j=F,k=F,l=F,m=T,n=F,o=T,p=T,q=F,r=F,s=F,t=F' |
-| `C-E2-fefe1fab3f-SAT_GREEDY-vs-POLARITY_BASE` | parse_fail | no answer block |
 | `C-E2-fcc6ef350c-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` | parse_fail | no answer block |
-| `C-E2-fcc6ef350c-SAT_GREEDY-vs-POLARITY_G-ONLY` | parse_fail | no `variable: value` pairs: 'SATISFIABLE with the assignment above.' |
 | `C-E2-41f5f64b4a-KNAP_RATIO-vs-DIFF_D(RATIO_DIFF)` | parse_fail | unknown item(s): M, N, O, P, Q, R, S, T, U, V |
-| `C-E2-1ea790987a-KNAP_RATIO-vs-VALUE_D(VALUE_RATIO)` | parse_fail | no answer block |
-| `C-E2-1ea790987a-KNAP_RATIO-vs-VALUE_G-ONLY` | parse_fail | unknown item(s): p |
 | `C-E3-322e4cdfac-d=1_PLACEBO_U-REV` | parse_fail | no answer block |
-| `C-E3-c88de4bdf9-d=1_PLACEBO_U-LIST` | parse_fail | no `vertex: value` pairs: 'The graph is 3‑colourable.' |
 | `C-E3-2c67926033-d=2_PLACEBO_U-REV` | partial | missing 24 vertex(s): v71, v91, v42, v15, v47, v28, v94, v23, v73, v48 |
 | `C-E3-5403d40fe4-d=3_CRITICAL_U-REV` | partial | missing 1 vertex(s): v65 |
 | `C-E3-b32de5c997-d=4_CRITICAL_U-REV` | partial | missing 8 vertex(s): v62, v44, v39, v74, v69, v63, v48, v43 |
@@ -100,7 +102,6 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `C-E3-a93af8e839-d=4_BASE_U-REV` | partial | missing 1 vertex(s): v77 |
 | `C-E3-501a4bdac5-d=6_CRITICAL_U-REV` | declared_impossible | no answer block; Cannot determine |
 | `C-E3-d94132c512-d=8_BASE_U-REV` | partial | missing 1 vertex(s): v46 |
-| `C-E5-2c2dfe9dad-COL_CONTROL_vA_eA` | parse_fail | no answer block |
 
 ## Truncation by cell (censored, SCOPE §6 rule 2)
 

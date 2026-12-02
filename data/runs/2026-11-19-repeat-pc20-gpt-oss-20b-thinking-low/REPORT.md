@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1380 (data/items/pc20/C_E2_dev_s1.jsonl.gz, data/items/pc20/AH_E5_dev_s1.jsonl.gz, data/items/pc20/C_E1_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 2760 responses, 0 failed calls, 1380 from cache.
 - **Spend:** $0.2740 API-reported over 1 invocation(s) (last cap $0.60; dry-run estimate $3.06, worst case $12.71).
-- **Code:** git `ff49489f63bf1d576da4aad6dda3632908945afb`; scorer `scorer-1.5.2` at `ff49489f63bf1d576da4aad6dda3632908945afb`.
+- **Code:** git `ff49489f63bf1d576da4aad6dda3632908945afb`; scorer `scorer-1.14.0` at `091b5809adf493366f919dc30e2f1154e1727fe0`.
 
 ## Response categories
 
@@ -16,10 +16,10 @@ Correct is among `ok` responses only; the other categories are never counted as 
 
 | Vertical | Eval | Responses | ok | parse_fail | partial | Correct of ok |
 |---|---|---|---|---|---|---|
-| A/H | E5 | 680 | 653 | 22 | 5 | 280/653 (43%) |
-| C | E1 | 480 | 457 | 20 | 3 | 149/457 (33%) |
+| A/H | E5 | 680 | 665 | 10 | 5 | 291/665 (44%) |
+| C | E1 | 480 | 459 | 20 | 1 | 149/459 (32%) |
 | C | E2 | 1600 | 1599 | 1 | 0 | 453/1599 (28%) |
-| **All** | | **2760** | **2709** | **43** | **8** | **882/2709 (33%)** |
+| **All** | | **2760** | **2723** | **31** | **6** | **893/2723 (33%)** |
 
 ## Tokens per response
 
@@ -46,7 +46,9 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 | Flag | Responses |
 |---|---|
+| `terse_fact` | 12 |
 | `order_differs_from_requested` | 9 |
+| `default_for_rest` | 2 |
 | `extra_text_in_block` | 1 |
 | `repeated_item` | 1 |
 
@@ -65,18 +67,18 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `AH-E5-0eb1a2da47-COL-COL_I` | partial | missing 1: Oli |
 | `AH-E5-28b3419632-COL-COL_T` | partial | missing 1: Pia |
 | `AH-E5-c2854a89d6-COL-COL_T` | parse_fail | unknown name(s): Megan |
-| `AH-E5-e3a97a6906-ENT-ENT_I+R` | parse_fail | unrecognised fact(s): ['motor running', 'sensor active', 'lever not down', 'buzzer not sounding', 'pump not running'] |
-| `AH-E5-fea9ce5136-ENT-ENT_N` | parse_fail | unrecognised fact(s): ['dial not turned'] |
-| `AH-E5-a3c3032647-ENT-ENT_N` | parse_fail | unrecognised fact(s): ['relay NOT CLOSED', 'alarm ARMED', 'gate NOT CLOSED'] |
-| `AH-E5-a3c3032647-ENT-ENT_I` | parse_fail | unrecognised fact(s): ['gate closed', 'switch not up'] |
 | `AH-E5-a3c3032647-ENT-ENT_I+R` | parse_fail | unrecognised fact(s): ['switch is down'] |
 | `AH-E5-075fde5b6a-ENT-ENT_I` | parse_fail | unrecognised fact(s): ['G gauge is high', 'D door is not open', 'R relay is open', 'B bell is not ringing'] |
-| `AH-E5-94a645090c-ENT-ENT_T` | parse_fail | unrecognised fact(s): ['motor not running', 'heater not on'] |
-| `AH-E5-94a645090c-ENT-ENT_I+R` | parse_fail | unrecognised fact(s): ['pump running', 'door open'] |
 | `AH-E5-3386a6bdc1-ENT-ENT_I+R` | parse_fail | unrecognised fact(s): ['bell ringing', 'relay closed', 'alarm armed', 'not (gauge high and valve open)'] |
-| `AH-E5-76dd7b9f6b-ENT-ENT_T` | parse_fail | unrecognised fact(s): ['motor running', 'heater on', 'relay closed'] |
-| `AH-E5-76dd7b9f6b-ENT-ENT_N` | parse_fail | unrecognised fact(s): ['motor running', 'heater on', 'relay closed'] |
-| `AH-E5-76dd7b9f6b-ENT-ENT_I` | parse_fail | unrecognised fact(s): ['motor not running', 'heater on', 'relay not closed', 'gate closed', 'dial turned'] |
-| `AH-E5-76dd7b9f6b-ENT-ENT_I+R` | parse_fail | unrecognised fact(s): ['motor not running', 'relay not closed', 'heater on', 'dial turned', 'gate closed'] |
-| `AH-E5-be7b466562-ENT-ENT_T` | parse_fail | unrecognised fact(s): ['pump running'] |
+| `AH-E5-e497d1267f-ENT-ENT_T` | parse_fail | no answer block |
+| `AH-E5-8c37e01b54-ENT-ENT_N` | parse_fail | no answer block |
+| `C-E1-a5794f611e-COL_c5-ANS-FREE` | parse_fail | no answer block |
+| `C-E1-af8320d06c-COL_c6-RELIST` | parse_fail | no answer block |
+| `C-E1-c2854a89d6-COL_c1-NAT` | parse_fail | no answer block |
+| `C-E1-15ec0fc41c-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x14, x15, x17, x18, x2 |
+| `C-E1-15ec0fc41c-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x10, x100, x11, x12, x13, x14, x15, x17, x18, x2 |
+| `C-E1-72ee36a5d2-SAT_c5-ANS-FREE` | parse_fail | variable x63 given two values (True, False) |
+| `C-E1-cbf51c7982-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x11, x12, x13, x16, x17, x18, x2, x21 |
+| `C-E1-7bf589398d-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x100, x1000, x101, x102, x103, x104, x105, x106 |
+| `C-E1-1cd5a6cceb-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x10, x100, x11, x12, x13, x14, x15, x16, x17 |
 

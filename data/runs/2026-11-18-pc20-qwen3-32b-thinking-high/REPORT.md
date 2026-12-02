@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1380 (data/items/pc20/C_E2_dev_s1.jsonl.gz, data/items/pc20/AH_E5_dev_s1.jsonl.gz, data/items/pc20/C_E1_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1380 responses, 0 failed calls, 85 from cache.
 - **Spend:** $3.5636 API-reported over 2 invocation(s) (last cap $4.44; dry-run estimate $2.46, worst case $10.19).
-- **Code:** git `62d8345a6eec0691e8eb0c36f085239c09d1f46e`; scorer `scorer-1.5.1` at `34f2a739e3b2b71721f4ec75aa792469f382b395`.
+- **Code:** git `62d8345a6eec0691e8eb0c36f085239c09d1f46e`; scorer `scorer-1.14.0` at `091b5809adf493366f919dc30e2f1154e1727fe0`.
 
 ## Response categories
 
@@ -17,9 +17,9 @@ Correct is among `ok` responses only; the other categories are never counted as 
 | Vertical | Eval | Responses | ok | parse_fail | partial | truncated | Correct of ok |
 |---|---|---|---|---|---|---|---|
 | A/H | E5 | 340 | 333 | 2 | 0 | 5 | 239/333 (72%) |
-| C | E1 | 240 | 236 | 1 | 1 | 2 | 179/236 (76%) |
-| C | E2 | 800 | 778 | 15 | 0 | 7 | 429/778 (55%) |
-| **All** | | **1380** | **1347** | **18** | **1** | **14** | **847/1347 (63%)** |
+| C | E1 | 240 | 237 | 0 | 1 | 2 | 180/237 (76%) |
+| C | E2 | 800 | 793 | 0 | 0 | 7 | 436/793 (55%) |
+| **All** | | **1380** | **1363** | **2** | **1** | **14** | **855/1363 (63%)** |
 
 ## Tokens per response
 
@@ -40,7 +40,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 120, max 875; 480 responses (35%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 120, max 875; 477 responses (35%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
@@ -50,34 +50,22 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `positional_values` | 51 |
 | `no_answer_marker` | 48 |
 | `fenced_answer_no_marker` | 20 |
+| `no_answer_label` | 14 |
 | `order_differs_from_requested` | 11 |
 | `answer_blocks_disagree` | 5 |
+| `answer_repeated` | 3 |
+| `trailing_remark` | 3 |
 | `answer_after_lead_in` | 3 |
 | `extra_text_in_block` | 2 |
+| `label_variant` | 2 |
 | `repeated_item` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
 
 | Item | Category | Detail |
 |---|---|---|
-| `C-E2-432f0c6987-COL_FF-vs-LF_BASE` | parse_fail | no answer block |
-| `C-E2-dc5333aabd-COL_FF-vs-LF_G-ONLY` | parse_fail | no answer block |
-| `C-E2-4d97257e50-COL_DSATUR-vs-LF_BASE` | parse_fail | no answer block |
-| `C-E2-56961cfefb-COL_FF-vs-DSATUR_D(FF_DSATUR)` | parse_fail | no answer block |
-| `C-E2-d390a4f3b2-COL_DSATUR-vs-LF_D(DSATUR_LF)` | parse_fail | no answer block |
-| `C-E2-6a09f574e7-COL_DSATUR-vs-LF_PLACEBO` | parse_fail | no answer block |
-| `C-E2-6a09f574e7-COL_DSATUR-vs-LF_G-ONLY` | parse_fail | no answer block |
-| `C-E2-e8f03c7923-COL_FF-vs-DSATUR_PLACEBO` | parse_fail | no answer block |
-| `C-E2-e8f03c7923-COL_FF-vs-DSATUR_G-ONLY` | parse_fail | no answer block |
-| `C-E2-17774e248d-COL_DSATUR-vs-LF_G-ONLY` | parse_fail | no answer block |
-| `C-E2-df6c957c1f-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` | parse_fail | no answer block |
-| `C-E2-4ee55ab373-KNAP_RATIO-vs-VALUE_PLACEBO` | parse_fail | no answer block |
-| `C-E2-7b3eb86931-KNAP_RATIO-vs-DIFF_D(RATIO_DIFF)` | parse_fail | no answer block |
-| `C-E2-1d976cddea-KNAP_RATIO-vs-DIFF_D(DIFF_RATIO)` | parse_fail | no answer block |
-| `C-E2-916a1826d0-KNAP_PREFIX-vs-RATIO_D(PREFIX_RATIO)` | parse_fail | no answer block |
 | `AH-E5-075fde5b6a-ENT-ENT_T` | parse_fail | unrecognised fact(s): ['¬G'] |
 | `AH-E5-be7b466562-ENT-ENT_I+R` | parse_fail | unrecognised fact(s): ['¬P'] |
-| `C-E1-df910b4194-COL_c5-ANS-FREE` | parse_fail | no answer block |
 | `C-E1-a1dc3b409d-SAT_c5-ANS-FREE` | partial | missing 1 variable(s): x23 |
 
 ## Truncation by cell (censored, SCOPE §6 rule 2)

@@ -54,7 +54,7 @@ Of which wrong answers:
 | Qwen3-32B thinking | c2 | 20 | 18 | 8 | 8 | 1 | – | 0.0 |
 | Qwen3-32B thinking | c3 | 20 | 19 | 0 | 3 | 3 | – | 0.0 |
 | Qwen3-32B thinking | c4 | 20 | 19 | 3 | 1 | 0 | – | 0.0 |
-| Qwen3-32B thinking | c5 | 19 | 19 | 0 | – | 0 | 2 | 0.0 |
+| Qwen3-32B thinking | c5 | 20 | 20 | 0 | – | 0 | 2 | 0.0 |
 | Qwen3-32B thinking | c6 | 20 | 19 | 2 | 2 | 0 | – | 0.0 |
 | Qwen3-14B direct | c1 | 40 | 0 | 0 | 0 | 0 | – | None |
 | Qwen3-14B direct | c2 | 40 | 0 | 0 | 0 | 0 | – | 0.0 |
@@ -88,7 +88,7 @@ c5 (free order): the order the answer was written in.
 | gpt-oss-20b low | 34 | 0 | 5 | 0 |
 | gpt-oss-120b low | 37 | 0 | 3 | 0 |
 | Qwen3-14B thinking | 20 | 0 | 0 | 0 |
-| Qwen3-32B thinking | 16 | 0 | 3 | 0 |
+| Qwen3-32B thinking | 17 | 0 | 3 | 0 |
 | Qwen3-14B direct | 40 | 0 | 0 | 0 |
 | Qwen3-32B direct | 37 | 3 | 0 | 0 |
 | gpt-oss-20b high (dev) | 4 | 0 | 0 | 0 |

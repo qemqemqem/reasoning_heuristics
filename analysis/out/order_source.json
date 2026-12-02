@@ -1596,20 +1596,20 @@
      }
     },
     "c5": {
-     "control_eligible": 38,
+     "control_eligible": 40,
      "control_expected": 0.0,
      "control_matches": 0.0,
-     "correct": 19,
+     "correct": 20,
      "eligible": {
-      "EMITTED": 19,
-      "LABEL": 19,
-      "LIST": 19,
+      "EMITTED": 20,
+      "LABEL": 20,
+      "LIST": 20,
       "OUT": 0,
-      "REV": 19
+      "REV": 20
      },
      "emitted_equals": {
       "LABEL": 0,
-      "LIST": 16,
+      "LIST": 17,
       "incomplete": 0,
       "other": 3
      },
@@ -1620,10 +1620,10 @@
       "OUT": 0,
       "REV": 0
      },
-     "responses": 19,
+     "responses": 20,
      "ro_ff_expected": {
       "EMITTED": 0.05,
-      "LABEL": 0.04,
+      "LABEL": 0.05,
       "LIST": 0.05,
       "OUT": 0.0,
       "REV": 0.05

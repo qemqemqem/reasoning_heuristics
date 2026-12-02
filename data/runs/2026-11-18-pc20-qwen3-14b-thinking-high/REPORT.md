@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1380 (data/items/pc20/C_E2_dev_s1.jsonl.gz, data/items/pc20/AH_E5_dev_s1.jsonl.gz, data/items/pc20/C_E1_dev_s1.jsonl.gz); skipped {'excluded_eval': 0, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1380 responses, 0 failed calls, 160 from cache.
 - **Spend:** $3.0230 API-reported over 1 invocation(s) (last cap $4.00; dry-run estimate $2.15, worst case $8.77).
-- **Code:** git `9f33eaae34ec5c7affccdaf2744e5d74a4221624`; scorer `scorer-1.5.1` at `34f2a739e3b2b71721f4ec75aa792469f382b395`.
+- **Code:** git `9f33eaae34ec5c7affccdaf2744e5d74a4221624`; scorer `scorer-1.14.0` at `091b5809adf493366f919dc30e2f1154e1727fe0`.
 
 ## Response categories
 
@@ -18,8 +18,8 @@ Correct is among `ok` responses only; the other categories are never counted as 
 |---|---|---|---|---|---|---|
 | A/H | E5 | 340 | 331 | 2 | 7 | 237/331 (72%) |
 | C | E1 | 240 | 236 | 2 | 2 | 178/236 (75%) |
-| C | E2 | 800 | 764 | 24 | 12 | 427/764 (56%) |
-| **All** | | **1380** | **1331** | **28** | **21** | **842/1331 (63%)** |
+| C | E2 | 800 | 788 | 0 | 12 | 451/788 (57%) |
+| **All** | | **1380** | **1355** | **4** | **21** | **866/1355 (64%)** |
 
 ## Tokens per response
 
@@ -40,7 +40,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 140, max 879; 420 responses (30%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 140, max 879; 419 responses (30%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
@@ -49,9 +49,13 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `latex_unwrapped` | 186 |
 | `answer_after_lead_in` | 98 |
 | `no_answer_marker` | 32 |
+| `label_variant` | 22 |
+| `answer_repeated` | 21 |
 | `extra_text_in_block` | 19 |
+| `trailing_remark` | 18 |
 | `fenced_answer_no_marker` | 4 |
 | `order_differs_from_requested` | 3 |
+| `no_answer_label` | 2 |
 | `repeated_variable` | 1 |
 | `positional_values` | 1 |
 
@@ -59,31 +63,10 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 | Item | Category | Detail |
 |---|---|---|
-| `C-E2-17774e248d-COL_DSATUR-vs-LF_G-ONLY` | parse_fail | no answer block |
-| `C-E2-14dd49ad87-SAT_GREEDY-vs-POLARITY_BASE` | parse_fail | no answer block |
-| `C-E2-1b8cbaa480-KNAP_RATIO-vs-DIFF_PLACEBO` | parse_fail | no answer block |
-| `C-E2-1b8cbaa480-KNAP_RATIO-vs-DIFF_G-ONLY` | parse_fail | no answer block |
-| `C-E2-9b5e0c0481-KNAP_RATIO-vs-VALUE_D(VALUE_RATIO)` | parse_fail | no answer block |
-| `C-E2-63789994a0-KNAP_RATIO-vs-DIFF_PLACEBO` | parse_fail | no answer block |
-| `C-E2-4ee55ab373-KNAP_RATIO-vs-VALUE_D(VALUE_RATIO)` | parse_fail | no answer block |
-| `C-E2-382814412c-KNAP_RATIO-vs-VALUE_BASE` | parse_fail | no answer block |
-| `C-E2-382814412c-KNAP_RATIO-vs-VALUE_D(VALUE_RATIO)` | parse_fail | no answer block |
-| `C-E2-382814412c-KNAP_RATIO-vs-VALUE_G-ONLY` | parse_fail | no answer block |
-| `C-E2-7b3eb86931-KNAP_RATIO-vs-DIFF_PLACEBO` | parse_fail | no answer block |
-| `C-E2-d71c196792-KNAP_PREFIX-vs-RATIO_G-ONLY` | parse_fail | no answer block |
-| `C-E2-5438ab1d24-KNAP_RATIO-vs-DIFF_D(RATIO_DIFF)` | parse_fail | no answer block |
-| `C-E2-cd5771888e-KNAP_RATIO-vs-VALUE_PLACEBO` | parse_fail | no answer block |
-| `C-E2-2562f01ee9-KNAP_RATIO-vs-DIFF_G-ONLY` | parse_fail | no answer block |
-| `C-E2-3ce4b01af8-KNAP_RATIO-vs-VALUE_PLACEBO` | parse_fail | no answer block |
-| `C-E2-5317cd9eab-KNAP_RATIO-vs-DIFF_PLACEBO` | parse_fail | no answer block |
-| `C-E2-87110f5f03-KNAP_RATIO-vs-DIFF_D(DIFF_RATIO)` | parse_fail | no answer block |
-| `C-E2-fbe877a9ed-KNAP_PREFIX-vs-RATIO_G-ONLY` | parse_fail | no answer block |
-| `C-E2-f27c9880a8-KNAP_PREFIX-vs-RATIO_PLACEBO` | parse_fail | no answer block |
-| `C-E2-916a1826d0-KNAP_PREFIX-vs-RATIO_BASE` | parse_fail | no answer block |
-| `C-E2-4299d82b5f-KNAP_PREFIX-vs-RATIO_D(PREFIX_RATIO)` | parse_fail | no answer block |
-| `C-E2-5a4557445d-KNAP_PREFIX-vs-RATIO_BASE` | parse_fail | no answer block |
-| `C-E2-e36a305251-KNAP_PREFIX-vs-RATIO_BASE` | parse_fail | no answer block |
 | `AH-E5-28b3419632-COL-COL_N` | parse_fail | room None for Kim |
+| `AH-E5-075fde5b6a-ENT-ENT_I` | parse_fail | unrecognised fact(s): ['the relay is open'] |
+| `C-E1-cbf51c7982-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1 |
+| `C-E1-0211b4f1e0-SAT_c5-ANS-FREE` | parse_fail | unknown variable(s): x1, x11, x12, x14, x15, x17, x18, x19, x2, x20 |
 
 ## Truncation by cell (censored, SCOPE §6 rule 2)
 
