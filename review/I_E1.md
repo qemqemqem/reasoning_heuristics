@@ -52,8 +52,10 @@ Readings and deviations (also in the PR):
   of them, and on these bases they spread like EXACT), ETR (n/c on colouring sets, §0.2 fact 5),
   PERCEPTION-NOISE (the E4 cell-c member).
 - The hypothesis-level likelihood ratios (H-structure, H-formalism, ...) and `set_disconfirms` of
-  the library rest on illustrative reference profiles (§2.10); items carry the member-level
-  uniform-slip table only, as every generator does. The hypotheses are tested by fitting π.
+  the library rest on illustrative reference profiles (§2.10) and are not built; items carry the
+  member-level uniform-slip table, as every generator does, and in `extra.vertical_hypotheses` each
+  hypothesis's pre-registered eval-level threshold (the question library's text) and CoT prediction
+  (§2.5). The hypotheses are tested by fitting π.
 - Token counts are the repo's proxy (`tokens.PROXY_NAME`), not o200k.
 ```
 
