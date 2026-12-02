@@ -33,6 +33,7 @@ REGISTRY: dict[tuple[str, str], str] = {
     # B1/G relax and decompose
 
     # D/F search
+    ("D/F", "E4"): "reasoning_heuristics.generators.df_e4",
 
     # E message passing
 
