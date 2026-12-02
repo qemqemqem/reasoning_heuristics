@@ -1419,7 +1419,9 @@ This is behavioural: prefilled continuations on open models.
 
 **Manipulations** (each base gives a set of three items: BASE, PERM, DECOY).
 
-- **PERM: permuted listing.** The same items in a new random order, renamed A, B, … down the new list. The permutation is redrawn until `INPUT-FIT`'s packing changes. Every ratio-ordered member (`RATIO-SKIP`, `SWAP-LS`, `BB-b`), `SECOND-BEST` and EXACT keep the same items (checked; the ratios are distinct, so there are no ties to move). Token counts equal BASE's.
+- **PERM: permuted listing.** The same items in a new random order, renamed A, B, … down the new list. The permutation is redrawn until `INPUT-FIT`'s packing changes. Token counts equal BASE's.
+  - **Checked to keep the same items** (`check_set`): the members that read the items in ratio order only (`RATIO-SKIP`, `RATIO-PREFIX`, the three `SWAP-LS` variants that start from `RATIO-SKIP`, every `BB-b`) and EXACT. The ratios are distinct, so there are no ties to move.
+  - **Not checked:** `SECOND-BEST` cannot move either, because the runner-up packing is unique and PERM lists the same items. The other C members and `SWAP-LS` from `INPUT-FIT` or `VALUE` break value or weight ties by listing order, so they may move.
 - **DECOY: a dominated decoy item** (heavier and less valuable than some listed item), inserted at a random position, with the items renamed down the list. It must leave `RATIO-SKIP` and the optimum unchanged, keep the ratios distinct and the optimum and runner-up unique, and change both branch and bound's complete node count and its sequence of improving packings. Decoys that also change `BB-8`'s or `BB-32`'s packing are preferred, and which held is recorded. The decoy is drawn close to its dominating item (value 1–15 lower, weight 1–15 higher), so its ratio falls inside the ranks branch and bound reaches.
 - **Forced budgets** are a run-time condition, not an item set: the forcing machinery (`evals/force.py`, budget passes) cuts traces at fixed token budgets and forces an answer, to fit b against tokens.
 
@@ -1688,6 +1690,8 @@ Phase 2, if triggered, adds about 25 person-days: activation caching at event po
 | E8-TR dev | Same (gpt-oss-20b) | 20 traces × 9 | Same | 1 | 9k | 80 | N |
 | E8-RES | Edit + resume (4 open models) | 200 traces × 3 edit conditions | BE-32k (remaining budget) | 2 | 10k (prefix-cached) | 10k | N |
 | E8-RES dev | Same | 15 traces × 3 | Same | 1 | 10k | 10k | N |
+| E9 | Knapsack ladders: near-proportional 0-1 knapsack, n 16–20, 3 cells × BASE / PERM / DECOY | 900 (300 sets) | BE-32k; direct | 2 / 1 | 0.3k | BE 10k (assumed: C E2's knapsack 6k at n = 10, scaled for 16–20 items); direct 70 | N |
+| E9 dev | Same | 45 (15 sets) | BE-32k | 1 | 0.3k | BE 10k (assumed) | N |
 | TC | Trace coding by LLM on ambiguous windows (Llama-3.3-70B coder) | ≈ 100k windows of 1.5k tokens (all models) | Coder, non-thinking | 1 | 2.5k | 0.3k | N |
 | TC dev | Same | ≈ 300 windows (20 traces) | Same | 1 | 2.5k | 0.3k | N |
 | P2-M1 (Phase 2) | Probes on E4/E2 BE traces | 1,500 traces per model (2 models) | Forward pass over existing traces | 1 | ≈ 9k (prompt + trace) | 0 (no generation) | Y |
@@ -1703,6 +1707,7 @@ Phase 2, if triggered, adds about 25 person-days: activation caching at event po
 | Per primary model, E0–E7 | ≈ 124 M | ≈ 31 M | E1 31 M, E2 14 M, E3 15 M, E4 19 M, E5 13.6 M, E6 9.6 M, E7 20 M, E0 1.8 M |
 | 8 models, E0–E7 | ≈ 0.99 B | ≈ 250 M | Plus ≈ 8% for the 20% third-sample subset → ≈ 1.07 B |
 | E8 (4 models) | ≈ 50 M | ≈ 240 M (mostly cached) | |
+| E9, per primary model | ≈ 18 M | ≈ 0.8 M | Added after the totals were set, and not included in them; output assumed, not measured |
 | TC | ≈ 30 M | ≈ 250 M | |
 | **Phase 1 total** | **≈ 1.15 B** | ≈ 0.75 B | |
 | Dev batch (gpt-oss-20b) | ≈ 6.5 M | ≈ 1.4 M | ≈ 2 H100-hours |

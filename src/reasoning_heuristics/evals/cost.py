@@ -74,6 +74,9 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # assumption; its prefilled items are not runnable by run.py (forced: 80 tokens, resumed: 10k, per §5)
     ("D/F", "E7", "SAT"): (10000, 80), ("D/F", "E7", "COL"): (7000, 100), ("D/F", "E7", "TSP"): (9000, 60),
     ("D/F", "E8", "SAT"): (10000, 80),
+    # D/F E9, docs/verticals/D_F_search.md §5's E9 rows (our assumption, nothing measured): C E2's knapsack 6,000 at
+    # n = 10, scaled for E9's 16-20 items with near-proportional values; below B1/G E6's 12,000. Direct as C E2's
+    ("D/F", "E9", "KNAP"): (10000, 70),
     # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
     # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
     ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
@@ -91,7 +94,8 @@ SOURCES = {
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
     "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT; E4-E6 direct sizes assumed from the answer)",
-    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; E6 probes at CoT-2k); direct assumed from E1's row and the answer size",
+    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; E6 probes at CoT-2k; E9 assumed from C E2's knapsack row); "
+           "direct assumed from E1's row and the answer size",
     "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings; E4-E6 pooled over "
          "the encodings sharing a kind); direct sizes assumed from the answer",
 }
