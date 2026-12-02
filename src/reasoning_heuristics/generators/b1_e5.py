@@ -34,7 +34,7 @@ Members: EXACT; IC-GRAPH (planted parts), IC-TEXT (the rendered paragraphs: the 
 decomposition on INT), IC-ALIGN; DROP(LAST, m = c) (the "Also" addendum on CLU); the E4 roster
 (DROP(LAST / FIRST / LONG), FIRST-FIT-cap, DSATUR-cap, DPLL-b, CYCLIC, ...; GREEDY-cap etc. on
 SAT). ENT: EXACT, IC-TEXT, IC-FACTS, UP-inf (B1, k = 20), NONE (A1).
-Scoring channel: `violations` on COL / SAT (as E4), the yes/no answer on ENT.
+Scoring channel: `violations` on COL / SAT (as E4), the yes/no decision on ENT.
 
 Rejections (doc): no endpoint-degree signature realising all three cells; FIRST-FIT-cap /
 GREEDY-cap predicting IC-GRAPH's answer on an SC item.
@@ -64,7 +64,8 @@ import numpy as np
 from reasoning_heuristics.generators import b1_b_util as U
 from reasoning_heuristics.generators import c_common as CC
 from reasoning_heuristics.generators.b4_common import YN_ANSWER
-from reasoning_heuristics.generators.common import GenStats, make_item, set_hash, violation_key, violations_channel, witness_channel
+from reasoning_heuristics.generators.common import (DECISIONS, GenStats, decision_channel, make_item, set_hash, violation_key,
+                                                     violations_channel)
 from reasoning_heuristics.hashing import sha
 from reasoning_heuristics.heuristics.b1_b import lex_colouring
 from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, SatTask, load_task
@@ -455,7 +456,7 @@ def ent_set(bseed: int, tier: str, p: dict[str, Any], stats: GenStats) -> list |
         items.append(make_item(
             vertical=VERTICAL, eval_id=EVAL_ID, set_id=sid, cell=f"ENT/{cell}", domain="entailment",
             framing="facts and rules, two parts" if h is not None else "facts and rules", prompt=ent_prompt(task, h),
-            answer_format=YN_ANSWER, task=task, ground_truth=gt, specs=specs, channel=witness_channel("entailment"),
+            answer_format=YN_ANSWER, task=task, ground_truth=gt, specs=specs, channel=decision_channel(*DECISIONS["entailment"]),
             seed=bseed, tier=tier, generator=__name__, base_hash=base_hash,
             source_hash=None if cell == "NOHEADER" else base_hash, pair_id=f"E5-ENT-{sid}",
             params={"arm": "ENT", "design_cell": cell, "premises": N, "depth": d, "chain_positions": [x + 1 for x in pos],
