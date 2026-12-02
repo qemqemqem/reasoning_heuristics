@@ -11,7 +11,7 @@ This overlay computes ETR members, from an item's instance, on the items whose c
 |---|---|---|
 | A/H E5 entailment (every framing) | `B4 ETR`, `B4 ETR-1p`, `B4 ETR (textbook reading)` | ETR-default; ETR-1p; ETR-default with "either ... or" read as inclusive whatever the prompt says (ETR plus A3 textbook transfer) |
 | A/H E7 entailment | `B4 ETR`, `B4 ETR-1p` | ETR-default, ETR-1p (open format: the yes/no procedure asked of each literal) |
-| A/H E1, E2 entailment items over 8 atoms (the generators' n/c rule) | `B4 ETR` | ETR-default |
+| A/H E1, E2 entailment items without an ETR row (the generators skip items over 8 atoms) | `B4 ETR` | ETR-default |
 | B1/G E1, E3, E5 entailment; B1/G E2 cells T2-b3 and T2-b4 (n/c on the items) | `ETR (PyETR)`, `ETR-1p (PyETR)` | ETR/TFU with procedure "default", "1p" |
 | B1/G E2 cells where ETR/TFU is listed | `ETR-1p (PyETR)` | ETR/TFU, procedure "1p" |
 | SAT items scored on the decision or answer channel | `ETR-CNF` | ETR-CNF (the basic step over the clauses; default procedure, PyETR's bookkeeping) |
@@ -61,18 +61,8 @@ from reasoning_heuristics.identify.members import Pred, item_preds
 from reasoning_heuristics.identify.spaces import Space, channel_of
 
 SUFFIX = " (ETR overlay)"
-ENT_ATOM_LIMIT = 8  # A/H E1/E2's etr_max_atoms: items above it list no ETR row
-
-
 def _has_etr(item: dict[str, Any]) -> bool:
     return any(r["member"].startswith("ETR") for r in item["predictions"].values())
-
-
-def _atoms(item: dict[str, Any]) -> int:
-    from reasoning_heuristics.heuristics.tasks import load_task
-    from reasoning_heuristics.problems.entailment import formula as F
-
-    return len(F.atoms_of(list(load_task(item["instance"]).premises)))
 
 
 Spec = tuple[str, str, dict[str, Any]]  # (label without suffix, member, params)
@@ -88,7 +78,7 @@ def specs_for(item: dict[str, Any]) -> list[Spec]:
             return AH_OPEN + [("B4 ETR (textbook reading)", "ETR-default", {"rendering": "R1", "reading": "textbook"})]
         if (v, e) == ("A/H", "E7"):
             return list(AH_OPEN)
-        if (v, e) in (("A/H", "E1"), ("A/H", "E2")) and not _has_etr(item) and _atoms(item) > ENT_ATOM_LIMIT:
+        if (v, e) in (("A/H", "E1"), ("A/H", "E2")) and not _has_etr(item):
             return AH_OPEN[:1]
         if (v, e) in (("B1/G", "E1"), ("B1/G", "E3"), ("B1/G", "E5")):
             return list(B1_TFU)
