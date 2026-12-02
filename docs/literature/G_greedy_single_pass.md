@@ -280,7 +280,7 @@ A fresh agent, given the draft and the source texts but not the author's conclus
 1. Our own results misstated: the first-fit fingerprint was said to be strongest in gpt-oss at low effort; it is at least as strong in Qwen3's thinking mode.
 2. AlgoTrace's measure described as edit distance; its main measure is an exact match of early tours to the nearest-neighbour tour.
 3. AlgoTrace called the only study matching a reasoning model's outputs to a named procedure; Chen et al. 2026 also fits a named (depth-one) planner.
-4. NPPC and NPHardEval listed as comparing LLMs with classical heuristics; they compare models only.
+4. NPPC listed as comparing LLMs with classical heuristics (it compares models only), and NPHardEval cited in the same breath without being checked. Both were dropped from that sentence.
 5. Beyer & Reed's models listed as reasoning models, with the wrong denominator (it is 50 sampled wrong answers per model).
 6. The bottom line implied edge-hallucination data for o1-mini, which the paper did not collect.
 7. "GPT-4's colourings are mostly invalid, and greedy colourings are always valid" offered as counter-evidence; under Stechly et al.'s three-colour limit a stuck greedy pass is invalid too.
