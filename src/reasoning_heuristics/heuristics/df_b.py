@@ -505,23 +505,39 @@ def _init(cnf: CNF, init: str, rng: np.random.Generator) -> dict[int, bool]:
     raise ValueError(init)
 
 
-def minconflicts_run(cnf: CNF, values: dict[int, bool], k: int, pick: str, rng: np.random.Generator) -> tuple[dict[int, bool], list[int]]:
-    """One D/F §1.3 MIN-CONFLICTS run (stochastic sideways moves). Returns (final values, the
-    falsified clause indices seen at each step, concatenated)."""
+def minconflicts_run(cnf: CNF, values: dict[int, bool], k: int, pick: str, rng: np.random.Generator,
+                     track: bool = False) -> tuple[dict[int, bool], list[int]]:
+    """One D/F §1.3 MIN-CONFLICTS run (stochastic sideways moves): pick a variable of a falsified
+    clause (RANDOM, or FIRST in mention order), flip it if that lowers the number of falsified
+    clauses, keep the flip with probability 1/2 if it leaves it unchanged. Returns (final values,
+    the falsified clause indices seen at each step, concatenated, when `track`)."""
     vals = dict(values)
-    mention = cnf.mention_order()
+    mpos = {v: i for i, v in enumerate(cnf.mention_order())}
+    occ: dict[int, list[tuple[int, bool]]] = {v: [] for v in range(1, cnf.n + 1)}
+    for i, c in enumerate(cnf.clauses):
+        for l in c:
+            occ[abs(l)].append((i, l > 0))
+    tc = [sum(1 for l in c if lit_true(l, vals)) for c in cnf.clauses]
     seen: list[int] = []
     for _ in range(k):
-        bad = falsified(cnf, vals)
+        bad = [i for i, t in enumerate(tc) if t == 0]
         if not bad:
             break
-        seen += bad
-        X = sorted({abs(l) for i in bad for l in cnf.clauses[i]}, key=mention.index)
+        if track:
+            seen += bad
+        X = sorted({abs(l) for i in bad for l in cnf.clauses[i]}, key=mpos.__getitem__)
         v = X[0] if pick == "FIRST" else X[int(rng.integers(len(X)))]
-        vals[v] = not vals[v]
-        delta = len(falsified(cnf, vals)) - len(bad)
+        delta = 0
+        for i, positive in occ[v]:
+            if vals[v] == positive:  # this literal turns false
+                delta += tc[i] == 1
+            else:
+                delta -= tc[i] == 0
         if delta > 0 or (delta == 0 and rng.random() >= 0.5):
-            vals[v] = not vals[v]
+            continue
+        for i, positive in occ[v]:
+            tc[i] += -1 if vals[v] == positive else 1
+        vals[v] = not vals[v]
     return vals, seen
 
 
@@ -551,6 +567,8 @@ def _stubborn(cnf: CNF, seen: list[int], clusters: list[list[str]]) -> list[int]
 
 
 def _local_member(task: SatTask, params: dict[str, Any], kind: str) -> Prediction:
+    from reasoning_heuristics.heuristics.sat import walk_run
+
     cnf = _cnf(task)
     rng = np.random.default_rng(params.get("seed", 0))
     runs = params.get("runs", 100)
@@ -562,9 +580,12 @@ def _local_member(task: SatTask, params: dict[str, Any], kind: str) -> Predictio
     for _ in range(runs):
         start = _init(cnf, init, rng)
         if kind == "WALK":
-            vals, seen = walk_run_seen(cnf, start, k, params.get("p", 0.5), pick, rng)
+            if fail == "UNSAT-CORE":
+                vals, seen = walk_run_seen(cnf, start, k, params.get("p", 0.5), pick, rng)
+            else:
+                vals, seen = walk_run(cnf, start, k, params.get("p", 0.5), pick, rng)[0], []
         else:
-            vals, seen = minconflicts_run(cnf, start, k, pick, rng)
+            vals, seen = minconflicts_run(cnf, start, k, pick, rng, track=fail == "UNSAT-CORE")
         bad = falsified(cnf, vals)
         if not bad:
             successes += 1
