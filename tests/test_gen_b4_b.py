@@ -167,3 +167,71 @@ def test_e6c_twins_against_brute_force():
 def test_e6_refuses_small_colouring_sizes():
     with pytest.raises(ValueError):
         b4_e6.generate("smoke", 1, sizes_a=[8])
+
+
+# --- E7 -------------------------------------------------------------------------------------------
+
+from reasoning_heuristics.generators import b4_e7  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def e7_smoke():
+    items, _ = b4_e7.generate("smoke", 2)
+    return items
+
+
+def test_e7_smoke_validates_and_is_deterministic(e7_smoke):
+    assert sorted(it.cell for it in e7_smoke) == sorted(b4_e7.cells({}))
+    assert run_checks(e7_smoke, b4_e7.check_set)["failures"] == []
+    again, _ = b4_e7.generate("smoke", 2)
+    assert [it.to_json() for it in e7_smoke] == [it.to_json() for it in again]
+
+
+def test_e7_specs_are_not_runnable_prompts(e7_smoke):
+    from reasoning_heuristics.evals.scoring import UnsupportedItem, answer_format
+
+    for it in e7_smoke:
+        with pytest.raises(UnsupportedItem):
+            answer_format(it.to_json())
+
+
+def test_e7_inserts_against_brute_force(e7_smoke):
+    """The dropped alternative is a counter-model and the control case a model with the probe true,
+    checked by enumerating every world."""
+    from reasoning_heuristics.problems.entailment import formula as F
+    from reasoning_heuristics.heuristics.tasks import load_task
+
+    for it in e7_smoke:
+        task = load_task(it.instance)
+        atoms = F.atoms_of(list(task.premises) + [task.probe])
+        worlds = [dict(zip(atoms, bits)) for bits in itertools.product((True, False), repeat=len(atoms))]
+        cms = [w for w in worlds if all(F.evaluate(p, w) for p in task.premises) and not F.evaluate(task.probe, w)]
+        assert len(cms) == it.ground_truth["countermodels"] == it.params["n_countermodels"]
+        assert dict(map(tuple, it.params["counter_model"])) in cms
+        control = dict(map(tuple, it.params["control_case"]))
+        assert all(F.evaluate(p, control) for p in task.premises) and F.evaluate(task.probe, control)
+
+
+def _response(spec, answer):
+    crit = spec.params["critical_statement"]
+    return (f"<think>Let me read the statements. Statement {crit} says something with two cases. Then I check the rest.\n"
+            f"So the answer seems clear.</think>\nThe conclusion follows.\nANSWER: {answer}")
+
+
+def test_e7_materialise(e7_smoke):
+    by = {it.cell: it for it in e7_smoke}
+    drop = by["E1/dropped-alternative"]
+    out = b4_e7.materialise(drop, _response(drop, "YES"))
+    assert out["applies"] and out["continue_generation"] and out["prompt"] == drop.prompt
+    crit = drop.params["critical_statement"]
+    assert out["prefill"] == (f"<think>\nLet me read the statements. Statement {crit} says something with two cases.\n\n"
+                              + drop.params["insert_text"] + "\n")
+    assert not b4_e7.materialise(drop, _response(drop, "NO"))["applies"]
+    commit = by["E1/commitment"]
+    assert b4_e7.materialise(commit, _response(commit, "NO"))["applies"]
+    early = by["E1/early-exit-0.75"]
+    out = b4_e7.materialise(early, _response(early, "YES"))
+    assert out["prefill"].endswith("</think>\n\nANSWER:") and not out["continue_generation"]
+    assert out["response_predictions"]["critical_statement_processed_before_cut"] is True
+    with pytest.raises(ValueError):
+        b4_e7.insertion_offset(drop, "nothing relevant here")

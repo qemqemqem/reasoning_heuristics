@@ -85,7 +85,7 @@ JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8 and B4/C4 E7 specs)."""
 
 
 @dataclass(frozen=True)
@@ -103,6 +103,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         return AnswerFormat(kind, allow_impossible=kind in ("json_sat", "json_col"))
     if fmt.startswith("sat_json (forced"):
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
+    if fmt.endswith("(E7 continuation spec)"):
+        raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
