@@ -77,6 +77,9 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # D/F E9, docs/verticals/D_F_search.md §5's E9 rows (our assumption, nothing measured): C E2's knapsack 6,000 at
     # n = 10, scaled for E9's 16-20 items with near-proportional values; below B1/G E6's 12,000. Direct as C E2's
     ("D/F", "E9", "KNAP"): (10000, 70),
+    # D/F E10 and E11 are not in §5: our assumption. E10 as E5 (the same core answers); E11 as A/H E1's colouring
+    # decision (triples, rooms story) and SAT decision (pigeonhole CNF)
+    ("D/F", "E10", "SAT"): (17000, 120), ("D/F", "E11", "COL"): (14000, 150), ("D/F", "E11", "SAT"): (16000, 60),
     # docs/verticals/E_message_passing.md §5 (think-hi priors; direct: a one-word or one-key JSON answer). E1 blends
     # E1-S (6,000) and E1-C (22,000) by their dev-batch item counts; E3 thinking runs use the think-8k figure.
     ("E", "E1", "SAT"): (10000, 4), ("E", "E2", "SAT"): (22000, 4),
