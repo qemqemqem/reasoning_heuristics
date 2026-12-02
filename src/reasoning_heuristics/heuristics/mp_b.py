@@ -401,7 +401,7 @@ def _start(task: SatTask, cnf: CNF) -> dict[int, bool]:
 
 
 def _round(x: float) -> float:
-    return round(float(x), 6)
+    return round(float(x), 6) + 0.0
 
 
 # --- members --------------------------------------------------------------------------------------

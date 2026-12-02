@@ -276,7 +276,8 @@ def close(a: dict[str, float], b: dict[str, float], tol: float = 1e-9) -> bool:
 
 
 def r6(x: float) -> float:
-    return round(float(x), 6)
+    """Rounded to 6 decimals; -0.0 becomes 0.0 (never written to JSON)."""
+    return round(float(x), 6) + 0.0
 
 
 def guard(attempt: int, limit: int, stats: Any, what: str) -> None:
