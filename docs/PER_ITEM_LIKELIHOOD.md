@@ -100,6 +100,13 @@ Items whose two answers are the same wrong answer, by sample 0's class (as in NO
 
 RECURRENCE_PROSE
 
+Where the repeated unmatched answers lie (`per_item_eval.py observed`, data only): within reach of a slipping member's slip under KEQ-r, so that a slip both samples share could produce them, and the distance to the nearest zoo member.
+
+<!-- BEGIN pi:observed -->
+<!-- END pi:observed -->
+
+OBSERVED_PROSE
+
 ### 5.3 How the weights move
 
 Per fit, independent → per-item: q's weight, the slip rate, every weight that moves by more than 0.03, and the widest 95% interval.
@@ -131,7 +138,7 @@ FINDINGS_PROSE
 
 - **α is identified only by items with two or more samples.** Every committed run but the eight repeat runs has one sample per item, so there the per-item likelihood is the current one; the option changes nothing on them.
 - **Two samples, cheap conditions only.** The repeats cover the direct and low-effort conditions on four units. The thinking condition, the project's primary question, has no repeats; α there is unknown.
-- **One α per fit.** Stickiness is one number for every member and q. A member followed deliberately may be stickier than a slip-prone one; per-member α (a Dirichlet with a separate concentration per strategy is not conjugate in the same way) is not built.
+- **One α per fit.** Stickiness is one number for every member and q. A member followed deliberately may be stickier than a slip-prone one; per-strategy stickiness needs another construction (a stay probability per strategy, say), not built.
 - **q cannot repeat itself.** Off-zoo answers that recur are a missing member, not stickiness; the per-item likelihood says which items go off-zoo together, not which answer they give. Templates are one way to name such members; the rest of the residue (§5.2) has no rule yet.
 - **Slips are independent per sample** (§2.1). A repeated near miss of a member counts against stickiness rather than for it.
 - **Exploratory.** The model was specified after seeing the repeat samples, so fits with it are exploratory on these runs, as KEQ-r and the templates are.

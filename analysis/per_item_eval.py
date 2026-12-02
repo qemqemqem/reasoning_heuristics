@@ -293,8 +293,8 @@ def cmd_observed(a: argparse.Namespace) -> int:
 # =============================================================================================
 
 FITS = {"plain": OUT / "fits_KEQ-r.json", "templates": OUT / "fits_KEQ-r_templates.json"}
-RECOVERY = [OUT / "recovery_pc20_KEQ-r.json", OUT / "recovery_pc20_c_KEQ-r.json", OUT / "recovery_pc20_ah_KEQ-r.json",
-            OUT / "recovery_pc40_KEQ-r.json"]  # whichever exist: the pc20 run whole, or split by cost
+RECOVERY = [OUT / f"recovery_{x}_KEQ-r.json" for x in ("pc20", "pc20_colouring", "pc20_knapsack", "pc20_ah", "pc40")]
+# (whichever exist: the pc20 run whole, or split by unit as per_item_run.sh runs it)
 
 
 def ordered(fits: dict[str, Any]) -> list[tuple[str, str]]:

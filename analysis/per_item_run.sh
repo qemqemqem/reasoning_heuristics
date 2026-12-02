@@ -19,11 +19,16 @@ for step in "$@"; do
       --units 'C_E2/colouring;C_E2/knapsack;AH_E5/SAT' $REC --out $OUT/recovery_pc20_KEQ-r.json ;;
     recovery-pc40) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc40 --label pc40 \
       --units 'C_E5/3-SAT (partial assignment given)' $REC --out $OUT/recovery_pc40_KEQ-r.json ;;
-    # the same pc20 run split by cost: A/H E5 SAT (100 items) is light, colouring and knapsack (300 items each) heavy
-    recovery-pc20-light) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
+    # the pc20 run split by unit (what was run, the box being shared and loaded on 2026-12-01/02): A/H E5 SAT and
+    # knapsack in full; colouring, the slowest by far (about 2.5 min per replicate there), reduced to alpha = 0.3 and
+    # infinity and pure q, 30 replicates, without the independent refits
+    recovery-pc20-ah) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
       --label pc20 --units 'AH_E5/SAT' $REC --out $OUT/recovery_pc20_ah_KEQ-r.json ;;
-    recovery-pc20-heavy) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
-      --label pc20 --units 'C_E2/colouring;C_E2/knapsack' $REC --out $OUT/recovery_pc20_c_KEQ-r.json ;;
+    recovery-pc20-knapsack) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
+      --label pc20 --units 'C_E2/knapsack' $REC --out $OUT/recovery_pc20_knapsack_KEQ-r.json ;;
+    recovery-pc20-colouring) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
+      --label pc20 --units 'C_E2/colouring' --alphas 0.3,inf --null-q --samples 2 --reps 30 --boot 100 --chunk 10 \
+      --noise KEQ-r --workers 3 --out $OUT/recovery_pc20_colouring_KEQ-r.json ;;
     *) echo "unknown step $step"; exit 2 ;;
   esac
   echo "=== $(date +%T) done $step (exit $?)"
