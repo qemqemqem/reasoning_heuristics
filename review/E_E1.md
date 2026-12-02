@@ -295,14 +295,14 @@ Think it through as carefully as you need. Finish with a final line that is exac
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
 | H SAMPLER | H | P(False)=1.00; P(True)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
 | NOISY-EXACT | nuisance | P(False)=0.59; P(True)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(False)=0.85; P(True)=0.12 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| PERCEPTION-NOISE | nuisance | P(False)=0.87; P(True)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
 | exact | null | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
-- *answer = True*: C1 GREEDY +1.45, D DPLL-POL (b=16) +1.45, E∘D E-in-D (BP-2 values) +1.45, H SAMPLER +1.45, exact +1.45, PERCEPTION-NOISE +0.83
-- *answer = other*: A1 ALWAYS-TRUE +0.28, A2 PRIMACY +0.28, A2 RECENCY +0.28, B1 UP-3 +0.28, B1∘C0 EQ-CONTRACT+POL +0.28, C0 POLARITY +0.28
+- *answer = True*: C1 GREEDY +1.45, D DPLL-POL (b=16) +1.45, E∘D E-in-D (BP-2 values) +1.45, H SAMPLER +1.45, exact +1.45, PERCEPTION-NOISE +0.78
+- *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
 
@@ -520,14 +520,14 @@ Think it through as carefully as you need. Finish with a final line that is exac
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
 | H SAMPLER | H | P(False)=1.00; P(True)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
 | NOISY-EXACT | nuisance | P(False)=0.59; P(True)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(False)=0.85; P(True)=0.12 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| PERCEPTION-NOISE | nuisance | P(False)=0.87; P(True)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
 | exact | null | rock=F | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
 - *answer = True*: C1 GREEDY +1.45, D DPLL-POL (b=16) +1.45, E BP-∞ +1.45, E∘D E-in-D (BP-2 values) +1.45, H SAMPLER +1.45, exact +1.45
-- *answer = other*: A1 ALWAYS-TRUE +0.28, A2 PRIMACY +0.28, A2 RECENCY +0.28, B1 UP-3 +0.28, B1∘C0 EQ-CONTRACT+POL +0.28, C0 POLARITY +0.28
+- *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
 
@@ -744,14 +744,14 @@ Think it through as carefully as you need. Finish with a final line that is exac
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
 | H SAMPLER | H | P(True)=1.00; P(False)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
 | NOISY-EXACT | nuisance | P(True)=0.59; P(False)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(True)=0.90; P(_other)=0.07 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| PERCEPTION-NOISE | nuisance | P(True)=0.93; P(False)=0.07 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
 | exact | null | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = False*: A1 ALWAYS-TRUE +1.45, A2 RECENCY +1.45, B1∘C0 EQ-CONTRACT+POL +1.45, C0 POLARITY +1.45, C1 GREEDY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
 - *answer = True*: A2 PRIMACY +1.45, E BP-2 +1.45, E LOCAL-EXACT-2 +1.45, E∘D E-in-D (BP-2 values, b=0) +1.45, B1 UP-3 +0.29, E BP-1 +0.29
-- *answer = other*: A1 ALWAYS-TRUE +0.45, A2 PRIMACY +0.45, A2 RECENCY +0.45, B1 UP-3 +0.45, B1∘C0 EQ-CONTRACT+POL +0.45, C0 POLARITY +0.45
+- *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
 
@@ -968,14 +968,14 @@ Think it through as carefully as you need. Finish with a final line that is exac
 | H RANDOM | H | P(False)=0.50; P(True)=0.50 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | uninformative trace; answer unrelated to any designed factor |
 | H SAMPLER | H | P(True)=1.00; P(False)=0.00 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | several complete satisfying assignments listed; the answer is the value most of them give |
 | NOISY-EXACT | nuisance | P(True)=0.59; P(False)=0.41 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | as EXACT, with an isolated slip in failing traces, located independently of the designed factor |
-| PERCEPTION-NOISE | nuisance | P(True)=0.80; P(_other)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
+| PERCEPTION-NOISE | nuisance | P(True)=0.87; P(False)=0.13 | p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cell rate is Σ_h π_h·p_h. E1… | correct reasoning applied to a misquoted clause (the trace restates one literal wrongly) |
 | exact | null | cup=T | p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 outcome classes); the ce… | a complete correct derivation (propagation to fixpoint or full search) ending at the truth |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = False*: A1 ALWAYS-TRUE +1.45, A2 PRIMACY +1.45, A2 RECENCY +1.45, C0 POLARITY +1.45, C1 GREEDY +1.45, D DPLL-POL (b=0: UP + polarity) +1.45
 - *answer = True*: B1∘C0 EQ-CONTRACT+POL +1.45, D DPLL-POL (b=16) +1.45, E BP-2 +1.45, E BP-4 +1.45, E BP-6 +1.45, E BP-∞ +1.45
-- *answer = other*: A1 ALWAYS-TRUE +0.66, A2 PRIMACY +0.66, A2 RECENCY +0.66, B1 UP-3 +0.66, B1∘C0 EQ-CONTRACT+POL +0.66, C0 POLARITY +0.66
+- *answer = other*: A1 ALWAYS-TRUE +0.00, A2 PRIMACY +0.00, A2 RECENCY +0.00, B1 UP-3 +0.00, B1∘C0 EQ-CONTRACT+POL +0.00, C0 POLARITY +0.00
 
 Notes: The truth is fixed by the core through v ≡ u ≡ c*; the hub on the periphery chain pushes toward, against or neither, and the truth never changes across S.
 
