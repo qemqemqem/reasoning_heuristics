@@ -45,6 +45,12 @@ from reasoning_heuristics.identify.spaces import BitSpace, FiniteSpace, Partitio
 
 STRUCTURED = (BitSpace, PartitionSpace)
 MAX_SOLUTIONS = 2_000_000
+# A SAT item whose stored solution count (ground_truth["n_solutions"]) exceeds this is not enumerated:
+# EXACT is `na` there, and so is every member whose distribution puts mass on EXACT's set (`_exact`).
+# D/F E4's d = 4, t = 2 trap pairs have 2^14 * 16 or more solutions by construction.
+MAX_ENUMERATED_SAT = 100_000
+# The same for a colouring item whose stored count of EXACT's set (C E4's ground_truth["n_partitions_at_most_k"])
+# is above MAX_SOLUTIONS, which `_partitions` cannot enumerate (C E4's n = 50, c = 3.0 items have 10^8 to 10^10).
 
 
 @dataclass
@@ -164,7 +170,12 @@ def sat_solutions(cnf: Any, names: list[str], fixed: dict[str, bool]) -> Callabl
 def knapsack_solutions(names: list[str], values: list[int], weights: list[int], capacity: int, covering: bool) -> list[str]:
     n = len(names)
     if n > 22:
-        raise OverflowError("knapsack too large for brute force")
+        if covering or n > 40:
+            raise OverflowError("knapsack too large for brute force")
+        # packing, 23-40 items (B1/G E6 has n = 24): every optimal subset by meet in the middle
+        from reasoning_heuristics.validate.independent import _optimal_subsets_mitm
+
+        return [",".join(sub) for sub in _optimal_subsets_mitm(names, values, weights, capacity)[1]]
     best, sols = None, []
     for mask in range(1 << n):
         w = sum(weights[i] for i in range(n) if mask >> i & 1)
@@ -321,7 +332,9 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
     """Every member's prediction on this item (raises on a record it cannot interpret)."""
     out: dict[str, Pred] = {}
     exact_label = None
+    too_many: set[str] = set()  # set-valued members whose solution set is too large to enumerate
     sets: dict[str, SolutionSet | None] = {}
+    violations = channel_of(item) == "violations"
     witness = isinstance(space, STRUCTURED) and channel_of(item) == "answer" \
         and item["instance"]["kind"] in ("coloring_task", "sat_task", "knapsack_task")
     for label, rec in item["predictions"].items():
@@ -352,6 +365,13 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
         if witness and sv is None and (declared := _spec_set(item, label)) is not None:
             sv, extra = declared
         if witness and sv is not None:
+            gt, kind = item.get("ground_truth") or {}, item["instance"]["kind"]
+            n_stored, cap = (gt.get("n_solutions"), MAX_ENUMERATED_SAT) if kind == "sat_task" else \
+                (gt.get("n_partitions_at_most_k"), MAX_SOLUTIONS) if kind == "coloring_task" else (None, None)
+            if isinstance(n_stored, int) and n_stored > cap:
+                out[label] = Pred("na", note=f"{n_stored} solutions: more than {cap}, not enumerated")
+                too_many.add(label)
+                continue
             if sv not in sets:
                 sets[sv] = solution_set(item, textbook=(sv == "textbook"), extra=extra)
             sol = sets[sv]
@@ -370,6 +390,8 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
             for k, v in dist.items():
                 if k in ("_other", "_exact") or space.valid(k):
                     kk = k
+                elif violations and space.valid(space.key(k)):
+                    kk = space.key(k)  # a bare decision with a reading on the violations channel (SAT on a feasible item)
                 elif k in ("SAT", "POSSIBLE") or k.startswith("CHI="):
                     kk = "_uniform"  # RANDOM's "a witness" outcome: a uniformly random structured answer
                 else:
@@ -377,13 +399,19 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
                 mapped[kk] = mapped.get(kk, 0.0) + v
             out[label] = Pred("dist", dist=mapped)
             continue
+        if violations and ans in ("SAT", "POSSIBLE"):
+            out[label] = Pred("uniform")  # a feasibility claim on an infeasible item: its witness is unknown
+            continue
         if ans is not None:
             raise ValueError(f"{item['item_id']} {label}: answer {str(ans)[:40]!r} is not an answer on this channel")
         out[label] = Pred("na", note="no prediction")
-    for p in out.values():
+    for label, p in list(out.items()):
         if p.kind == "dist" and "_exact" in p.dist:
             if exact_label is None:
                 raise ValueError(f"{item['item_id']}: a distribution uses _exact but the item has no EXACT member")
+            if exact_label in too_many:
+                out[label] = Pred("na", note="its distribution uses EXACT's solution set, which is not enumerated")
+                continue
             p.exact = out[exact_label]
     return out
 

@@ -1,0 +1,59 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E4",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "SAT/d2/t1/TRAP",
+  "SAT/d2/t1/CONTROL",
+  "SAT/d2/t2/TRAP",
+  "SAT/d2/t2/CONTROL",
+  "SAT/d4/t1/TRAP",
+  "SAT/d4/t1/CONTROL",
+  "SAT/d4/t2/TRAP",
+  "SAT/d4/t2/CONTROL"
+ ],
+ "generation": {
+  "attempts": 30,
+  "accepted": 4,
+  "rejections": {
+   "d=2 t=1: (ii) C-UC[MENTION,TRUE] fails the control arm": 5,
+   "d=2 t=1: (ii) POLARITY solves the control arm": 1,
+   "d=2 t=2: (ii) C-UC[MENTION,MAJ] fails the control arm": 2,
+   "d=2 t=2: (ii) C-UC[MENTION,TRUE] fails the control arm": 4,
+   "d=2 t=2: (ii) C-UC[MOMS,MAJ] fails the control arm": 1,
+   "d=4 t=1: (ii) C-UC[MENTION,TRUE] fails the control arm": 7,
+   "d=4 t=2: (ii) C-UC[MENTION,TRUE] fails the control arm": 4,
+   "d=4 t=2: (ii) C-UC[MOMS,TRUE] fails the control arm": 2
+  },
+  "per_design": {
+   "d2/t1": {
+    "tried": 7,
+    "accepted": 1
+   },
+   "d2/t2": {
+    "tried": 8,
+    "accepted": 1
+   },
+   "d4/t1": {
+    "tried": 8,
+    "accepted": 1
+   },
+   "d4/t2": {
+    "tried": 7,
+    "accepted": 1
+   }
+  }
+ },
+ "path": "data/items/smoke/DF_E4_smoke_s1.jsonl",
+ "validation": {
+  "items": 8,
+  "sets": 4,
+  "items_passed": 8,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

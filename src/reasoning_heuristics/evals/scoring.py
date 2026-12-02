@@ -65,7 +65,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.8.0"
+SCORER_VERSION = "scorer-1.9.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -81,10 +81,12 @@ JSON_FORMATS = {
     "ent_open_json": "json_ent_open",
     'JSON {"items": [...]}': "json_knap",
     "tour_json": "json_tour",
+    "sat_core_json": "json_sat_core",  # D/F E5: an UNSAT answer lists a core of <= 24 clauses
+    "violated_json": "json_violated",  # D/F E6 verification probes: the clauses an assignment violates
 }
 JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "follows",
              "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice",
-             "json_tour": "tour"}
+             "json_tour": "tour", "json_sat_core": "satisfiable", "json_violated": "violated"}
 # A/H E4's MC format names the labels shown top to bottom (e.g. "DCBA"): answers are scored as
 # display positions ("A" = the top option), so a label is mapped back to its position.
 ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
@@ -105,7 +107,7 @@ TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8 and B4/C4 E7 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7 and C E6 specs)."""
 
 
 @dataclass(frozen=True)
@@ -122,7 +124,7 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
     fmt = item["answer_format"]
     if fmt in JSON_FORMATS:
         kind = JSON_FORMATS[fmt]
-        return AnswerFormat(kind, allow_impossible=kind in ("json_sat", "json_col"))
+        return AnswerFormat(kind, allow_impossible=kind in ("json_sat", "json_col", "json_sat_core"))
     m = ENT_MC_FORMAT.fullmatch(fmt)
     if m:
         return AnswerFormat("json_ent_mc", labels=m.group(1))
@@ -130,6 +132,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
     if fmt.endswith("(E7 continuation spec)"):
         raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
+    if fmt.startswith("forced early answer (C E6 spec"):
+        raise UnsupportedItem(f"{item['item_id']}: a C E6 spec; force.py --truncate-frac answers it from a BE trace (c_e6.score_forced)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
@@ -975,22 +979,27 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
     kind = ctx.fmt.kind
     key = JSON_KEYS[kind]
     value, _, _ = _get(obj, key)
-    if kind in ("json_sat", "json_col", "json_ent_yn"):
+    if kind == "json_violated":
+        return _violated_answer(ctx, value, flags)
+    if kind in ("json_sat", "json_col", "json_ent_yn", "json_sat_core"):
         b = _as_bool(value, flags)
         if b is None:
             return _declared_or_fail(ctx, str(value), f"{key!r} is not a boolean")
         if kind == "json_ent_yn":
             return Parse("ok", "YES" if b else "NO", flags=flags)
-        positive, negative = ("SAT", "UNSAT") if kind == "json_sat" else ("POSSIBLE", "IMPOSSIBLE")
-        wkey = ("assignment",) if kind == "json_sat" else ("rooms", "colouring", "coloring", "assignment")
+        sat = kind in ("json_sat", "json_sat_core")
+        positive, negative = ("SAT", "UNSAT") if sat else ("POSSIBLE", "IMPOSSIBLE")
+        wkey = ("assignment",) if sat else ("rooms", "colouring", "coloring", "assignment")
         witness, has_w, used = _get(obj, *wkey)
         if used is not None and _norm_key(used) != _norm_key(wkey[0]):
             flags.append(f"witness_key_{used}")
         if not b:
             if witness not in (None, "", [], {}):
                 flags.append("witness_given_with_negative_answer")
+            if kind == "json_sat_core":
+                return _core_answer(ctx, obj, flags)
             return Parse("ok", negative, flags=flags)
-        values, status, detail = (_sat_witness if kind == "json_sat" else _col_witness)(ctx, witness, flags)
+        values, status, detail = (_sat_witness if sat else _col_witness)(ctx, witness, flags)
         if ctx.decision:
             if status != "complete":
                 flags.append(f"witness_{status}")
@@ -1072,6 +1081,58 @@ def _tour_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
     if names[0] != ctx.names[0]:
         flags.append("tour_not_from_first_stop")
     return Parse("ok", canonical_tour(ctx.task.tsp, names, ctx.task.start), flags=flags)
+
+
+def _clause_numbers(ctx: ItemContext, value: Any, flags: list[str]) -> tuple[list[int] | None, str]:
+    """D/F clause references ("C17", "c17", 17, "17") -> 0-based indices, or None with a reason."""
+    if isinstance(value, str):
+        flags.append("clauses_as_string")
+        value = [v for v in re.split(r"[\s,;]+", value.strip("[]")) if v]
+    if not isinstance(value, list):
+        return None, f"clause list is {type(value).__name__}"
+    m = len(ctx.task.cnf.clauses)
+    out = []
+    for v in value:
+        if isinstance(v, bool):
+            return None, f"clause {v!r}"
+        mt = re.fullmatch(r"\s*[Cc]?\s*(\d+)\s*", str(v)) if isinstance(v, (int, str)) else None
+        if mt is None:
+            return None, f"clause {v!r}"
+        out.append(int(mt.group(1)) - 1)
+    if any(not 0 <= i < m for i in out):
+        flags.append("unknown_clause")
+    if len(set(out)) != len(out):
+        flags.append("repeated_clause")
+    return out, ""
+
+
+def _core_answer(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> Parse:
+    """D/F E5: UNSAT with a core is "UNSAT/valid-core" or "UNSAT/invalid-core" (valid: distinct
+    clauses of the stated formula, at most 24, unsatisfiable together; `heuristics.df_b.core_valid`);
+    UNSAT without one is "UNSAT". The listed clauses go to the parse detail."""
+    from reasoning_heuristics.heuristics.df_b import INVALID, VALID, core_valid
+
+    core, found, _ = _get(obj, "core")
+    if not found or core in (None, "", []):
+        flags.append("no_core")
+        return Parse("ok", "UNSAT", flags=flags)
+    ids, why = _clause_numbers(ctx, core, flags)
+    if ids is None:
+        return Parse("parse_fail", detail=f"core: {why}", flags=flags)
+    ok = all(0 <= i < len(ctx.task.cnf.clauses) for i in ids) and core_valid(effective_cnf(ctx.task), ids)
+    return Parse("ok", VALID if ok else INVALID, detail="core=" + ",".join(f"C{i + 1}" for i in ids), flags=flags)
+
+
+def _violated_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
+    """D/F E6 verification probe: the violated clauses as "C3,C17" (sorted, distinct) or "NONE"."""
+    if value in ([], "", None) or (isinstance(value, str) and value.strip().lower() in ("none", "[]")):
+        return Parse("ok", "NONE", flags=flags)
+    ids, why = _clause_numbers(ctx, value, flags)
+    if ids is None:
+        return Parse("parse_fail", detail=f"violated: {why}", flags=flags)
+    if any(not 0 <= i < len(ctx.task.cnf.clauses) for i in ids):
+        return Parse("parse_fail", detail="violated: a clause number outside the formula", flags=flags)
+    return Parse("ok", ",".join(f"C{i + 1}" for i in sorted(set(ids))), flags=flags)
 
 
 def _sat_witness(ctx: ItemContext, a: Any, flags: list[str]) -> tuple[dict[str, bool] | None, str, str]:
@@ -1168,8 +1229,12 @@ def judge(ctx: ItemContext, ans: Any) -> tuple[bool | None, bool | None, bool | 
             return optimal, valid, optimal
         return valid, valid, None
     if isinstance(t, SatTask):
+        if ctx.fmt.kind == "json_violated":  # D/F E6 probe: the exact set of violated clauses
+            return ans == gt["violated"], None, None
         if ans == "UNSAT":
             return gt["satisfiable"] is False, None, None
+        if isinstance(ans, str) and ans.startswith("UNSAT/"):  # D/F E5: valid = the listed core is valid
+            return gt["satisfiable"] is False, ans == "UNSAT/valid-core", None
         if ans == "SAT":
             return gt["satisfiable"] is True, None, None
         fixed_ok = all(ans.get(v) == b for v, b in t.fixed)

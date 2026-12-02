@@ -310,10 +310,71 @@ def target_colour_channel(target: str, set_valued: dict | None = None) -> Channe
                    (), {}, None, {"target": target})
 
 
+PROPER = "proper"
+VIOLATES = "violates "
+
+
+def violation_key(task: Any, answer: Any, feasible: bool) -> str | None:
+    """B1/G E4-E5: which stated constraints an answer violates. `proper` (none), `violates <list>`
+    (edges `u-v` / clauses `C<i>`, in list order), IMPOSSIBLE / UNSAT, or None (no reading: a
+    colour outside 1..k, a missing vertex or variable). A bare positive decision (POSSIBLE / SAT,
+    as EXACT answers with a set-valued witness) reads as `proper` on a feasible item and has no
+    reading on an infeasible one. A colouring may come as a dict or a partition key, an assignment
+    as a dict or an assignment key; class keys map to themselves."""
+    if answer is None:
+        return None
+    if isinstance(answer, str):
+        if answer in ("IMPOSSIBLE", "UNSAT"):
+            return answer
+        if answer in ("POSSIBLE", "SAT"):
+            return PROPER if feasible else None
+        if answer == PROPER or answer.startswith(VIOLATES):
+            return answer
+    if task.domain == "coloring":
+        from reasoning_heuristics.heuristics.coloring import effective_graph
+
+        g = effective_graph(task)
+        if isinstance(answer, str):  # a partition key: classes get colours 1, 2, ... in key order
+            if "=" in answer or not answer:
+                return None
+            answer = {v: i + 1 for i, cls in enumerate(answer.split("|")) for v in cls.split(",")}
+        col = {v: c for v, c in answer.items() if not v.startswith("_")}
+        if set(col) != set(g.vertices) or any(isinstance(c, bool) or not isinstance(c, int) or not 1 <= c <= task.k
+                                              for c in col.values()):
+            return None
+        bad = [f"{u}-{v}" for u, v in g.edges if col[u] == col[v]]
+    elif task.domain == "sat":
+        from reasoning_heuristics.heuristics.sat import effective_cnf
+        from reasoning_heuristics.problems.sat.cnf import falsified_clauses
+
+        cnf = effective_cnf(task)
+        if isinstance(answer, str):  # an assignment key
+            if "=" not in answer:
+                return None
+            answer = {kv.partition("=")[0]: kv.partition("=")[2] == "T" for kv in answer.split(",")}
+        a = {v: b for v, b in answer.items() if not v.startswith("_")}
+        if set(a) != set(cnf.var_names):
+            return None
+        bad = [f"C{i + 1}" for i in falsified_clauses(cnf, a)]
+    else:
+        raise ValueError(f"no violation reading for domain {task.domain!r}")
+    return VIOLATES + ", ".join(bad) if bad else PROPER
+
+
+def violations_channel(task: Any, feasible: bool) -> Channel:
+    """B1/G E4-E5 scoring channel: the set of violated constraints (`violation_key`). Its declared
+    answers are IMPOSSIBLE / UNSAT, and `proper` on a feasible item."""
+    negative = "IMPOSSIBLE" if task.domain == "coloring" else "UNSAT"
+    return Channel("violations", lambda a: violation_key(task, a, feasible), {},
+                   (negative, PROPER) if feasible else (negative,), {}, task, {"feasible": feasible})
+
+
 def channel_from_json(spec: dict[str, Any], task: Any) -> Channel:
     """Rebuild an item's channel from `extra.channel_spec` and its task."""
     sv = {lbl: SetSpec.from_json(s) for lbl, s in spec.get("set_valued", {}).items()}
     name = spec["name"]
+    if name == "violations":
+        return violations_channel(task, spec["feasible"])
     if name == "answer":
         return witness_channel(spec["domain"], sv, task, tuple(spec.get("values", ())),
                                {(a, b): n for a, b, n in spec.get("overlaps", [])})
