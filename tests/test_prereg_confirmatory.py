@@ -113,6 +113,21 @@ def test_h2a_index_answer_order_and_listing_order():
     assert s["components"]["listing_fp_on_c2"] == 1.0 and s["components"]["listing_fp_on_c3_c4"] == 1.0
 
 
+def test_h2c_share_of_answer_order_matches():
+    items = [it for b in range(40) for it in c_e1_base(f"b{b}")]
+    follow_answer = [rec(f"b{b}-{c}", s, p) for b in range(40) for s in range(2)
+                     for c, p in (("c2-RELABEL", P_L), ("c3-ANS-LABEL", P_LAB), ("c4-ANS-RAND", P_R))]
+    s = C.stats_h2c(C.features_h2a(items, index(follow_answer)))
+    assert s["estimate"] == 1.0 and s["answer_order_matches"] == 160 and s["p"] == 0.0 and C.reaches_delta("H2c", s)
+    mixed = [rec(f"b{b}-{c}", s, (P_LAB if c.startswith("c3") else P_R) if b % 2 else P_L) for b in range(40) for s in range(2)
+             for c in ("c3-ANS-LABEL", "c4-ANS-RAND")]
+    s = C.stats_h2c(C.features_h2a(items, index(mixed)))
+    assert s["estimate"] == pytest.approx(0.5) and s["p"] == pytest.approx(0.5) and not C.contradicts("H2c", s)
+    listing = [rec(f"b{b}-{c}", s, P_L) for b in range(40) for s in range(2) for c in ("c3-ANS-LABEL", "c4-ANS-RAND")]
+    s = C.stats_h2c(C.features_h2a(items, index(listing)))
+    assert s["estimate"] == 0.0 and C.contradicts("H2c", s)
+
+
 def test_h2a_null_pvalues_are_roughly_uniform():
     rng = np.random.default_rng(0)
     items = [it for b in range(40) for it in c_e1_base(f"b{b}")]
@@ -250,7 +265,8 @@ def test_decisions_confirm_disconfirm_inconclusive():
 
 
 def test_alpha_dis_is_bonferroni_over_hypotheses_and_runs():
-    assert C.ALPHA_DIS["H1"] == pytest.approx(0.05 / 28) and C.ALPHA_DIS["H3"] == pytest.approx(0.05 / 14)
+    assert C.K == 8
+    assert C.ALPHA_DIS["H1"] == pytest.approx(0.05 / 32) and C.ALPHA_DIS["H3"] == pytest.approx(0.05 / 16)
 
 
 # --- end to end on the frozen items ------------------------------------------------------------------------------------

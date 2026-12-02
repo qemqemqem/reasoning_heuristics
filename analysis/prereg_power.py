@@ -4,7 +4,7 @@
 
 No API calls. For each hypothesis the simulation draws fresh data sets of the pre-registered sizes from what the models
 did on the pilot items (data/items/pc20, pc40; runs data/runs/2026-11-18-pc*-* and 2026-11-19-repeat-pc*-*), runs the
-confirmatory statistics of analysis/prereg_confirmatory.py on them, and applies its decision rule (Holm over the seven
+confirmatory statistics of analysis/prereg_confirmatory.py on them, and applies its decision rule (Holm over the eight
 hypotheses, every run, the smallest effects of interest). Reported per hypothesis: P(confirmed), P(disconfirmed),
 P(inconclusive); per run: P(supports), P(contradicts), the median estimate and the median standard error.
 
@@ -20,7 +20,8 @@ How a data set is drawn (a nonparametric bootstrap over the unit the statistic c
   each run's pilot success rate on the k = 3 graphs and a fewest-colours success rate set to give a chosen Delta.
 
 Null scenarios (the effect absent or below the smallest effect of interest) show how often each rule disconfirms:
-H1 FF-LIST share 0.05; H2a copy labels shuffled within base and sample; H2b no answer-order effect; H3 greedy flags
+H1 FF-LIST share 0.05; H2a copy labels shuffled within base and sample; H2b no answer-order effect; H2c the listing
+and answer fingerprints swapped at random on the crossed copies; H3 greedy flags
 redrawn from the rank null; H4 I and I+R swapped at random within pair; H5a control give-ups thinned to 0.3 of the
 stuck rate; H5b Delta = -0.2 and -0.4.
 """
@@ -59,7 +60,7 @@ PILOT_RUNS = {  # setting -> (pc20 run, pc40 run); the repeat runs hold both sam
     "Qwen3-32B thinking": ("2026-11-18-pc20-qwen3-32b-thinking-high", "2026-11-18-pc40-qwen3-32b-thinking-high"),
 }
 # the pre-registered sizes (data/items/prereg-2026-12-02/MANIFEST.json): units per hypothesis
-SIZES = {"recommended": {"H1": 300, "H2a": 80, "H2b": 80, "H3": 600, "H4": 80, "H5a": 80, "H5b": 80}}
+SIZES = {"recommended": {"H1": 300, "H2a": 80, "H2b": 80, "H2c": 80, "H3": 600, "H4": 80, "H5a": 80, "H5b": 80}}
 CONFIGS = {
     "recommended": {"runs": C.ALL_RUNS, "sizes": SIZES["recommended"]},
     "fallback": {"runs": ["gpt-oss-20b low", "gpt-oss-120b low", "Qwen3-32B thinking"], "sizes": SIZES["recommended"]},
@@ -213,18 +214,24 @@ def sim_h1(px, chance, size, rng, one_sample, null=False):
     return C.stats_h1(f)
 
 
-def sim_h2a(pM, pok, size, rng, one_sample, null=False, draws=2000):
-    """pM[unit, sample, copy, fingerprint] and pok[unit, sample, copy] (an ok colouring) from the pilot."""
+def sim_h2a(pM, pok, size, rng, one_sample, null=False, null_c=False, draws=2000):
+    """pM[unit, sample, copy, fingerprint] and pok[unit, sample, copy] (an ok colouring) from the pilot. Returns the
+    H2a and the H2c results of one simulated data set (both are computed from the same C E1 responses)."""
     ix = resample(len(pM), size, rng)
     X = np.concatenate([pM[ix], pok[ix][..., None]], axis=3)  # [unit, sample, copy, 4]: matches and ok, kept together
     if one_sample:
         X = second_sample(X, rng)
-    X = X.reshape(-1, 3, 4)
+    X = X.reshape(-1, 3, 4).copy()
     if null:  # the answer line irrelevant: each (base, sample)'s responses relabelled among the three copies
         perm = np.array(C.PERMS3)[rng.integers(0, 6, size=X.shape[0])]
         X = X[np.arange(X.shape[0])[:, None], perm, :]
+    if null_c:  # no preference between the orders: on each crossed copy, the listing and answer columns swapped at random
+        for copy, own in ((1, 1), (2, 2)):
+            sw = rng.random(X.shape[0]) < 0.5
+            a, b = X[sw, copy, 0].copy(), X[sw, copy, own].copy()
+            X[sw, copy, 0], X[sw, copy, own] = b, a
     f = {"M": X[..., :3], "ok": X[..., 3]}
-    return C.stats_h2a(f, rng=rng, draws=draws)
+    return C.stats_h2a(f, rng=rng, draws=draws), C.stats_h2c(f)
 
 
 def sim_h2b(rates, size, rng, ok_share=0.8, draws=2000):
@@ -346,7 +353,8 @@ def one_replicate(pilot, cfg, rng, scenario: dict[str, Any]) -> dict[str, dict[s
         P = pilot[s]
         one = P["one_sample"]
         res["H1"][s] = sim_h1(*P["h1"], sizes["H1"], rng, one, null=scenario.get("H1") == "null")
-        res["H2a"][s] = sim_h2a(P["h2a"], P["h2a_ok"], sizes["H2a"], rng, one, null=scenario.get("H2a") == "null")
+        res["H2a"][s], res["H2c"][s] = sim_h2a(P["h2a"], P["h2a_ok"], sizes["H2a"], rng, one,
+                                               null=scenario.get("H2a") == "null", null_c=scenario.get("H2c") == "null")
         rates = P["h2b_rates"]
         if scenario.get("H2b") == "null":
             rates = (rates[1], rates[1], rates[2], rates[2])
@@ -407,6 +415,7 @@ SCENARIOS = {
     "pilot rates": {},
     "H1 null (FF-LIST share 0.05)": {"H1": "null"},
     "H2a null (answer line irrelevant)": {"H2a": "null"},
+    "H2c null (no preference between the orders)": {"H2c": "null"},
     "H2b null": {"H2b": "null"},
     "H2b at half the C E1 rates": {"H2b": "half"},
     "H2b, 40% ok colourings": {"H2b_ok": 0.4},
@@ -424,7 +433,7 @@ def markdown(all_res: list[dict[str, Any]], pilot_summary: dict[str, Any]) -> st
     L = ["# Pre-registration 2026-12-02: simulated power and precision", "",
          "Generated by `analysis/prereg_power.py` (see its docstring for how data sets are drawn). Each row is the share of "
          "simulated data sets in which the hypothesis is confirmed / disconfirmed / inconclusive under the full decision "
-         "rule (Holm over seven hypotheses, every run, the smallest effect of interest).", ""]
+         "rule (Holm over eight hypotheses, every run, the smallest effect of interest).", ""]
     L += ["## Pilot inputs", "", "```", json.dumps(pilot_summary, indent=1), "```", ""]
     for res in all_res:
         L += [f"## {res['config']}: {res['scenario_name']} ({res['reps']} data sets)", "",

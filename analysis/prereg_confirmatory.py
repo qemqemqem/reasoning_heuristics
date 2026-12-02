@@ -8,7 +8,7 @@ prereg-2026-12-02. It reads the frozen item files (data/items/prereg-2026-12-02/
 the scored records of the four confirmatory runs, data/runs/<date>-prereg-<model>-<condition>/scored.jsonl.gz, one run
 per setting (SETTINGS). No API calls.
 
-Seven confirmatory hypotheses, each predicted in every run (each model at its setting), each tested in every run and
+Eight confirmatory hypotheses, each predicted in every run (each model at its setting), each tested in every run and
 decided by one rule (docs/preregistration §3.8):
 
 - a run SUPPORTS h when its one-sided test of the no-effect value THETA0[h] rejects at h's Holm level and its point
@@ -19,8 +19,8 @@ decided by one rule (docs/preregistration §3.8):
   INCONCLUSIVE. The two are exclusive: a confirmed h has every estimate >= DELTA, a contradicting run an upper bound
   below it.
 
-Holm runs over the seven hypothesis-level p-values at familywise ALPHA = 0.05. A contradiction needs the upper bound at
-ALPHA / (7 x the number of runs of h), Bonferroni over hypotheses and runs, because any one run can disconfirm.
+Holm runs over the eight hypothesis-level p-values at familywise ALPHA = 0.05. A contradiction needs the upper bound at
+ALPHA / (8 x the number of runs of h), Bonferroni over hypotheses and runs, because any one run can disconfirm.
 
 The statistics (each run separately; clusters as named):
 
@@ -36,6 +36,10 @@ H2a C E1 colouring, copies c2 (answer in the listing order), c3 (label order), c
 H2b I E6, L-XORD (statements in pi', answer line in pi_L) against L-XORD-OUT (both in pi'). Index per (base, sample):
     [L-XORD - L-XORD-OUT] matches to first fit in pi_L (the base's LIST fingerprint) + [L-XORD-OUT - L-XORD] matches
     to the listing order's colouring under pi' (DPLL-LIST in pi'). p: sign flips per (base, sample). DELTA 0.10.
+H2c C E1 crossed copies c3 and c4 (the evidence report's §3.4 count). s = responses equal to first fit in the answer
+    order / those equal to first fit in the answer order or in the listing order. Null s = 0.5 (no preference between
+    the two orders); z test, bases as clusters (ratio estimator). THETA0 = DELTA = 0.5: a run contradicts when the
+    listing order is followed significantly more often than the answer order.
 H3  C E2 knapsack (gpt-oss runs only). theta = (wrong packings equal to a greedy member's - the number expected from
     the run's own spread of wrong answers over value ranks, ignoring which packings are greedy) / wrong packings: the
     evidence report's near-optimality null (analysis/findings_checks.py, knapsack_near_optimality). p: z test, items as
@@ -51,7 +55,8 @@ H5b The same graphs with their fewest-colours twins: Delta = P(correct | colours
     as it should if a give-up is the end of the same search). p: z test, sets as clusters. THETA0 = DELTA = -0.10.
 
 Evaluability (a run that fails it neither supports nor contradicts; h is then at best inconclusive): H1 >= 30 wrong
-colourings; H2a, H2b >= 30 bases and >= half the responses ok colourings; H3 >= 40 wrong packings; H4 >= 30 pairs;
+colourings; H2a, H2b >= 30 bases and >= half the responses ok colourings; H2c >= 20 responses equal to either first
+fit; H3 >= 40 wrong packings; H4 >= 30 pairs;
 H5a >= 20 ok answers in each cell and a stuck give-up rate above 0 (else only r_C can contradict); H5b >= 30 pairs.
 
 Everything a run's records cannot settle is reported, not imputed: an item with no record, or a record that is not ok,
@@ -83,7 +88,7 @@ ITEMS = REPO / "data" / "items" / "prereg-2026-12-02"
 OUT = REPO / "analysis" / "out" / "prereg_2026_12_02"
 
 ALPHA = 0.05
-HYPOTHESES = ["H1", "H2a", "H2b", "H3", "H4", "H5a", "H5b"]
+HYPOTHESES = ["H1", "H2a", "H2b", "H2c", "H3", "H4", "H5a", "H5b"]
 K = len(HYPOTHESES)
 GPT_OSS = ["gpt-oss-20b low", "gpt-oss-120b low"]
 QWEN3 = ["Qwen3-14B thinking", "Qwen3-32B thinking"]
@@ -103,10 +108,10 @@ EXPECTED = {  # what each run must be: model, condition label, samples per item 
 }
 SAMPLES = 2
 RUNS_OF = {h: (GPT_OSS if h == "H3" else ALL_RUNS) for h in HYPOTHESES}
-SETS_OF = {"H1": "C_E2-COL", "H2a": "C_E1-COL", "H2b": "I_E6-L", "H3": "C_E2-KNAP", "H4": "AH_E5-ENT",
+SETS_OF = {"H1": "C_E2-COL", "H2a": "C_E1-COL", "H2b": "I_E6-L", "H2c": "C_E1-COL", "H3": "C_E2-KNAP", "H4": "AH_E5-ENT",
            "H5a": "C_E5-COL", "H5b": "C_E5-COL"}
-THETA0 = {"H1": None, "H2a": 0.0, "H2b": 0.0, "H3": 0.0, "H4": 0.0, "H5a": (0.2, 0.5), "H5b": -0.10}
-DELTA = {"H1": 0.10, "H2a": 0.10, "H2b": 0.10, "H3": 0.05, "H4": 0.05, "H5a": (0.2, 0.5), "H5b": -0.10}
+THETA0 = {"H1": None, "H2a": 0.0, "H2b": 0.0, "H2c": 0.5, "H3": 0.0, "H4": 0.0, "H5a": (0.2, 0.5), "H5b": -0.10}
+DELTA = {"H1": 0.10, "H2a": 0.10, "H2b": 0.10, "H2c": 0.5, "H3": 0.05, "H4": 0.05, "H5a": (0.2, 0.5), "H5b": -0.10}
 ALPHA_DIS = {h: ALPHA / (K * len(RUNS_OF[h])) for h in HYPOTHESES}
 PERMUTATIONS = 20_000
 PERM_SEED = 20261202
@@ -372,6 +377,21 @@ def stats_h2a(f: dict[str, np.ndarray], rng: np.random.Generator | None = None, 
             "answer_fp_on_c2": float((M[:, 0, 1] + M[:, 0, 2]).mean() / 2) if n_units else None}
     return {"estimate": est, "se": se, "p": p, "bases": bases, "ok_colouring_share": ok_share, "components": comp,
             "evaluable": bases >= 30 and ok_share >= 0.5, **bounds(est, se, "H2a")}
+
+
+def stats_h2c(f: dict[str, np.ndarray]) -> dict[str, Any]:
+    """On the crossed copies (c3, c4): the share of responses equal to first fit in the answer order among those equal
+    to first fit in the answer order or in the listing order (the evidence report's §3.4 count). Bases as clusters."""
+    M = f["M"]
+    n_units = M.shape[0]
+    bases = n_units // SAMPLES
+    out = (M[:, 1, 1] + M[:, 2, 2]).reshape(bases, SAMPLES).sum(axis=1) if bases else np.array([])
+    lst = (M[:, 1, 0] + M[:, 2, 0]).reshape(bases, SAMPLES).sum(axis=1) if bases else np.array([])
+    est, se = ratio_se(out, out + lst)
+    n_match = int((out + lst).sum())
+    p = z_pvalue(est, THETA0["H2c"], se)
+    return {"estimate": est, "se": se, "p": p, "answer_order_matches": int(out.sum()), "listing_order_matches": int(lst.sum()),
+            "evaluable": n_match >= 20, **bounds(est, se, "H2c")}
 
 
 def features_h2b(items: list[dict[str, Any]], recs: dict[tuple[str, int], dict[str, Any]]) -> dict[str, np.ndarray]:
@@ -700,9 +720,9 @@ def decide(results: dict[str, dict[str, dict[str, Any] | None]]) -> dict[str, di
 
 # --- driver --------------------------------------------------------------------------------------------------
 
-FEATURES: dict[str, Callable] = {"H1": features_h1, "H2a": features_h2a, "H2b": features_h2b, "H3": features_h3,
+FEATURES: dict[str, Callable] = {"H1": features_h1, "H2a": features_h2a, "H2b": features_h2b, "H2c": features_h2a, "H3": features_h3,
                                  "H4": features_h4, "H5a": features_h5a, "H5b": features_h5b}
-STATS: dict[str, Callable] = {"H1": stats_h1, "H2a": stats_h2a, "H2b": stats_h2b, "H3": stats_h3, "H4": stats_h4,
+STATS: dict[str, Callable] = {"H1": stats_h1, "H2a": stats_h2a, "H2b": stats_h2b, "H2c": stats_h2c, "H3": stats_h3, "H4": stats_h4,
                               "H5a": stats_h5a, "H5b": stats_h5b}
 
 

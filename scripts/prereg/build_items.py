@@ -228,8 +228,10 @@ def build(scratch: Path, out: Path = OUT) -> dict[str, Any]:
     if not fresh["passed"]:
         print(json.dumps(fresh["failures"], indent=1)[:4000])
         raise SystemExit("freshness check failed: nothing written")
-    if out.exists():
-        shutil.rmtree(out)
+    if out.exists():  # replace what an earlier build wrote; keep anything else (the directory's README.md)
+        for old in list(out.glob("*.jsonl.gz")) + [out / ITEM_LIST.name, out / MANIFEST.name]:
+            old.unlink(missing_ok=True)
+        shutil.rmtree(out / "plumbing", ignore_errors=True)
     for name, sub in staged.items():
         rel = manifest["sets"][name]["file"] if name in SETS else manifest["plumbing"][name]["file"]
         write_gz(sub, out / rel)
