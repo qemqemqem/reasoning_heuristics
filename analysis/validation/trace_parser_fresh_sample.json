@@ -1,0 +1,182 @@
+[
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E2-458c105628-COL_DSATUR-vs-LF_D(LF_DSATUR)",
+"sample": 1,
+"unit": "C E2",
+"cell": "D(LF|DSATUR)",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E2-9fb3154e69-COL_FF-vs-LF_PLACEBO",
+"sample": 0,
+"unit": "C E2",
+"cell": "PLACEBO",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E2-addfbed3a3-COL_FF-vs-DSATUR_G-ONLY",
+"sample": 0,
+"unit": "C E2",
+"cell": "G-ONLY",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E2-83e62668d5-COL_FF-vs-LF_G-ONLY",
+"sample": 0,
+"unit": "C E2",
+"cell": "G-ONLY",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E1-2ab244d772-COL_c3-ANS-LABEL",
+"sample": 1,
+"unit": "C E1",
+"cell": "c3",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E1-7044bcf4a8-COL_c4-ANS-RAND",
+"sample": 0,
+"unit": "C E1",
+"cell": "c4",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E1-7044bcf4a8-COL_c3-ANS-LABEL",
+"sample": 1,
+"unit": "C E1",
+"cell": "c3",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low",
+"item_id": "C-E1-a5794f611e-COL_c3-ANS-LABEL",
+"sample": 1,
+"unit": "C E1",
+"cell": "c3",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E2-736becd249-COL_FF-vs-DSATUR_D(DSATUR_FF)",
+"sample": 0,
+"unit": "C E2",
+"cell": "D(DSATUR|FF)",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E2-47b6f7146c-COL_DSATUR-vs-LF_G-ONLY",
+"sample": 0,
+"unit": "C E2",
+"cell": "G-ONLY",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E2-3176485804-COL_FF-vs-LF_D(FF_LF)",
+"sample": 1,
+"unit": "C E2",
+"cell": "D(FF|LF)",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E2-b73c1eb17c-COL_FF-vs-LF_BASE",
+"sample": 1,
+"unit": "C E2",
+"cell": "BASE",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E1-af8320d06c-COL_c4-ANS-RAND",
+"sample": 0,
+"unit": "C E1",
+"cell": "c4",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E1-b2567eb213-COL_c4-ANS-RAND",
+"sample": 1,
+"unit": "C E1",
+"cell": "c4",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E1-33cf7b3fac-COL_c3-ANS-LABEL",
+"sample": 1,
+"unit": "C E1",
+"cell": "c3",
+"answer": "colouring"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+"item_id": "C-E1-2ab244d772-COL_c3-ANS-LABEL",
+"sample": 0,
+"unit": "C E1",
+"cell": "c3",
+"answer": "colouring"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc20-qwen3-14b-thinking-high",
+"item_id": "C-E2-5c516dcdc3-COL_FF-vs-DSATUR_BASE",
+"sample": 0,
+"unit": "C E2",
+"cell": "BASE",
+"answer": "colouring"
+},
+{
+"setting": "Qwen3-32B thinking",
+"run": "2026-11-18-pc20-qwen3-32b-thinking-high",
+"item_id": "C-E2-96b559ed3e-COL_FF-vs-DSATUR_D(FF_DSATUR)",
+"sample": 0,
+"unit": "C E2",
+"cell": "D(FF|DSATUR)",
+"answer": "colouring"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc20-qwen3-14b-thinking-high",
+"item_id": "C-E1-d0ed7f1bf6-COL_c4-ANS-RAND",
+"sample": 0,
+"unit": "C E1",
+"cell": "c4",
+"answer": "colouring"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc20-qwen3-14b-thinking-high",
+"item_id": "C-E1-af8320d06c-COL_c4-ANS-RAND",
+"sample": 0,
+"unit": "C E1",
+"cell": "c4",
+"answer": "colouring"
+}
+]
