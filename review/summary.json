@@ -1938,6 +1938,108 @@
   "test_items_checked": 9
  },
  {
+  "vertical": "D/F",
+  "eval_id": "E10",
+  "tiers": {
+   "smoke": {
+    "items": 12,
+    "bases": 1,
+    "attempts": 2,
+    "coverage": {
+     "designed_cells": 12,
+     "covered": 12,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 12,
+     "sets": 1,
+     "items_passed": 12,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 60,
+    "bases": 5,
+    "attempts": 6,
+    "coverage": {
+     "designed_cells": 12,
+     "covered": 12,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 60,
+     "sets": 5,
+     "items_passed": 60,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 12
+ },
+ {
+  "vertical": "D/F",
+  "eval_id": "E11",
+  "tiers": {
+   "smoke": {
+    "items": 27,
+    "bases": 6,
+    "attempts": 20,
+    "coverage": {
+     "designed_cells": 27,
+     "covered": 27,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 27,
+     "sets": 6,
+     "items_passed": 27,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 135,
+    "bases": 30,
+    "attempts": 64,
+    "coverage": {
+     "designed_cells": 27,
+     "covered": 27,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 135,
+     "sets": 30,
+     "items_passed": 135,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 9
+ },
+ {
   "vertical": "E",
   "eval_id": "E1",
   "tiers": {
