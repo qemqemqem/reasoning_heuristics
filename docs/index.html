@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristics Under Hardness</title>
+<meta name="description" content="How do language models answer problems they cannot solve exactly? Reports and results from the reasoning_heuristics project.">
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--border:rgba(11,11,11,0.10);--rule:#e1e0d9;--s1:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--border:rgba(255,255,255,0.10);--rule:#2c2c2a;--s1:#3987e5}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--border:rgba(255,255,255,0.10);--rule:#2c2c2a;--s1:#3987e5}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:44rem;margin:0 auto;padding:2rem 16px 4rem}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 .5rem}
+.lede{color:var(--ink-2);margin:0 0 2rem}
+a{color:var(--s1)}
+ul.pages{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+ul.pages li{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.75rem 1rem}
+ul.pages a{font-weight:600}
+.meta{color:var(--ink-2);font-size:.85rem}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--ink-2);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Heuristics Under Hardness</h1>
+<p class="lede">How do language models answer problems they cannot solve exactly? Many reasoning tasks are NP-hard,
+and models answer them with bounded computation, so on hard instances they must be using heuristics. This project
+tries to identify which ones, using the models' answers and especially their errors.</p>
+<ul class="pages">
+<li><a href="reports/2026-11-30-overview/report.pdf">Overview report (PDF)</a>
+<div class="meta">2026-11-30. How the project fits together: the grid of evals, item conditions and model settings,
+the kinds of question it answers, and what is built so far.</div></li>
+<li><a href="results/2026-11-18-results.html">Preliminary results</a>
+<div class="meta">2026-11-18, updated since. What we can say so far, with the fits behind it. Dev items, one sample
+per item, nothing pre-registered.</div></li>
+<li><a href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/STATUS.md">Where the work stands</a>
+<div class="meta">The status page in the repository: what is done, what is open, and the decisions so far.</div></li>
+</ul>
+<footer>Code and design documents: <a href="https://github.com/qemqemqem/reasoning_heuristics">qemqemqem/reasoning_heuristics</a>.</footer>
+</main>
+</body>
+</html>
