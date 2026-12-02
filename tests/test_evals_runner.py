@@ -9,7 +9,7 @@ import urllib.error
 from pathlib import Path
 
 import pytest
-from evals_helpers import ITEMS, api_response
+from evals_helpers import ITEMS, api_response, committed_items
 
 from reasoning_heuristics.evals import cost as C
 from reasoning_heuristics.evals import ledger
@@ -302,7 +302,8 @@ def test_dry_run_sends_nothing_and_writes_nothing(tmp_path, capsys):
             "--dry-run", "--exclude-eval", "E8"]
     assert run_main(args) == 0
     text = capsys.readouterr().out
-    assert "| **Total** | | **254** |" in text and not (tmp_path / "d").exists()
+    expected = sum(1 for it in committed_items("smoke") if it["eval_id"] != "E8")  # every vertical's E8 is excluded by tag
+    assert f"| **Total** | | **{expected}** |" in text and not (tmp_path / "d").exists()
 
 
 def test_dry_run_from_a_runs_measured_tokens(tmp_path, key, capsys):
