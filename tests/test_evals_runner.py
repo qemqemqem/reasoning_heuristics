@@ -312,7 +312,7 @@ def test_dry_run_sends_nothing_and_writes_nothing(tmp_path, capsys):
             "--dry-run", "--exclude-eval", "E8"]
     assert run_main(args) == 0
     text = capsys.readouterr().out
-    # every vertical's E8 is excluded by tag; specs the scorer refuses as plain prompts (B4/C4 E7) are skipped
+    # every vertical's E8 is excluded by tag; specs the scorer refuses as plain prompts (B4/C4 E7, C E6) are skipped
     expected = sum(1 for it in committed_items("smoke") if it["eval_id"] != "E8" and _runnable(it))
     assert f"| **Total** | | **{expected}** |" in text and not (tmp_path / "d").exists()
 

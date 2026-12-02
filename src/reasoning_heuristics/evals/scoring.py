@@ -105,7 +105,7 @@ TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8 and B4/C4 E7 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7 and C E6 specs)."""
 
 
 @dataclass(frozen=True)
@@ -130,6 +130,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
     if fmt.endswith("(E7 continuation spec)"):
         raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
+    if fmt.startswith("forced early answer (C E6 spec"):
+        raise UnsupportedItem(f"{item['item_id']}: a C E6 spec; force.py --truncate-frac answers it from a BE trace (c_e6.score_forced)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
