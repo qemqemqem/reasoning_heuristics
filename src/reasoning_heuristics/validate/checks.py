@@ -11,6 +11,8 @@ Item checks:
   predictions       every listed prediction is recomputed from (instance, member, params)
   discriminates     at least two listed members differ on the item's scoring channel, and the
                     likelihood table is non-degenerate
+  outcome_classes   the stored outcome-class keys are exactly the ones the item's serialised channel
+                    rebuilds (`extra.channel_spec`), which are the keys the scorer computes
 
 The ground truth and readouts are recomputed by `validate.independent`, which reads the raw
 instance JSON with its own code and a different SAT backend from the generator path.
@@ -133,6 +135,9 @@ def check_item(item: Item) -> list[Failure]:
     why = discriminates(item)
     if why is not None:
         fail("discriminates", why)
+    why = stored_classes_differ(item)
+    if why is not None:
+        fail("outcome_classes", why)
     return out
 
 
@@ -156,6 +161,26 @@ def discriminates(item: Item) -> str | None:
     if spread < 0.01:
         return "the stored likelihood table is degenerate (no outcome separates two members)"
     return None
+
+
+def stored_classes_differ(item: Item) -> str | None:
+    """None if the item's stored outcome-class keys (`extra.outcome_classes`) are exactly the keys
+    its serialised channel rebuilds, else the difference. The scorer rebuilds the channel and looks
+    classes up by these keys, so a key spelled differently is a class no response reaches, and a
+    response in the class the item lacks makes the scorer fail (B4/C4 E6 and A/H E5 overlap
+    classes, until 2026-12-02). Items without a serialised channel are not checked."""
+    from reasoning_heuristics.generators.common import item_channel, likelihood_table
+
+    if "channel_spec" not in (item.extra or {}):
+        return None
+    try:
+        lt = likelihood_table(item.predictions, item_channel(item))
+    except (ValueError, KeyError):  # discriminates reports it
+        return None
+    stored, rebuilt = set(item.extra["outcome_classes"].values()), set(lt.keys)
+    if stored == rebuilt:
+        return None
+    return f"stored class keys {sorted(stored - rebuilt)} are not rebuilt; rebuilt keys {sorted(rebuilt - stored)} are not stored"
 
 
 # --- hash collisions ----------------------------------------------------------------------------
