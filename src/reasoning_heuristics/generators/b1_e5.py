@@ -24,31 +24,40 @@ Arms and cells (a set is one part pair, or one entailment premise sequence):
     positions, the cross-link count and the multiset of cross-link endpoint intra-part degrees
     (variable occurrence counts for SAT), and (COL3) the A-vertex. Only the cross-link endpoints
     (and, SAT, signs) change.
-- ENT: header-move minimal pairs. One premise sequence (a depth-d chain fact -> x1 -> ... -> q in
-  proof order among distractors that never fire), rendered with a "Part 1: / Part 2:" header pair
-  at four places: SPLIT (Part 2 starts at the chain's second rule, so a derived literal must
-  cross), FACT (Part 2 starts at the first rule: only the given fact crosses, IC-FACTS*),
-  JOINED (Part 2 starts after the chain: x′), NOHEADER (no headers: control). Yes/no question.
+- ENT: header-move minimal pairs, in E1-E3's three-way format (TRUE / FALSE / UNDETERMINED; the
+  question library's E5 prompt). One premise sequence of N = 96 premises (`ent_premises`): a depth-8
+  chain (`ent_depth`) fact a0 -> a1 -> ... -> a8 = q in proof order at sorted random positions,
+  among dead distractors built as in E3 (E3's quota: 20 facts, 40 one-antecedent rules, 36 AND-rules;
+  facts whose atoms head no rule, rules whose first antecedent is a sink that is never a fact nor
+  derivable, and q's second mention, a dead rule with a private sink). It is rendered with a
+  "Part 1: / Part 2:" header pair at four places: SPLIT (Part 2 starts at the chain's second rule,
+  so a derived literal must cross), FACT (Part 2 starts at the first rule: only the given fact
+  crosses, IC-FACTS*), JOINED (Part 2 starts after the chain: x′), NOHEADER (no headers: control).
+  Polarity: g = TRUE or FALSE, alternating across skeletons (a FALSE chain ends "then not q", and
+  q's dead mention matches it). CATCH: the SPLIT rendering with the chain's middle link reversed
+  (g = UNDETERMINED; BICONDITIONAL commits to the skeleton's polarity), one per skeleton. Over an
+  even number of skeletons the arm is 40% TRUE, 40% FALSE and 20% UNDETERMINED, so no constant
+  answer scores above 40%; the five dev skeletons give 48 / 32 / 20 (all-YES scored 100% before).
 
 Members: EXACT; IC-GRAPH (planted parts), IC-TEXT (the rendered paragraphs: the parts on CLU, no
 decomposition on INT), IC-ALIGN; DROP(LAST, m = c) (the "Also" addendum on CLU); the E4 roster
 (DROP(LAST / FIRST / LONG), FIRST-FIT-cap, DSATUR-cap, DPLL-b, CYCLIC, ...; GREEDY-cap etc. on
-SAT). ENT: EXACT, IC-TEXT, IC-FACTS, UP-inf (B1, k = 20), NONE (A1).
-Scoring channel: `violations` on COL / SAT (as E4), the yes/no decision on ENT.
+SAT). ENT (b1_a's three-way members, with E1-E3's labels): EXACT, IC-TEXT, IC-FACTS, UP-inf,
+UP-PASS-1, PS(RECENT, N/2), PS(FIRST, N/2), BC-10, BICONDITIONAL, NONE, FREQ, NOISY-EXACT,
+PERCEPTION-NOISE, RANDOM (the question library's E5 roster, plus IC-FACTS, BICONDITIONAL and
+PERCEPTION-NOISE).
+Scoring channel: `violations` on COL / SAT (as E4), the three-way answer on ENT (as E1-E3).
 
 Rejections (doc): no endpoint-degree signature realising all three cells; FIRST-FIT-cap /
 GREEDY-cap predicting IC-GRAPH's answer on an SC item.
 
 Readings and deviations:
 
-- ENT uses the yes/no format ('does it follow that q?') instead of the doc's TRUE / FALSE /
-  UNDETERMINED: IC-TEXT's UNDETERMINED is NO here. The repo's entailment EXACT and ground truth
-  enumerate truth tables, so premises use at most d + 1 + `ent_pool` atoms (defaults: 16
-  premises, d = 4, 12 atoms; the doc's full study has N = 96, d = 8). Distractor rules always
-  have an antecedent atom that is never stated or derived, so the derivable literals are the
-  facts and the chain; heads never repeat a chain atom; every premise is positive (consistent).
-- The robustness arm (non-unique parts, scored on violation location) and the entailment catch
-  items are not built.
+- ENT is at the doc's size (N = 96, d = 8): the ground truth and the members are b1_a's SAT and
+  unit-propagation ports, not truth tables (until 2026-12-02 the arm was yes/no at 16 premises,
+  d = 4, all YES). The doc gives the arm no premise quota; it takes E3's. The doc's 40 catches per
+  80 pairs become one catch per skeleton, and every skeleton gets all four header cells.
+- The robustness arm (non-unique parts, scored on violation location) is not built.
 - The SAT parts' "relabelling" is B's other model (IC-ALIGN on SAT picks the B model with the
   fewest violated cross rules given A's canonical model, ties to the LEX-least).
 """
@@ -61,15 +70,15 @@ from typing import Any
 
 import numpy as np
 
+from reasoning_heuristics import tokens
+from reasoning_heuristics.generators import b1_a_util as A
 from reasoning_heuristics.generators import b1_b_util as U
 from reasoning_heuristics.generators import c_common as CC
-from reasoning_heuristics.generators.b4_common import YN_ANSWER
-from reasoning_heuristics.generators.common import (DECISIONS, GenStats, decision_channel, make_item, set_hash, violation_key,
-                                                     violations_channel)
+from reasoning_heuristics.generators.common import GenStats, make_item, set_hash, violation_key, violations_channel
 from reasoning_heuristics.hashing import sha
+from reasoning_heuristics.heuristics import b1_a as M
 from reasoning_heuristics.heuristics.b1_b import lex_colouring
 from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, SatTask, load_task
-from reasoning_heuristics.lexicon import DEVICES
 from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat.cnf import CNF
@@ -81,14 +90,13 @@ LEXICON_PARTITIONED = False
 
 QUADS = ("NC", "SC", "BD")
 RENDERINGS = ("CLU", "INT")
-ENT_CELLS = ("NOHEADER", "SPLIT", "FACT", "JOINED")
+ENT_CELLS = ("NOHEADER", "SPLIT", "FACT", "JOINED", "CATCH")
 SALT = {"COL2": "B1E5col2", "COL3": "B1E5col3", "SAT": "B1E5sat", "ENT": "B1E5ent"}
 CROSS = {"COL2": 2, "COL3": 3, "SAT": 2}
 DEFAULTS = {"arms": ["COL2", "COL3", "SAT", "ENT"], "tree_sizes": [6, 8, 10], "two_tree_sizes": [8, 10, 12],
-            "sat_part_vars": 8, "ent_premises": 16, "ent_depth": 4, "ent_pool": 7, "budget": 20, "max_attempts": 2000}
+            "sat_part_vars": 8, "ent_premises": 96, "ent_depth": 8, "budget": 20, "max_attempts": 2000}
 HEADINGS = {"COL": ("Team North conflicts:", "Team South conflicts:", "Also, across teams:"),
             "SAT": ("Panel North rules:", "Panel South rules:", "Also, linking the two panels:")}
-COLOURS = ("red", "blue", "green", "gold", "silver", "white", "black", "grey", "pink", "purple", "orange", "brown")
 
 
 def cells(params: dict[str, Any]) -> list[str]:
@@ -396,91 +404,140 @@ def build_quad_set(arm: str, bseed: int, tier: str, p: dict[str, Any], stats: Ge
     return items
 
 
-# --- entailment header-move pairs --------------------------------------------------------------------------
+# --- entailment header-move pairs (three-way, B1/G E1-E3's format) ----------------------------------------------
 
 
-def ent_set(bseed: int, tier: str, p: dict[str, Any], stats: GenStats) -> list | None:
-    rng = rng_for(bseed, SALT["ENT"])
-    N, d, pool_n = p["ent_premises"], p["ent_depth"], p["ent_pool"]
-    devices = list(DEVICES)
-    combos = [(c, dv) for c in COLOURS for dv in devices]
-    picks = [combos[int(i)] for i in rng.choice(len(combos), size=d + 1 + pool_n, replace=False)]
-    atoms = [f"{c} {dv}:{DEVICES[dv]}" for c, dv in picks]
-    chain, pool = atoms[:d + 1], atoms[d + 1:]
-    n_facts = 2
-    live, dead = pool[:n_facts], pool[n_facts:]
-    cone = [F.lit(chain[0])] + [F.cond(F.lit(chain[i]), F.lit(chain[i + 1])) for i in range(d)]
-    distract: list = [F.lit(a) for a in live]
-    while len(distract) < N - len(cone):
-        head = pool[int(rng.integers(len(pool)))]
-        blocker = dead[int(rng.integers(len(dead)))]
-        if head == blocker:
-            continue
-        if rng.random() < 0.5:
-            f = F.cond(F.lit(blocker), F.lit(head))
+def ent_quota(n: int, d: int) -> dict[str, int]:
+    """B1/G E3's premise-type quota at N = 96 (20 facts, 40 one-antecedent rules, 36 AND-rules; the doc
+    gives E5's arm none), scaled to n premises."""
+    facts, rules = max(2, round(n * 20 / 96)), max(d + 1, round(n * 40 / 96))
+    if n - facts - rules < 0:
+        raise ValueError(f"{n} premises cannot hold a depth-{d} chain within the quota")
+    return {"fact": facts, "rule": rules, "AND-rule": n - facts - rules}
+
+
+def ent_specs(sections: list[int], n: int) -> list:
+    """The three-way roster (b1_a's ports, E1-E3's labels): the question library's E5 members plus IC-FACTS,
+    BICONDITIONAL (it commits on the catch) and PERCEPTION-NOISE."""
+    return [A.spec("IC-TEXT", "IC-TEXT", sections=sections), A.spec("IC-FACTS", "IC-TEXT", sections=sections, facts=True),
+            A.spec("UP-inf", "UP-k/R", k=None), A.spec("UP-PASS-1", "UP-PASS-p", p=1),
+            A.spec(f"PS(RECENT,{n // 2})", "PREMISE-SUBSET/TFU", sel="RECENT", j=n // 2),
+            A.spec(f"PS(FIRST,{n // 2})", "PREMISE-SUBSET/TFU", sel="FIRST", j=n // 2),
+            A.spec("BC-10", "BC-b", b=10), A.spec("BICONDITIONAL", "BICOND/TFU")] + A.NULLS
+
+
+def ent_skeleton(rng: np.random.Generator, split: str, n: int, d: int, polarity: bool) -> tuple[list, list, str]:
+    """(cone, distractors, q): the chain a0 -> a1 -> ... -> a(d) = q (FALSE polarity: the last link ends
+    "then not q") and the dead distractors that fill the quota, built as in B1/G E3: facts whose atoms head
+    no rule (they appear elsewhere only as the second antecedent of a dead AND-rule), rules whose first
+    antecedent is a sink (never a fact, never derivable) with sink heads, and q's second mention, a dead
+    rule with a private sink and the cone head's polarity. No premise repeats."""
+    left = ent_quota(n, d)
+    pool = A.AtomPool(rng, split)
+    chain = [pool.take() for _ in range(d + 1)]
+    q = chain[-1]
+    cone = [A.lit(chain[0])] + [A.rule([A.lit(chain[i - 1])], A.lit(chain[i], polarity if i == d else True))
+                                for i in range(1, d + 1)]
+    dead_q = A.rule([A.lit(pool.take())], A.lit(q, polarity))
+    left["fact"] -= 1
+    left["rule"] -= d + 1
+    facts = [A.lit(pool.take()) for _ in range(left["fact"])]
+    n_sinks = max(6, (left["rule"] + left["AND-rule"]) // 3)
+    sinks = [pool.take() for _ in range(n_sinks)]
+    fact_atoms = [f[1] for f in facts]
+    dead: list = []
+    while left["rule"] > 0 or left["AND-rule"] > 0:
+        s1, s2 = (sinks[int(i)] for i in rng.choice(n_sinks, size=2, replace=False))
+        if left["rule"] > 0 and (left["AND-rule"] == 0 or rng.random() < 0.5):
+            f, kind = A.rule([A.lit(s1)], A.lit(s2)), "rule"
         else:
-            other = [a for a in pool + chain[:-1] if a not in (head, blocker)]
-            o = other[int(rng.integers(len(other)))]
-            f = F.cond(F.conj(*[F.lit(x) for x in ((blocker, o) if rng.random() < 0.5 else (o, blocker))]), F.lit(head))
-        if any(F.canonical(f) == F.canonical(g) for g in distract):
+            x = fact_atoms[int(rng.integers(len(fact_atoms)))] if fact_atoms and rng.random() < 0.5 else \
+                sinks[int(rng.integers(n_sinks))]
+            if x in (s1, s2):
+                continue
+            f, kind = A.rule([A.lit(s1), A.lit(x)], A.lit(s2)), "AND-rule"
+        if f in dead:
             continue
-        distract.append(f)
+        dead.append(f)
+        left[kind] -= 1
+    others = facts + dead + [dead_q]
+    return cone, [others[int(i)] for i in rng.permutation(len(others))], q
+
+
+def ent_set(bseed: int, tier: str, p: dict[str, Any], stats: GenStats, polarity: bool) -> list | None:
+    rng = rng_for(bseed, SALT["ENT"])
+    n, d = p["ent_premises"], p["ent_depth"]
+    if d < 2:
+        raise ValueError("the header cells need a chain of depth >= 2")
+    split = TIERS[tier].split
+    cone, others, q = ent_skeleton(rng, split, n, d, polarity)
     # chain premises in proof order at sorted random positions, with room for every header
     for _ in range(200):
-        pos = sorted(int(x) for x in rng.choice(N, size=d + 1, replace=False))
-        if pos[0] >= 1 and pos[1] - pos[0] >= 2 and pos[2] - pos[1] >= 2 and pos[-1] <= N - 3:
+        pos = sorted(int(x) for x in rng.choice(n, size=d + 1, replace=False))
+        if pos[0] >= 1 and pos[1] - pos[0] >= 2 and pos[2] - pos[1] >= 2 and pos[-1] <= n - 3:
             break
     else:
         stats.reject("no chain placement")
         return None
-    seq: list = [None] * N
-    for f, q in zip(cone, pos):
-        seq[q] = f
-    rest = [distract[i] for i in rng.permutation(len(distract))]
-    for i in range(N):
-        if seq[i] is None:
-            seq[i] = rest.pop()
-    probe = F.lit(chain[-1])
-    task = EntailmentTask(tuple(seq), probe, "YN")
-    headers = {"NOHEADER": None, "SPLIT": pos[2], "FACT": pos[1], "JOINED": pos[-1] + 1}
+    seq: list = [None] * n
+    for f, i in zip(cone, pos):
+        seq[i] = f
+    rest = iter(others)
+    seq = [f if f is not None else next(rest) for f in seq]
+    mid = (d + 1) // 2  # the catch reverses link `mid` (a(mid-1) -> a(mid)), whose head is positive
+    catch_seq = list(seq)
+    link = seq[pos[mid]]
+    catch_seq[pos[mid]] = ("if", link[2], link[1])
+    task, catch_task = A.task_of(seq, q), A.task_of(catch_seq, q)
+    want = M.TRUE if polarity else M.FALSE
+    for t, g_want, what in ((task, want, "determined"), (catch_task, M.UND, "catch")):
+        g = M.sat_answer(t.premises, M.query(t))
+        if g != g_want:
+            stats.reject(f"ENT {what}: g = {g}")
+            return None
+    headers = {"NOHEADER": None, "SPLIT": pos[2], "FACT": pos[1], "JOINED": pos[-1] + 1, "CATCH": pos[2]}
     base_hash = sha(task.content_key())
     sid = set_hash(bseed, "ENT")
-    gt = truth(task)
     items = []
     for cell in ENT_CELLS:
         h = headers[cell]
+        t = catch_task if cell == "CATCH" else task
         sections = [] if h is None else [h]
-        specs = [("EXACT", "EXACT", {}), ("IC-TEXT", "IC-TEXT", {"sections": sections}),
-                 ("IC-FACTS", "IC-TEXT", {"sections": sections, "facts": True}), ("UP-inf (B1)", "UP-k", {"k": 20}),
-                 ("NONE (A1)", "NONE", {})]
+        prompt = ent_prompt(t, h)
+        catch = {"catch": "reversed middle link", "edited_premise": pos[mid] + 1, "link": mid} if cell == "CATCH" else {}
         items.append(make_item(
             vertical=VERTICAL, eval_id=EVAL_ID, set_id=sid, cell=f"ENT/{cell}", domain="entailment",
-            framing="facts and rules, two parts" if h is not None else "facts and rules", prompt=ent_prompt(task, h),
-            answer_format=YN_ANSWER, task=task, ground_truth=gt, specs=specs, channel=decision_channel(*DECISIONS["entailment"]),
-            seed=bseed, tier=tier, generator=__name__, base_hash=base_hash,
+            framing="facts and rules, two parts" if h is not None else "facts and rules", prompt=prompt,
+            answer_format=A.ANSWER_FORMAT, task=t, ground_truth={"answer": M.exact3(t)}, specs=ent_specs(sections, n),
+            channel=A.channel(), seed=bseed, tier=tier, generator=__name__, base_hash=base_hash,
             source_hash=None if cell == "NOHEADER" else base_hash, pair_id=f"E5-ENT-{sid}",
-            params={"arm": "ENT", "design_cell": cell, "premises": N, "depth": d, "chain_positions": [x + 1 for x in pos],
-                    "part2_starts_at": None if h is None else h + 1, "sections": sections, "atoms": len(atoms)},
+            params={"arm": "ENT", "design_cell": cell, "polarity": want, "premises": n, "depth": d,
+                    "chain_positions": [x + 1 for x in pos], "part2_starts_at": None if h is None else h + 1,
+                    "sections": sections, **catch, "types": A.type_counts(t.premises), "negations": A.negations(t.premises),
+                    "q_mentions": A.mention_count(t.premises, q), "prompt_tokens": tokens.count(prompt),
+                    "tokenizer_proxy": tokens.PROXY_NAME},
             notes="One premise sequence; only the position of the 'Part 2' header moves. IC-TEXT reasons inside each "
-                  "part and never carries a derived literal across; IC-FACTS shares the stated facts.",
-            cell_note=f"E5 header move, cell {cell}.",
+                  "part and never carries a derived literal across; IC-FACTS shares the stated facts." +
+                  (" Catch: the SPLIT rendering with the chain's middle link reversed, so nothing settles the query; "
+                   "BICONDITIONAL commits." if cell == "CATCH" else ""),
+            roles={"IC-TEXT": "G: the rendered parts, never reconciled", "IC-FACTS": "G: the parts, sharing stated facts",
+                   "BICONDITIONAL": "designated B4 commission on the catch"},
+            cell_note=f"E5 header move, cell {cell}: g = {M.exact3(t)}.",
         ))
     return items
 
 
 def ent_prompt(task: EntailmentTask, header: int | None) -> str:
-    lines = ["Below are some facts and rules. Assume they are all true and that nothing else is known.", "", "Premises:"]
+    """The question library's E5 prompt (B1/G E1-E3's, with "Part 1:" / "Part 2:" heading the sections)."""
+    lines = []
     for i, f in enumerate(task.premises):
         if header is not None and i == 0:
             lines.append("Part 1:")
         if header is not None and i == header:
             lines.append("Part 2:")
-        lines.append(f"{i + 1}. {F.sentence(f)}")
-    q = F.render(task.probe)
-    lines += ["", f"Question: Does it follow that {q}?", "",
-              "Answer YES if the premises guarantee it, and NO otherwise. Think as carefully as you need to, then end "
-              "your response with a final line that is exactly \"ANSWER: YES\" or \"ANSWER: NO\"."]
-    return "\n".join(lines)
+        lines.append(f"{i + 1}. {A.sentence(f)}")
+    question = f"Question: Is it true that {A.render_lit(task.probe)}?"
+    return "\n\n".join([A.PREAMBLE, "Premises:\n" + "\n".join(lines), question, A.INSTRUCTION])
 
 
 # --- driver -------------------------------------------------------------------------------------------------
@@ -499,7 +556,10 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
             attempt += 1
             stats.attempts += 1
             CC.guard(attempt, p, stats, f"E5-{arm}")
-            set_items = ent_set(bseed, tier, p, stats) if arm == "ENT" else build_quad_set(arm, bseed, tier, p, stats)
+            if arm == "ENT":  # TRUE / FALSE skeletons alternate
+                set_items = ent_set(bseed, tier, p, stats, polarity=done % 2 == 0)
+            else:
+                set_items = build_quad_set(arm, bseed, tier, p, stats)
             if set_items is None:
                 continue
             problems = check_set(set_items)
@@ -582,15 +642,33 @@ def _check_ent(by: dict) -> list[str]:
     errs: list[str] = []
     if sorted(by) != sorted(ENT_CELLS):
         return [f"set has cells {sorted(by)}"]
-    if len({it.content_hash for it in by.values()}) != 1:
+    headed = [c for c in ENT_CELLS if c != "CATCH"]
+    if len({by[c].content_hash for c in headed}) != 1:
         errs.append("the header cells do not share one premise sequence")
-    want = {"IC-TEXT": {"NOHEADER": "YES", "SPLIT": "NO", "FACT": "NO", "JOINED": "YES"},
-            "IC-FACTS": {"NOHEADER": "YES", "SPLIT": "NO", "FACT": "YES", "JOINED": "YES"},
-            "EXACT": {c: "YES" for c in ENT_CELLS}}
+    if any(by[c].instance["premises"] != by["NOHEADER"].instance["premises"] for c in headed):
+        errs.append("premise order differs across the header cells")
+    polarities = {it.params["polarity"] for it in by.values()}
+    if len(polarities) != 1 or not polarities <= {M.TRUE, M.FALSE}:
+        return errs + [f"polarities {sorted(polarities)}"]
+    g, und = polarities.pop(), M.UND
+    want = {"EXACT": {"NOHEADER": g, "SPLIT": g, "FACT": g, "JOINED": g, "CATCH": und},
+            "UP-inf": {"NOHEADER": g, "SPLIT": g, "FACT": g, "JOINED": g, "CATCH": und},
+            "IC-TEXT": {"NOHEADER": g, "SPLIT": und, "FACT": und, "JOINED": g, "CATCH": und},
+            "IC-FACTS": {"NOHEADER": g, "SPLIT": und, "FACT": g, "JOINED": g, "CATCH": und},
+            "BICONDITIONAL": {c: g for c in ENT_CELLS}}  # correct on the determined cells, commits on the catch
     for lbl, row in want.items():
         got = {c: by[c].predictions[lbl]["answer"] for c in ENT_CELLS}
         if got != row:
             errs.append(f"{lbl} predicts {got}, designed {row}")
-    if any(it.instance["premises"] != by["NOHEADER"].instance["premises"] for it in by.values()):
-        errs.append("premise order differs across cells")
+    gts = {c: by[c].ground_truth["answer"] for c in ENT_CELLS}
+    if gts != want["EXACT"]:
+        errs.append(f"ground truths {gts}, designed {want['EXACT']}")
+    base, catch = by["NOHEADER"], by["CATCH"]
+    if base.predictions["UP-inf"]["trace_features"]["q_depth"] != base.params["depth"]:
+        errs.append("the query's UP depth is not the chain's depth (a shortcut derivation)")
+    diff = [i for i, (a, b) in enumerate(zip(base.instance["premises"], catch.instance["premises"])) if a != b]
+    if len(diff) != 1 or diff[0] + 1 != catch.params.get("edited_premise") or catch.params["sections"] != by["SPLIT"].params["sections"]:
+        errs.append("the catch is not the SPLIT rendering with one premise edited")
+    if any(it.params["q_mentions"] != 2 for it in by.values()):
+        errs.append("the query is not mentioned exactly twice")
     return errs

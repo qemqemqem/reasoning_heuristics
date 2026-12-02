@@ -1381,42 +1381,42 @@
   "eval_id": "E5",
   "tiers": {
    "smoke": {
-    "items": 22,
+    "items": 23,
     "bases": 4,
     "attempts": 7,
     "coverage": {
-     "designed_cells": 22,
-     "covered": 22,
+     "designed_cells": 23,
+     "covered": 23,
      "missing": [],
      "undesigned_cells": [],
      "min_per_cell": 1,
      "max_per_cell": 1
     },
     "validation": {
-     "items": 22,
+     "items": 23,
      "sets": 4,
-     "items_passed": 22,
+     "items_passed": 23,
      "pass_rate": 1.0,
      "failures": [],
      "lineage_known_gaps": {}
     }
    },
    "dev": {
-    "items": 110,
+    "items": 115,
     "bases": 20,
     "attempts": 21,
     "coverage": {
-     "designed_cells": 22,
-     "covered": 22,
+     "designed_cells": 23,
+     "covered": 23,
      "missing": [],
      "undesigned_cells": [],
      "min_per_cell": 5,
      "max_per_cell": 5
     },
     "validation": {
-     "items": 110,
+     "items": 115,
      "sets": 20,
-     "items_passed": 110,
+     "items_passed": 115,
      "pass_rate": 1.0,
      "failures": [],
      "lineage_known_gaps": {}
@@ -1425,7 +1425,7 @@
   },
   "leakage_failures": [],
   "smoke_dev_shared_bases": 0,
-  "test_items_checked": 22
+  "test_items_checked": 23
  },
  {
   "vertical": "B1/G",

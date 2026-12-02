@@ -23,7 +23,10 @@ Pipeline for one response
    `declared_impossible` is a give-up ("cannot be determined", "too complex", "unknown",
    "contradictory") or an IMPOSSIBLE / UNSAT where the format offers no such answer. Where the
    format does offer it (k-colouring, SAT, {"possible": false}), IMPOSSIBLE / UNSAT is an
-   ordinary answer (category ok): several members predict it.
+   ordinary answer (category ok): several members predict it. Likewise on the three-way format
+   (TRUE / FALSE / UNDETERMINED), "cannot be determined", "unknown", "not enough information" and
+   the like are the answer UNDETERMINED; only "too complex", "contradictory" and the like are
+   give-ups there.
 5. **Decision vs witness channels.** On a decision channel (A/H E1/E2, C E5 entailment, B4/C4
    YES/NO) the scored answer is the decision; a positive claim's witness is checked
    (`valid`) and its problems are flags (`witness_partial`, ...), not a category. On every other
@@ -65,7 +68,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.10.0"
+SCORER_VERSION = "scorer-1.11.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -116,7 +119,19 @@ class AnswerFormat:
     allow_impossible: bool = False  # IMPOSSIBLE / UNSAT is a legal answer in this format
     target: str | None = None  # the single-vertex format's vertex
     labels: str | None = None  # json_ent_mc: the option labels shown top to bottom
-    value_word: str | None = None  # a word the value may carry ("Botany: slot 2"; I vertical's `exam: slot`)
+    value_word: str | None = None  # a word the value may carry ("Botany: slot 2", "in slot 2"; I vertical S / L)
+    name_word: str | None = None  # a word that may follow the name ("The Botany exam is in slot 2"; I vertical L)
+
+
+def exam_slot_words(item: dict[str, Any]) -> dict[str, str]:
+    """The I vertical's exam / slot encodings (S, L and their variants: L-HINT, L-XORD, ...) ask for
+    `exam: slot` lines, and their prompts call the colours "slot 1", "slot 2", ... (L: "the Botany
+    exam is in slot 2"). Those words may accompany the answer. I E4-E6 state these encodings with the
+    generic `vertex: colour` format string, so the encoding is read from `params.encoding`."""
+    encoding = str((item.get("params") or {}).get("encoding") or "")
+    if item.get("vertical") == "I" and encoding[:1] in ("S", "L"):
+        return {"value_word": "slot", "name_word": "exam"}
+    return {}
 
 
 def answer_format(item: dict[str, Any]) -> AnswerFormat:
@@ -144,10 +159,10 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         m = re.search(r"only the value of (\S+): True or False$", fmt)
         if m:  # E E1/E2: one variable's truth value
             return AnswerFormat("ans_single_value", target=m.group(1))
-        if "`vertex: colour`" in fmt:
-            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt)
+        if "`vertex: colour`" in fmt:  # I E4-E6 S / L items state this format but ask for `<exam>: <slot>` lines
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, **exam_slot_words(item))
         if "`exam: slot`" in fmt:  # I vertical S / L: exam names stand for the graph's vertices (`params.answer_map`)
-            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot")
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot", name_word="exam")
         # I E1-E3 C / X / C-DIMACS: the true atoms, read through `params.answer_map.atoms` into a colouring. I E7's
         # C encoding states the same format string with no answer map (a plain assignment: E7_FORMATS below).
         if (fmt.startswith("After the line ANSWER:, UNSAT or the") and fmt.endswith("set to true")
@@ -272,6 +287,20 @@ _GIVEUP = re.compile(
     r"|unable to (?:determine|solve|decide|answer)|undetermin(?:ed|able)|indeterminate|undecidable|unknown"
     r"|too (?:complex|hard|large|difficult|long)|not enough information|insufficient information"
     r"|contradictory|inconsistent|neither)\b", re.I)
+# B1/G three-way verdicts (`ans_tfu`, scorer-1.11.0): a phrase saying that the premises leave the question
+# open ("cannot be determined", "unknown", "can't tell", "not enough information", "neither", the prompt's own
+# "do not settle it") is the format's third answer, UNDETERMINED, not a give-up. A phrase saying that the
+# model could not do the task, or that the premises are contradictory, stays a give-up, and wins when a line
+# has both.
+_TFU_OPEN = re.compile(
+    r"\b(cannot be (?:determined|decided|settled|known|inferred|concluded|deduced|established)"
+    r"|can(?:no|['’])t (?:be )?(?:determined?|decided?|settled?|known?|tell|say)"
+    r"|(?:unable|impossible|not possible|no way) to (?:determine|decide|tell|say|know)"
+    r"|undetermin(?:ed|able)|indetermin(?:ate|able)|undecid(?:ed|able)|unknown|unknowable|uncertain|unsettled"
+    r"|not (?:determined|determinable|decidable|settled)|(?:do|does|did)(?: not|n['’]t) settle"
+    r"|(?:not enough|insufficient) (?:information|info|data|evidence)|neither)\b", re.I)
+_TFU_GIVEUP = re.compile(r"\b(cannot be (?:solved|answered)|can(?:no|['’])t (?:be )?solved?|unable to (?:solve|answer)"
+                         r"|too (?:complex|hard|large|difficult|long)|contradictory|inconsistent)\b", re.I)
 _NEGATIVE = re.compile(r"\b(impossible|unsat(?:isfiable)?|uncolou?rable|not (?:possible|colou?rable|satisfiable)"
                        r"|no (?:valid |possible |such |proper )?(?:solution|colou?ring|assignment))\b", re.I)
 _REFUSAL = re.compile(
@@ -535,7 +564,7 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     if kind == "ans_yn":
         pure = len(lines) == 1 and re.fullmatch(r"(?i)yes|no", one)
     elif kind == "ans_tfu":
-        pure = len(lines) == 1 and re.fullmatch(r"(?i)true|false|undetermined", one)
+        pure = len(lines) == 1 and (re.fullmatch(r"(?i)true|false|undetermined", one) or _TFU_OPEN.fullmatch(one))
     elif kind == "ans_letter":
         pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
     elif kind == "ans_single_colour":
@@ -547,9 +576,9 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     elif kind in ("ans_col", "ans_sat"):
         word, ph, value = (("IMPOSSIBLE", PLACEHOLDER["vertex"], r"-?\d+") if kind == "ans_col"
                            else ("UNSAT", PLACEHOLDER["variable"], r"(?:TRUE|FALSE|T|F|1|0)"))
-        vw = rf"(?:{ctx.fmt.value_word}\s*)?" if ctx.fmt.value_word else ""
+        vw, nw = _value_word_rx(ctx.fmt), _name_word_rx(ctx.fmt)
         pure = (len(lines) == 1 and one.upper() == word) or all(
-            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern})\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
+            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern}){nw}\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
             re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$))+", ln.rstrip(".")) for ln in lines)
     elif kind == "ans_true_atoms":
         pure = (len(lines) == 1 and one.upper() in ("UNSAT", "IMPOSSIBLE")) or all(
@@ -562,6 +591,12 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     res.flags.append("no_answer_marker")
     res.answer_start, res.n_blocks = 0, 1
     return res
+
+
+def _giveup_phrase(ctx: ItemContext, text: str) -> re.Match | None:
+    """A give-up phrase in a reply that has no answer block. On the three-way format the phrases that
+    mean UNDETERMINED are a verdict, which is not read without an answer line, so they are no give-up."""
+    return (_TFU_GIVEUP if ctx.fmt.kind == "ans_tfu" else _GIVEUP).search(text)
 
 
 def _declared_or_fail(ctx: ItemContext, snippet: str, what: str) -> Parse:
@@ -584,6 +619,11 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         word = m.group(1).upper() if m else ""
         if word in TFU_WORDS:
             return Parse("ok", word)
+        # "cannot be determined", "unknown", ... unless the line gave up, or said TRUE / FALSE first
+        # ("It is TRUE, though uncertain" stays unread)
+        found = _TFU_OPEN.search(first)
+        if found and not _TFU_GIVEUP.search(first) and not re.search(r"(?i)\b(?:true|false)\b", first[:found.start()]):
+            return Parse("ok", "UNDETERMINED", flags=["undetermined_as_phrase"])
         return _declared_or_fail(ctx, first, "not TRUE, FALSE or UNDETERMINED")
     if kind == "ans_letter":
         m = re.match(r"^[\W_]*\(?([A-Za-z])\)?(?![A-Za-z])", first)
@@ -613,9 +653,9 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         return Parse("ok", {target: values[0]}, flags=flags)
     if kind == "ans_col":
         if ctx.fmt.value_word:
-            return _parse_pairs(ctx, block, value_rx=rf"(?:{ctx.fmt.value_word}\s*)?-?\d+",
+            return _parse_pairs(ctx, block, value_rx=rf"{_value_word_rx(ctx.fmt)}-?\d+",
                                 convert=lambda v: int(re.search(r"-?\d+$", v).group(0)), negative_word="IMPOSSIBLE",
-                                what="vertex")
+                                what="vertex", name_suffix=_name_word_rx(ctx.fmt))
         return _parse_pairs(ctx, block, value_rx=r"-?\d+", convert=int, negative_word="IMPOSSIBLE", what="vertex")
     if kind == "ans_true_atoms":
         return _parse_true_atoms(ctx, block)
@@ -639,14 +679,26 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
     raise AssertionError(kind)
 
 
-def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_word: str, what: str) -> Parse:
+def _value_word_rx(fmt: AnswerFormat) -> str:
+    """The optional words before a value in formats with a value word: "slot 2", "Slot 2", "in slot 2", "slot #2"."""
+    return rf"(?:(?:in\s+)?{fmt.value_word}\s*#?\s*)?" if fmt.value_word else ""
+
+
+def _name_word_rx(fmt: AnswerFormat) -> str:
+    """The optional word after a name in formats with a name word: "Botany exam: slot 2"."""
+    return rf"(?:\s+{fmt.name_word})?" if fmt.name_word else ""
+
+
+def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_word: str, what: str,
+                 name_suffix: str = "") -> Parse:
     first = _first_line(block)
     head = re.sub(r"[^A-Za-z ]", " ", first).strip().upper()
     if head.startswith(negative_word):
         if ctx.fmt.allow_impossible:
             return Parse("ok", negative_word)
         return Parse("declared_impossible", detail=first[:200])
-    pair = re.compile(rf"(?<![\w])({ctx.name_pattern})\s*(?:[:=]|->|→|is|gets)\s*({value_rx})(?!\w)(?!\.\d)", re.I)
+    pair = re.compile(rf"(?<![\w])({ctx.name_pattern}){name_suffix}\s*(?:[:=]|->|→|is|gets)\s*({value_rx})(?!\w)(?!\.\d)",
+                      re.I)
     pairs: list[tuple[str, str]] = []
     extra_lines = 0
     for line in block.splitlines():
@@ -1350,10 +1402,12 @@ def score_response(item: dict[str, Any], view: ResponseView, ctx: ItemContext | 
                 # prompt's answer format, which is not an answer
                 if not truncated and view.reasoning and parse(ctx, visible_text(view.reasoning)[0]) is not None:
                     result.flags.append("answer_only_in_reasoning")
-            elif _GIVEUP.search(tail):
-                result = Parse("declared_impossible", detail="no answer block; " + _GIVEUP.search(tail).group(0))
+            elif (giveup := _giveup_phrase(ctx, tail)) is not None:
+                result = Parse("declared_impossible", detail="no answer block; " + giveup.group(0))
             else:
                 result = Parse("parse_fail", detail="no answer block")
+                if ctx.fmt.kind == "ans_tfu" and _TFU_OPEN.search(tail):
+                    result.flags.append("undetermined_without_answer_line")
         category, detail = result.status, result.detail
         if truncated:
             category = "truncated"
