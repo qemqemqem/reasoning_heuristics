@@ -27,6 +27,7 @@ case phi = 1. Its bootstrap refits each replicate in turn.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -40,6 +41,10 @@ from reasoning_heuristics.identify.spaces import AD_CELLS, DMAX, trunc_geom
 EPS_MAX = 0.5
 RHO_GRID = np.round(np.linspace(0.02, 0.9, 45), 4)
 TINY = 1e-300
+# the per-item likelihood's concentration alpha is estimated on a log scale between these bounds
+# (alpha 0.001 to 10,000: two samples share a strategy draw with probability 1 / (1 + alpha), 0.999 to 0.0001)
+LOG_ALPHA_MIN, LOG_ALPHA_MAX = math.log(1e-3), math.log(1e4)
+MAX_SAMPLES = 6  # samples per item the per-item likelihood sums over (Bell(6) = 203 set partitions)
 
 
 @dataclass
@@ -126,21 +131,25 @@ class _Stepper:
 
 def em(T: Tensors, W: np.ndarray | None = None, pi0: np.ndarray | None = None, eps0: Any = 0.1, rho0: Any = 0.3,
        fix_eps: float | None = None, fix_rho: float | None = None, eps_max: float = EPS_MAX,
-       max_iter: int = 3000, tol: float = 1e-8, accelerate: bool = True) -> EMResult:
+       max_iter: int = 3000, tol: float = 1e-8, accelerate: bool = True, fix_alpha: float | None = None) -> EMResult:
     """EM for (pi, eps, rho), batched over the rows of W (bootstrap weights; default one all-ones row).
 
     With `accelerate`, SQUAREM (Varadhan & Roland 2008): two EM steps give a direction, the step is
     extrapolated, projected back onto the simplex, stabilised with one more EM step, and kept only
     when it does not lower the likelihood (otherwise the plain second EM step is kept). tol is the
     largest log-likelihood gain per unit weight at which a replicate counts as converged; max_iter
-    counts EM steps."""
+    counts EM steps. Non-default noise models and the per-item likelihood (`T.per_item`, with
+    `fix_alpha`) go to `em_general`."""
     N, G = T.A.shape
     if fix_eps is None and not T.slip_identified:
         fix_eps = 0.0
-    if not T.noise.is_default:
+    if fix_alpha is not None and not T.per_item:
+        raise ValueError("fix_alpha applies to the per-item likelihood only (UnitModel(per_item=True))")
+    if not T.noise.is_default or T.per_item:
         if fix_rho is not None:
-            raise ValueError("fix_rho applies to the default (geometric) noise model only")
-        return em_general(T, W, pi0, eps0=eps0, fix_eps=fix_eps, max_iter=max_iter, tol=tol, accelerate=accelerate)
+            raise ValueError("fix_rho applies to the default (geometric) noise model with independent draws only")
+        return em_general(T, W, pi0, eps0=eps0, fix_eps=fix_eps, max_iter=max_iter, tol=tol, accelerate=accelerate,
+                          fix_alpha=fix_alpha)
     W = np.ones((1, N)) if W is None else np.asarray(W, dtype=float)
     B = W.shape[0]
     if pi0 is None:
@@ -232,14 +241,19 @@ UNEXPLAINED = "unexplained (q)"
 
 def fit(T: Tensors, n_boot: int = 200, rng: np.random.Generator | None = None, chunk: int = 50,
         fix_eps: float | None = None, fix_rho: float | None = None, max_iter: int = 3000, tol: float = 1e-8,
-        q_label: str = UNEXPLAINED, jackknife: bool = False) -> FitResult:
+        q_label: str = UNEXPLAINED, jackknife: bool = False, fix_alpha: float | None = None) -> FitResult:
     """Point estimate plus cluster-bootstrap percentile intervals. With `jackknife`, also the
-    leave-one-cluster-out fits that BCa intervals need (`bca_interval`)."""
+    leave-one-cluster-out fits that BCa intervals need (`bca_interval`). Tensors with `per_item` fit the
+    per-item strategy likelihood, alpha in `extra['per_item']` (`fix_alpha` holds it)."""
     rng = rng or np.random.default_rng(0)
     if fix_eps is None and not T.slip_identified:
         fix_eps = 0.0
-    if not T.noise.is_default:
-        return _fit_general(T, n_boot, rng, chunk, fix_eps, max_iter, tol, q_label, jackknife)
+    if fix_alpha is not None and not T.per_item:
+        raise ValueError("fix_alpha applies to the per-item likelihood only (UnitModel(per_item=True))")
+    if not T.noise.is_default or T.per_item:
+        if fix_rho is not None:
+            raise ValueError("fix_rho applies to the default (geometric) noise model with independent draws only")
+        return _fit_general(T, n_boot, rng, chunk, fix_eps, max_iter, tol, q_label, jackknife, fix_alpha)
     point = em(T, fix_eps=fix_eps, fix_rho=fix_rho, max_iter=max_iter, tol=tol)
     pi_hat, eps_hat, rho_hat = point.pi[0], float(point.eps[0]), float(point.rho[0])
     labels = list(T.labels) + [q_label]
@@ -417,12 +431,19 @@ class _GeneralStepper:
         ll = (W * (np.log(tot_safe) - np.log(savail) + T.log_scale[None])).sum(1)
         R = num / tot_safe[..., None]
         Rq = numq / tot_safe
-        pi = st["pi"]
         numer = np.einsum("bn,bng->bg", W, R)
         numer_q = (W * Rq).sum(1)
         Wd = W / savail
         denom = Wd @ self.avail
         denom_q = Wd.sum(1)
+        return self._m_step(st, S, L, R, Rq, numer, numer_q, denom, denom_q), ll
+
+    def _m_step(self, st, S, L, R, Rq, numer, numer_q, denom, denom_q) -> dict[str, np.ndarray]:
+        """Every parameter's update from the E-step's pieces: the weights' Luce MM step from the expected counts
+        (numer: per column; denom: the MM denominators), then the slip rate, the kernel and the strata q from the
+        rows' responsibilities R (B, N, G) and Rq (B, N)."""
+        T, W, G = self.T, self.W, self.G
+        pi = st["pi"]
         new_pi = np.empty_like(pi)
         with np.errstate(invalid="ignore", divide="ignore"):
             new_pi[:, :G] = np.where(denom > 0, numer / np.maximum(denom, TINY), pi[:, :G])
@@ -464,24 +485,243 @@ class _GeneralStepper:
                 sp = (WRq * self.qs.special[None]).sum(1)
                 den = (WRq * self.qs.has_special[None]).sum(1)
                 new["tau"] = np.where(den > 0, sp / np.maximum(den, TINY), st["tau"])
+        return new
+
+
+# =============================================================================================
+# The per-item strategy likelihood (docs/PER_ITEM_LIKELIHOOD.md)
+# =============================================================================================
+
+
+def set_partitions(n: int) -> list[list[tuple[int, ...]]]:
+    """Every partition of the samples 0..n-1 into blocks (Bell(n) of them), each block in increasing order."""
+    out: list[list[tuple[int, ...]]] = []
+
+    def grow(k: int, blocks: list[list[int]]) -> None:
+        if k == n:
+            out.append([tuple(b) for b in blocks])
+            return
+        for b in blocks:
+            b.append(k)
+            grow(k + 1, blocks)
+            b.pop()
+        blocks.append([k])
+        grow(k + 1, blocks)
+        blocks.pop()
+
+    grow(0, [])
+    return out
+
+
+@dataclass
+class _SampleGroup:
+    """The items with `n` usable samples: their rows (items, n), and the set partitions of n with each one's
+    number of blocks and sum of log (|block| - 1)!."""
+
+    n: int
+    rows: np.ndarray
+    partitions: list[list[tuple[int, ...]]]
+    n_blocks: np.ndarray
+    log_fact: np.ndarray
+
+
+def sample_groups(item: np.ndarray) -> list[_SampleGroup]:
+    """Rows grouped by item, the items grouped by how many rows (samples) they have; rows keep their order."""
+    _, inv, counts = np.unique(item, return_inverse=True, return_counts=True)
+    order = np.argsort(inv, kind="stable")
+    starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
+    out = []
+    for n in np.unique(counts):
+        n = int(n)
+        if n > MAX_SAMPLES:
+            raise ValueError(f"the per-item likelihood sums over set partitions of each item's samples: {n} samples on "
+                             f"one item is more than MAX_SAMPLES = {MAX_SAMPLES}")
+        sel = np.where(counts == n)[0]
+        rows = order[starts[sel][:, None] + np.arange(n)[None, :]]
+        parts = set_partitions(n)
+        out.append(_SampleGroup(n, rows, parts, np.array([len(p) for p in parts], dtype=float),
+                                np.array([sum(math.lgamma(len(b)) for b in p) for p in parts])))
+    return out
+
+
+class _PerItemStepper(_GeneralStepper):
+    """EM for the per-item strategy likelihood: on item x a strategy distribution theta_x ~ Dirichlet(alpha pi(x))
+    over the available members and q (pi(x): pi renormalised over them, as in the Luce model), and each of the
+    item's samples picks a strategy from theta_x and answers through the slip model, slips independent per sample.
+    q is a strategy like the members: samples whose strategy is q are independent draws from q.
+
+    Integrating theta out, the samples' strategies follow a Polya urn, P(z_k = h | z_<k) = (alpha pi_h + n_h) /
+    (alpha + k - 1), which is a Chinese restaurant process: a partition of the samples into "tables" with
+    probability alpha^|P| prod (|b| - 1)! / alpha^(N) (alpha^(N) the rising factorial), each table drawing its
+    strategy from pi(x) independently. So, summed over the set partitions of the item's N samples,
+
+        P(y_1..y_N | x) = sum_P alpha^|P| prod_b (|b| - 1)! / alpha^(N) * prod_b sum_h pi_h(x) prod_{k in b} P(y_k | h, x).
+
+    N = 1 is the current likelihood; alpha -> infinity is independent draws, alpha -> 0 one strategy per item.
+
+    The E-step gives the posterior over partitions and each table's strategy; the M-step is the general one with
+    the rows' responsibilities (a sample's strategy given the item's data) for the slip rate, kernel and strata q
+    (each sample slips, or draws from q, on its own), the expected number of tables per strategy for the weights'
+    Luce MM step, and a one-dimensional concave M-step for log alpha (bisection) from the expected number of tables.
+    `fix_alpha` holds alpha; with no item of two or more samples alpha is not identified and is not moved."""
+
+    def __init__(self, T: Tensors, W: np.ndarray, fix_eps: float | None, fix_alpha: float | None = None):
+        super().__init__(T, W, fix_eps)
+        self.groups = sample_groups(T.item)
+        self.fix_alpha = fix_alpha
+        self.identified = any(g.n > 1 for g in self.groups)
+        self.alpha_free = fix_alpha is None and self.identified
+        self.avail_f = T.avail.astype(float)
+
+    def init(self, B: int, pi0: np.ndarray | None, eps0: Any) -> dict[str, np.ndarray]:
+        st = super().init(B, pi0, eps0)
+        st["log_alpha"] = np.full(B, 0.0 if self.fix_alpha is None else math.log(self.fix_alpha))
+        return st
+
+    def _estep(self, st):
+        """(S, L, R (B, N, G + 1) the rows' responsibilities, numer (B, G + 1) the expected tables per strategy,
+        denom (B, G) and denom_q the Luce MM denominators, ll (B,), and per sample-count group the weighted expected
+        tables and item weights for the alpha step)."""
+        T, W, G = self.T, self.W, self.G
+        S, L, *_ = self.terms(st)
+        Q = self.q_rows(st)
+        B = L.shape[0]
+        pi = st["pi"]
+        w = pi[:, None, :G] * T.avail[None]
+        savail = np.maximum(w.sum(-1) + pi[:, None, G], TINY)  # (B, N)
+        wx = np.concatenate([w, np.broadcast_to(pi[:, None, G:], (B, T.n, 1))], -1) / savail[..., None]
+        comp = np.concatenate([L, Q[..., None]], -1)  # (B, N, G + 1): every component's likelihood of every row
+        u = st["log_alpha"]
+        R = np.zeros((B, T.n, G + 1))
+        numer = np.zeros((B, G + 1))
+        denom, denom_q = np.zeros((B, G)), np.zeros(B)
+        ll = np.zeros(B)
+        tables: list[tuple[int, np.ndarray, np.ndarray]] = []
+        for grp in self.groups:
+            idx, n = grp.rows, grp.n
+            first = idx[:, 0]
+            Wi = W[:, first]  # (B, I): an item's rows share its (cluster's) weight
+            wi = wx[:, first, :]
+            Ck = [comp[:, idx[:, k], :] for k in range(n)]
+            log_rf = u + sum(np.logaddexp(u, math.log(j)) for j in range(1, n))  # log alpha^(n)
+            terms, blocks = [], []
+            for p, part in enumerate(grp.partitions):
+                term = np.exp(grp.n_blocks[p] * u + grp.log_fact[p] - log_rf)[:, None]
+                info = []
+                for b in part:
+                    prod = Ck[b[0]]
+                    for k in b[1:]:
+                        prod = prod * Ck[k]
+                    wp = wi * prod  # (B, I, G + 1)
+                    M = np.maximum(wp.sum(-1), TINY)
+                    term = term * M
+                    info.append((b, wp, M))
+                terms.append(term)
+                blocks.append(info)
+            Px = np.maximum(sum(terms), TINY)
+            ll += (Wi * (np.log(Px) + T.log_scale[idx].sum(1)[None])).sum(1)
+            ET = np.zeros_like(Px)
+            ETh = np.zeros_like(wi)
+            for p, (term, info) in enumerate(zip(terms, blocks)):
+                post = term / Px
+                ET += post * grp.n_blocks[p]
+                for b, wp, M in info:
+                    r = post[..., None] * wp / M[..., None]
+                    ETh += r
+                    for k in b:
+                        R[:, idx[:, k], :] += r
+            numer += np.einsum("bi,big->bg", Wi, ETh)
+            dw = Wi * ET / savail[:, first]
+            denom += dw @ self.avail_f[first]
+            denom_q += dw.sum(1)
+            if n > 1:
+                tables.append((n, (Wi * ET).sum(1), Wi.sum(1)))
+        return S, L, R, numer, denom, denom_q, ll, tables
+
+    def loglik(self, st) -> np.ndarray:
+        return self._estep(st)[6]
+
+    def __call__(self, st):
+        S, L, R, numer, denom, denom_q, ll, tables = self._estep(st)
+        G = self.G
+        new = self._m_step(st, S, L, R[..., :G], R[..., G], numer[:, :G], numer[:, G], denom, denom_q)
+        if self.alpha_free:
+            new["log_alpha"] = self._alpha_step(tables, st["log_alpha"])
         return new, ll
+
+    @staticmethod
+    def _alpha_step(tables: list[tuple[int, np.ndarray, np.ndarray]], u0: np.ndarray) -> np.ndarray:
+        """argmax over u = log alpha in [LOG_ALPHA_MIN, LOG_ALPHA_MAX] of sum_x w_x (E[tables_x] u - log alpha^(N_x)),
+        which is concave in u: bisection on its derivative sum_x w_x (E[tables_x] - sum_{j < N_x} alpha / (alpha + j)).
+        Replicates whose multi-sample items all have weight 0 keep their alpha."""
+        has = sum(c for _, _, c in tables) > 0
+
+        def grad(v: np.ndarray) -> np.ndarray:
+            a = np.exp(v)
+            return sum(et - c * sum(a / (a + j) for j in range(n)) for n, et, c in tables)
+
+        lo, hi = np.full_like(u0, LOG_ALPHA_MIN), np.full_like(u0, LOG_ALPHA_MAX)
+        for _ in range(50):
+            mid = 0.5 * (lo + hi)
+            up = grad(mid) > 0
+            lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+        return np.where(has, 0.5 * (lo + hi), u0)
+
+
+def loglik_at(T: Tensors, state: dict[str, Any]) -> float:
+    """The log-likelihood of one replicate's parameters (a fit's `extra['state']`, or the default model's pi, eps
+    and rho as `g`) under the tensors' model: per-item or independent draws, any noise model."""
+    st = {k: np.atleast_1d(np.asarray(v, dtype=float)) if k in ("tau", "rho", "log_alpha") else np.atleast_2d(np.asarray(v, dtype=float))
+          for k, v in state.items()}
+    W = np.ones((1, T.n))
+    step = _PerItemStepper(T, W, None) if T.per_item else _GeneralStepper(T, W, None)
+    return float(step.loglik(st)[0])
+
+
+def per_item_summary(T: Tensors, st: dict[str, np.ndarray], boot_log_alpha: np.ndarray | None,
+                     fix_alpha: float | None) -> dict[str, Any]:
+    """alpha with its bootstrap interval, on the log scale and as the share of two samples that share a strategy
+    draw, 1 / (1 + alpha); `at_bound` when the estimate is at a bound (the interval then runs on to the limit)."""
+    groups = sample_groups(T.item)
+    by = {str(g.n): int(len(g.rows)) for g in groups}
+    identified = any(g.n > 1 for g in groups)
+    out: dict[str, Any] = {"identified": identified, "fixed": fix_alpha is not None, "items_by_samples": by,
+                           "bounds": [LOG_ALPHA_MIN, LOG_ALPHA_MAX], "log_alpha": None, "alpha": None, "log_alpha_ci": None,
+                           "same_strategy": None, "same_strategy_ci": None, "at_bound": None}
+    if not identified and fix_alpha is None:
+        return out
+    u = float(st["log_alpha"][0])
+    out.update(log_alpha=u, alpha=math.exp(u), same_strategy=1 / (1 + math.exp(u)))
+    if u <= LOG_ALPHA_MIN + 1e-6:
+        out["at_bound"] = "lower"
+    elif u >= LOG_ALPHA_MAX - 1e-6:
+        out["at_bound"] = "upper"
+    if boot_log_alpha is not None and fix_alpha is None:
+        lo, hi = float(np.percentile(boot_log_alpha, 2.5)), float(np.percentile(boot_log_alpha, 97.5))
+        out["log_alpha_ci"] = [lo, hi]
+        out["same_strategy_ci"] = [1 / (1 + math.exp(hi)), 1 / (1 + math.exp(lo))]
+    return out
 
 
 def em_general(T: Tensors, W: np.ndarray | None = None, pi0: np.ndarray | None = None, eps0: Any = 0.1,
                fix_eps: float | None = None, init: dict[str, np.ndarray] | None = None, max_iter: int = 3000,
-               tol: float = 1e-8, accelerate: bool = True) -> EMResult:
+               tol: float = 1e-8, accelerate: bool = True, fix_alpha: float | None = None) -> EMResult:
     """`em` for a non-default noise model: the same batched EM with SQUAREM on (pi, eps); the kernel and
-    q parameters take the plain EM step. `init` warm-starts every parameter (each (B, ...) or one row)."""
+    q parameters take the plain EM step. `init` warm-starts every parameter (each (B, ...) or one row).
+    Tensors with `per_item` take the per-item strategy likelihood (`_PerItemStepper`), with SQUAREM on log alpha
+    too; `fix_alpha` holds alpha there."""
     N, G = T.A.shape
     if fix_eps is None and not T.slip_identified:
         fix_eps = 0.0
+    if fix_alpha is not None and not T.per_item:
+        raise ValueError("fix_alpha applies to the per-item likelihood only (UnitModel(per_item=True))")
     W = np.ones((1, N)) if W is None else np.asarray(W, dtype=float)
     B = W.shape[0]
-    step = _GeneralStepper(T, W, fix_eps)
+    step = _PerItemStepper(T, W, fix_eps, fix_alpha) if T.per_item else _GeneralStepper(T, W, fix_eps)
     st = step.init(B, pi0, eps0)
     if init is not None:
         for k, v in init.items():
-            if k in st and not (k == "eps" and fix_eps is not None):
+            if k in st and not (k == "eps" and fix_eps is not None) and not (k == "log_alpha" and fix_alpha is not None):
                 st[k] = np.array(np.broadcast_to(v, st[k].shape), dtype=float)
         if pi0 is not None:
             st["pi"] = np.array(np.broadcast_to(pi0, st["pi"].shape), dtype=float)
@@ -506,6 +746,8 @@ def em_general(T: Tensors, W: np.ndarray | None = None, pi0: np.ndarray | None =
         keys = ["pi", "eps"] + (["g"] if T.noise.kernel != "geometric" else []) + (["P", "tau"] if "P" in st else [])
         if fix_eps is not None:
             keys.remove("eps")
+        if T.per_item and step.alpha_free:
+            keys.append("log_alpha")
         r1 = {k: (s1[k] - st[k]).reshape(B, -1) for k in keys}
         v1 = {k: (s2[k] - 2 * s1[k] + st[k]).reshape(B, -1) for k in keys}
         nr = np.sqrt(sum((r1[k] ** 2).sum(1) for k in keys))
@@ -523,6 +765,8 @@ def em_general(T: Tensors, W: np.ndarray | None = None, pi0: np.ndarray | None =
                 x = np.clip(x, 0.0, em_max)
             elif k == "tau":
                 x = np.clip(x, 0.0, 1.0) if step.qs.tau_free else st[k].reshape(B, -1)
+            elif k == "log_alpha":
+                x = np.clip(x, LOG_ALPHA_MIN, LOG_ALPHA_MAX)
             elif k == "g":  # cells that are empty (0, or beyond the reach) stay empty
                 x = np.where(s2[k] > 0, np.maximum(x, 1e-12), 0.0)
                 x /= np.maximum(x.sum(1, keepdims=True), TINY)
@@ -554,16 +798,19 @@ def _eps_summary(st: dict[str, np.ndarray], T: Tensors) -> np.ndarray:
 
 
 def _fit_general(T: Tensors, n_boot: int, rng: np.random.Generator, chunk: int, fix_eps: float | None, max_iter: int,
-                 tol: float, q_label: str, jackknife: bool) -> FitResult:
+                 tol: float, q_label: str, jackknife: bool, fix_alpha: float | None = None) -> FitResult:
     """`fit` for a non-default noise model: point estimate, cluster bootstrap with every parameter
     warm-started at the estimate (pi as in `fit`), optional jackknife. The kernel, the per-member slip
-    rates and the q parameters are in `extra`, with bootstrap intervals."""
-    point = em_general(T, fix_eps=fix_eps, max_iter=max_iter, tol=tol)
+    rates and the q parameters are in `extra`, with bootstrap intervals; under the per-item likelihood,
+    alpha too (`extra['per_item']`)."""
+    point = em_general(T, fix_eps=fix_eps, max_iter=max_iter, tol=tol, fix_alpha=fix_alpha)
     st = {k: v[:1] for k, v in point.state.items()}
     pi_hat, eps_hat = point.pi[0], float(point.eps[0])
     labels = list(T.labels) + [q_label]
     extra = {"data_ties": data_ties(T), "slip_identified": T.slip_identified, "noise": T.noise.to_json(),
              "state": {k: v[0].tolist() for k, v in st.items()}}
+    if T.per_item:
+        extra["per_item"] = per_item_summary(T, st, None, fix_alpha)
     if n_boot <= 0:
         z = np.full(len(labels), np.nan)
         return FitResult(labels, pi_hat, z, z, eps_hat, (np.nan, np.nan), float(point.rho[0]), (np.nan, np.nan),
@@ -574,7 +821,8 @@ def _fit_general(T: Tensors, n_boot: int, rng: np.random.Generator, chunk: int, 
     pis, epss, states = [], [], []
     for start in range(0, n_boot, chunk):
         Wb = Wall[start:start + chunk]
-        r = em_general(T, Wb, pi0=starts[start:start + chunk], fix_eps=fix_eps, init=st, max_iter=min(max_iter, 1500), tol=tol)
+        r = em_general(T, Wb, pi0=starts[start:start + chunk], fix_eps=fix_eps, init=st, max_iter=min(max_iter, 1500), tol=tol,
+                       fix_alpha=fix_alpha)
         pis.append(r.pi)
         epss.append(r.eps)
         states.append(r.state)
@@ -583,6 +831,8 @@ def _fit_general(T: Tensors, n_boot: int, rng: np.random.Generator, chunk: int, 
     bst = {k: np.concatenate([s[k] for s in states]) for k in states[0]}
     lo, hi = np.percentile(boot, 2.5, 0), np.percentile(boot, 97.5, 0)
     extra["state_ci"] = {k: [np.percentile(v, 2.5, 0).tolist(), np.percentile(v, 97.5, 0).tolist()] for k, v in bst.items()}
+    if T.per_item:
+        extra["per_item"] = per_item_summary(T, st, bst["log_alpha"], fix_alpha)
     jack = None
     if jackknife:
         ids, inv = np.unique(T.cluster, return_inverse=True)
@@ -591,7 +841,7 @@ def _fit_general(T: Tensors, n_boot: int, rng: np.random.Generator, chunk: int, 
         js = []
         for start in range(0, len(ids), chunk):
             r = em_general(T, Wj[start:start + chunk], pi0=pi_hat, fix_eps=fix_eps, init=st, max_iter=min(max_iter, 1500),
-                           tol=tol)
+                           tol=tol, fix_alpha=fix_alpha)
             js.append(r.pi)
         jack = np.concatenate(js)
     rho_hat = float(point.rho[0])

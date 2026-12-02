@@ -201,6 +201,7 @@ class Tensors:
     noise: NoiseModel = field(default_factory=NoiseModel)
     qs: QStrata | None = None  # q = "strata" only
     reach: int = DMAX  # the kernel's cells beyond this distance are empty (noise option `reach`)
+    per_item: bool = False  # the per-item strategy likelihood: rows with the same `item` are one item's samples
 
     @property
     def n(self) -> int:
@@ -223,7 +224,7 @@ class Tensors:
         return Tensors(self.A[rows], self.B0[rows], self.C[rows], self.Q[rows], self.avail[rows], self.slips,
                        self.log_scale[rows], self.item[rows], self.cluster[rows], self.labels,
                        None if self.finite is None else self.finite[rows], self.noise,
-                       None if self.qs is None else self.qs.subset(rows), self.reach)
+                       None if self.qs is None else self.qs.subset(rows), self.reach, self.per_item)
 
 
 @dataclass
@@ -246,14 +247,20 @@ class UnitModel:
     exploratory template overlay, `templates.template_preds`). They do not move the kernel's reach
     (`_reach` reads the item's own members only), and the strata q keeps empty any one-answer stratum
     an extra member answers on every item (`point_strata`). Without them nothing changes.
+
+    **Per-item strategies** (`per_item`, default off; docs/PER_ITEM_LIKELIHOOD.md): the rows of one item (its
+    repeated samples) are not independent draws but share a strategy distribution theta ~ Dirichlet(alpha pi), with
+    alpha estimated (`mixture._PerItemStepper`). The tensors are the same; they carry the flag to the fit. With one
+    sample per item it is the current likelihood. Off, nothing changes.
     """
 
     def __init__(self, unit: Unit, model: str = NEAR_MISS, merge_ties: bool = True, labels: list[str] | None = None,
-                 noise: NoiseModel | None = None, extra_members: ExtraMembers | None = None):
+                 noise: NoiseModel | None = None, extra_members: ExtraMembers | None = None, per_item: bool = False):
         if model not in MODELS:
             raise ValueError(f"likelihood model must be one of {MODELS}")
         self.unit = unit
         self.model = model
+        self.per_item = bool(per_item)
         self.noise = noise if noise is not None else NoiseModel()
         self.items = [ItemModel.build(it, extra_members) for it in unit.items]
         self.extra_labels = list(dict.fromkeys(lbl for im in self.items for lbl in im.extra))
@@ -565,7 +572,7 @@ class UnitModel:
                 raise NotImplementedError("the strata q is not combined with a token model yet")
             qs = self.q_strata(obs)
         return Tensors(A, B0, C, Q, avail, slips, np.log(scale), items, self.unit.cluster[items], [g.name for g in cols],
-                       finite, self.noise, qs, self.reach)
+                       finite, self.noise, qs, self.reach, self.per_item)
 
     # --- the strata q (noise.py) ------------------------------------------------------------
     def always_token_columns(self) -> list[str]:
