@@ -6,13 +6,13 @@
 export OMP_NUM_THREADS=1 PYTHONPATH=src
 OUT=analysis/out/per_item
 mkdir -p $OUT
-REC="--alphas 0.3,3,30,inf --null-q --samples 2 --reps 100 --boot 100 --noise KEQ-r --independent --workers 3"
+REC="--alphas 0.3,3,30,inf --null-q --samples 2 --reps 60 --boot 100 --chunk 20 --noise KEQ-r --independent --workers 3"
 for step in "$@"; do
   echo "=== $(date +%T) $step"
   case $step in
     # the 16 gated (unit, run) fits of the 8 repeat runs, independent and per-item, with recurrence and predictive checks
-    fits) nice -n 10 python analysis/per_item_eval.py fits --noise KEQ-r --workers 3 --out $OUT/fits_KEQ-r.json ;;
-    fits-templates) nice -n 10 python analysis/per_item_eval.py fits --noise KEQ-r --templates --workers 3 \
+    fits) nice -n 10 python analysis/per_item_eval.py fits --noise KEQ-r --ppc-reps 30 --workers 3 --out $OUT/fits_KEQ-r.json ;;
+    fits-templates) nice -n 10 python analysis/per_item_eval.py fits --noise KEQ-r --templates --ppc-reps 30 --workers 3 \
       --out $OUT/fits_KEQ-r_templates.json ;;
     # planted alpha with two samples per item at pilot sizes (the Stage 0 units)
     recovery-pc20) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 --label pc20 \

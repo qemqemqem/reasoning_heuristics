@@ -444,7 +444,7 @@ def table_recovery(paths: list[Path]) -> str:
                 ss = s["same_strategy"]
                 planted = name.replace("mix alpha=", "60/30/10, α = ").replace("inf", "∞ (independent)").replace("null_q", "pure q")
                 gate = "PASS" if w["pass"] else "fail (" + ", ".join(k for k in ("bias", "coverage", "width") if not w["gates"][k]) + ")"
-                bca = "PASS" if w["bca"]["pass"] else "fail"
+                bca = ("PASS" if w["bca"]["pass"] else "fail") if "bca" in w else "–"
                 if "coverage" in ss:
                     a = (f"{ss['truth_same_strategy']:.2f} / {ss['mean_same_strategy']:.2f} / {ss['coverage']:.2f} / "
                          f"{ss['median_width']:.2f}")

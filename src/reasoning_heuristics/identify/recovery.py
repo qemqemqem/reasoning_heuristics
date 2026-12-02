@@ -44,7 +44,7 @@ flexible noise model still recovers the planted weights, or absorbs them into no
 item `--samples` times (default 2), the samples' strategies drawn per item from Dirichlet(alpha pi) by the Polya
 urn (`fake.simulate_samples`), at each planted alpha (`inf`: independent samples), and `--null-q` adds pure q.
 Each replicate is fitted with the per-item likelihood (`UnitModel(per_item=True)`, the given noise model), and
-with `--independent` also with independent draws on the same data. The weights get the gates above; alpha is
+with `--independent` also with independent draws on the same data; percentile intervals (`--bca` adds BCa). The weights get the gates above; alpha is
 gated on the same thresholds on the scale of the share of two samples that share a strategy draw,
 lambda = 1 / (1 + alpha) (0 for independent samples), where an interval whose end is at alpha's bound runs on to
 that bound's limit (lambda 0 or 1).
@@ -830,14 +830,16 @@ def per_item_job(args: tuple) -> dict[str, Any]:
     for _ in range(reps):
         obs = [o for s in simulate_samples(gen, sc, rng, cfg["samples"]) for o in s]
         T = um_fit.tensors(obs)
-        res = fit(T, n_boot=cfg["boot"], rng=rng, jackknife=True)
+        res = fit(T, n_boot=cfg["boot"], rng=rng, jackknife=cfg["bca"])
         tb = res.boot @ Tid.T
         est = Tid @ res.pi
-        bl, bh = bca_interval(tb, est, res.jack @ Tid.T)
         info = res.extra["per_item"]
         rep = {"est": est.tolist(), "lo": np.percentile(tb, 2.5, 0).tolist(), "hi": np.percentile(tb, 97.5, 0).tolist(),
-               "bca_lo": bl.tolist(), "bca_hi": bh.tolist(), "log_alpha": info["log_alpha"],
-               "log_alpha_ci": info["log_alpha_ci"], "eps": res.eps, "converged": res.converged}
+               "log_alpha": info["log_alpha"], "log_alpha_ci": info["log_alpha_ci"], "eps": res.eps,
+               "converged": res.converged}
+        if cfg["bca"]:
+            bl, bh = bca_interval(tb, est, res.jack @ Tid.T)
+            rep.update(bca_lo=bl.tolist(), bca_hi=bh.tolist())
         if cfg["independent"]:  # the same rows as independent draws
             ri = fit(dataclasses.replace(T, per_item=False), n_boot=cfg["boot"], rng=rng)
             tbi = ri.boot @ Tid.T
@@ -888,8 +890,9 @@ def summarise_per_item(chunks: list[dict[str, Any]]) -> dict[str, Any]:
     labels = c0["identified"]
     get = lambda k: np.array([r[k] for r in reps])  # noqa: E731
     w = summarise(truths, get("est"), get("lo"), get("hi"), labels)
-    b = summarise(truths, get("est"), get("bca_lo"), get("bca_hi"), labels)
-    w["bca"] = {k: b[k] for k in ("min_coverage", "worst_coverage_quantity", "median_width", "gates", "pass")}
+    if "bca_lo" in reps[0]:
+        b = summarise(truths, get("est"), get("bca_lo"), get("bca_hi"), labels)
+        w["bca"] = {k: b[k] for k in ("min_coverage", "worst_coverage_quantity", "median_width", "gates", "pass")}
     out: dict[str, Any] = {"alpha": c0["alpha"], "weights": w, "replicates": len(reps),
                            "converged": float(np.mean([r["converged"] for r in reps])),
                            "eps_median": float(np.median([r["eps"] for r in reps]))}
@@ -921,6 +924,7 @@ def per_item(argv: list[str]) -> int:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--noise", default=None, help="the fits' noise model (default: the pre-registered one)")
     ap.add_argument("--independent", action="store_true", help="also fit independent draws on the same data")
+    ap.add_argument("--bca", action="store_true", help="also BCa intervals for the weights (a jackknife per replicate)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--label", default=None)
     ap.add_argument("--out", required=True)
@@ -936,7 +940,7 @@ def per_item(argv: list[str]) -> int:
     scen = [(f"mix alpha={'inf' if x is None else f'{x:g}'}", x) for x in alphas] + ([("null_q", None)] if a.null_q else [])
     cfg = {"samples": a.samples, "reps": a.reps, "boot": a.boot, "seed": a.seed, "noise": a.noise,
            "noise_model": NoiseModel.parse(a.noise).to_json(), "independent": a.independent, "alphas": a.alphas,
-           "null_q": a.null_q, "chunk": a.chunk}
+           "null_q": a.null_q, "chunk": a.chunk, "bca": a.bca}
     per = [a.chunk] * (a.reps // a.chunk) + ([a.reps % a.chunk] if a.reps % a.chunk else [])
     prov = provenance(paths)
     t0 = time.time()
@@ -986,9 +990,10 @@ def per_item_table(paths: list[str]) -> str:
                                                                          if not ss["gates"][k]) + ")") if "pass" in ss else "–"
                 ind = sres.get("independent")
                 i_cell = f"{ind['max_abs_bias']:.3f}, {ind['min_coverage']:.2f}, {ind['median_width']:.3f}" if ind else "–"
+                bca = ("PASS" if w["bca"]["pass"] else "fail") if "bca" in w else "–"
                 lines.append(f"| {u} | {ud['n_items']} ({doc['label']}) | {name} | {w['max_abs_bias']:.3f}, "
-                             f"{w['min_coverage']:.2f}, {w['median_width']:.3f} | {_mark(w)} / "
-                             f"{'PASS' if w['bca']['pass'] else 'fail'} | {a_cell} | {a_pass} | {i_cell} |")
+                             f"{w['min_coverage']:.2f}, {w['median_width']:.3f} | {_mark(w)} / {bca} | {a_cell} | "
+                             f"{a_pass} | {i_cell} |")
     return "\n".join(lines)
 
 

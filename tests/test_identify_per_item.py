@@ -357,7 +357,7 @@ def test_per_item_recovery_cli_end_to_end(tmp_path, capsys):
     out = tmp_path / "pi.json"
     rc = main(["per-item", "--items", str(ROOT / "data/items/dev/C_E2_dev_s1.jsonl.gz"), "--units", "C_E2/knapsack",
                "--alphas", "0.5,inf", "--null-q", "--reps", "2", "--chunk", "1", "--boot", "6", "--noise", "KEQ-r",
-               "--independent", "--workers", "1", "--out", str(out)])
+               "--independent", "--bca", "--workers", "1", "--out", str(out)])
     assert rc == 0
     import json
 
