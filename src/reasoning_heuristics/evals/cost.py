@@ -43,6 +43,7 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),
     ("C", "E3", "COL-U"): (14000, 450), ("C", "E3", "COL-I"): (6000, 8),
+    ("C", "E4", "SAT"): (18000, 160), ("C", "E4", "COL"): (16000, 250),
     ("C", "E5", "COL"): (10000, 150), ("C", "E5", "SAT"): (18000, 160), ("C", "E5", "STATE"): (7000, 100),
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
