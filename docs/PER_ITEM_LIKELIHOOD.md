@@ -9,7 +9,7 @@ SUMMARY
 The mixture fit treats every response as an independent draw from P(y | x) = Σ_h π_h P(y | h, x) + π₀ q(y | x), two responses to the same item included. The repeat samples refute that. The eight cheap runs (direct and low effort, pc20 and pc40) were redrawn with a second sample of every item (PR #51), and wrong answers recur far more often than independent draws allow ([NOISE_MODEL.md §4.7](NOISE_MODEL.md#47-recurrence-do-wrong-answers-repeat-as-often-as-the-fitted-model-says)):
 
 - Qwen3 in the direct condition repeats an answer that no member gives on 117–163 items of a unit, where every fitted noise model expects 0–6.5;
-- with the exploratory template members ([TEMPLATES.md](TEMPLATES.md)), the fits expect 57 repeated unmatched answers against 598 observed, and 18.7 and 18.3 repeats of a template's own answer against 41 and 41 on the two units where templates matter most;
+- with the exploratory template members ([TEMPLATES.md](TEMPLATES.md)), Qwen3's eight direct-condition fits expect 57 repeated unmatched answers against 598 observed, and on Qwen3-14B's A/H E5 and C E5 SAT, where templates matter most, 18.7 and 18.3 repeats of a template's own answer against 41 and 41;
 - answers that are a member's own repeat more than any per-draw mixture allows (gpt-oss-120b colouring: 24 observed, 13 expected).
 
 A model that follows a procedure should give the same answer to an item again; a per-response mixture redraws the procedure every time. NOISE_MODEL §5.5 item 2 proposed a repeat-aware likelihood that uses the recurrence instead of checking it afterwards. This page builds it, tests it, checks that it is identified at pilot sizes with two samples per item, and fits it to the eight repeat runs.
