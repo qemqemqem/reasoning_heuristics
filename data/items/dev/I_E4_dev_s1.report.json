@@ -1,0 +1,55 @@
+{
+ "vertical": "I",
+ "eval_id": "E4",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "a1/G",
+  "a1/S",
+  "a1/C",
+  "a1/L",
+  "a2/G",
+  "a2/S",
+  "a2/C",
+  "a2/L",
+  "b/G",
+  "b/S",
+  "b/C",
+  "b/L",
+  "c/G",
+  "c/S",
+  "c/C",
+  "c/L",
+  "c-twin/G",
+  "c-twin/S",
+  "c-twin/C",
+  "c-twin/L"
+ ],
+ "generation": {
+  "attempts": 686,
+  "accepted": 20,
+  "rejections": {
+   "cell a1 already full": 81,
+   "cell a2 already full": 79,
+   "cell c already full": 66,
+   "no cell signature": 440
+  },
+  "signatures_seen_per_cell": {
+   "a1": 86,
+   "a2": 84,
+   "b": 5,
+   "c": 71
+  }
+ },
+ "path": "data/items/dev/I_E4_dev_s1.jsonl",
+ "validation": {
+  "items": 100,
+  "sets": 20,
+  "items_passed": 100,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
