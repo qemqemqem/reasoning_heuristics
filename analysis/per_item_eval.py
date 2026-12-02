@@ -444,6 +444,8 @@ def table_recovery(paths: list[Path]) -> str:
                 w = s["weights"]
                 ss = s["same_strategy"]
                 planted = name.replace("mix alpha=", "60/30/10, α = ").replace("inf", "∞ (independent)").replace("null_q", "pure q")
+                if name == "null_q" and u == "C_E5/3-SAT (partial assignment given)":
+                    planted += " †"  # fails by definition under the strata q (NOISE_MODEL §4.3)
                 gate = "PASS" if w["pass"] else "fail (" + ", ".join(k for k in ("bias", "coverage", "width") if not w["gates"][k]) + ")"
                 bca = ("PASS" if w["bca"]["pass"] else "fail") if "bca" in w else "–"
                 if "coverage" in ss:

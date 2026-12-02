@@ -1,0 +1,580 @@
+{
+ "label": "pc40",
+ "items": "data/items/pc40",
+ "config": {
+  "samples": 2,
+  "reps": 60,
+  "boot": 100,
+  "seed": 1,
+  "noise": "KEQ-r",
+  "noise_model": {
+   "kernel": "free",
+   "eps": "shared",
+   "eps_max": 1.0,
+   "q": "strata",
+   "reach": "auto"
+  },
+  "independent": true,
+  "alphas": "0.3,3,30,inf",
+  "null_q": true,
+  "chunk": 20,
+  "bca": false
+ },
+ "gates": {
+  "bias": 0.05,
+  "coverage": 0.9,
+  "width": 0.2
+ },
+ "generated": "2026-12-02 00:04",
+ "provenance": {
+  "git_sha": "cb5c5732c679d249d315f3a3b57875f127dda234",
+  "git_dirty": false,
+  "item_files": {
+   "data/items/pc40/C_E5_dev_s1.jsonl.gz": "1ecb3c5141c28800847e774d8d7a5ede37eb9649e95430e6e98e02661d1e60f7"
+  }
+ },
+ "seconds": 2246,
+ "command": "python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc40 --label pc40 --units C_E5/3-SAT (partial assignment given) --alphas 0.3,3,30,inf --null-q --samples 2 --reps 60 --boot 100 --chunk 20 --noise KEQ-r --independent --workers 3 --out analysis/out/per_item/recovery_pc40_KEQ-r.json",
+ "units": {
+  "C_E5/3-SAT (partial assignment given)": {
+   "triple": [
+    "GREEDY-MENTION from state (C1)",
+    "GREEDY-MENTION-ABORT from state (C1)",
+    "POLARITY (C0, ignores state)"
+   ],
+   "n_items": 120,
+   "n_clusters": 40,
+   "identified": [
+    "ALWAYS-UNSAT (A1 give-up)",
+    "DPLL from state (D)",
+    "EXACT",
+    "GREEDY-MENTION from state (C1)",
+    "GREEDY-MENTION-ABORT from state (C1)",
+    "GUC-DET from state (C2) = SC-DET from state (C2)",
+    "POLARITY (C0, ignores state)",
+    "UC-DET from state (C2)",
+    "q"
+   ],
+   "scenarios": {
+    "mix alpha=0.3": {
+     "alpha": 0.3,
+     "weights": {
+      "max_abs_bias": 0.006,
+      "worst_bias_quantity": "GREEDY-MENTION-ABORT from state (C1)",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "GREEDY-MENTION-ABORT from state (C1)",
+      "median_width": 0.166,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.603,
+        "bias": 0.003,
+        "coverage": 0.933,
+        "median_width": 0.188,
+        "mean_upper": 0.697
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.294,
+        "bias": -0.006,
+        "coverage": 0.9,
+        "median_width": 0.174,
+        "mean_upper": 0.382
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.95,
+        "median_width": 0.097,
+        "mean_upper": 0.154
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.0973929432160197,
+     "same_strategy": {
+      "truth_alpha": 0.3,
+      "truth_same_strategy": 0.7692307692307692,
+      "mean_same_strategy": 0.7740333163160805,
+      "bias": 0.004802547085311359,
+      "coverage": 0.9,
+      "median_width": 0.24287000123774088,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": false
+      },
+      "log10_alpha_median": -0.5526662593893219,
+      "log10_alpha_p05_p95": [
+       -0.8730739329999558,
+       -0.3111735218026503
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.0,
+      "pass": false
+     },
+     "independent": {
+      "max_abs_bias": 0.007,
+      "worst_bias_quantity": "GREEDY-MENTION-ABORT from state (C1)",
+      "min_coverage": 0.9,
+      "worst_coverage_quantity": "GREEDY-MENTION-ABORT from state (C1)",
+      "median_width": 0.165,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.603,
+        "bias": 0.003,
+        "coverage": 0.917,
+        "median_width": 0.182,
+        "mean_upper": 0.695
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.293,
+        "bias": -0.007,
+        "coverage": 0.9,
+        "median_width": 0.178,
+        "mean_upper": 0.382
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.9,
+        "median_width": 0.098,
+        "mean_upper": 0.155
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09754112625257044
+     },
+     "dloglik_median": 44.91208876961281,
+     "pass": false
+    },
+    "mix alpha=3": {
+     "alpha": 3.0,
+     "weights": {
+      "max_abs_bias": 0.005,
+      "worst_bias_quantity": "GREEDY-MENTION from state (C1)",
+      "min_coverage": 0.883,
+      "worst_coverage_quantity": "POLARITY (C0, ignores state)",
+      "median_width": 0.141,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.595,
+        "bias": -0.005,
+        "coverage": 0.933,
+        "median_width": 0.156,
+        "mean_upper": 0.674
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.301,
+        "bias": 0.001,
+        "coverage": 0.917,
+        "median_width": 0.149,
+        "mean_upper": 0.376
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.883,
+        "median_width": 0.081,
+        "mean_upper": 0.145
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09518056536496436,
+     "same_strategy": {
+      "truth_alpha": 3.0,
+      "truth_same_strategy": 0.25,
+      "mean_same_strategy": 0.2569250816927562,
+      "bias": 0.006925081692756185,
+      "coverage": 0.9333333333333333,
+      "median_width": 0.3202685193916869,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": false
+      },
+      "log10_alpha_median": 0.4633968232522335,
+      "log10_alpha_p05_p95": [
+       0.14580426423666423,
+       0.8327950034744578
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.016666666666666666,
+      "pass": false
+     },
+     "independent": {
+      "max_abs_bias": 0.006,
+      "worst_bias_quantity": "GREEDY-MENTION from state (C1)",
+      "min_coverage": 0.883,
+      "worst_coverage_quantity": "GREEDY-MENTION from state (C1)",
+      "median_width": 0.137,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.594,
+        "bias": -0.006,
+        "coverage": 0.883,
+        "median_width": 0.155,
+        "mean_upper": 0.672
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.3,
+        "bias": 0.0,
+        "coverage": 0.917,
+        "median_width": 0.145,
+        "mean_upper": 0.373
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.105,
+        "bias": 0.005,
+        "coverage": 0.883,
+        "median_width": 0.083,
+        "mean_upper": 0.149
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09509381692877203
+     },
+     "dloglik_median": 5.024696026593546,
+     "pass": false
+    },
+    "mix alpha=30": {
+     "alpha": 30.0,
+     "weights": {
+      "max_abs_bias": 0.004,
+      "worst_bias_quantity": "GREEDY-MENTION-ABORT from state (C1)",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "GREEDY-MENTION from state (C1)",
+      "median_width": 0.126,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.601,
+        "bias": 0.001,
+        "coverage": 0.917,
+        "median_width": 0.145,
+        "mean_upper": 0.671
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.296,
+        "bias": -0.004,
+        "coverage": 0.95,
+        "median_width": 0.137,
+        "mean_upper": 0.366
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.933,
+        "median_width": 0.073,
+        "mean_upper": 0.142
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.09956723584658045,
+     "same_strategy": {
+      "truth_alpha": 30.0,
+      "truth_same_strategy": 0.03225806451612903,
+      "mean_same_strategy": 0.03672911228757119,
+      "bias": 0.004471047771442159,
+      "coverage": 0.8833333333333333,
+      "median_width": 0.14668103696365925,
+      "gates": {
+       "bias": true,
+       "coverage": false,
+       "width": true
+      },
+      "log10_alpha_median": 1.8601648364812473,
+      "log10_alpha_p05_p95": [
+       0.7417386603769182,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.4,
+      "pass": false
+     },
+     "independent": {
+      "max_abs_bias": 0.004,
+      "worst_bias_quantity": "GREEDY-MENTION-ABORT from state (C1)",
+      "min_coverage": 0.933,
+      "worst_coverage_quantity": "GREEDY-MENTION from state (C1)",
+      "median_width": 0.13,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.601,
+        "bias": 0.001,
+        "coverage": 0.933,
+        "median_width": 0.145,
+        "mean_upper": 0.672
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.296,
+        "bias": -0.004,
+        "coverage": 0.95,
+        "median_width": 0.136,
+        "mean_upper": 0.365
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.103,
+        "bias": 0.003,
+        "coverage": 0.95,
+        "median_width": 0.073,
+        "mean_upper": 0.142
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.0995669720446653
+     },
+     "dloglik_median": 0.0199198195830661,
+     "pass": false
+    },
+    "mix alpha=inf": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.002,
+      "worst_bias_quantity": "GREEDY-MENTION from state (C1)",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "POLARITY (C0, ignores state)",
+      "median_width": 0.124,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.598,
+        "bias": -0.002,
+        "coverage": 0.933,
+        "median_width": 0.14,
+        "mean_upper": 0.669
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.301,
+        "bias": 0.001,
+        "coverage": 0.983,
+        "median_width": 0.133,
+        "mean_upper": 0.368
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.1,
+        "bias": -0.0,
+        "coverage": 0.917,
+        "median_width": 0.07,
+        "mean_upper": 0.137
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 0.0961842001006262,
+     "same_strategy": {
+      "truth_alpha": null,
+      "truth_same_strategy": 0.0,
+      "mean_same_strategy": 0.019802440873574394,
+      "bias": 0.019802440873574394,
+      "coverage": 1.0,
+      "median_width": 0.12790709776872583,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "log10_alpha_median": 3.999999999999997,
+      "log10_alpha_p05_p95": [
+       1.1127243367625366,
+       3.999999999999997
+      ],
+      "at_lower_bound": 0.0,
+      "at_upper_bound": 0.5333333333333333,
+      "pass": true
+     },
+     "independent": {
+      "max_abs_bias": 0.002,
+      "worst_bias_quantity": "GREEDY-MENTION from state (C1)",
+      "min_coverage": 0.917,
+      "worst_coverage_quantity": "POLARITY (C0, ignores state)",
+      "median_width": 0.124,
+      "gates": {
+       "bias": true,
+       "coverage": true,
+       "width": true
+      },
+      "pass": true,
+      "quantities": {
+       "GREEDY-MENTION from state (C1)": {
+        "truth": 0.6,
+        "mean": 0.598,
+        "bias": -0.002,
+        "coverage": 0.967,
+        "median_width": 0.138,
+        "mean_upper": 0.667
+       },
+       "GREEDY-MENTION-ABORT from state (C1)": {
+        "truth": 0.3,
+        "mean": 0.301,
+        "bias": 0.001,
+        "coverage": 0.983,
+        "median_width": 0.13,
+        "mean_upper": 0.368
+       },
+       "POLARITY (C0, ignores state)": {
+        "truth": 0.1,
+        "mean": 0.1,
+        "bias": -0.0,
+        "coverage": 0.917,
+        "median_width": 0.07,
+        "mean_upper": 0.136
+       }
+      },
+      "replicates": 60,
+      "eps_median": 0.09618419855859589
+     },
+     "dloglik_median": -0.00013643087197579007,
+     "pass": true
+    },
+    "null_q": {
+     "alpha": null,
+     "weights": {
+      "max_abs_bias": 0.522,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.0,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.123,
+      "gates": {
+       "bias": false,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "ALWAYS-UNSAT (A1 give-up)": {
+        "truth": 0.0,
+        "mean": 0.5,
+        "bias": 0.5,
+        "coverage": 0.0,
+        "median_width": 0.128,
+        "mean_upper": 0.561
+       },
+       "q": {
+        "truth": 1.0,
+        "mean": 0.478,
+        "bias": -0.522,
+        "coverage": 0.0,
+        "median_width": 0.123,
+        "mean_upper": 0.535
+       }
+      },
+      "replicates": 60
+     },
+     "replicates": 60,
+     "converged": 1.0,
+     "eps_median": 1.0,
+     "same_strategy": {
+      "note": "not identified: q's samples are independent draws whatever alpha is",
+      "log10_alpha_median": 2.2338865737371116
+     },
+     "independent": {
+      "max_abs_bias": 0.522,
+      "worst_bias_quantity": "q",
+      "min_coverage": 0.0,
+      "worst_coverage_quantity": "q",
+      "median_width": 0.13,
+      "gates": {
+       "bias": false,
+       "coverage": false,
+       "width": true
+      },
+      "pass": false,
+      "quantities": {
+       "ALWAYS-UNSAT (A1 give-up)": {
+        "truth": 0.0,
+        "mean": 0.5,
+        "bias": 0.5,
+        "coverage": 0.0,
+        "median_width": 0.128,
+        "mean_upper": 0.562
+       },
+       "q": {
+        "truth": 1.0,
+        "mean": 0.478,
+        "bias": -0.522,
+        "coverage": 0.0,
+        "median_width": 0.13,
+        "mean_upper": 0.537
+       }
+      },
+      "replicates": 60,
+      "eps_median": 1.0
+     },
+     "dloglik_median": 0.07694620139955077,
+     "pass": false
+    }
+   },
+   "seconds": 6531.4
+  }
+ }
+}
