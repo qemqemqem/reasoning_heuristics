@@ -59,12 +59,13 @@ from reasoning_heuristics.generators.common import OTHER, Channel, classify_answ
 from reasoning_heuristics.heuristics.answers import answer_key
 from reasoning_heuristics.heuristics.coloring import effective_graph
 from reasoning_heuristics.heuristics.sat import effective_cnf
-from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, load_task
+from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, TspTask, load_task
 from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
+from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.7.0"
+SCORER_VERSION = "scorer-1.8.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -79,9 +80,11 @@ JSON_FORMATS = {
     "ent_yn_json": "json_ent_yn",
     "ent_open_json": "json_ent_open",
     'JSON {"items": [...]}': "json_knap",
+    "tour_json": "json_tour",
 }
 JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "follows",
-             "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice"}
+             "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice",
+             "json_tour": "tour"}
 # A/H E4's MC format names the labels shown top to bottom (e.g. "DCBA"): answers are scored as
 # display positions ("A" = the top option), so a label is mapped back to its position.
 ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
@@ -96,8 +99,13 @@ E7_FORMATS = {
 }
 
 
+# B1/G E1-E3: a three-way entailment verdict (the members answer TRUE / FALSE / UNDETERMINED).
+TFU_FORMAT = 'final line "ANSWER: TRUE", "ANSWER: FALSE" or "ANSWER: UNDETERMINED"'
+TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
+
+
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8 and B4/C4 E7 specs)."""
 
 
 @dataclass(frozen=True)
@@ -106,6 +114,7 @@ class AnswerFormat:
     allow_impossible: bool = False  # IMPOSSIBLE / UNSAT is a legal answer in this format
     target: str | None = None  # the single-vertex format's vertex
     labels: str | None = None  # json_ent_mc: the option labels shown top to bottom
+    value_word: str | None = None  # a word the value may carry ("Botany: slot 2"; I vertical's `exam: slot`)
 
 
 def answer_format(item: dict[str, Any]) -> AnswerFormat:
@@ -119,12 +128,21 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         return AnswerFormat("json_ent_mc", labels=m.group(1))
     if fmt.startswith("sat_json (forced"):
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
+    if fmt.endswith("(E7 continuation spec)"):
+        raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
             return AnswerFormat("ans_single_colour", target=m.group(1))
         if "`vertex: colour`" in fmt:
             return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt)
+        if "`exam: slot`" in fmt:  # I vertical S / L: exam names stand for the graph's vertices (`params.answer_map`)
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot")
+        # I E1-E3 C / X / C-DIMACS: the true atoms, read through `params.answer_map.atoms` into a colouring. I E7's
+        # C encoding states the same format string with no answer map (a plain assignment: E7_FORMATS below).
+        if (fmt.startswith("After the line ANSWER:, UNSAT or the") and fmt.endswith("set to true")
+                and "atoms" in ((item.get("params") or {}).get("answer_map") or {})):
+            return AnswerFormat("ans_true_atoms", allow_impossible=True)
         if "UNSAT or `x=T`" in fmt:
             return AnswerFormat("ans_sat", allow_impossible=True)
         if "letters of the chosen items" in fmt:
@@ -137,6 +155,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         return AnswerFormat("ans_yn")
     if fmt == 'final line "ANSWER: <letter>"':
         return AnswerFormat("ans_letter")
+    if fmt == TFU_FORMAT:
+        return AnswerFormat("ans_tfu")
     raise ValueError(f"{item['item_id']}: unknown answer format {fmt!r}")
 
 
@@ -376,19 +396,34 @@ class ItemContext:
             return list(t.cnf.var_names)
         if isinstance(t, KnapsackTask):
             return list(t.knapsack.names)
+        if isinstance(t, TspTask):
+            return list(t.tsp.names)
         return []
 
     @cached_property
+    def answer_map(self) -> dict[str, Any]:
+        """I vertical: how an encoding's own words map onto the task's graph (`params.answer_map`):
+        {"names": {vertex: the name the prompt uses}} or {"atoms": {atom: [vertex, colour]}}. Empty
+        for every other item."""
+        return (self.item.get("params") or {}).get("answer_map") or {}
+
+    @cached_property
+    def surface_names(self) -> list[str]:
+        """The names the prompt uses for `names` (the same unless the item has an answer map)."""
+        rename = self.answer_map.get("names")
+        return [rename[n] for n in self.names] if rename else self.names
+
+    @cached_property
     def name_map(self) -> dict[str, str]:
-        return {n.lower(): n for n in self.names}
+        return {s.lower(): n for s, n in zip(self.surface_names, self.names)}
 
     @cached_property
     def name_pattern(self) -> str:
         """A regex for the instance's naming scheme: `v\\d+` style labels, else the literal names."""
-        ms = [re.fullmatch(r"([A-Za-z]+)(\d+)", n) for n in self.names]
+        ms = [re.fullmatch(r"([A-Za-z]+)(\d+)", n) for n in self.surface_names]
         if ms and all(ms) and len({m.group(1).lower() for m in ms}) == 1:
             return rf"{re.escape(ms[0].group(1))}\d+"
-        return "|".join(re.escape(n) for n in sorted(self.names, key=len, reverse=True))
+        return "|".join(re.escape(n) for n in sorted(self.surface_names, key=len, reverse=True))
 
     @cached_property
     def open_vocabulary(self) -> dict[str, str]:
@@ -489,6 +524,8 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     one = lines[0].rstrip(".")
     if kind == "ans_yn":
         pure = len(lines) == 1 and re.fullmatch(r"(?i)yes|no", one)
+    elif kind == "ans_tfu":
+        pure = len(lines) == 1 and re.fullmatch(r"(?i)true|false|undetermined", one)
     elif kind == "ans_letter":
         pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
     elif kind == "ans_single_colour":
@@ -498,9 +535,13 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     elif kind in ("ans_col", "ans_sat"):
         word, ph, value = (("IMPOSSIBLE", PLACEHOLDER["vertex"], r"-?\d+") if kind == "ans_col"
                            else ("UNSAT", PLACEHOLDER["variable"], r"(?:TRUE|FALSE|T|F|1|0)"))
+        vw = rf"(?:{ctx.fmt.value_word}\s*)?" if ctx.fmt.value_word else ""
         pure = (len(lines) == 1 and one.upper() == word) or all(
-            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern})\s*[:=]\s*\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
+            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern})\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
             re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$))+", ln.rstrip(".")) for ln in lines)
+    elif kind == "ans_true_atoms":
+        pure = (len(lines) == 1 and one.upper() in ("UNSAT", "IMPOSSIBLE")) or all(
+            re.fullmatch(_atoms_line_rx(ctx), ln) for ln in lines)
     else:
         pure = False
     if not pure:
@@ -526,6 +567,12 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         if word in ("YES", "NO"):
             return Parse("ok", word)
         return _declared_or_fail(ctx, first, "not YES or NO")
+    if kind == "ans_tfu":  # checked before the give-up phrases: UNDETERMINED is an answer here, not a give-up
+        m = re.match(r"^[\W_]*([A-Za-z]+)", first)
+        word = m.group(1).upper() if m else ""
+        if word in TFU_WORDS:
+            return Parse("ok", word)
+        return _declared_or_fail(ctx, first, "not TRUE, FALSE or UNDETERMINED")
     if kind == "ans_letter":
         m = re.match(r"^[\W_]*\(?([A-Za-z])\)?(?![A-Za-z])", first)
         if m and m.group(1).upper() in ctx.letters:
@@ -544,7 +591,13 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         flags = ["several_numbers"] if len(set(nums)) > 1 else []
         return Parse("ok", {target: int(nums[0])}, flags=flags)
     if kind == "ans_col":
+        if ctx.fmt.value_word:
+            return _parse_pairs(ctx, block, value_rx=rf"(?:{ctx.fmt.value_word}\s*)?-?\d+",
+                                convert=lambda v: int(re.search(r"-?\d+$", v).group(0)), negative_word="IMPOSSIBLE",
+                                what="vertex")
         return _parse_pairs(ctx, block, value_rx=r"-?\d+", convert=int, negative_word="IMPOSSIBLE", what="vertex")
+    if kind == "ans_true_atoms":
+        return _parse_true_atoms(ctx, block)
     if kind == "ans_sat":
         return _parse_pairs(ctx, block, value_rx=r"(?:TRUE|FALSE|T|F|1|0)",
                             convert=lambda s: s.upper() in ("T", "TRUE", "1"), negative_word="UNSAT", what="variable")
@@ -759,6 +812,103 @@ def _positional(ctx: ItemContext, block: str, value_rx: str, convert, what: str)
     return _complete_or_partial(ctx, {n: convert(v) for n, v in zip(order, vals)}, flags, what)
 
 
+# --- I vertical: the true atoms of a CNF encoding, read as a colouring -------------------------------------
+
+_ATOM_VALUE = r"(?:TRUE|FALSE|T|F|1|0)"
+
+
+def _atom_scheme(ctx: ItemContext) -> str:
+    """A regex for the atoms' naming scheme (digits generalised: x01 -> x\\d+, v37.1 -> v\\d+\\.\\d+), so
+    an atom the prompt does not have is read, and refused, rather than skipped."""
+    shapes = {re.escape(re.sub(r"\d+", "0", a)).replace("0", r"\d+") for a in ctx.answer_map["atoms"]}
+    return "|".join(sorted(shapes, key=len, reverse=True))
+
+
+def _numeric_atoms(ctx: ItemContext) -> bool:
+    return all(a.isdigit() for a in ctx.answer_map["atoms"])
+
+
+def _atoms_line_rx(ctx: ItemContext) -> str:
+    """A line that holds nothing but atoms (DIMACS: signed numbers, an optional leading `v` and
+    trailing 0)."""
+    if _numeric_atoms(ctx):
+        return r"(?i)(?:v\s+)?(?:-?\d+(?:\s*[,;]\s*|\s+|$))+\.?"
+    atom = rf"(?:[¬~!-]\s*)?(?:{_atom_scheme(ctx)})(?:\s*[:=]\s*{_ATOM_VALUE})?"
+    return rf"(?i)[\s{{(\[]*(?:{atom}(?:\s*[,;]\s*|\s+|\s*$))+[\s}})\].]*"
+
+
+def _parse_true_atoms(ctx: ItemContext, block: str) -> Parse:
+    """The atoms set true (every other atom false), read through `params.answer_map.atoms` (atom ->
+    [vertex, colour]) into a colouring of the task's graph; UNSAT is the members' IMPOSSIBLE.
+
+    The answer is the leading run of lines that hold atoms (for DIMACS numbers: lines of nothing but
+    numbers). An explicit value (`x05=F`, `x05: true`) is honoured and a negated atom (¬x05, -5) is
+    false (flags `assignment_as_pairs`, `negated_atoms`); a DIMACS 0 ends the clause and is ignored.
+    An atom the prompt does not have, or one atom given both values: parse_fail. In the canonical
+    space a vertex with two true colours is a vertex given two colours (parse_fail, as on `vertex:
+    colour` lines) and a vertex with none is a missing vertex (partial)."""
+    first = _first_line(block)
+    head = re.sub(r"[^A-Za-z ]", " ", first).strip().upper()
+    if head.startswith(("UNSAT", "IMPOSSIBLE")):
+        return Parse("ok", "IMPOSSIBLE")
+    atoms = ctx.answer_map["atoms"]
+    numeric = _numeric_atoms(ctx)
+    if numeric:
+        line_rx = re.compile(_atoms_line_rx(ctx))
+        tok = re.compile(r"(?<![\w.])(-)?(\d+)(?![\w.])")
+    else:
+        tok = re.compile(rf"(?<![\w.])([¬~!-]\s*)?({_atom_scheme(ctx)})(?:\s*[:=]\s*({_ATOM_VALUE}))?(?![\w])(?!\.\d)", re.I)
+    lines = [ln for ln in block.splitlines() if ln.strip()]
+    run: list[str] = []
+    for ln in lines:
+        if (line_rx.fullmatch(ln.strip()) if numeric else tok.search(ln)) is None:
+            break
+        run.append(ln)
+    if not run:
+        if _NEGATIVE.search(first):
+            return Parse("ok", "IMPOSSIBLE", flags=["unsat_as_phrase"])
+        return _declared_or_fail(ctx, first, "no atoms")
+    flags = ["extra_text_in_block"] if len(run) < len(lines) else []
+    lookup = {a.lower(): a for a in atoms}
+    values: dict[str, bool] = {}
+    unknown = []
+    for ln in run:
+        for m in tok.finditer(ln):
+            if numeric:
+                if m.group(2) == "0":
+                    continue
+                name, val = m.group(2), m.group(1) is None
+                if not val:
+                    flags.append("negated_atoms")
+            else:
+                name = m.group(2)
+                if m.group(3) is not None:
+                    val = m.group(3).upper() in ("T", "TRUE", "1")
+                    flags.append("assignment_as_pairs")
+                else:
+                    val = m.group(1) is None
+                    if not val:
+                        flags.append("negated_atoms")
+            atom = lookup.get(name.lower())
+            if atom is None:
+                unknown.append(name)
+                continue
+            if values.setdefault(atom, val) != val:
+                return Parse("parse_fail", detail=f"atom {atom} given both values")
+    if unknown:
+        return Parse("parse_fail", detail=f"unknown atom(s): {', '.join(sorted(set(unknown))[:10])}")
+    colours: dict[str, list[int]] = {}
+    for atom, val in values.items():
+        if val:
+            v, c = atoms[atom]
+            colours.setdefault(v, []).append(c)
+    double = sorted(v for v, cs in colours.items() if len(cs) > 1)
+    if double:
+        return Parse("parse_fail", detail=f"vertex {double[0]} given two colours ({len(double)} such vertices)",
+                     flags=sorted(set(flags)))
+    return _complete_or_partial(ctx, {v: cs[0] for v, cs in colours.items()}, sorted(set(flags)), "vertex")
+
+
 def _complete_or_partial(ctx: ItemContext, values: dict[str, Any], flags: list[str], what: str) -> Parse:
     missing = [n for n in ctx.names if n not in values]
     if missing:
@@ -892,7 +1042,36 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
             flags.append("empty_selection")
             return Parse("ok", [], flags=flags)
         return _items_answer(ctx, [str(v) for v in value], flags)
+    if kind == "json_tour":
+        return _tour_answer(ctx, value, flags)
     raise AssertionError(kind)
+
+
+def _tour_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
+    """D/F E7 tours: `{"tour": [0, 4, 3, ..., 0]}`. The stops must be the instance's city names
+    (ints or strings), each once; a closing return to the first stop is dropped. Missing stops
+    make it `partial`; unknown or repeated stops `parse_fail`. The answer is the canonical tour
+    (from the first-listed city, direction by listing order), as the members write it."""
+    if isinstance(value, str):
+        flags.append("tour_as_string")
+        value = [v for v in re.split(r"[\s,;\-–>→]+", value) if v]
+    if not isinstance(value, list):
+        return Parse("parse_fail", detail=f"tour is {type(value).__name__}", flags=flags)
+    stops = [str(v).strip() for v in value]
+    if len(stops) > 1 and stops[0] == stops[-1]:
+        stops = stops[:-1]
+    unknown = [s for s in stops if s not in ctx.name_map]
+    if unknown:
+        return Parse("parse_fail", detail=f"unknown stop(s): {', '.join(unknown[:10])}", flags=flags)
+    names = [ctx.name_map[s] for s in stops]
+    if len(set(names)) != len(names):
+        return Parse("parse_fail", detail="a stop is visited twice", flags=flags)
+    missing = [n for n in ctx.names if n not in set(names)]
+    if missing:
+        return Parse("partial", detail=f"missing {len(missing)} stop(s): {', '.join(missing[:10])}", flags=flags)
+    if names[0] != ctx.names[0]:
+        flags.append("tour_not_from_first_stop")
+    return Parse("ok", canonical_tour(ctx.task.tsp, names, ctx.task.start), flags=flags)
 
 
 def _sat_witness(ctx: ItemContext, a: Any, flags: list[str]) -> tuple[dict[str, bool] | None, str, str]:
@@ -1003,6 +1182,9 @@ def judge(ctx: ItemContext, ans: Any) -> tuple[bool | None, bool | None, bool | 
         valid = kn.feasible(ans, covering=t.covering)
         optimal = valid and kn.value_of(ans) == gt["optimum"]
         return optimal, valid, optimal
+    if isinstance(t, TspTask):
+        optimal = t.tsp.tour_length(ans) == gt["optimal_length"]
+        return optimal, True, optimal
     if isinstance(t, EntailmentTask):
         want = gt["answer"]
         if isinstance(want, list):

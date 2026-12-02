@@ -1,0 +1,30 @@
+{
+ "vertical": "I",
+ "eval_id": "E2",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "G-PAD",
+  "X",
+  "C-DIMACS"
+ ],
+ "generation": {
+  "attempts": 4,
+  "accepted": 1,
+  "rejections": {
+   "FF-LIST, FF-LABEL or UC-DET dead-ends": 1,
+   "the six fingerprints are not valid and pairwise distinct": 2
+  }
+ },
+ "path": "data/items/smoke/I_E2_smoke_s1.jsonl",
+ "validation": {
+  "items": 3,
+  "sets": 1,
+  "items_passed": 3,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E2",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "n=15/W-low/F-low",
+  "n=15/W-low/F-high",
+  "n=15/W-high/F-low",
+  "n=15/W-high/F-high",
+  "n=22/W-low/F-low",
+  "n=22/W-low/F-high",
+  "n=22/W-high/F-low",
+  "n=22/W-high/F-high"
+ ],
+ "generation": {
+  "attempts": 25,
+  "accepted": 8,
+  "rejections": {},
+  "pools": {
+   "n=15": {
+    "W_cuts": [
+     1152,
+     1856
+    ],
+    "F_cuts": [
+     13.0,
+     44.0
+    ],
+    "pool_size": 12,
+    "pool_median_log2_solutions": 2.2925,
+    "pool_median_backbone": 4.0,
+    "quadrant_pool_counts": {
+     "W-low/F-low": 2,
+     "W-low/F-high": 2,
+     "W-high/F-low": 2,
+     "W-high/F-high": 1
+    },
+    "ensemble_counts": {
+     "natural": 6,
+     "q-hidden": 6
+    }
+   },
+   "n=22": {
+    "W_cuts": [
+     4700,
+     6392
+    ],
+    "F_cuts": [
+     56.0,
+     77.5
+    ],
+    "pool_size": 13,
+    "pool_median_log2_solutions": 2.8074,
+    "pool_median_backbone": 12.0,
+    "quadrant_pool_counts": {
+     "W-low/F-low": 3,
+     "W-low/F-high": 1,
+     "W-high/F-low": 1,
+     "W-high/F-high": 3
+    },
+    "ensemble_counts": {
+     "natural": 7,
+     "q-hidden": 6
+    }
+   }
+  }
+ },
+ "path": "data/items/smoke/DF_E2_smoke_s1.jsonl",
+ "validation": {
+  "items": 8,
+  "sets": 8,
+  "items_passed": 8,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

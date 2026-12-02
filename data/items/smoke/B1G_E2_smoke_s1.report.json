@@ -1,0 +1,53 @@
+{
+ "vertical": "B1/G",
+ "eval_id": "E2",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "T1·x",
+  "T1·x′",
+  "T2-b0·x",
+  "T2-b0·x′",
+  "T2-b1·x",
+  "T2-b1·x′",
+  "T2-b2·x",
+  "T2-b2·x′",
+  "T2-b3·x",
+  "T2-b3·x′",
+  "T2-b4·x",
+  "T2-b4·x′",
+  "T3·x",
+  "T3·x′",
+  "T4·AC",
+  "T4·DA",
+  "T4·MP",
+  "T4·MT",
+  "T5-p50·x",
+  "T5-p50·x′",
+  "T5-p75·x",
+  "T5-p75·x′",
+  "T5-p90·x",
+  "T5-p90·x′",
+  "T5-p97·x",
+  "T5-p97·x′",
+  "T6·x",
+  "T6·x′"
+ ],
+ "generation": {
+  "attempts": 13,
+  "accepted": 13,
+  "rejections": {},
+  "t2_r_bstar_wstar": 0.832
+ },
+ "path": "data/items/smoke/B1G_E2_smoke_s1.jsonl",
+ "validation": {
+  "items": 28,
+  "sets": 13,
+  "items_passed": 28,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

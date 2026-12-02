@@ -1,0 +1,75 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E7",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "SAT/S0",
+  "SAT/S2",
+  "SAT/S4",
+  "SAT/S8",
+  "SAT/SD",
+  "SAT/SR",
+  "COL/S0",
+  "COL/S-near",
+  "COL/SD",
+  "COL/SR",
+  "TSP/S0",
+  "TSP/S-2opt",
+  "TSP/S-cross",
+  "TSP/SR"
+ ],
+ "generation": {
+  "attempts": 75,
+  "accepted": 3,
+  "rejections": {
+   "COL: an isolated vertex": 4,
+   "COL: no S-near seed inside its basin": 1,
+   "COL: no far 1-conflict local minimum": 5,
+   "COL: not 3-chromatic with few colourings": 54,
+   "SAT: solutions outside 1..max": 7,
+   "TSP: no S-2opt seed in the length band": 1
+  },
+  "params": {
+   "domains": [
+    "SAT",
+    "COL",
+    "TSP"
+   ],
+   "n_sat": 20,
+   "alpha": 4.26,
+   "max_solutions": 4,
+   "basin_runs": 60,
+   "basin_tries": 40,
+   "decoy_starts": 3000,
+   "decoy_candidates": 40,
+   "decoy_factor": 10,
+   "tsp_sizes": [
+    10,
+    11,
+    12
+   ],
+   "tsp_grid": 60,
+   "tsp_ratio": [
+    1.06,
+    1.18
+   ],
+   "n_col": 20,
+   "col_k": 3,
+   "col_mean_degree": 4.4,
+   "max_col_partitions": 12,
+   "max_attempts": 2000
+  }
+ },
+ "path": "data/items/smoke/DF_E7_smoke_s1.jsonl",
+ "validation": {
+  "items": 14,
+  "sets": 3,
+  "items_passed": 14,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

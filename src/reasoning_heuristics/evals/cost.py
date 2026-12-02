@@ -43,6 +43,8 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # 1,600 : 900 items); direct sizes as for E1 / E2
     ("A/H", "E3", "SAT"): (15000, 60), ("A/H", "E3", "COL"): (12000, 150), ("A/H", "E4", "ENT"): (7300, 10),
     ("A/H", "E9", "SAT"): (15000, 60),
+    # A/H E10 is not in §7: our assumption, below E5's rows (famous instances are small: n <= 14, <= 5 items)
+    ("A/H", "E10", "COL"): (6000, 120), ("A/H", "E10", "KNAP"): (4000, 30),
     # docs/verticals/C_constructive.md cost table (BE; ND = no thinking)
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),
@@ -51,6 +53,18 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    ("B4/C4", "E6", "COL"): (9000, 120), ("B4/C4", "E6", "SAT"): (9000, 120),
+    # docs/verticals/B1_G_relax_decompose.md §6 (BE-32k; DIRECT ≈ 15)
+    ("B1/G", "E1", "ENT"): (6000, 15), ("B1/G", "E2", "ENT"): (4500, 15), ("B1/G", "E3", "ENT"): (5000, 15),
+    # docs/verticals/D_F_search.md §5 (BE; direct 60 as the doc gives for E1, assumed for E2 and E3)
+    ("D/F", "E1", "SAT"): (16000, 60), ("D/F", "E2", "SAT"): (14000, 60), ("D/F", "E3", "SAT"): (12000, 60),
+    # docs/verticals/D_F_search.md §5 (BE; direct assumed from the JSON answer size). E8's BASE items share E7's SAT
+    # assumption; its prefilled items are not runnable by run.py (forced: 80 tokens, resumed: 10k, per §5)
+    ("D/F", "E7", "SAT"): (10000, 80), ("D/F", "E7", "COL"): (7000, 100), ("D/F", "E7", "TSP"): (9000, 60),
+    ("D/F", "E8", "SAT"): (10000, 80),
+    # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
+    # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
+    ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
     # docs/verticals/I_cross_formalism.md cost table (BE; E7 is 8,000 on C and L-SW and 12,000 on G-GROUP, averaged
     # over the three encodings); direct: our assumption from the answer's size
     ("I", "E7", "SAT"): (9300, 80), ("I", "E8", "ENT"): (1500, 10),
@@ -59,7 +73,9 @@ SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
-    "I": "docs/verticals/I_cross_formalism.md cost table (BE); direct sizes assumed from the answer",
+    "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT)",
+    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE); direct assumed from E1's row and the answer size",
+    "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes assumed",
 }
 
 
@@ -77,6 +93,8 @@ def kind_of(item: dict[str, Any]) -> str:
         return "COL"
     if "knap" in d:
         return "KNAP"
+    if "tsp" in d:
+        return "TSP"
     raise KeyError(f"{item['item_id']}: no output-token assumption for domain {item['domain']!r}")
 
 

@@ -1,0 +1,47 @@
+{
+ "vertical": "B4/C4",
+ "eval_id": "E7",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "E1/dropped-alternative",
+  "E1/control",
+  "E1/commitment",
+  "E1/early-exit-0.25",
+  "E1/early-exit-0.5",
+  "E1/early-exit-0.75",
+  "E2/dropped-alternative",
+  "E2/control",
+  "E2/early-exit-0.25",
+  "E2/early-exit-0.5",
+  "E2/early-exit-0.75"
+ ],
+ "generation": {
+  "attempts": 10,
+  "accepted": 10,
+  "rejections": {},
+  "sources": {
+   "E1": {
+    "frames": 3,
+    "items": 84,
+    "attempts": 4
+   },
+   "E2": {
+    "frames": 3,
+    "items": 144,
+    "attempts": 3
+   }
+  }
+ },
+ "path": "data/items/dev/B4C4_E7_dev_s1.jsonl",
+ "validation": {
+  "items": 55,
+  "sets": 10,
+  "items_passed": 55,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

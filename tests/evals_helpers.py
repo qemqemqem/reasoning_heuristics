@@ -73,13 +73,25 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
     if k == "json_ent_mc":  # answers are display positions; the model names the label shown there
         i = ord(answer) - ord("A") if isinstance(answer, str) and len(answer) == 1 else -1
         return json.dumps({"choice": fmt.labels[i]}) if 0 <= i < len(fmt.labels) else None
+    if k == "json_tour":
+        return json.dumps({"tour": [int(x) for x in answer + answer[:1]]}) if isinstance(answer, list) else None
     if k == "ans_col":
         if answer == "IMPOSSIBLE":
             return "ANSWER:\nIMPOSSIBLE" if fmt.allow_impossible else None
         if not isinstance(answer, dict):
             return None
         order = list(task.answer_order or task.graph.vertices)
-        return "ANSWER:\n" + "\n".join(f"{v}: {answer[v]}" for v in order)
+        names = ((item.get("params") or {}).get("answer_map") or {}).get("names") or {}  # I vertical: exam names, long labels
+        return "ANSWER:\n" + "\n".join(f"{names.get(v, v)}: {answer[v]}" for v in order)
+    if k == "ans_true_atoms":  # I vertical: the CNF atoms set true
+        if answer == "IMPOSSIBLE":
+            return "ANSWER:\nUNSAT"
+        if not isinstance(answer, dict):
+            return None
+        atom_of = {(v, c): a for a, (v, c) in item["params"]["answer_map"]["atoms"].items()}
+        if any((v, c) not in atom_of for v, c in answer.items()):
+            return None  # a colour outside 1..k has no atom
+        return "ANSWER:\n" + " ".join(atom_of[(v, answer[v])] for v in task.graph.vertices)
     if k == "ans_sat":
         if answer == "UNSAT":
             return "ANSWER:\nUNSAT"
@@ -97,6 +109,8 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         return f"ANSWER: {answer}"
     if k in ("ans_true_vars", "ans_switches_on", "ans_group_picks"):  # I E7
         return _render_e7(item, task, k, answer)
+    if k == "ans_tfu":
+        return f"The premises settle it this way.\n\nANSWER: {answer}"
     raise AssertionError(k)
 
 
