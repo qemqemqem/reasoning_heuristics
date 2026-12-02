@@ -45,11 +45,12 @@ def _slot_items():
         if fmt.kind != "ans_col" or fmt.value_word != "slot":
             continue
         task = load_task(it["instance"])
-        answer = next((p["answer"] for p in it["predictions"].values() if isinstance(p["answer"], dict)), None)
+        order = list(task.answer_order or task.graph.vertices)
+        answer = next((p["answer"] for p in it["predictions"].values()
+                       if isinstance(p["answer"], dict) and set(p["answer"]) == set(order)), None)
         if answer is None:
             continue
         names = ((it.get("params") or {}).get("answer_map") or {}).get("names") or {}
-        order = list(task.answer_order or task.graph.vertices)
         out.append((it, answer, [(names.get(v, v), answer[v]) for v in order]))
     return out
 
