@@ -49,6 +49,8 @@ MAX_SOLUTIONS = 2_000_000
 # EXACT is `na` there, and so is every member whose distribution puts mass on EXACT's set (`_exact`).
 # D/F E4's d = 4, t = 2 trap pairs have 2^14 * 16 or more solutions by construction.
 MAX_ENUMERATED_SAT = 100_000
+# The same for a colouring item whose stored count of EXACT's set (C E4's ground_truth["n_partitions_at_most_k"])
+# is above MAX_SOLUTIONS, which `_partitions` cannot enumerate (C E4's n = 50, c = 3.0 items have 10^8 to 10^10).
 
 
 @dataclass
@@ -363,9 +365,11 @@ def item_preds(item: dict[str, Any], space: Space) -> dict[str, Pred]:
         if witness and sv is None and (declared := _spec_set(item, label)) is not None:
             sv, extra = declared
         if witness and sv is not None:
-            n_stored = (item.get("ground_truth") or {}).get("n_solutions")
-            if item["instance"]["kind"] == "sat_task" and isinstance(n_stored, int) and n_stored > MAX_ENUMERATED_SAT:
-                out[label] = Pred("na", note=f"{n_stored} solutions: more than {MAX_ENUMERATED_SAT}, not enumerated")
+            gt, kind = item.get("ground_truth") or {}, item["instance"]["kind"]
+            n_stored, cap = (gt.get("n_solutions"), MAX_ENUMERATED_SAT) if kind == "sat_task" else \
+                (gt.get("n_partitions_at_most_k"), MAX_SOLUTIONS) if kind == "coloring_task" else (None, None)
+            if isinstance(n_stored, int) and n_stored > cap:
+                out[label] = Pred("na", note=f"{n_stored} solutions: more than {cap}, not enumerated")
                 too_many.add(label)
                 continue
             if sv not in sets:
