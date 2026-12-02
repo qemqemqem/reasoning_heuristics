@@ -55,6 +55,8 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E4", "SAT"): (18000, 160), ("C", "E4", "COL"): (16000, 250),
     ("C", "E5", "COL"): (10000, 150), ("C", "E5", "SAT"): (18000, 160), ("C", "E5", "STATE"): (7000, 100),
     ("C", "E5", "ENT"): (3000, 5),
+    # C E7 (solver-order answer lines) is not in the doc's cost table: C E1's colouring row, the same graphs and prompt form
+    ("C", "E7", "COL"): (7000, 100),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
     ("B4/C4", "E3", "ENT"): (3500, 10), ("B4/C4", "E4", "ENT"): (1500, 10), ("B4/C4", "E5", "ENT"): (1600, 10),
@@ -131,10 +133,18 @@ def kind_of(item: dict[str, Any]) -> str:
     raise KeyError(f"{item['item_id']}: no output-token assumption for domain {item['domain']!r}")
 
 
+# An eval that no run has measured yet borrows a sibling's measured tokens when a dry run is priced from a run
+# (--tokens-from): C E7 poses C E1's colouring task (the same graphs, prompt form and answer size) with other answer
+# orders. Without the sibling in that run, the assumption above applies.
+MEASURED_PROXY: dict[tuple[str, str, str], tuple[str, str, str]] = {("C", "E7", "COL"): ("C", "E1", "COL")}
+
+
 def assumed_output_tokens(item: dict[str, Any], cond: Condition, measured: dict[tuple[str, str, str], float] | None = None) -> int:
     key = (item["vertical"], item["eval_id"], kind_of(item))
-    if measured and key in measured:
-        return min(round(measured[key]), cond.max_tokens)
+    if measured:
+        for k in (key, MEASURED_PROXY.get(key)):
+            if k in measured:
+                return min(round(measured[k]), cond.max_tokens)
     think, direct = OUTPUT_TOKENS[key]
     return min(direct if cond.name == "direct" else think, cond.max_tokens)
 
@@ -196,9 +206,16 @@ def estimate(items: list[dict[str, Any]], cond: Condition, price: Pricing, sampl
         "worst_case_usd": round(sum(r.worst_case_usd for r in rows), 4),
         "assumptions": {"prompt_tokens": f"tokens.py proxy ({tokens.PROXY_NAME}) + {TEMPLATE_TOKENS} template tokens",
                         "output_tokens": (f"measured means per eval and kind from {measured_source} (vertical-doc "
-                                          f"assumptions where it has none)") if measured else SOURCES,
+                                          f"assumptions where it has none; {_proxy_note(items, measured)})")
+                        if measured else SOURCES,
                         "price": price.source},
     }
+
+
+def _proxy_note(items: list[dict[str, Any]], measured: dict[tuple[str, str, str], float]) -> str:
+    keys = sorted({(it["vertical"], it["eval_id"], kind_of(it)) for it in items})
+    used = [(k, MEASURED_PROXY[k]) for k in keys if k not in measured and MEASURED_PROXY.get(k) in measured]
+    return "; ".join(f"{' '.join(k)} borrows {' '.join(p)}'s" for k, p in used) or "no borrowed measurements"
 
 
 def format_estimate(est: dict[str, Any], title: str) -> str:
@@ -213,6 +230,8 @@ def format_estimate(est: dict[str, Any], title: str) -> str:
                      f"{r['cost_usd']:.3f} | {r['worst_case_usd']:.3f} |")
     lines.append(f"| **Total** | | **{est['items']}** | **{est['prompt_tokens']:,}** | **{est['output_tokens']:,}** | "
                  f"**{est['cost_usd']:.2f}** | **{est['worst_case_usd']:.2f}** |")
+    if " borrows " in str(est["assumptions"]["output_tokens"]):
+        lines += ["", "Output tokens: " + str(est["assumptions"]["output_tokens"]) + "."]
     return "\n".join(lines)
 
 
