@@ -1,0 +1,160 @@
+# ETR audit: model runs (etr_audit_pilot)
+
+*Written by `python analysis/etr_audit.py runs ... --out etr_audit_pilot`. Descriptive counts, one sample per item (smoke items: about 1-5 per cell). No API calls.*
+
+## 2026-11-18-pc20-gpt-oss-120b-thinking-low
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E5 | entailment | 80 | 80 | 51 (29) | 29 | 6 | 0 |
+| A/H E5 | sat | 100 | 99 | 7 (0) | 92 | 16 | 16 |
+| C E1 | sat | 120 | 104 | 24 (0) | 80 | 11 | 0 |
+| C E2 | sat | 200 | 200 | 21 (14) | 179 | 32 | 0 |
+| **All** | | 500 | 483 | 103 (43) | 380 | 65 | 16 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-6770b67c20-SAT_GREEDY-vs-UC_D(GREEDY_UC)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-d79362c2ec-SAT_GREEDY-vs-POLARITY_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2)); `C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, UC-DET (C2)); `C-E2-c9478e9b58-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-c9478e9b58-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E2-fb42cc8fed-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-13c390d969-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION)
+
+## 2026-11-18-pc20-gpt-oss-20b-thinking-low
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E5 | entailment | 80 | 69 | 50 (29) | 19 | 1 | 0 |
+| A/H E5 | sat | 100 | 97 | 0 (0) | 97 | 26 | 26 |
+| C E1 | sat | 120 | 110 | 7 (0) | 103 | 53 | 0 |
+| C E2 | sat | 200 | 200 | 16 (13) | 184 | 67 | 0 |
+| **All** | | 500 | 476 | 73 (42) | 403 | 147 | 26 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-d79362c2ec-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-d1da61e0b0-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-d1da61e0b0-SAT_GREEDY-vs-UC_D(GREEDY_UC)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(GREEDY_UC)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), UC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, UC-DET (C2))
+
+## 2026-11-18-pc20-qwen3-14b-direct
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E5 | entailment | 80 | 79 | 12 (8) | 67 | 4 | 4 |
+| A/H E5 | sat | 100 | 100 | 0 (0) | 100 | 0 | 0 |
+| C E1 | sat | 120 | 115 | 2 (0) | 113 | 0 | 0 |
+| C E2 | sat | 200 | 200 | 0 (0) | 200 | 0 | 0 |
+| **All** | | 500 | 494 | 14 (8) | 480 | 4 | 4 |
+
+Wrong answers equal to an ETR prediction (first 12): `AH-E5-0df39dfbc3-ENT-ENT_T` (B4 ETR (ETR overlay), B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_N` (B4 ETR (ETR overlay), B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_I` (B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_I+R` (B4 ETR (textbook reading) (ETR overlay); also no other member)
+
+## 2026-11-18-pc20-qwen3-14b-thinking-high
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E5 | entailment | 80 | 79 | 72 (45) | 7 | 1 | 0 |
+| A/H E5 | sat | 100 | 95 | 22 (0) | 73 | 17 | 17 |
+| C E1 | sat | 120 | 116 | 68 (0) | 48 | 2 | 0 |
+| C E2 | sat | 200 | 187 | 59 (21) | 128 | 36 | 0 |
+| **All** | | 500 | 477 | 221 (66) | 256 | 56 | 17 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-6770b67c20-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-6770b67c20-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION); `C-E2-6770b67c20-SAT_GREEDY-vs-UC_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-d79362c2ec-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-d1da61e0b0-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(GREEDY_UC)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), UC-DET (C2)); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2)); `C-E2-5ca39eecea-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, UC-DET (C2))
+
+## 2026-11-18-pc20-qwen3-32b-direct
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E5 | entailment | 80 | 80 | 8 (4) | 72 | 12 | 9 |
+| A/H E5 | sat | 100 | 95 | 0 (0) | 95 | 3 | 3 |
+| C E1 | sat | 120 | 116 | 6 (0) | 110 | 15 | 0 |
+| C E2 | sat | 200 | 199 | 2 (2) | 197 | 3 | 0 |
+| **All** | | 500 | 490 | 16 (6) | 474 | 33 | 12 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E2-83ac770341-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-83ac770341-SAT_GREEDY-vs-UC_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-9fe5baa789-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION); `AH-E5-e6180eaf8a-SAT-SAT_P` (ETR-CNF (ETR overlay); also no other member); `AH-E5-ded1e3e5dc-SAT-SAT_P` (ETR-CNF (ETR overlay); also no other member); `AH-E5-a616e788ae-SAT-SAT_N` (ETR-CNF (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_T` (B4 ETR (ETR overlay), B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_N` (B4 ETR (ETR overlay), B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_I` (B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-0df39dfbc3-ENT-ENT_I+R` (B4 ETR (textbook reading) (ETR overlay); also no other member); `AH-E5-94a645090c-ENT-ENT_I` (B4 ETR (textbook reading) (ETR overlay); also A3 TT[exact]); `AH-E5-94a645090c-ENT-ENT_I+R` (B4 ETR (textbook reading) (ETR overlay); also A3 TT[exact])
+
+## 2026-11-18-pc20-qwen3-32b-thinking-high
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (1380).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| A/H E5 | entailment | 80 | 78 | 75 (46) | 3 | 2 | 0 |
+| A/H E5 | sat | 100 | 95 | 20 (0) | 75 | 9 | 9 |
+| C E1 | sat | 120 | 117 | 66 (0) | 51 | 2 | 0 |
+| C E2 | sat | 200 | 192 | 37 (9) | 155 | 16 | 0 |
+| **All** | | 500 | 482 | 198 (55) | 284 | 29 | 9 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E2-7ec6106dd6-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-e333116b67-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-6770b67c20-SAT_GREEDY-vs-UC_D(UC_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION); `C-E2-4bbfcb2bca-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-fb42cc8fed-SAT_GREEDY-vs-POLARITY_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-fb42cc8fed-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION); `C-E2-b7700f3546-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-14dd49ad87-SAT_GREEDY-vs-POLARITY_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), UC-DET (C2)); `C-E2-e970ea0f1c-SAT_GREEDY-vs-POLARITY_PLACEBO` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-6efffb290c-SAT_GREEDY-vs-POLARITY_D(GREEDY_POLARITY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E2-3513227014-SAT_GREEDY-vs-POLARITY_D(POLARITY_GREEDY)` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, UC-DET (C2)); `C-E2-ad653b7266-SAT_GREEDY-vs-UC_BASE` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-INDEX, GREEDY-MENTION, GUC-DET (C2), SC-DET (C2), UC-DET (C2))
+
+## 2026-11-18-pc40-gpt-oss-120b-thinking-low
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (680).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| C E5 | entailment | 160 | 160 | 160 (137) | 0 | 0 | 0 |
+| C E5 | sat | 234 | 233 | 88 (28) | 145 | 26 | 0 |
+| **All** | | 394 | 393 | 248 (165) | 145 | 26 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E5-1bf34ef6e7-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up)); `C-E5-a4a58daf9d-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-ccc082a3f6-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-ab798ac378-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-0391bed049-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-44a2799844-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), SC-DET (C2), UC-DET (C2)); `C-E5-a367bcb04a-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), SC-DET (C2), UC-DET (C2)); `C-E5-a367bcb04a-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E5-d480355526-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-f2e338b683-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-f2e338b683-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up)); `C-E5-58505f1f9a-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2))
+
+## 2026-11-18-pc40-gpt-oss-20b-thinking-low
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (680).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| C E5 | entailment | 160 | 160 | 159 (137) | 1 | 1 | 0 |
+| C E5 | sat | 234 | 233 | 52 (31) | 181 | 86 | 0 |
+| **All** | | 394 | 393 | 211 (168) | 182 | 87 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E5-e1657347bc-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-e1657347bc-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2)); `C-E5-1bf34ef6e7-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-1bf34ef6e7-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up)); `C-E5-ce56e36a55-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E5-f70e189a0f-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-f70e189a0f-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-a4a58daf9d-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-a4a58daf9d-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2)); `C-E5-ccc082a3f6-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-ccc082a3f6-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E5-e313c3b950-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up))
+
+## 2026-11-18-pc40-qwen3-14b-direct
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (680).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| C E5 | entailment | 160 | 160 | 116 (105) | 44 | 14 | 0 |
+| C E5 | sat | 234 | 234 | 1 (0) | 233 | 0 | 0 |
+| **All** | | 394 | 394 | 117 (105) | 277 | 14 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E5-413a30a9ca-ENT_FAIL_ORDER-A` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), GREEDY-CM (not-C first) (C1), GREEDY-CM-MENTION (C1)); `C-E5-be6c1d41b6-ENT_MATCHED_ORDER-A` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), ONL(2) (C4)); `C-E5-be6c1d41b6-ENT_MATCHED_ORDER-B` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), ONL(1) (C4)); `C-E5-714531df25-ENT_MATCHED_ORDER-A` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), ONL(1) (C4)); `C-E5-714531df25-ENT_MATCHED_ORDER-B` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1)); `C-E5-199955c7ef-ENT_FAIL_ORDER-A` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), FIRST (B4), GREEDY-CM (not-C first) (C1), GREEDY-CM-MENTION (C1), ONL(1) (C4), ONL(2) (C4)); `C-E5-199955c7ef-ENT_FAIL_ORDER-B` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), FIRST (B4), GREEDY-CM (not-C first) (C1), ONL(1) (C4), ONL(2) (C4)); `C-E5-6a3b0d7cb8-ENT_FAIL_ORDER-A` (ETR-default (R1); also ALWAYS-YES (A1), FIRST (B4), GREEDY-CM (not-C first) (C1), GREEDY-CM-MENTION (C1), ONL(1) (C4), ONL(2) (C4)); `C-E5-6a3b0d7cb8-ENT_FAIL_ORDER-B` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), FIRST (B4), GREEDY-CM (not-C first) (C1), ONL(1) (C4), ONL(2) (C4)); `C-E5-765439978f-ENT_FAIL_ORDER-A` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1), GREEDY-CM (not-C first) (C1), GREEDY-CM-MENTION (C1), ONL(1) (C4), ONL(2) (C4)); `C-E5-9758007049-ENT_MATCHED_ORDER-A` (ETR-default (R1); also ALWAYS-YES (A1), ONL(1) (C4), ONL(2) (C4)); `C-E5-9758007049-ENT_MATCHED_ORDER-B` (ETR-1p (R1), ETR-default (R1); also ALWAYS-YES (A1))
+
+## 2026-11-18-pc40-qwen3-14b-thinking-high
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (680).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| C E5 | entailment | 160 | 157 | 157 (134) | 0 | 0 | 0 |
+| C E5 | sat | 234 | 213 | 119 (39) | 94 | 20 | 0 |
+| **All** | | 394 | 370 | 276 (173) | 94 | 20 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E5-ce56e36a55-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-f70e189a0f-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-ccc082a3f6-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-eacb907d7f-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-a367bcb04a-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E5-68a8492052-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-b5bbe1c24c-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-d480355526-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-7d5fcfe399-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-b4b7330c98-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-eb83ebfc05-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-eb83ebfc05-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2))
+
+## 2026-11-18-pc40-qwen3-32b-direct
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (680).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| C E5 | entailment | 160 | 160 | 76 (68) | 84 | 18 | 0 |
+| C E5 | sat | 234 | 234 | 5 (4) | 229 | 21 | 0 |
+| **All** | | 394 | 394 | 81 (72) | 313 | 39 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E5-1bf34ef6e7-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-1bf34ef6e7-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), SC-DET (C2), UC-DET (C2)); `C-E5-1bf34ef6e7-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up)); `C-E5-ce56e36a55-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-ccc082a3f6-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), UC-DET (C2)); `C-E5-ccc082a3f6-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E5-e313c3b950-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-0391bed049-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), SC-DET (C2)); `C-E5-e7e0cab6b2-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), SC-DET (C2), UC-DET (C2)); `C-E5-7d5fcfe399-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GUC-DET (C2), SC-DET (C2)); `C-E5-b4b7330c98-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-72aaa1f9bf-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), SC-DET (C2))
+
+## 2026-11-18-pc40-qwen3-32b-thinking-high
+
+Source: the run's scored.jsonl.gz, scorer scorer-1.5.1 (680).
+
+| Eval | Kind | Responses | ok | Correct (ETR's answer too) | Wrong | Wrong = an ETR answer | ... and no other member's |
+|---|---|---|---|---|---|---|---|
+| C E5 | entailment | 160 | 158 | 158 (136) | 0 | 0 | 0 |
+| C E5 | sat | 234 | 218 | 118 (35) | 100 | 8 | 0 |
+| **All** | | 394 | 376 | 276 (171) | 100 | 8 | 0 |
+
+Wrong answers equal to an ETR prediction (first 12): `C-E5-f70e189a0f-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-d480355526-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-53fbfc7c34-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-7d5fcfe399-SAT_DEAD` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), GUC-DET (C2), SC-DET (C2), UC-DET (C2)); `C-E5-eb83ebfc05-SAT_CONTROL` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up)); `C-E5-fe7d04059f-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), SC-DET (C2), UC-DET (C2)); `C-E5-90d4710aee-SAT_DEAD-PERM` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up), GREEDY-MENTION-ABORT (C1), UC-DET (C2)); `C-E5-cd501b88f1-STATE_SAT_s1` (ETR-CNF (ETR overlay); also ALWAYS-UNSAT (A1 give-up))
+

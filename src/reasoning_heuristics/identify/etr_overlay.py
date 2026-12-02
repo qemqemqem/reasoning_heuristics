@@ -4,7 +4,7 @@ Andrew (2026-12-02): "We should also add the erotetic theory to the list of heur
 found. It suggests that reasoners incorrectly drop alternatives as a heuristic. We should put this in the mix."
 (Richardson, Kearns, Moss, Wang-Maścianica & Koralus, ICLR 2026, arXiv 2506.11128.)
 
-The zoo's ETR members are registered and listed on the items of twelve evals (`analysis/etr_audit.py` lists them).
+The zoo's ETR members are registered and listed on the items of thirteen evals (`analysis/etr_audit.py` lists them).
 This overlay computes ETR members, from an item's instance, on the items whose committed predictions lack them:
 
 | Items | Labels | Member and params |
@@ -61,6 +61,8 @@ from reasoning_heuristics.identify.members import Pred, item_preds
 from reasoning_heuristics.identify.spaces import Space, channel_of
 
 SUFFIX = " (ETR overlay)"
+
+
 def _has_etr(item: dict[str, Any]) -> bool:
     return any(r["member"].startswith("ETR") for r in item["predictions"].values())
 
