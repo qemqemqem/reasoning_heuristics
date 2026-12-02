@@ -777,17 +777,25 @@ def etr_view_text(p: F.Formula, names: dict[str, str]) -> str:
 
 @member("ETR/TFU", "B4/C4", D, "lists possibilities / alternatives for each premise and merges them; may treat an 'or else' alternative as settled once one part matches")
 def etr_tfu(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
+    """PyETR's yes/no procedure asked of q, then of not-q. params["procedure"]: "default" (dif, with its reversed
+    retry; what B1/G E2 lists) or "1p" (step 1 of dif only, heuristics/etr.py's ETR-1p; added 2026-12-02 for the
+    post-hoc ETR overlay, identify/etr_overlay.py)."""
     from pyetr import View
     from pyetr.inference import default_procedure_does_it_follow
 
+    from reasoning_heuristics.heuristics.etr import _one_pass_yn
+
+    procedure = params.get("procedure", "default")
+    follows = {"default": default_procedure_does_it_follow, "1p": _one_pass_yn}[procedure]
+    trace = {"procedure": "default_procedure_does_it_follow" if procedure == "default" else "one pass"}
     names: dict[str, str] = {}
     views = [View.from_str(etr_view_text(p, names)) for p in task.premises]
     q = query(task)
     for lit, ans in ((q, TRUE), (neg(q), FALSE)):
         target = View.from_str("{" + _etr_atom(lit[0], lit[1], names) + "}")
-        if default_procedure_does_it_follow(views, target):
-            return Prediction(ans, {"procedure": "default_procedure_does_it_follow"})
-    return Prediction(UND, {"procedure": "default_procedure_does_it_follow"})
+        if follows(views, target):
+            return Prediction(ans, trace)
+    return Prediction(UND, trace)
 
 
 # --- A cues, H, nulls ----------------------------------------------------------------------------------------

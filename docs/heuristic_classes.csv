@@ -4,7 +4,8 @@ A2,surface cue,S,Simple baselines,24,"DENSITY (3 domains), LENGTH (2), PRIMACY, 
 A3,textbook transfer,R,LLM-specific: recall and context,6,"TT (4 domains); added 2026-12-02: RECALL (colouring, knapsack)"
 B1,propagation,L,"Logic, SAT and constraint solving",13,"UP-k (SAT and entailment); added 2026-12-02: UP-k-OPEN, UP-k/R, UP-PASS-p, UP-REFUTE-k, UP-k/value, UP+DEFAULT, dfb:UP-DEFAULT (with failed-literal probing), RES-w,k, PREMISE-SUBSET, PREMISE-SUBSET/TFU, EQ-CONTRACT+POL/value"
 B1,propagation,R,LLM-specific: recall and context,5,"DROP-LAST (colouring); added 2026-12-02: DROP (colouring, SAT), DROP-LAST-LIST, IN-ORDER:DROP-LAST-LIST"
-B4,restriction,Y,Psychology of reasoning,25,"FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p; added 2026-12-02: BICOND/TFU, FIRST/TFU, ETR/TFU, CLOSED-WORLD, DROP-CONJUNCT, CW-DCA, ETR-MONADIC, MM-S1-ALT, BICOND-SAT, LOGIC-BICOND, LOGIC-FIRST, XF-BICOND, XF-FIRST"
+B4,restriction,Y,Psychology of reasoning,21,"FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G; added 2026-12-02: BICOND/TFU, FIRST/TFU, CLOSED-WORLD, DROP-CONJUNCT, CW-DCA, MM-S1-ALT, BICOND-SAT, LOGIC-BICOND, LOGIC-FIRST, XF-BICOND, XF-FIRST"
+B4e,alternative dropping (erotetic theory),Y,Psychology of reasoning,5,"ETR-default, ETR-1p; added 2026-12-02: ETR/TFU, ETR-MONADIC, ETR-CNF (SAT, not on items: post hoc)"
 B4,restriction,R,LLM-specific: recall and context,2,PHANTOM (colouring); added 2026-12-02: ADD-CONSTRAINT (colouring)
 C0,one-shot scoring,L,"Logic, SAT and constraint solving",6,"POLARITY, JW, MOMS, PURE+DEFAULT; added 2026-12-02: CNF-POLARITY, XF-POLARITY"
 C1,greedy,O,Operations research and combinatorial optimisation,10,"INPUT-FIT, RATIO-SKIP, RATIO-PREFIX, VALUE, LARGEST-FIT, DIFF, RATIO+BEST-SINGLE (knapsack); NN-FIRST, NN-LABEL0, NN-BEST (TSP)"
