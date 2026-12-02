@@ -508,5 +508,56 @@
   "leakage_failures": [],
   "smoke_dev_shared_bases": 0,
   "test_items_checked": 48
+ },
+ {
+  "vertical": "D/F",
+  "eval_id": "E4",
+  "tiers": {
+   "smoke": {
+    "items": 8,
+    "bases": 4,
+    "attempts": 30,
+    "coverage": {
+     "designed_cells": 8,
+     "covered": 8,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 1,
+     "max_per_cell": 1
+    },
+    "validation": {
+     "items": 8,
+     "sets": 4,
+     "items_passed": 8,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   },
+   "dev": {
+    "items": 40,
+    "bases": 20,
+    "attempts": 117,
+    "coverage": {
+     "designed_cells": 8,
+     "covered": 8,
+     "missing": [],
+     "undesigned_cells": [],
+     "min_per_cell": 5,
+     "max_per_cell": 5
+    },
+    "validation": {
+     "items": 40,
+     "sets": 20,
+     "items_passed": 40,
+     "pass_rate": 1.0,
+     "failures": [],
+     "lineage_known_gaps": {}
+    }
+   }
+  },
+  "leakage_failures": [],
+  "smoke_dev_shared_bases": 0,
+  "test_items_checked": 8
  }
 ]
