@@ -6,6 +6,9 @@ fitted, and the estimates are compared with the planted weights.
     python -m reasoning_heuristics.identify.recovery table data/recovery/dev.json [more.json ...]
     python -m reasoning_heuristics.identify.recovery report data/recovery/dev.json [sweep.json ...]
     python -m reasoning_heuristics.identify.recovery merge data/recovery/dev.json rerun.json
+    python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 --units 'C_E2/knapsack' \
+        --alphas 0.3,3,30,inf --null-q --reps 100 --boot 100 --noise KEQ-r --independent --out <file>
+    python -m reasoning_heuristics.identify.recovery per-item-table <file> [more.json ...]
 
 `run` fits every scenario of `fake.py` on every fit unit (eval x domain) of the item sets it is
 given and writes one JSON file, with the git SHA and the sha256 of every item file it read;
@@ -36,6 +39,15 @@ sorted order.
 pre-registered noise (geometric slips at eps = 0.1, rho = 0.3, uniform q), which every option
 nests, and the near-miss fits use the given noise model instead. That asks whether a more
 flexible noise model still recovers the planted weights, or absorbs them into noise.
+
+**Per-item strategies** (`per-item`, docs/PER_ITEM_LIKELIHOOD.md): the planted 60/30/10 triple answers every
+item `--samples` times (default 2), the samples' strategies drawn per item from Dirichlet(alpha pi) by the Polya
+urn (`fake.simulate_samples`), at each planted alpha (`inf`: independent samples), and `--null-q` adds pure q.
+Each replicate is fitted with the per-item likelihood (`UnitModel(per_item=True)`, the given noise model), and
+with `--independent` also with independent draws on the same data. The weights get the gates above; alpha is
+gated on the same thresholds on the scale of the share of two samples that share a strategy draw,
+lambda = 1 / (1 + alpha) (0 for independent samples), where an interval whose end is at alpha's bound runs on to
+that bound's limit (lambda 0 or 1).
 """
 
 from __future__ import annotations
@@ -54,9 +66,10 @@ from typing import Any
 import numpy as np
 
 from reasoning_heuristics.identify.engine import design_rank, identifiability, separations
-from reasoning_heuristics.identify.fake import Scenario, always_answer, simulate, truth_vector
+from reasoning_heuristics.identify.fake import Scenario, always_answer, simulate, simulate_samples, truth_vector
 from reasoning_heuristics.identify.likelihood import NEAR_MISS, UNIFORM, TruncationTable, UnitModel
-from reasoning_heuristics.identify.mixture import UNEXPLAINED, bca_interval, em, fit, fit_features
+from reasoning_heuristics.identify.mixture import (LOG_ALPHA_MAX, LOG_ALPHA_MIN, UNEXPLAINED, bca_interval, em, fit,
+                                                   fit_features)
 from reasoning_heuristics.identify.noise import NoiseModel
 from reasoning_heuristics.identify.units import Unit, load_items, make_units
 
@@ -776,13 +789,220 @@ def merge(base_path: str, patch_path: str) -> None:
     Path(base_path).write_text(json.dumps(base, indent=1, ensure_ascii=False))
 
 
+# =============================================================================================
+# Per-item strategies: planted alpha with repeated samples (docs/PER_ITEM_LIKELIHOOD.md)
+# =============================================================================================
+
+
+def _lam(log_alpha: float) -> float:
+    return 1.0 / (1.0 + math.exp(log_alpha))
+
+
+def _lam_interval(ci: list[float]) -> tuple[float, float]:
+    """The interval for lambda = 1 / (1 + alpha) from alpha's (log) interval; an end at alpha's bound runs on to its limit."""
+    lo = 0.0 if ci[1] >= LOG_ALPHA_MAX - 1e-6 else _lam(ci[1])
+    hi = 1.0 if ci[0] <= LOG_ALPHA_MIN + 1e-6 else _lam(ci[0])
+    return lo, hi
+
+
+def per_item_job(args: tuple) -> dict[str, Any]:
+    """One chunk of replicates of one (unit, scenario): planted repeated samples, fitted per item (and independently)."""
+    import zlib
+
+    paths, unit_name, scen, alpha, reps, chunk, cfg, design = args
+    t0 = time.time()
+    unit = make_units(load_items(paths))[unit_name]
+    gen = UnitModel(unit, NEAR_MISS)
+    noise = NoiseModel.parse(cfg.get("noise"))
+    um_fit = UnitModel(unit, NEAR_MISS, noise=noise, per_item=True)
+    um_ind = UnitModel(unit, NEAR_MISS, noise=noise) if cfg["independent"] else None
+    ident, triple = design["ident"], design["triple"]
+    if scen == "null_q":
+        sc = Scenario("null_q", "null_q", {}, q=1.0, alpha=alpha)
+    else:
+        if not triple:
+            return {"unit": unit_name, "scenario": scen, "chunk": chunk, "error": "no planted triple on this unit"}
+        sc = Scenario(scen, "mix", dict(zip(triple, (0.6, 0.3, 0.1))), alpha=alpha)
+    Tid = ident["transform"]
+    truth = Tid @ truth_vector(um_fit, sc.weights, sc.q)
+    rng = np.random.default_rng([cfg["seed"], zlib.crc32(unit_name.encode()), zlib.crc32(scen.encode()), chunk])
+    out = []
+    for _ in range(reps):
+        obs = [o for s in simulate_samples(gen, sc, rng, cfg["samples"]) for o in s]
+        res = fit(um_fit.tensors(obs), n_boot=cfg["boot"], rng=rng, jackknife=True)
+        tb = res.boot @ Tid.T
+        est = Tid @ res.pi
+        bl, bh = bca_interval(tb, est, res.jack @ Tid.T)
+        info = res.extra["per_item"]
+        rep = {"est": est.tolist(), "lo": np.percentile(tb, 2.5, 0).tolist(), "hi": np.percentile(tb, 97.5, 0).tolist(),
+               "bca_lo": bl.tolist(), "bca_hi": bh.tolist(), "log_alpha": info["log_alpha"],
+               "log_alpha_ci": info["log_alpha_ci"], "eps": res.eps, "converged": res.converged}
+        if um_ind is not None:
+            ri = fit(um_ind.tensors(obs), n_boot=cfg["boot"], rng=rng)
+            tbi = ri.boot @ Tid.T
+            rep["independent"] = {"est": (Tid @ ri.pi).tolist(), "lo": np.percentile(tbi, 2.5, 0).tolist(),
+                                  "hi": np.percentile(tbi, 97.5, 0).tolist(), "eps": ri.eps}
+            rep["dloglik"] = res.loglik - ri.loglik
+        out.append(rep)
+    return {"unit": unit_name, "scenario": scen, "alpha": alpha, "chunk": chunk, "truth": truth.tolist(),
+            "identified": ident["identified"], "triple": triple, "n_items": len(unit.items),
+            "n_clusters": unit.n_clusters, "replicates": out, "seconds": round(time.time() - t0, 1)}
+
+
+def per_item_design(args: tuple) -> tuple[str, dict[str, Any]]:
+    """Once per unit (slow on colourings): the identified combinations, as `run_unit` computes them, and the triple."""
+    paths, unit_name, seed = args
+    gen = UnitModel(make_units(load_items(paths))[unit_name], NEAR_MISS)
+    ident = identifiability(gen, rng=np.random.default_rng(seed))
+    return unit_name, {"ident": {k: ident[k] for k in ("transform", "identified")},
+                       "triple": choose_triple(gen, separations(gen), exclude=set(ident["involved"]))}
+
+
+def summarise_alpha(alpha: float | None, reps: list[dict[str, Any]]) -> dict[str, Any]:
+    """alpha's recovery on the lambda = 1 / (1 + alpha) scale, with the weights' gate thresholds, and on log10 alpha."""
+    lam0 = 0.0 if alpha is None else 1.0 / (1.0 + alpha)
+    lam = np.array([_lam(r["log_alpha"]) for r in reps])
+    iv = np.array([_lam_interval(r["log_alpha_ci"]) for r in reps])
+    cover = float(((iv[:, 0] <= lam0 + 1e-9) & (lam0 - 1e-9 <= iv[:, 1])).mean())
+    width = float(np.median(iv[:, 1] - iv[:, 0]))
+    bias = float(lam.mean() - lam0)
+    la = np.array([r["log_alpha"] for r in reps]) / math.log(10)
+    out = {"truth_alpha": alpha, "truth_same_strategy": lam0, "mean_same_strategy": float(lam.mean()), "bias": bias,
+           "coverage": cover, "median_width": width,
+           "gates": {"bias": abs(bias) <= GATES["bias"], "coverage": cover >= GATES["coverage"],
+                     "width": width <= GATES["width"]},
+           "log10_alpha_median": float(np.median(la)), "log10_alpha_p05_p95": [float(np.percentile(la, 5)), float(np.percentile(la, 95))],
+           "at_lower_bound": float((la <= LOG_ALPHA_MIN / math.log(10) + 1e-6).mean()),
+           "at_upper_bound": float((la >= LOG_ALPHA_MAX / math.log(10) - 1e-6).mean())}
+    out["pass"] = all(out["gates"].values())
+    return out
+
+
+def summarise_per_item(chunks: list[dict[str, Any]]) -> dict[str, Any]:
+    """One (unit, scenario): the weights' gates (percentile and BCa), alpha's, and the independent fit's weights."""
+    chunks = sorted(chunks, key=lambda c: c["chunk"])
+    reps = [r for c in chunks for r in c["replicates"]]
+    c0 = chunks[0]
+    truths = np.tile(c0["truth"], (len(reps), 1))
+    labels = c0["identified"]
+    get = lambda k: np.array([r[k] for r in reps])  # noqa: E731
+    w = summarise(truths, get("est"), get("lo"), get("hi"), labels)
+    b = summarise(truths, get("est"), get("bca_lo"), get("bca_hi"), labels)
+    w["bca"] = {k: b[k] for k in ("min_coverage", "worst_coverage_quantity", "median_width", "gates", "pass")}
+    out: dict[str, Any] = {"alpha": c0["alpha"], "weights": w, "replicates": len(reps),
+                           "converged": float(np.mean([r["converged"] for r in reps])),
+                           "eps_median": float(np.median([r["eps"] for r in reps]))}
+    if c0["scenario"] != "null_q":  # pure q answers independently whatever alpha is, so alpha is not identified there
+        out["same_strategy"] = summarise_alpha(c0["alpha"], reps)
+    else:
+        out["same_strategy"] = {"note": "not identified: q's samples are independent draws whatever alpha is",
+                                "log10_alpha_median": float(np.median([r["log_alpha"] for r in reps]) / math.log(10))}
+    if "independent" in reps[0]:
+        ind = [r["independent"] for r in reps]
+        out["independent"] = summarise(truths, np.array([r["est"] for r in ind]), np.array([r["lo"] for r in ind]),
+                                       np.array([r["hi"] for r in ind]), labels)
+        out["independent"]["eps_median"] = float(np.median([r["eps"] for r in ind]))
+        out["dloglik_median"] = float(np.median([r["dloglik"] for r in reps]))
+    out["pass"] = bool(w["pass"] and out["same_strategy"].get("pass", True))
+    return out
+
+
+def per_item(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="recovery per-item")
+    ap.add_argument("--items", required=True)
+    ap.add_argument("--units", required=True, help="unit names (eval/domain) separated by ';'")
+    ap.add_argument("--alphas", default="0.3,3,30,inf", help="planted alphas, ','-separated; inf: independent samples")
+    ap.add_argument("--null-q", action="store_true", help="also pure q (alpha is not identified there)")
+    ap.add_argument("--samples", type=int, default=2)
+    ap.add_argument("--reps", type=int, default=100)
+    ap.add_argument("--boot", type=int, default=100)
+    ap.add_argument("--chunk", type=int, default=10, help="replicates per job")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--noise", default=None, help="the fits' noise model (default: the pre-registered one)")
+    ap.add_argument("--independent", action="store_true", help="also fit independent draws on the same data")
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--label", default=None)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    paths = item_paths(a.items, None)
+    wanted = [u.strip() for u in a.units.split(";") if u.strip()]
+    found = set(make_units(load_items(paths)))
+    missing = sorted(set(wanted) - found)
+    if missing:
+        print(f"no unit named {missing} in these item sets; units are: {sorted(found)}", file=sys.stderr)
+        return 2
+    alphas = [None if x.strip() == "inf" else float(x) for x in a.alphas.split(",") if x.strip()]
+    scen = [(f"mix alpha={'inf' if x is None else f'{x:g}'}", x) for x in alphas] + ([("null_q", None)] if a.null_q else [])
+    cfg = {"samples": a.samples, "reps": a.reps, "boot": a.boot, "seed": a.seed, "noise": a.noise,
+           "noise_model": NoiseModel.parse(a.noise).to_json(), "independent": a.independent, "alphas": a.alphas,
+           "null_q": a.null_q, "chunk": a.chunk}
+    per = [a.chunk] * (a.reps // a.chunk) + ([a.reps % a.chunk] if a.reps % a.chunk else [])
+    prov = provenance(paths)
+    t0 = time.time()
+    chunks = []
+    with mp.get_context("fork").Pool(a.workers) as pool:
+        design = dict(pool.map(per_item_design, [(paths, u, a.seed) for u in wanted], chunksize=1))
+        print(f"[{time.time() - t0:7.0f}s] designs of {len(design)} units", flush=True)
+        tasks = [(paths, u, name, x, n, k, cfg, design[u]) for u in wanted for name, x in scen for k, n in enumerate(per)]
+        for r in pool.imap_unordered(per_item_job, tasks):
+            if "error" in r:
+                raise RuntimeError(f"{r['unit']} {r['scenario']}: {r['error']}")
+            chunks.append(r)
+            if len(chunks) % 10 == 0 or len(chunks) == len(tasks):
+                print(f"[{time.time() - t0:7.0f}s] {len(chunks)} / {len(tasks)} chunks", flush=True)
+    units: dict[str, Any] = {}
+    for u in wanted:
+        mine = [c for c in chunks if c["unit"] == u]
+        c0 = mine[0]
+        units[u] = {"triple": c0["triple"], "n_items": c0["n_items"], "n_clusters": c0["n_clusters"],
+                    "identified": c0["identified"],
+                    "scenarios": {name: summarise_per_item([c for c in mine if c["scenario"] == name]) for name, _ in scen},
+                    "seconds": round(sum(c["seconds"] for c in mine), 1)}
+    doc = {"label": a.label or Path(a.items).name, "items": str(a.items), "config": cfg, "gates": GATES,
+           "generated": time.strftime("%Y-%m-%d %H:%M"), "provenance": prov, "seconds": round(time.time() - t0),
+           "command": "python -m reasoning_heuristics.identify.recovery per-item " + " ".join(argv), "units": units}
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False))
+    print(f"wrote {a.out}")
+    return 0
+
+
+def per_item_table(paths: list[str]) -> str:
+    """Markdown: per unit and planted scenario, the weights' gates and alpha's (as the same-strategy share)."""
+    lines = ["| Unit | Items | Planted | Weights: max \\|bias\\|, min coverage, median width | Weights pass (percentile / BCa) "
+             "| Same-strategy share: truth, mean, coverage, median width | alpha passes | Independent fit's weights: "
+             "max \\|bias\\|, min coverage, median width |",
+             "|---|---|---|---|---|---|---|---|"]
+    for path in paths:
+        doc = json.loads(Path(path).read_text())
+        for u, ud in doc["units"].items():
+            for name, sres in ud["scenarios"].items():
+                w = sres["weights"]
+                ss = sres["same_strategy"]
+                a_cell = (f"{ss['truth_same_strategy']:.2f}, {ss['mean_same_strategy']:.2f}, {ss['coverage']:.2f}, "
+                          f"{ss['median_width']:.2f}") if "coverage" in ss else "not identified"
+                a_pass = ("PASS" if ss["pass"] else "fail (" + ", ".join(k for k in ("bias", "coverage", "width")
+                                                                         if not ss["gates"][k]) + ")") if "pass" in ss else "–"
+                ind = sres.get("independent")
+                i_cell = f"{ind['max_abs_bias']:.3f}, {ind['min_coverage']:.2f}, {ind['median_width']:.3f}" if ind else "–"
+                lines.append(f"| {u} | {ud['n_items']} ({doc['label']}) | {name} | {w['max_abs_bias']:.3f}, "
+                             f"{w['min_coverage']:.2f}, {w['median_width']:.3f} | {_mark(w)} / "
+                             f"{'PASS' if w['bca']['pass'] else 'fail'} | {a_cell} | {a_pass} | {i_cell} |")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if not argv or argv[0] not in ("run", "table", "report", "merge"):
+    if not argv or argv[0] not in ("run", "table", "report", "merge", "per-item", "per-item-table"):
         print(__doc__)
         return 2
     if argv[0] == "run":
         return run(argv[1:])
+    if argv[0] == "per-item":
+        return per_item(argv[1:])
+    if argv[0] == "per-item-table":
+        print(per_item_table(argv[1:]))
+        return 0
     if argv[0] == "merge":
         merge(argv[1], argv[2])
         return 0

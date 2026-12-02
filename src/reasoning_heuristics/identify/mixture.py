@@ -45,6 +45,10 @@ TINY = 1e-300
 # (alpha 0.001 to 10,000: two samples share a strategy draw with probability 1 / (1 + alpha), 0.999 to 0.0001)
 LOG_ALPHA_MIN, LOG_ALPHA_MAX = math.log(1e-3), math.log(1e4)
 MAX_SAMPLES = 6  # samples per item the per-item likelihood sums over (Bell(6) = 203 set partitions)
+# a per-item point estimate starts log alpha at each of these and keeps the best likelihood: the likelihood can have
+# more than one local optimum (C E5, Qwen3-14B direct, both samples: EM from log alpha <= 2 stops at alpha's lower
+# bound, 0.8 log-likelihood units below the optimum at log alpha = -4.5 that starts from 3 and from 6 to 9 reach)
+ALPHA_STARTS = (-4.0, 0.0, 4.0, 8.0)
 
 
 @dataclass
@@ -709,12 +713,22 @@ def em_general(T: Tensors, W: np.ndarray | None = None, pi0: np.ndarray | None =
     """`em` for a non-default noise model: the same batched EM with SQUAREM on (pi, eps); the kernel and
     q parameters take the plain EM step. `init` warm-starts every parameter (each (B, ...) or one row).
     Tensors with `per_item` take the per-item strategy likelihood (`_PerItemStepper`), with SQUAREM on log alpha
-    too; `fix_alpha` holds alpha there."""
+    too; `fix_alpha` holds alpha there, and a point estimate (no W) with alpha free starts from each of
+    ALPHA_STARTS and keeps the best."""
     N, G = T.A.shape
     if fix_eps is None and not T.slip_identified:
         fix_eps = 0.0
     if fix_alpha is not None and not T.per_item:
         raise ValueError("fix_alpha applies to the per-item likelihood only (UnitModel(per_item=True))")
+    if (T.per_item and fix_alpha is None and W is None and not (init and "log_alpha" in init)
+            and any(g.n > 1 for g in sample_groups(T.item))):
+        # a point estimate with alpha free: one start per ALPHA_STARTS, batched, the best kept
+        k = len(ALPHA_STARTS)
+        init_k = dict(init or {}, log_alpha=np.array(ALPHA_STARTS))
+        r = em_general(T, np.ones((k, N)), pi0, eps0, fix_eps, init_k, max_iter, tol, accelerate)
+        j = int(np.argmax(r.loglik))
+        return EMResult(r.pi[j:j + 1], r.eps[j:j + 1], r.rho[j:j + 1], r.loglik[j:j + 1], r.iters, r.converged[j:j + 1],
+                        {key: v[j:j + 1] for key, v in r.state.items()})
     W = np.ones((1, N)) if W is None else np.asarray(W, dtype=float)
     B = W.shape[0]
     step = _PerItemStepper(T, W, fix_eps, fix_alpha) if T.per_item else _GeneralStepper(T, W, fix_eps)

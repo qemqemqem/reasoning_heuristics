@@ -344,3 +344,40 @@ def test_off_by_default_nothing_changes(knapsack_unit):
     assert T1.subset(np.arange(5)).per_item is True
     assert em(T1).state is not None and NoiseModel().is_default
     assert em_general(T1).state["log_alpha"].shape == (1,)
+
+
+# --- the recovery harness -----------------------------------------------------------------------
+
+
+def test_per_item_recovery_cli_end_to_end(tmp_path, capsys):
+    """`recovery per-item` plants the triple with repeated samples at each alpha, fits per item and independently,
+    and summarises the weights' gates and alpha's; the table renders."""
+    from reasoning_heuristics.identify.recovery import main
+
+    out = tmp_path / "pi.json"
+    rc = main(["per-item", "--items", str(ROOT / "data/items/dev/C_E2_dev_s1.jsonl.gz"), "--units", "C_E2/knapsack",
+               "--alphas", "0.5,inf", "--null-q", "--reps", "3", "--chunk", "2", "--boot", "8", "--noise", "KEQ-r",
+               "--independent", "--workers", "1", "--out", str(out)])
+    assert rc == 0
+    import json
+
+    doc = json.loads(out.read_text())
+    sc = doc["units"]["C_E2/knapsack"]["scenarios"]
+    assert set(sc) == {"mix alpha=0.5", "mix alpha=inf", "null_q"}
+    assert sc["mix alpha=0.5"]["replicates"] == 3 and sc["mix alpha=0.5"]["same_strategy"]["truth_same_strategy"] == pytest.approx(2 / 3)
+    assert sc["mix alpha=inf"]["same_strategy"]["truth_same_strategy"] == 0.0
+    assert "independent" in sc["mix alpha=0.5"] and "note" in sc["null_q"]["same_strategy"]
+    main(["per-item-table", str(out)])
+    assert "mix alpha=0.5" in capsys.readouterr().out
+
+
+def test_point_estimate_keeps_the_best_alpha_start(knapsack_unit):
+    """The per-item point estimate starts log alpha at each of ALPHA_STARTS and keeps the best: its likelihood is at
+    least that of any one start."""
+    from reasoning_heuristics.identify.mixture import ALPHA_STARTS
+
+    um = UnitModel(knapsack_unit, noise=CANDIDATES["KEQ-r"], per_item=True)
+    T = um.tensors(paired_obs(um, np.random.default_rng(15), samples=2, alpha=2.0))
+    best = em(T).loglik[0]
+    for u in ALPHA_STARTS + (-6.0, 2.0):
+        assert best >= em_general(T, init={"log_alpha": np.array([u])}).loglik[0] - 1e-6
