@@ -197,7 +197,6 @@ class Base:
     n_partitions: int
     n_completions: int
     fingerprints: dict[str, str]  # LIST, LABEL, DSATUR, LF, GUC, OCC -> partition key
-    extra: dict[str, Any] = field(default_factory=dict)
 
     @property
     def hash(self) -> str:
@@ -522,12 +521,8 @@ def stated_problem(item) -> tuple[str, Any]:
     if enc in GRAPH_SURFACES:
         names = amap.get("names")
         back = {s: v for v, s in names.items()} if names else None
-        if enc == "S":
-            listed = lines[1].split(": ", 1)[1].split(", ")
-            edges = [tuple(ln.split(" and ")) for ln in lines[3:-1]]
-        else:
-            listed = lines[1].split(": ", 1)[1].split(", ")
-            edges = [tuple(ln.split(" - ")) for ln in lines[3:-1]]
+        listed = lines[1].split(": ", 1)[1].split(", ")
+        edges = [tuple(ln.split(" and " if enc == "S" else " - ")) for ln in lines[3:-1]]
         tr = (lambda s: back[s]) if back else (lambda s: s)
         return "graph", ([tr(s) for s in listed], [(tr(a), tr(b)) for a, b in edges])
     atoms = amap.get("atoms")
@@ -600,6 +595,10 @@ def check_common(items: list, cells: list[str]) -> list[str]:
         if it.params["encoding"] in ("S", "L", "L-NEUTRAL", "L-HINT"):
             if [names[v] for v in task.graph.label_order()] != sorted(names.values()):
                 errs.append(f"{it.cell}: exam names are not alphabetical in label order")
+        if it.params["encoding"] in ("G", "S", "L", "L-NEUTRAL", "L-HINT"):  # equal label token counts (§2.8)
+            labels = list(names.values()) if names else list(task.graph.vertices)
+            if len({tokens.count(x) for x in labels}) != 1:
+                errs.append(f"{it.cell}: vertex labels / exam names differ in token count")
     fps = items[0].params["fingerprints"]
     if len(set(fps.values())) != 6 or "IMPOSSIBLE" in fps.values():
         errs.append("the six E1 fingerprints are not valid and pairwise distinct")
