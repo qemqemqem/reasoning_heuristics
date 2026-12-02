@@ -17,8 +17,11 @@ only to check dev-vs-test leakage; it is not committed.
 | C E5 | 17 | 85 | 25 (141) | 17/17 | 5–5 | 100% | 100% | none |
 | B4/C4 E1 | 28 | 140 | 5 (6) | 28/28 | 5–5 | 100% | 100% | none |
 | B4/C4 E2 | 48 | 240 | 5 (5) | 48/48 | 5–5 | 100% | 100% | none |
+| E E1 | 96 | 480 | 120 (377) | 96/96 | 5–5 | 100% | 100% | none |
+| E E2 | 24 | 120 | 5 (51) | 24/24 | 5–5 | 100% | 100% | none |
+| E E3 | 56 | 280 | 140 (140) | 56/56 | 5–5 | 100% | 100% | none |
 
-**Totals:** 266 smoke items and 1330 dev items across 10 evals.
+**Totals:** 442 smoke items and 2210 dev items across 13 evals.
 
 ## Items that failed validation
 
