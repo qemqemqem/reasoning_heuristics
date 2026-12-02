@@ -18,7 +18,7 @@ three encodings with clause order and literal order kept (`xf_c_util.render_e7`)
 
     C        CNF over x1..x8; answer: the variables set to true, or UNSAT
     L-SW     "At least one of these is true: switch 3 is on, switch 5 is off, ..."; answer: the
-             switches that are on, or NO
+             switches that are on, or IMPOSSIBLE
     G-GROUP  Karp's group graph without triangle edges (one group of three vertices per clause, an
              edge between complementary literal occurrences, three-digit labels u100-u999):
              "pick exactly one vertex from each group, no two picked vertices joined"; answer: one
@@ -26,8 +26,8 @@ three encodings with clause order and literal order kept (`xf_c_util.render_e7`)
 
 Cells (by computed signature, I §2.6 E7) x encoding = 2 x 3 = 6:
 - r1: the group/clause-driven members PICK-FIRST, MCG and GUC-DET dead-end; the variable-driven
-  UC-DET and GREEDY-MENTION succeed, and POLARITY's assignment satisfies the formula.
-- r2: the reverse (POLARITY's assignment falsifies a clause).
+  UC-DET, GREEDY-MENTION and POLARITY succeed (POLARITY's assignment satisfies the formula).
+- r2: the reverse (POLARITY's assignment falsifies a clause, so POLARITY -ABORT says NO).
 A set is one base: its C item is the base, L-SW and G-GROUP derive from it. The three are one
 task (identical content hash and member predictions, asserted), so a change in answers across
 encodings is a change of weights, not of predictions. `params.transported` lists the members
@@ -41,9 +41,10 @@ Witness-level fingerprints are not a channel here: the three formats state diffe
 (a full assignment on C and L-SW; one literal per group on G-GROUP, which leaves variables
 unstated), so they cannot be compared across encodings answer for answer.
 
-Members (labels in the C vertical's style): POLARITY (C0), GREEDY-MENTION (C1), UC-DET and
-GUC-DET (C2), the group-native PICK-FIRST, PICK-MINDEG (C1) and MCG (C2) added for E7
-(`heuristics/xf_c.py`), EXACT, RANDOM (H) and the A1 give-up ALWAYS-UNSAT (the doc's ALWAYS-NO).
+Members (labels as in I E1-E6): POLARITY (C0), GREEDY-MENTION (C1), UC-DET and GUC-DET (C2), the
+group-native PICK-FIRST, PICK-MINDEG (C1) and MCG (C2) added for E7 (`heuristics/xf_c.py`), EXACT,
+RANDOM (H) and the A1 give-up ALWAYS-UNSAT (the doc's ALWAYS-NO). POLARITY and GREEDY-MENTION are
+read -ABORT, as everywhere in the I vertical: a falsified clause answers UNSAT.
 
 Readings of the doc, and findings:
 - Cell signature. The doc's design names six members in the signature; the library script's
@@ -53,9 +54,13 @@ Readings of the doc, and findings:
   about 15 r1 and 15 r2 bases per 1,000 draws (core filter: 178 and 22). `signature="core"` is
   the script's filter. The doc's coincidence "MCG = GUC-DET = PICK-FIRST on both cells" therefore
   holds by construction under "full".
-- POLARITY never aborts in the zoo (C0 returns its assignment unchecked), so on this decision
-  channel it claims SAT in both cells; in r2 its witness fails, which the scorer's `valid` flag
-  records. The library's scratch POLARITY checked its assignment and answered NO instead.
+- POLARITY is `XF-POLARITY`, the zoo's C0 POLARITY read -ABORT (the library's scratch POLARITY and
+  I E1-E6's CNF-POLARITY): its assignment is checked and a falsified clause answers UNSAT, so it says
+  NO in r2, with the other variable-driven members. (Built first with the zoo's POLARITY, which never
+  aborts and so claimed SAT in both cells; aligned in the second pass, 2026-12-02. The cells are
+  unchanged: "POLARITY succeeds" and "its assignment satisfies" are the same test.)
+- L-SW's negative answer is IMPOSSIBLE, as the English and graph encodings of I E1-E6 say (the
+  library's L-SW said NO; aligned in the second pass): only the CNF says UNSAT.
 - PICK-MINDEG is not part of the signature; it succeeds on some bases of each cell and fails on
   others (`params.decisions` records it).
 - Selection on members' behaviour (SCOPE §6 rule 6): both cells are defined by named members'
@@ -71,7 +76,7 @@ Readings of the doc, and findings:
 - **Domain / framing:** SAT-native (random 3-SAT) / CNF
 - **Ground truth:** `{"n_solutions": 3, "satisfiable": true}`
 - **Hashes:** content `cedd46c604a159c2`, base `cedd46c604a159c2`, source `None`; seed 781368 (dev)
-- **Params:** `{"cell_type": "r2", "decisions": {"GREEDY-MENTION": "UNSAT", "GUC-DET (C2)": "SAT", "MCG (C2)": "SAT", "PICK-FIRST (C1)": "SAT", "PICK-MINDEG (C1)": "UNSAT", "POLARITY (C0) witness": "invalid", "UC-DET (C2)": "UNSAT"}, "encoding": "C", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREE…`
+- **Params:** `{"cell_type": "r2", "decisions": {"GREEDY-MENTION (C1)": "UNSAT", "GUC-DET (C2)": "SAT", "MCG (C2)": "SAT", "PICK-FIRST (C1)": "SAT", "PICK-MINDEG (C1)": "UNSAT", "POLARITY (C0)": "UNSAT", "UC-DET (C2)": "UNSAT"}, "encoding": "C", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREEDY-ME…`
 - **Prompt tokens (regex-digit-split-v1):** 417
 
 <details><summary>Prompt</summary>
@@ -117,20 +122,20 @@ Think it through as carefully as you need. If no such assignment exists, finish 
 |---|---|---|---|---|
 | ALWAYS-UNSAT (A1 give-up) | A1 | UNSAT | Native on C (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3… | GIVEUP early ('too many constraints to check'); no witness attempted |
 | EXACT | null | SAT | Native on C (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3… | a witness checked against every clause, or a closed refutation |
-| GREEDY-MENTION | C1 | UNSAT | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| GREEDY-MENTION (C1) | C1 | UNSAT | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
 | GUC-DET (C2) | C2 | x1=F x2=T x3=F x4=T x5=F x6=F x7=T x8=F | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | satisfies a literal of a shortest open clause at every step |
 | MCG (C2) | C2 | x1=F x2=T x3=F x4=F x5=F x6=F x7=T x8=F | Transported on C (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | chooses next the group with the fewest options left that do not clash with the picks so far; picks its first … |
 | PICK-FIRST (C1) | C1 | x1=F x2=T x3=F x4=F x5=F x6=F x7=T x8=F | Transported on C (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | goes group by group (clause by clause) in the listed order, picking the first option that does not clash with… |
 | PICK-MINDEG (C1) | C1 | UNSAT | Transported on C (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | groups in the listed order; within a group, picks the compatible option with the fewest clashes overall (stat… |
-| POLARITY (C0) | C0 | x1=F x2=T x3=T x4=T x5=T x6=F x7=T x8=F | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| POLARITY (C0) | C0 | UNSAT | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
 | RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Native on C (home: any). p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cel… | no procedure determines the verdict |
 | UC-DET (C2) | C2 | UNSAT | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GREEDY-MENTION +1.45, PICK-MINDEG (C1) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29, EXACT +0.00
-- *answer = UNSAT*: EXACT +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, POLARITY (C0) +1.45, RANDOM (H) +0.29
-- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
+- *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GREEDY-MENTION (C1) +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
+- *answer = UNSAT*: EXACT +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, RANDOM (H) +0.29, ALWAYS-UNSAT (A1 give-up) +0.00
+- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION (C1) +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
 
 Notes: Reverse direction: the graph rendering is the longest (statements and tokens), so length and formalism are crossed relative to I E1-E6. The three encodings are one task: member predictions are identical.
 
@@ -139,7 +144,7 @@ Notes: Reverse direction: the graph rendering is the longest (statements and tok
 - **Domain / framing:** SAT-native (random 3-SAT) / graph: one vertex per group
 - **Ground truth:** `{"n_solutions": 3, "satisfiable": true}`
 - **Hashes:** content `cedd46c604a159c2`, base `cedd46c604a159c2`, source `cedd46c604a159c2`; seed 781368 (dev)
-- **Params:** `{"cell_type": "r2", "decisions": {"GREEDY-MENTION": "UNSAT", "GUC-DET (C2)": "SAT", "MCG (C2)": "SAT", "PICK-FIRST (C1)": "SAT", "PICK-MINDEG (C1)": "UNSAT", "POLARITY (C0) witness": "invalid", "UC-DET (C2)": "UNSAT"}, "encoding": "G-GROUP", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET…`
+- **Params:** `{"cell_type": "r2", "decisions": {"GREEDY-MENTION (C1)": "UNSAT", "GUC-DET (C2)": "SAT", "MCG (C2)": "SAT", "PICK-FIRST (C1)": "SAT", "PICK-MINDEG (C1)": "UNSAT", "POLARITY (C0)": "UNSAT", "UC-DET (C2)": "UNSAT"}, "encoding": "G-GROUP", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GRE…`
 - **Prompt tokens (regex-digit-split-v1):** 2710
 
 <details><summary>Prompt</summary>
@@ -422,20 +427,20 @@ Think it through as carefully as you need. If this is impossible, finish with th
 |---|---|---|---|---|
 | ALWAYS-UNSAT (A1 give-up) | A1 | UNSAT | Native on G-GROUP (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the… | GIVEUP early ('too many constraints to check'); no witness attempted |
 | EXACT | null | SAT | Native on G-GROUP (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the… | a witness checked against every clause, or a closed refutation |
-| GREEDY-MENTION | C1 | UNSAT | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| GREEDY-MENTION (C1) | C1 | UNSAT | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
 | GUC-DET (C2) | C2 | x1=F x2=T x3=F x4=T x5=F x6=F x7=T x8=F | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | satisfies a literal of a shortest open clause at every step |
 | MCG (C2) | C2 | x1=F x2=T x3=F x4=F x5=F x6=F x7=T x8=F | Native on G-GROUP (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over… | chooses next the group with the fewest options left that do not clash with the picks so far; picks its first … |
 | PICK-FIRST (C1) | C1 | x1=F x2=T x3=F x4=F x5=F x6=F x7=T x8=F | Native on G-GROUP (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over… | goes group by group (clause by clause) in the listed order, picking the first option that does not clash with… |
 | PICK-MINDEG (C1) | C1 | UNSAT | Native on G-GROUP (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over… | groups in the listed order; within a group, picks the compatible option with the fewest clashes overall (stat… |
-| POLARITY (C0) | C0 | x1=F x2=T x3=T x4=T x5=T x6=F x7=T x8=F | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| POLARITY (C0) | C0 | UNSAT | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
 | RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Native on G-GROUP (home: any). p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); t… | no procedure determines the verdict |
 | UC-DET (C2) | C2 | UNSAT | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GREEDY-MENTION +1.45, PICK-MINDEG (C1) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29, EXACT +0.00
-- *answer = UNSAT*: EXACT +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, POLARITY (C0) +1.45, RANDOM (H) +0.29
-- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
+- *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GREEDY-MENTION (C1) +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
+- *answer = UNSAT*: EXACT +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, RANDOM (H) +0.29, ALWAYS-UNSAT (A1 give-up) +0.00
+- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION (C1) +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
 
 Notes: Reverse direction: the graph rendering is the longest (statements and tokens), so length and formalism are crossed relative to I E1-E6. The three encodings are one task: member predictions are identical.
 
@@ -444,7 +449,7 @@ Notes: Reverse direction: the graph rendering is the longest (statements and tok
 - **Domain / framing:** SAT-native (random 3-SAT) / CNF
 - **Ground truth:** `{"n_solutions": 10, "satisfiable": true}`
 - **Hashes:** content `2651fb39deef9b23`, base `2651fb39deef9b23`, source `None`; seed 969037 (dev)
-- **Params:** `{"cell_type": "r1", "decisions": {"GREEDY-MENTION": "SAT", "GUC-DET (C2)": "UNSAT", "MCG (C2)": "UNSAT", "PICK-FIRST (C1)": "UNSAT", "PICK-MINDEG (C1)": "SAT", "POLARITY (C0) witness": "valid", "UC-DET (C2)": "SAT"}, "encoding": "C", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREEDY…`
+- **Params:** `{"cell_type": "r1", "decisions": {"GREEDY-MENTION (C1)": "SAT", "GUC-DET (C2)": "UNSAT", "MCG (C2)": "UNSAT", "PICK-FIRST (C1)": "UNSAT", "PICK-MINDEG (C1)": "SAT", "POLARITY (C0)": "SAT", "UC-DET (C2)": "SAT"}, "encoding": "C", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREEDY-MENT…`
 - **Prompt tokens (regex-digit-split-v1):** 373
 
 <details><summary>Prompt</summary>
@@ -486,20 +491,20 @@ Think it through as carefully as you need. If no such assignment exists, finish 
 |---|---|---|---|---|
 | ALWAYS-UNSAT (A1 give-up) | A1 | UNSAT | Native on C (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3… | GIVEUP early ('too many constraints to check'); no witness attempted |
 | EXACT | null | SAT | Native on C (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3… | a witness checked against every clause, or a closed refutation |
-| GREEDY-MENTION | C1 | x1=F x2=F x3=T x4=T x5=F x6=T x7=T x8=T | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| GREEDY-MENTION (C1) | C1 | x1=F x2=F x3=T x4=T x5=F x6=T x7=T x8=T | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
 | GUC-DET (C2) | C2 | UNSAT | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | satisfies a literal of a shortest open clause at every step |
 | MCG (C2) | C2 | UNSAT | Transported on C (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | chooses next the group with the fewest options left that do not clash with the picks so far; picks its first … |
 | PICK-FIRST (C1) | C1 | UNSAT | Transported on C (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | goes group by group (clause by clause) in the listed order, picking the first option that does not clash with… |
 | PICK-MINDEG (C1) | C1 | x1=F x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Transported on C (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | groups in the listed order; within a group, picks the compatible option with the fewest clashes overall (stat… |
-| POLARITY (C0) | C0 | x1=F x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| POLARITY (C0) | C0 | x1=F x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
 | RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Native on C (home: any). p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the cel… | no procedure determines the verdict |
 | UC-DET (C2) | C2 | x1=T x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Native on C (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = 3 o… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, RANDOM (H) +0.29, EXACT +0.00
-- *answer = UNSAT*: EXACT +1.45, GREEDY-MENTION +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
-- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
+- *answer = UNSAT*: EXACT +1.45, GREEDY-MENTION (C1) +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
+- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION (C1) +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
 
 Notes: Reverse direction: the graph rendering is the longest (statements and tokens), so length and formalism are crossed relative to I E1-E6. The three encodings are one task: member predictions are identical.
 
@@ -508,7 +513,7 @@ Notes: Reverse direction: the graph rendering is the longest (statements and tok
 - **Domain / framing:** SAT-native (random 3-SAT) / graph: one vertex per group
 - **Ground truth:** `{"n_solutions": 10, "satisfiable": true}`
 - **Hashes:** content `2651fb39deef9b23`, base `2651fb39deef9b23`, source `2651fb39deef9b23`; seed 969037 (dev)
-- **Params:** `{"cell_type": "r1", "decisions": {"GREEDY-MENTION": "SAT", "GUC-DET (C2)": "UNSAT", "MCG (C2)": "UNSAT", "PICK-FIRST (C1)": "UNSAT", "PICK-MINDEG (C1)": "SAT", "POLARITY (C0) witness": "valid", "UC-DET (C2)": "SAT"}, "encoding": "G-GROUP", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, …`
+- **Params:** `{"cell_type": "r1", "decisions": {"GREEDY-MENTION (C1)": "SAT", "GUC-DET (C2)": "UNSAT", "MCG (C2)": "UNSAT", "PICK-FIRST (C1)": "UNSAT", "PICK-MINDEG (C1)": "SAT", "POLARITY (C0)": "SAT", "UC-DET (C2)": "SAT"}, "encoding": "G-GROUP", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREED…`
 - **Prompt tokens (regex-digit-split-v1):** 1756
 
 <details><summary>Prompt</summary>
@@ -689,20 +694,20 @@ Think it through as carefully as you need. If this is impossible, finish with th
 |---|---|---|---|---|
 | ALWAYS-UNSAT (A1 give-up) | A1 | UNSAT | Native on G-GROUP (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the… | GIVEUP early ('too many constraints to check'); no witness attempted |
 | EXACT | null | SAT | Native on G-GROUP (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the… | a witness checked against every clause, or a closed refutation |
-| GREEDY-MENTION | C1 | x1=F x2=F x3=T x4=T x5=F x6=T x7=T x8=T | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| GREEDY-MENTION (C1) | C1 | x1=F x2=F x3=T x4=T x5=F x6=T x7=T x8=T | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
 | GUC-DET (C2) | C2 | UNSAT | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | satisfies a literal of a shortest open clause at every step |
 | MCG (C2) | C2 | UNSAT | Native on G-GROUP (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over… | chooses next the group with the fewest options left that do not clash with the picks so far; picks its first … |
 | PICK-FIRST (C1) | C1 | UNSAT | Native on G-GROUP (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over… | goes group by group (clause by clause) in the listed order, picking the first option that does not clash with… |
 | PICK-MINDEG (C1) | C1 | x1=F x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Native on G-GROUP (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over… | groups in the listed order; within a group, picks the compatible option with the fewest clashes overall (stat… |
-| POLARITY (C0) | C0 | x1=F x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| POLARITY (C0) | C0 | x1=F x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
 | RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Native on G-GROUP (home: any). p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); t… | no procedure determines the verdict |
 | UC-DET (C2) | C2 | x1=T x2=F x3=T x4=F x5=F x6=T x7=T x8=T | Transported on G-GROUP (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over … | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
 - *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, RANDOM (H) +0.29, EXACT +0.00
-- *answer = UNSAT*: EXACT +1.45, GREEDY-MENTION +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
-- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
+- *answer = UNSAT*: EXACT +1.45, GREEDY-MENTION (C1) +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
+- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION (C1) +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
 
 Notes: Reverse direction: the graph rendering is the longest (statements and tokens), so length and formalism are crossed relative to I E1-E6. The three encodings are one task: member predictions are identical.
 
@@ -711,7 +716,7 @@ Notes: Reverse direction: the graph rendering is the longest (statements and tok
 - **Domain / framing:** SAT-native (random 3-SAT) / logic: switch rules
 - **Ground truth:** `{"n_solutions": 7, "satisfiable": true}`
 - **Hashes:** content `6f3e140466c169dc`, base `6f3e140466c169dc`, source `6f3e140466c169dc`; seed 556870 (dev)
-- **Params:** `{"cell_type": "r2", "decisions": {"GREEDY-MENTION": "UNSAT", "GUC-DET (C2)": "SAT", "MCG (C2)": "SAT", "PICK-FIRST (C1)": "SAT", "PICK-MINDEG (C1)": "UNSAT", "POLARITY (C0) witness": "invalid", "UC-DET (C2)": "UNSAT"}, "encoding": "L-SW", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, G…`
+- **Params:** `{"cell_type": "r2", "decisions": {"GREEDY-MENTION (C1)": "UNSAT", "GUC-DET (C2)": "SAT", "MCG (C2)": "SAT", "PICK-FIRST (C1)": "SAT", "PICK-MINDEG (C1)": "UNSAT", "POLARITY (C0)": "UNSAT", "UC-DET (C2)": "UNSAT"}, "encoding": "L-SW", "filters": "r1: PICK-FIRST, MCG, GUC-DET dead-end; UC-DET, GREEDY…`
 - **Prompt tokens (regex-digit-split-v1):** 724
 
 <details><summary>Prompt</summary>
@@ -744,7 +749,7 @@ A panel has 8 switches, numbered 1 to 8; each switch is either on or off. Here a
 24. At least one of these is true: switch 3 is on, switch 4 is off, switch 1 is on.
 Question: Can all of the rules hold at the same time? If they can, give a setting of the switches that satisfies every rule.
 
-Think it through as carefully as you need. If the rules cannot all hold, finish with the line "ANSWER: NO". Otherwise finish with the line "ANSWER:" followed by the numbers of the switches that are on, separated by spaces (every other switch is off).
+Think it through as carefully as you need. If the rules cannot all hold, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by the numbers of the switches that are on, separated by spaces (every other switch is off).
 ```
 
 </details>
@@ -753,19 +758,19 @@ Think it through as carefully as you need. If the rules cannot all hold, finish 
 |---|---|---|---|---|
 | ALWAYS-UNSAT (A1 give-up) | A1 | UNSAT | Native on L-SW (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K … | GIVEUP early ('too many constraints to check'); no witness attempted |
 | EXACT | null | SAT | Native on L-SW (home: any). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K … | a witness checked against every clause, or a closed refutation |
-| GREEDY-MENTION | C1 | UNSAT | Native on L-SW (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = … | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
+| GREEDY-MENTION (C1) | C1 | UNSAT | Native on L-SW (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = … | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
 | GUC-DET (C2) | C2 | x1=T x2=F x3=T x4=T x5=T x6=T x7=F x8=F | Native on L-SW (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = … | satisfies a literal of a shortest open clause at every step |
 | MCG (C2) | C2 | x1=F x2=F x3=T x4=T x5=T x6=T x7=F x8=T | Transported on L-SW (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 ov… | chooses next the group with the fewest options left that do not clash with the picks so far; picks its first … |
 | PICK-FIRST (C1) | C1 | x1=F x2=F x3=T x4=T x5=T x6=T x7=F x8=F | Transported on L-SW (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 ov… | goes group by group (clause by clause) in the listed order, picking the first option that does not clash with… |
 | PICK-MINDEG (C1) | C1 | UNSAT | Transported on L-SW (home: G-GROUP). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 ov… | groups in the listed order; within a group, picks the compatible option with the fewest clashes overall (stat… |
-| POLARITY (C0) | C0 | x1=T x2=T x3=T x4=T x5=F x6=T x7=F x8=T | Native on L-SW (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = … | value = static majority sign of each variable over all clauses; never refers to earlier commitments |
+| POLARITY (C0) | C0 | UNSAT | Native on L-SW (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = … | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
 | RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Native on L-SW (home: any). p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 3 outcome classes); the … | no procedure determines the verdict |
 | UC-DET (C2) | C2 | UNSAT | Native on L-SW (home: C). p_h(its class) = 1 - eps + eps/K = 0.933, eps/K = 0.033 on each other class (uniform slip eps = 0.1 over the K = … | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GREEDY-MENTION +1.45, PICK-MINDEG (C1) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29, EXACT +0.00
-- *answer = UNSAT*: EXACT +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, POLARITY (C0) +1.45, RANDOM (H) +0.29
-- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
+- *answer = SAT*: ALWAYS-UNSAT (A1 give-up) +1.45, GREEDY-MENTION (C1) +1.45, PICK-MINDEG (C1) +1.45, POLARITY (C0) +1.45, UC-DET (C2) +1.45, RANDOM (H) +0.29
+- *answer = UNSAT*: EXACT +1.45, GUC-DET (C2) +1.45, MCG (C2) +1.45, PICK-FIRST (C1) +1.45, RANDOM (H) +0.29, ALWAYS-UNSAT (A1 give-up) +0.00
+- *answer = other*: ALWAYS-UNSAT (A1 give-up) +0.00, EXACT +0.00, GREEDY-MENTION (C1) +0.00, GUC-DET (C2) +0.00, MCG (C2) +0.00, PICK-FIRST (C1) +0.00
 
 Notes: Reverse direction: the graph rendering is the longest (statements and tokens), so length and formalism are crossed relative to I E1-E6. The three encodings are one task: member predictions are identical.

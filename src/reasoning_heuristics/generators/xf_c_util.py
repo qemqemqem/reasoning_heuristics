@@ -15,7 +15,11 @@ E8 (logic-native gadget, I §2.6 E8): the B4/C4 E1 disjunction gadget (P = 1, or
     L-CNF    the gadget premise as its four clauses in English ("The box is red or the jar is blue.")
     C        the same clauses as symbolic CNF over x1..x5, with an entailment question.
 
-The prompts follow the library's renderers (`scripts/cross_formalism/cf_other_bases.py`).
+The prompts follow the library's renderers (`scripts/cross_formalism/cf_other_bases.py`), except that
+L-SW's negative answer is IMPOSSIBLE (the library's L-SW said NO): as in I E1-E6, the English and graph
+encodings share the negative word IMPOSSIBLE and the CNF keeps UNSAT, so the negative word does not
+differ between the English and the graph rendering of one base (E7's readout is the false-NO rate by
+encoding), and "ANSWER: none" (every switch off) cannot be confused with the negative answer.
 """
 
 from __future__ import annotations
@@ -34,7 +38,7 @@ from reasoning_heuristics.problems.sat.cnf import CNF
 
 E7_FORMATS = {
     "C": "After the line ANSWER:, UNSAT or the variables set to true",
-    "L-SW": "After the line ANSWER:, NO or the numbers of the switches that are on",
+    "L-SW": "After the line ANSWER:, IMPOSSIBLE or the numbers of the switches that are on",
     "G-GROUP": "After the line ANSWER:, IMPOSSIBLE or one line `group: vertex` per group",
 }
 E7_ENCODINGS = ("C", "L-SW", "G-GROUP")
@@ -100,9 +104,9 @@ def render_e7(cnf: CNF, enc: str, labels: list[list[str]] | None = None) -> str:
                   for i, c in enumerate(cnf.clauses, 1)]
         lines.append("Question: Can all of the rules hold at the same time? If they can, give a setting of the switches "
                      "that satisfies every rule.")
-        fmt = ('Think it through as carefully as you need. If the rules cannot all hold, finish with the line "ANSWER: NO". '
-               'Otherwise finish with the line "ANSWER:" followed by the numbers of the switches that are on, separated by '
-               "spaces (every other switch is off).")
+        fmt = ('Think it through as carefully as you need. If the rules cannot all hold, finish with the line '
+               '"ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by the numbers of the switches that '
+               "are on, separated by spaces (every other switch is off).")
     elif enc == "G-GROUP":
         if labels is None:
             raise ValueError("G-GROUP needs vertex labels")

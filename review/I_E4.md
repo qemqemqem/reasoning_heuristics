@@ -12,7 +12,10 @@ I E4: feasibility near the threshold, dead ends and collapse (I doc §2.6 E4, §
 Question: which members produce false IMPOSSIBLE (and false "possible") in each formalism?
 
 Design. n = 12 vertices, m drawn from {22, 24, 26}, k = 3. Each base is posed in the four encodings
-G, S, C, L with matched orders (`xf_b_util`), as a find-or-impossible question. Cells by computed
+G, S, C, L as a find-or-impossible question, on the convention of I E1 (`xf_a_util`): every
+encoding of a base is one canonical 3-colouring task (same `instance` and content hash), orders are
+matched (I §1.4), and every answer is read through `params.answer_map` as a colouring of the graph
+or IMPOSSIBLE, with partitions as outcome classes on every encoding (I §0.5 P3). Cells by computed
 signature (the library's `find_e4_cells`):
 
 | cell   | truth          | signature (computed on the base, asserted on every encoding)                       |
@@ -25,704 +28,729 @@ signature (the library's `find_e4_cells`):
 | c-twin | colourable     | c minus its last edge (one set with c: the truth flips with one edge)               |
 
 Cells a1, a2 and b are one set each (4 items); c and c-twin share a set (8 items). `per_cell` counts
-sets, so the smoke tier has 20 items and dev 100.
+sets, so the smoke tier has 20 items and dev 100. Within a set every item carries the base hash of
+the set's main instance (c's for c-twin, which is derived from it); a1, a2, b and c are the base
+items of their sets.
 
-Members (every one computed on every encoding, natively or transported, `params.member_how`):
-graph-home FF-LIST, FF-LIST-INFEAS, FF-LABEL, LF, DSATUR, DPLL-LIST, DPLL-DSATUR, DROP-LAST-1;
-CNF-home UC-DET, UC-DET-INDEX, GUC-DET, POLARITY, GREEDY-MENTION, DPLL-MENTION, DPLL-INDEX, DPLL-OCC;
-logic-home FIRST, BICOND, ONL(1), ONL(64); EXACT (set-valued), RANDOM (H), ALWAYS-NO (A1); and on the
-c items PERCEPTION-NOISE (each statement dropped with p = 0.03: an edge on G and S, a clause on C and
-L; I doc fact 6). With matched orders every deterministic member's canonical answer is the same in all
-four encodings, which `check_set` asserts: any cross-encoding change in the answers is a change of
-weights.
+Members: I E1's (`xf_a_util.member_specs`), every one computed on every encoding, natively or
+transported (`params.how`): graph-home FF-LIST, FF-LIST-INFEAS, FF-LABEL, LF, DSATUR, RO-FF,
+DPLL-LIST, DPLL-LIST-b12, DPLL-DSATUR, DROP-LAST-1; CNF-home UC-DET, UC-DET-INDEX, GUC-DET,
+DPLL-MENTION, DPLL-MENTION-b24, DPLL-INDEX, DPLL-OCC, POLARITY, GREEDY-MENTION (-ABORT, so they
+collapse); logic-home FIRST, BICOND, ONL(1), ONL(64); ALWAYS-IMPOSSIBLE (A1), EXACT, RANDOM (H); and
+on the c items PERCEPTION-NOISE (each statement dropped with p = 0.03: an edge on G and S, a clause
+on C and L; I doc fact 6). With matched orders every member's canonical answer is the same on G, S,
+C and L (the logic members' within their premise form), which `check_set` asserts: any
+cross-encoding change in the answers is a change of weights.
 
 Readings of the doc:
 - Cell b's "every constructive member succeeds" is applied to the seven greedy constructive members
   above (the library checked FF-LIST, UC-DET and DSATUR only); DPLL members are complete and succeed on
   every colourable item; DROP-LAST-1 is a relaxation and may return a colouring that breaks the
-  dropped edge. "≥ 6 colourings" counts labelled colourings (the library's `len(sols) >= 6`).
+  dropped edge. "≥ 6 colourings" counts labelled colourings (the library's `len(sols) >= 6`), which
+  every colourable graph with an edge meets, so it filters nothing; it is recorded and checked.
 - The a2 row of the doc's table ("unique partition"; FF-LABEL and LF also dead-end; GUC-DET succeeds)
   describes the library's one item, not the filter: a2 is selected on FF-LIST and UC-DET dead-ending
   with DSATUR succeeding, as the library's code does. Every item records what each member does.
-- POLARITY is read -ABORT (an assignment that falsifies a clause is a dead end), so on these CNFs it
-  joins the collapse members, as the doc computes; the zoo's C0 POLARITY has no dead end.
 - PERCEPTION-NOISE is listed on the uncolourable c items only, where every "possible" answer is an
   invalid witness (class other); on a colourable item its witness would need the misread instance's
   own solutions (not modelled).
-- The distributional members RO-FF, MIN-CONFLICTS and WALK are not listed (an optional arm), nor the
-  budgeted DPLL-LIST-b12 / DPLL-MENTION-b24 (no reference profile uses them). ETR is n/c on colouring
-  sets (doc fact 5).
-- Answer formats: see `xf_b_util` (C answers `<variable>=T/F`; S and L `<exam>: <slot>`; L says
-  IMPOSSIBLE when the statements cannot all be true).
+- Not listed: MIN-CONFLICTS and WALK (no witness-distribution forms in the zoo), ETR (n/c on colouring
+  sets, doc fact 5).
 
-Selection filters select on named members' behaviour (FF-LIST, UC-DET, DSATUR); they are the doc's
-cell definitions and are recorded on every item (`params.filters`).
+Second pass (2026-12-02): built by agent xf-b with C as a SatTask (assignment classes) and S / L with
+exam-named vertices (their own content hashes); now on I E1's convention, with E1's member list (it
+adds RO-FF, DPLL-LIST-b12 and DPLL-MENTION-b24, which the library lists on E4; the budgeted DPLLs are
+its "truncated search" source of false IMPOSSIBLE). The cells, filters and set checks are unchanged.
+
+Selection filters select on named members' behaviour (FF-LIST, UC-DET, DSATUR and the constructive
+members); they are the doc's cell definitions and are recorded on every item (`params.filters`).
 ```
 
 ## Items
 
-### a2/C — set `03134108d6`
+### c-twin/C — set `01e0541c50`
 
-- **Domain / framing:** 3-SAT (direct encoding of 3-colouring) / CNF (direct encoding)
-- **Ground truth:** `{"colourable": true, "n_partitions": 3, "n_solutions": 18, "satisfiable": true}`
-- **Hashes:** content `b16a4a19c50c0749`, base `4ef00ede0a49d07a`, source `4ef00ede0a49d07a`; seed 881549 (dev)
-- **Params:** `{"design_cell": "a2", "encoding": "C", "exam_names": {"v25": "Algebra", "v30": "Ceramics", "v34": "Finance", "v50": "Italian", "v54": "Kinetics", "v56": "Latin", "v58": "Mechanics", "v72": "Poetry", "v74": "Statistics", "v75": "Tectonics", "v97": "Welding", "v99": "Zoology"}, "filters": ["colourabl…`
-- **Prompt tokens (regex-digit-split-v1):** 1528
+- **Domain / framing:** 3-colouring (cross-formalism) / C: CNF (direct encoding) over opaque variables x01..
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 4, "n_completions": 24}`
+- **Hashes:** content `7ead48eabf0604e0`, base `ce48c311dc08153b`, source `ce48c311dc08153b`; seed 936982 (dev)
+- **Params:** `{"answer_map": {"atoms": {"x01": ["v27", 1], "x02": ["v27", 2], "x03": ["v27", 3], "x04": ["v33", 1], "x05": ["v33", 2], "x06": ["v33", 3], "x07": ["v35", 1], "x08": ["v35", 2], "x09": ["v35", 3], "x10": ["v43", 1], "x11": ["v43", 2], "x12": ["v43", 3], "x13": ["v46", 1], "x14": ["v46", 2], "x15": …`
+- **Prompt tokens (regex-digit-split-v1):** 1408
 
 <details><summary>Prompt</summary>
 
 ```text
-CNF formula over 36 Boolean variables (x01 to x36) with 114 clauses (in this order):
-(x31 ∨ x32 ∨ x33)
-(x25 ∨ x26 ∨ x27)
-(x34 ∨ x35 ∨ x36)
-(x16 ∨ x17 ∨ x18)
-(x13 ∨ x14 ∨ x15)
-(x22 ∨ x23 ∨ x24)
-(x07 ∨ x08 ∨ x09)
-(x04 ∨ x05 ∨ x06)
-(x19 ∨ x20 ∨ x21)
-(x10 ∨ x11 ∨ x12)
+CNF formula over 36 Boolean variables (x01 to x36) with 117 clauses (in this order):
 (x28 ∨ x29 ∨ x30)
+(x07 ∨ x08 ∨ x09)
 (x01 ∨ x02 ∨ x03)
-(¬x31 ∨ ¬x32)
-(¬x31 ∨ ¬x33)
-(¬x32 ∨ ¬x33)
-(¬x25 ∨ ¬x26)
-(¬x25 ∨ ¬x27)
-(¬x26 ∨ ¬x27)
-(¬x34 ∨ ¬x35)
-(¬x34 ∨ ¬x36)
-(¬x35 ∨ ¬x36)
-(¬x16 ∨ ¬x17)
-(¬x16 ∨ ¬x18)
-(¬x17 ∨ ¬x18)
-(¬x13 ∨ ¬x14)
-(¬x13 ∨ ¬x15)
-(¬x14 ∨ ¬x15)
-(¬x22 ∨ ¬x23)
-(¬x22 ∨ ¬x24)
-(¬x23 ∨ ¬x24)
-(¬x07 ∨ ¬x08)
-(¬x07 ∨ ¬x09)
-(¬x08 ∨ ¬x09)
-(¬x04 ∨ ¬x05)
-(¬x04 ∨ ¬x06)
-(¬x05 ∨ ¬x06)
-(¬x19 ∨ ¬x20)
-(¬x19 ∨ ¬x21)
-(¬x20 ∨ ¬x21)
-(¬x10 ∨ ¬x11)
-(¬x10 ∨ ¬x12)
-(¬x11 ∨ ¬x12)
+(x25 ∨ x26 ∨ x27)
+(x22 ∨ x23 ∨ x24)
+(x13 ∨ x14 ∨ x15)
+(x10 ∨ x11 ∨ x12)
+(x34 ∨ x35 ∨ x36)
+(x19 ∨ x20 ∨ x21)
+(x16 ∨ x17 ∨ x18)
+(x04 ∨ x05 ∨ x06)
+(x31 ∨ x32 ∨ x33)
 (¬x28 ∨ ¬x29)
 (¬x28 ∨ ¬x30)
 (¬x29 ∨ ¬x30)
+(¬x07 ∨ ¬x08)
+(¬x07 ∨ ¬x09)
+(¬x08 ∨ ¬x09)
 (¬x01 ∨ ¬x02)
 (¬x01 ∨ ¬x03)
 (¬x02 ∨ ¬x03)
-(¬x31 ∨ ¬x13)
-(¬x32 ∨ ¬x14)
-(¬x33 ∨ ¬x15)
-(¬x31 ∨ ¬x10)
-(¬x32 ∨ ¬x11)
-(¬x33 ∨ ¬x12)
-(¬x31 ∨ ¬x28)
-(¬x32 ∨ ¬x29)
-(¬x33 ∨ ¬x30)
-(¬x25 ∨ ¬x16)
-(¬x26 ∨ ¬x17)
-(¬x27 ∨ ¬x18)
-(¬x25 ∨ ¬x04)
-(¬x26 ∨ ¬x05)
-(¬x27 ∨ ¬x06)
-(¬x34 ∨ ¬x13)
-(¬x35 ∨ ¬x14)
-(¬x36 ∨ ¬x15)
-(¬x34 ∨ ¬x04)
-(¬x35 ∨ ¬x05)
-(¬x36 ∨ ¬x06)
-(¬x34 ∨ ¬x28)
-(¬x35 ∨ ¬x29)
-(¬x36 ∨ ¬x30)
-(¬x16 ∨ ¬x22)
-(¬x17 ∨ ¬x23)
-(¬x18 ∨ ¬x24)
-(¬x16 ∨ ¬x04)
-(¬x17 ∨ ¬x05)
-(¬x18 ∨ ¬x06)
-(¬x16 ∨ ¬x28)
-(¬x17 ∨ ¬x29)
-(¬x18 ∨ ¬x30)
-(¬x13 ∨ ¬x07)
-(¬x14 ∨ ¬x08)
-(¬x15 ∨ ¬x09)
-(¬x13 ∨ ¬x28)
-(¬x14 ∨ ¬x29)
-(¬x15 ∨ ¬x30)
-(¬x22 ∨ ¬x04)
-(¬x23 ∨ ¬x05)
-(¬x24 ∨ ¬x06)
-(¬x22 ∨ ¬x19)
-(¬x23 ∨ ¬x20)
-(¬x24 ∨ ¬x21)
-(¬x22 ∨ ¬x28)
-(¬x23 ∨ ¬x29)
-(¬x24 ∨ ¬x30)
+(¬x25 ∨ ¬x26)
+(¬x25 ∨ ¬x27)
+(¬x26 ∨ ¬x27)
+(¬x22 ∨ ¬x23)
+(¬x22 ∨ ¬x24)
+(¬x23 ∨ ¬x24)
+(¬x13 ∨ ¬x14)
+(¬x13 ∨ ¬x15)
+(¬x14 ∨ ¬x15)
+(¬x10 ∨ ¬x11)
+(¬x10 ∨ ¬x12)
+(¬x11 ∨ ¬x12)
+(¬x34 ∨ ¬x35)
+(¬x34 ∨ ¬x36)
+(¬x35 ∨ ¬x36)
+(¬x19 ∨ ¬x20)
+(¬x19 ∨ ¬x21)
+(¬x20 ∨ ¬x21)
+(¬x16 ∨ ¬x17)
+(¬x16 ∨ ¬x18)
+(¬x17 ∨ ¬x18)
+(¬x04 ∨ ¬x05)
+(¬x04 ∨ ¬x06)
+(¬x05 ∨ ¬x06)
+(¬x31 ∨ ¬x32)
+(¬x31 ∨ ¬x33)
+(¬x32 ∨ ¬x33)
+(¬x28 ∨ ¬x22)
+(¬x29 ∨ ¬x23)
+(¬x30 ∨ ¬x24)
+(¬x28 ∨ ¬x10)
+(¬x29 ∨ ¬x11)
+(¬x30 ∨ ¬x12)
+(¬x28 ∨ ¬x19)
+(¬x29 ∨ ¬x20)
+(¬x30 ∨ ¬x21)
+(¬x28 ∨ ¬x16)
+(¬x29 ∨ ¬x17)
+(¬x30 ∨ ¬x18)
+(¬x28 ∨ ¬x04)
+(¬x29 ∨ ¬x05)
+(¬x30 ∨ ¬x06)
 (¬x07 ∨ ¬x01)
 (¬x08 ∨ ¬x02)
 (¬x09 ∨ ¬x03)
-(¬x04 ∨ ¬x19)
-(¬x05 ∨ ¬x20)
-(¬x06 ∨ ¬x21)
-(¬x04 ∨ ¬x10)
-(¬x05 ∨ ¬x11)
-(¬x06 ∨ ¬x12)
-(¬x04 ∨ ¬x01)
-(¬x05 ∨ ¬x02)
-(¬x06 ∨ ¬x03)
-(¬x19 ∨ ¬x10)
-(¬x20 ∨ ¬x11)
-(¬x21 ∨ ¬x12)
-(¬x10 ∨ ¬x28)
-(¬x11 ∨ ¬x29)
-(¬x12 ∨ ¬x30)
+(¬x07 ∨ ¬x22)
+(¬x08 ∨ ¬x23)
+(¬x09 ∨ ¬x24)
+(¬x07 ∨ ¬x10)
+(¬x08 ∨ ¬x11)
+(¬x09 ∨ ¬x12)
+(¬x07 ∨ ¬x34)
+(¬x08 ∨ ¬x35)
+(¬x09 ∨ ¬x36)
+(¬x07 ∨ ¬x19)
+(¬x08 ∨ ¬x20)
+(¬x09 ∨ ¬x21)
+(¬x07 ∨ ¬x16)
+(¬x08 ∨ ¬x17)
+(¬x09 ∨ ¬x18)
+(¬x01 ∨ ¬x25)
+(¬x02 ∨ ¬x26)
+(¬x03 ∨ ¬x27)
+(¬x01 ∨ ¬x31)
+(¬x02 ∨ ¬x32)
+(¬x03 ∨ ¬x33)
+(¬x25 ∨ ¬x13)
+(¬x26 ∨ ¬x14)
+(¬x27 ∨ ¬x15)
+(¬x25 ∨ ¬x10)
+(¬x26 ∨ ¬x11)
+(¬x27 ∨ ¬x12)
+(¬x25 ∨ ¬x04)
+(¬x26 ∨ ¬x05)
+(¬x27 ∨ ¬x06)
+(¬x25 ∨ ¬x31)
+(¬x26 ∨ ¬x32)
+(¬x27 ∨ ¬x33)
+(¬x22 ∨ ¬x13)
+(¬x23 ∨ ¬x14)
+(¬x24 ∨ ¬x15)
+(¬x22 ∨ ¬x16)
+(¬x23 ∨ ¬x17)
+(¬x24 ∨ ¬x18)
+(¬x22 ∨ ¬x04)
+(¬x23 ∨ ¬x05)
+(¬x24 ∨ ¬x06)
+(¬x13 ∨ ¬x34)
+(¬x14 ∨ ¬x35)
+(¬x15 ∨ ¬x36)
+(¬x13 ∨ ¬x19)
+(¬x14 ∨ ¬x20)
+(¬x15 ∨ ¬x21)
+(¬x13 ∨ ¬x16)
+(¬x14 ∨ ¬x17)
+(¬x15 ∨ ¬x18)
 Find an assignment of true/false to the variables that makes every clause true.
 
-Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by one `<variable>=T` or `<variable>=F` per variable, comma-separated, in this order: x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36.
+Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by the variables you set to true, separated by spaces (every other variable is false).
 ```
 
 </details>
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | UNSAT | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | GIVEUP early ('too many constraints to check'); no witness attempted |
-| BICOND (B4) | B4 | UNSAT | Home formalism: logic; on this encoding: transported via L (clauses have no direction). p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0… | K5 CONVERSE: each binary clause (not a or not b) read as 'a iff not b'; contradiction -> UNSAT |
-| DPLL-DSATUR (D) | D | x01=F x02=T x03=F x04=T x05=F x06=F x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=T x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | x01=T x02=F x03=F x04=F x05=T x06=F x07=F x08=T x09=F x10=T x11=F x12=F x13=T x14=F x15=F x16=F x17=F x18=T x19=F x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=T x20=F… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=T x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | x01=F x02=T x03=F x04=T x05=F x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=F x17=F x18=T x19=F x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | x01=F x02=T x03=F x04=T x05=F x06=F x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=T x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | neighbourhoods quoted without the late edges; conflicts on dropped edges [transported: run on the graph the c… |
-| DSATUR (C2) | C2 | x01=F x02=T x03=F x04=T x05=F x06=F x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=T x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour [transported:… |
-| EXACT | null | SAT | Home formalism: any; on this encoding: native. set-valued: uniform over its 18 solutions (satisfying assignment); a listed solution gets (1… | a witness checked against every clause, or a closed refutation |
-| FF-LABEL (C1) | C1 | UNSAT | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FF-LIST (C1) | C1 | UNSAT | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FF-LIST-INFEAS (C1) | C1 | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=T x11=F x12=F x13=F x14=T x15=F x16=F x17=T x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FIRST (B4) | B4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class … | commits to the first literal of each clause (clause form: every clause is a disjunction); contradiction -> UN… |
-| GREEDY-MENTION (C1) | C1 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| GUC-DET (C2) | C2 | x01=T x02=F x03=F x04=F x05=F x06=T x07=F x08=T x09=F x10=T x11=F x12=F x13=T x14=F x15=F x16=F x17=T x18=F x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | satisfies a literal of a shortest open clause at every step |
-| LF (C1) | C1 | UNSAT | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other c… | commits vertices by degree, highest first; first-fit colour; cites degree [transported: run on the graph the … |
-| ONL(1) (C4) | C4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class … | clause by clause in order, at most k cases kept, alternatives = the clause's literals; contradiction when the… |
-| ONL(64) (C4) | C4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class … | clause by clause in order, at most k cases kept, alternatives = the clause's literals; contradiction when the… |
-| POLARITY (C0) | C0 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Home formalism: any; on this encoding: native. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 9 out… | no procedure determines the verdict |
-| UC-DET (C2) | C2 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | x01=T x02=F x03=F x04=F x05=T x06=F x07=F x08=T x09=F x10=T x11=F x12=F x13=T x14=F x15=F x16=F x17=F x18=T x19=F x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed transported via L on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v27=3 v33=3 v35=1 v43=3 v46=1 v60=3 v75=2 v79=2 v80=2 v89=1 v90=1 v96=2 | Computed transported on C. Same partition as DSATUR (C2), GUC-DET (C2), DPLL-OCC (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.0… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v27=1 v33=1 v35=2 v43=1 v46=2 v60=1 v75=1 v79=3 v80=3 v89=2 v90=2 v96=1 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D). p_h(it… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed transported on C. Same partition as DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-INDEX (D). … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed transported on C. Same partition as DPLL-LIST (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h(… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h(its … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-INDEX (D). p_h(its clas… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v27=3 v33=3 v35=1 v43=3 v46=1 v60=3 v75=2 v79=2 v80=2 v89=1 v90=1 v96=2 | Computed native on C. Same partition as DSATUR (C2), DPLL-DSATUR (D), GUC-DET (C2). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v27=2 v33=3 v35=1 v43=2 v46=3 v60=3 v75=2 v79=2 v80=1 v89=1 v90=3 v96=2 | Computed transported on C. Its colouring is not a proper 3-colouring of the stated graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K =… | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v27=3 v33=3 v35=1 v43=3 v46=1 v60=3 v75=2 v79=2 v80=2 v89=1 v90=1 v96=2 | Computed transported on C. Same partition as DPLL-DSATUR (D), GUC-DET (C2), DPLL-OCC (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K =… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| EXACT | null | POSSIBLE | Computed native on C. set-valued: uniform over its 4 solutions (proper colouring with at most 3 colours); a listed solution gets (1 - eps)/… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | IMPOSSIBLE | Computed transported on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST (C1) | C1 | IMPOSSIBLE | Computed transported on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST-INFEAS (C1) | C1 | v27=2 v33=3 v35=1 v43=2 v46=3 v60=2 v75=2 v79=2 v80=1 v89=1 v90=3 v96=2 | Computed transported on C. Its colouring is not a proper 3-colouring of the stated graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K =… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v27=3 v33=3 v35=2 v43=3 v46=2 v60=3 v75=1 v79=1 v80=1 v89=2 v90=2 v96=1 | Computed native on C. Same partition as DSATUR (C2), DPLL-DSATUR (D), DPLL-OCC (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014… | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | IMPOSSIBLE | Computed transported on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits vertices by degree, highest first; first-fit colour; cites degree |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on C. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers and sol… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.82; P(v27,v33,v43,v60,v75,v96|v35,v…)=0.14 | Computed transported on C. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 7 outcome classes); the c… | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v27=1 v33=1 v35=2 v43=1 v46=2 v60=1 v75=1 v79=3 v80=3 v89=2 v90=2 v96=1 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h(its c… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = DPLL-LIST (D) / DPLL-MENTION (D)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-OCC (D) +1.91, DROP-LAST-1 (B1) +1.91
-- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-MENTION (D) +1.91
-- *answer = DSATUR (C2) / DPLL-DSATUR (D) / DROP-LAST-1 (B1)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-MENTION (D) +1.91, DPLL-OCC (D) +1.91
-- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-MENTION (D) +1.91
+- *answer = DPLL-LIST (D) / DPLL-LIST-b12 (D) / UC-DET-INDEX (C2) / DPLL-MENTION (D) / DPLL-…*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-OCC (D) +1.81, DROP-LAST-1 (B1) +1.81, DSATUR (C2) +1.81
+- *answer = DROP-LAST-1 (B1)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81
+- *answer = DSATUR (C2) / DPLL-DSATUR (D) / GUC-DET (C2) / DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81, DPLL-MENTION (D) +1.81
+- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81
 
-Notes: Colourable. FF-LIST and UC-DET both dead-end; DSATUR succeeds.
+Notes: The c base with its last edge removed: colourable. Same encodings; the truth flips with one edge.
 
-### a2/G — set `03134108d6`
+### c-twin/G — set `01e0541c50`
 
-- **Domain / framing:** colouring (k=3) / textbook graph
-- **Ground truth:** `{"colourable": true, "example": {"v25": 2, "v30": 1, "v34": 1, "v50": 3, "v54": 3, "v56": 2, "v58": 2, "v72": 3, "v74": 3, "v75": 1, "v97": 2, "v99": 2}, "k": 3, "n_colourings_up_to_renaming": 3}`
-- **Hashes:** content `4ef00ede0a49d07a`, base `4ef00ede0a49d07a`, source `None`; seed 881549 (dev)
-- **Params:** `{"design_cell": "a2", "encoding": "G", "exam_names": {"v25": "Algebra", "v30": "Ceramics", "v34": "Finance", "v50": "Italian", "v54": "Kinetics", "v56": "Latin", "v58": "Mechanics", "v72": "Poetry", "v74": "Statistics", "v75": "Tectonics", "v97": "Welding", "v99": "Zoology"}, "filters": ["colourabl…`
-- **Prompt tokens (regex-digit-split-v1):** 352
+- **Domain / framing:** 3-colouring (cross-formalism) / G: graph: vertices v10-v99 listed, edge list
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 4, "n_completions": 24}`
+- **Hashes:** content `7ead48eabf0604e0`, base `ce48c311dc08153b`, source `ce48c311dc08153b`; seed 936982 (dev)
+- **Params:** `{"answer_map": null, "design_cell": "c-twin", "edge_removed": ["v43", "v33"], "encoding": "G", "filters": ["the c base minus its last listed edge; colourable"], "formalism": "graph", "how": {"ALWAYS-IMPOSSIBLE (A1)": "native", "BICOND (B4)": "transported via L", "DPLL-DSATUR (D)": "native", "DPLL-I…`
+- **Prompt tokens (regex-digit-split-v1):** 355
 
 <details><summary>Prompt</summary>
 
 ```text
-Graph with 12 vertices and 22 edges.
-Vertices (in this order): v97, v74, v99, v56, v54, v72, v34, v30, v58, v50, v75, v25
+Graph with 12 vertices and 23 edges.
+Vertices (in this order): v89, v35, v27, v80, v79, v46, v43, v96, v75, v60, v33, v90
 Edges (in this order):
-v97 - v54
-v97 - v50
-v97 - v75
-v74 - v56
-v74 - v30
-v99 - v54
-v99 - v30
-v99 - v75
-v56 - v72
-v56 - v30
-v56 - v75
-v54 - v34
-v54 - v75
-v72 - v30
-v72 - v58
-v72 - v75
-v34 - v25
-v30 - v58
-v30 - v50
-v30 - v25
-v58 - v50
-v50 - v75
+v89 - v79
+v89 - v43
+v89 - v75
+v89 - v60
+v89 - v33
+v35 - v27
+v35 - v79
+v35 - v43
+v35 - v96
+v35 - v75
+v35 - v60
+v27 - v80
+v27 - v90
+v80 - v46
+v80 - v43
+v80 - v33
+v80 - v90
+v79 - v46
+v79 - v60
+v79 - v33
+v46 - v96
+v46 - v75
+v46 - v60
 Colour every vertex with one of the colours 1, 2, 3 so that the two ends of every edge get different colours.
 
-Think it through as carefully as you need. If no such colouring exists, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `<vertex>: <colour>` per vertex, in this order: v97, v74, v99, v56, v54, v72, v34, v30, v58, v50, v75, v25.
+Think it through as carefully as you need. If no such colouring exists, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `vertex: colour` per vertex, in this order: v89, v35, v27, v80, v79, v46, v43, v96, v75, v60, v33, v90.
 ```
 
 </details>
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | IMPOSSIBLE | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip ep… | GIVEUP early ('too many constraints'); no assignment attempted |
-| BICOND (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (un… | K5 CONVERSE: 'if A in slot c then B not in slot c' also read backwards; contradiction -> 'cannot all be true' |
-| DPLL-DSATUR (D) | D | v25=2 v30=1 v34=1 v50=3 v54=3 v56=2 v58=2 v72=3 v74=3 v75=1 v97=2 v99=2 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | v25=1 v30=2 v34=2 v50=1 v54=1 v56=3 v58=3 v72=1 v74=1 v75=2 v97=3 v99=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | v25=2 v30=3 v34=1 v50=2 v54=2 v56=1 v58=1 v72=2 v74=2 v75=3 v97=1 v99=1 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | v25=2 v30=3 v34=1 v50=2 v54=2 v56=1 v58=1 v72=2 v74=2 v75=3 v97=1 v99=1 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | v25=2 v30=1 v34=3 v50=2 v54=2 v56=3 v58=3 v72=2 v74=2 v75=1 v97=3 v99=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | v25=2 v30=1 v34=1 v50=3 v54=3 v56=2 v58=2 v72=3 v74=3 v75=1 v97=2 v99=2 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | neighbourhoods quoted without the late edges; conflicts on dropped edges |
-| DSATUR (C2) | C2 | v25=2 v30=1 v34=1 v50=3 v54=3 v56=2 v58=2 v72=3 v74=3 v75=1 v97=2 v99=2 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| EXACT | null | POSSIBLE | Home formalism: any; on this encoding: native. set-valued: uniform over its 3 solutions (proper colouring with at most 3 colours); a listed… | a completed procedure: a checked witness, or a closed refutation |
-| FF-LABEL (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST-INFEAS (C1) | C1 | v25=2 v30=3 v34=1 v50=1 v54=2 v56=2 v58=2 v72=1 v74=1 v75=3 v97=1 v99=1 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FIRST (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (un… | commits to the first-listed slot / disjunct of each disjunctive statement; contradiction -> 'cannot all be tr… |
-| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions [tr… |
-| GUC-DET (C2) | C2 | v25=1 v30=3 v34=2 v50=1 v54=1 v56=2 v58=2 v72=1 v74=1 v75=3 v97=2 v99=2 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | satisfies a literal of a shortest open clause at every step [transported: run on the direct encoding of the g… |
-| LF (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | commits vertices by degree, highest first; first-fit colour; cites degree |
-| ONL(1) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (un… | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| ONL(64) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (un… | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| POLARITY (C0) | C0 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | — | Home formalism: any; on this encoding: native. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on t… | no procedure determines the answer; trace content and verdict unrelated |
-| UC-DET (C2) | C2 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | v25=1 v30=2 v34=2 v50=1 v54=1 v56=3 v58=3 v72=1 v74=1 v75=2 v97=3 v99=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each othe… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v27=3 v33=3 v35=1 v43=3 v46=1 v60=3 v75=2 v79=2 v80=2 v89=1 v90=1 v96=2 | Computed native on G. Same partition as DSATUR (C2), GUC-DET (C2), DPLL-OCC (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v27=1 v33=1 v35=2 v43=1 v46=2 v60=1 v75=1 v79=3 v80=3 v89=2 v90=2 v96=1 | Computed transported on G. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D). p… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed native on G. Same partition as DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h(i… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed native on G. Same partition as DPLL-LIST (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h(its c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed transported on G. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v27=2 v33=2 v35=1 v43=2 v46=1 v60=2 v75=2 v79=3 v80=3 v89=1 v90=1 v96=2 | Computed transported on G. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), UC-DET-INDEX (C2), DPLL-MENTION (D), DPLL-INDEX (D). p_h(its… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v27=3 v33=3 v35=1 v43=3 v46=1 v60=3 v75=2 v79=2 v80=2 v89=1 v90=1 v96=2 | Computed transported on G. Same partition as DSATUR (C2), DPLL-DSATUR (D), GUC-DET (C2). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v27=2 v33=3 v35=1 v43=2 v46=3 v60=3 v75=2 v79=2 v80=1 v89=1 v90=3 v96=2 | Computed native on G. Its colouring is not a proper 3-colouring of the stated graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.01… | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v27=3 v33=3 v35=1 v43=3 v46=1 v60=3 v75=2 v79=2 v80=2 v89=1 v90=1 v96=2 | Computed native on G. Same partition as DPLL-DSATUR (D), GUC-DET (C2), DPLL-OCC (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.01… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| EXACT | null | POSSIBLE | Computed native on G. set-valued: uniform over its 4 solutions (proper colouring with at most 3 colours); a listed solution gets (1 - eps)/… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | IMPOSSIBLE | Computed native on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST (C1) | C1 | IMPOSSIBLE | Computed native on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST-INFEAS (C1) | C1 | v27=2 v33=3 v35=1 v43=2 v46=3 v60=2 v75=2 v79=2 v80=1 v89=1 v90=3 v96=2 | Computed native on G. Its colouring is not a proper 3-colouring of the stated graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.01… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed transported on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v27=3 v33=3 v35=2 v43=3 v46=2 v60=3 v75=1 v79=1 v80=1 v89=2 v90=2 v96=1 | Computed transported on G. Same partition as DSATUR (C2), DPLL-DSATUR (D), DPLL-OCC (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = … | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | IMPOSSIBLE | Computed native on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | commits vertices by degree, highest first; first-fit colour; cites degree |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed transported on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on G. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers and sol… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.82; P(v27,v33,v43,v60,v75,v96|v35,v…)=0.14 | Computed native on G. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 7 outcome classes); the cell r… | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | IMPOSSIBLE | Computed transported on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v27=1 v33=1 v35=2 v43=1 v46=2 v60=1 v75=1 v79=3 v80=3 v89=2 v90=2 v96=1 | Computed transported on G. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-INDEX (D). p_h(… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = DPLL-LIST (D) / GUC-DET (C2) / DPLL-MENTION (D) / DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DROP-LAST-1 (B1) +1.74, DSATUR (C2) +1.74
-- *answer = DSATUR (C2) / DPLL-DSATUR (D) / DROP-LAST-1 (B1)'s prediction*: ALWAYS-NO (A1) +1.74, BICOND (B4) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-MENTION (D) +1.74, DPLL-OCC (D) +1.74
-- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-NO (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-MENTION (D) +1.74
-- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-MENTION (D) +1.74, DPLL-OCC (D) +1.74, DROP-LAST-1 (B1) +1.74
+- *answer = DPLL-LIST (D) / DPLL-LIST-b12 (D) / UC-DET-INDEX (C2) / DPLL-MENTION (D) / DPLL-…*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-OCC (D) +1.81, DROP-LAST-1 (B1) +1.81, DSATUR (C2) +1.81
+- *answer = DROP-LAST-1 (B1)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81
+- *answer = DSATUR (C2) / DPLL-DSATUR (D) / GUC-DET (C2) / DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81, DPLL-MENTION (D) +1.81
+- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81
 
-Notes: Colourable. FF-LIST and UC-DET both dead-end; DSATUR succeeds.
+Notes: The c base with its last edge removed: colourable. Same encodings; the truth flips with one edge.
 
-### a2/L — set `06cd2d113e`
+### b/C — set `0af5371286`
 
-- **Domain / framing:** colouring (k=3) / logic: English premises (exam / slot atoms)
-- **Ground truth:** `{"colourable": true, "example": {"Algebra": 2, "Ceramics": 3, "Ecology": 3, "Finance": 2, "Geology": 2, "Harmony": 1, "Italian": 2, "Latin": 1, "Mechanics": 1, "Poetry": 1, "Rhetoric": 1, "Statistics": 3}, "k": 3, "n_colourings_up_to_renaming": 4}`
-- **Hashes:** content `9a837692280b0a8f`, base `de5cbc6dda4b9fc4`, source `de5cbc6dda4b9fc4`; seed 786521 (dev)
-- **Params:** `{"design_cell": "a2", "encoding": "L", "exam_names": {"v11": "Algebra", "v14": "Ceramics", "v21": "Ecology", "v39": "Finance", "v56": "Geology", "v62": "Harmony", "v78": "Italian", "v85": "Latin", "v88": "Mechanics", "v91": "Poetry", "v93": "Rhetoric", "v99": "Statistics"}, "filters": ["colourable"…`
-- **Prompt tokens (regex-digit-split-v1):** 2566
-
-<details><summary>Prompt</summary>
-
-```text
-Here are some statements:
-1. The Rhetoric exam is in slot 1, slot 2 or slot 3.
-2. The Geology exam is in slot 1, slot 2 or slot 3.
-3. The Italian exam is in slot 1, slot 2 or slot 3.
-4. The Poetry exam is in slot 1, slot 2 or slot 3.
-5. The Statistics exam is in slot 1, slot 2 or slot 3.
-6. The Ecology exam is in slot 1, slot 2 or slot 3.
-7. The Harmony exam is in slot 1, slot 2 or slot 3.
-8. The Latin exam is in slot 1, slot 2 or slot 3.
-9. The Mechanics exam is in slot 1, slot 2 or slot 3.
-10. The Algebra exam is in slot 1, slot 2 or slot 3.
-11. The Ceramics exam is in slot 1, slot 2 or slot 3.
-12. The Finance exam is in slot 1, slot 2 or slot 3.
-13. If the Rhetoric exam is in slot 1, then the Rhetoric exam is not in slot 2.
-14. If the Rhetoric exam is in slot 1, then the Rhetoric exam is not in slot 3.
-15. If the Rhetoric exam is in slot 2, then the Rhetoric exam is not in slot 3.
-16. If the Geology exam is in slot 1, then the Geology exam is not in slot 2.
-17. If the Geology exam is in slot 1, then the Geology exam is not in slot 3.
-18. If the Geology exam is in slot 2, then the Geology exam is not in slot 3.
-19. If the Italian exam is in slot 1, then the Italian exam is not in slot 2.
-20. If the Italian exam is in slot 1, then the Italian exam is not in slot 3.
-21. If the Italian exam is in slot 2, then the Italian exam is not in slot 3.
-22. If the Poetry exam is in slot 1, then the Poetry exam is not in slot 2.
-23. If the Poetry exam is in slot 1, then the Poetry exam is not in slot 3.
-24. If the Poetry exam is in slot 2, then the Poetry exam is not in slot 3.
-25. If the Statistics exam is in slot 1, then the Statistics exam is not in slot 2.
-26. If the Statistics exam is in slot 1, then the Statistics exam is not in slot 3.
-27. If the Statistics exam is in slot 2, then the Statistics exam is not in slot 3.
-28. If the Ecology exam is in slot 1, then the Ecology exam is not in slot 2.
-29. If the Ecology exam is in slot 1, then the Ecology exam is not in slot 3.
-30. If the Ecology exam is in slot 2, then the Ecology exam is not in slot 3.
-31. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 2.
-32. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 3.
-33. If the Harmony exam is in slot 2, then the Harmony exam is not in slot 3.
-34. If the Latin exam is in slot 1, then the Latin exam is not in slot 2.
-35. If the Latin exam is in slot 1, then the Latin exam is not in slot 3.
-36. If the Latin exam is in slot 2, then the Latin exam is not in slot 3.
-37. If the Mechanics exam is in slot 1, then the Mechanics exam is not in slot 2.
-38. If the Mechanics exam is in slot 1, then the Mechanics exam is not in slot 3.
-39. If the Mechanics exam is in slot 2, then the Mechanics exam is not in slot 3.
-40. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 2.
-41. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 3.
-42. If the Algebra exam is in slot 2, then the Algebra exam is not in slot 3.
-43. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 2.
-44. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 3.
-45. If the Ceramics exam is in slot 2, then the Ceramics exam is not in slot 3.
-46. If the Finance exam is in slot 1, then the Finance exam is not in slot 2.
-47. If the Finance exam is in slot 1, then the Finance exam is not in slot 3.
-48. If the Finance exam is in slot 2, then the Finance exam is not in slot 3.
-49. If the Rhetoric exam is in slot 1, then the Algebra exam is not in slot 1.
-50. If the Rhetoric exam is in slot 2, then the Algebra exam is not in slot 2.
-51. If the Rhetoric exam is in slot 3, then the Algebra exam is not in slot 3.
-52. If the Rhetoric exam is in slot 1, then the Ceramics exam is not in slot 1.
-53. If the Rhetoric exam is in slot 2, then the Ceramics exam is not in slot 2.
-54. If the Rhetoric exam is in slot 3, then the Ceramics exam is not in slot 3.
-55. If the Geology exam is in slot 1, then the Poetry exam is not in slot 1.
-56. If the Geology exam is in slot 2, then the Poetry exam is not in slot 2.
-57. If the Geology exam is in slot 3, then the Poetry exam is not in slot 3.
-58. If the Geology exam is in slot 1, then the Statistics exam is not in slot 1.
-59. If the Geology exam is in slot 2, then the Statistics exam is not in slot 2.
-60. If the Geology exam is in slot 3, then the Statistics exam is not in slot 3.
-61. If the Geology exam is in slot 1, then the Latin exam is not in slot 1.
-62. If the Geology exam is in slot 2, then the Latin exam is not in slot 2.
-63. If the Geology exam is in slot 3, then the Latin exam is not in slot 3.
-64. If the Geology exam is in slot 1, then the Mechanics exam is not in slot 1.
-65. If the Geology exam is in slot 2, then the Mechanics exam is not in slot 2.
-66. If the Geology exam is in slot 3, then the Mechanics exam is not in slot 3.
-67. If the Geology exam is in slot 1, then the Ceramics exam is not in slot 1.
-68. If the Geology exam is in slot 2, then the Ceramics exam is not in slot 2.
-69. If the Geology exam is in slot 3, then the Ceramics exam is not in slot 3.
-70. If the Italian exam is in slot 1, then the Poetry exam is not in slot 1.
-71. If the Italian exam is in slot 2, then the Poetry exam is not in slot 2.
-72. If the Italian exam is in slot 3, then the Poetry exam is not in slot 3.
-73. If the Italian exam is in slot 1, then the Ecology exam is not in slot 1.
-74. If the Italian exam is in slot 2, then the Ecology exam is not in slot 2.
-75. If the Italian exam is in slot 3, then the Ecology exam is not in slot 3.
-76. If the Italian exam is in slot 1, then the Latin exam is not in slot 1.
-77. If the Italian exam is in slot 2, then the Latin exam is not in slot 2.
-78. If the Italian exam is in slot 3, then the Latin exam is not in slot 3.
-79. If the Poetry exam is in slot 1, then the Algebra exam is not in slot 1.
-80. If the Poetry exam is in slot 2, then the Algebra exam is not in slot 2.
-81. If the Poetry exam is in slot 3, then the Algebra exam is not in slot 3.
-82. If the Poetry exam is in slot 1, then the Ceramics exam is not in slot 1.
-83. If the Poetry exam is in slot 2, then the Ceramics exam is not in slot 2.
-84. If the Poetry exam is in slot 3, then the Ceramics exam is not in slot 3.
-85. If the Statistics exam is in slot 1, then the Latin exam is not in slot 1.
-86. If the Statistics exam is in slot 2, then the Latin exam is not in slot 2.
-87. If the Statistics exam is in slot 3, then the Latin exam is not in slot 3.
-88. If the Statistics exam is in slot 1, then the Mechanics exam is not in slot 1.
-89. If the Statistics exam is in slot 2, then the Mechanics exam is not in slot 2.
-90. If the Statistics exam is in slot 3, then the Mechanics exam is not in slot 3.
-91. If the Statistics exam is in slot 1, then the Algebra exam is not in slot 1.
-92. If the Statistics exam is in slot 2, then the Algebra exam is not in slot 2.
-93. If the Statistics exam is in slot 3, then the Algebra exam is not in slot 3.
-94. If the Ecology exam is in slot 1, then the Latin exam is not in slot 1.
-95. If the Ecology exam is in slot 2, then the Latin exam is not in slot 2.
-96. If the Ecology exam is in slot 3, then the Latin exam is not in slot 3.
-97. If the Ecology exam is in slot 1, then the Finance exam is not in slot 1.
-98. If the Ecology exam is in slot 2, then the Finance exam is not in slot 2.
-99. If the Ecology exam is in slot 3, then the Finance exam is not in slot 3.
-100. If the Harmony exam is in slot 1, then the Finance exam is not in slot 1.
-101. If the Harmony exam is in slot 2, then the Finance exam is not in slot 2.
-102. If the Harmony exam is in slot 3, then the Finance exam is not in slot 3.
-103. If the Latin exam is in slot 1, then the Ceramics exam is not in slot 1.
-104. If the Latin exam is in slot 2, then the Ceramics exam is not in slot 2.
-105. If the Latin exam is in slot 3, then the Ceramics exam is not in slot 3.
-106. If the Latin exam is in slot 1, then the Finance exam is not in slot 1.
-107. If the Latin exam is in slot 2, then the Finance exam is not in slot 2.
-108. If the Latin exam is in slot 3, then the Finance exam is not in slot 3.
-109. If the Mechanics exam is in slot 1, then the Algebra exam is not in slot 1.
-110. If the Mechanics exam is in slot 2, then the Algebra exam is not in slot 2.
-111. If the Mechanics exam is in slot 3, then the Algebra exam is not in slot 3.
-112. If the Algebra exam is in slot 1, then the Ceramics exam is not in slot 1.
-113. If the Algebra exam is in slot 2, then the Ceramics exam is not in slot 2.
-114. If the Algebra exam is in slot 3, then the Ceramics exam is not in slot 3.
-Question: Can all of these statements be true at the same time? If they can, describe a situation in which they are all true.
-
-Think it through as carefully as you need. If they cannot all be true, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `<exam>: <slot>` per exam, in this order: Rhetoric, Geology, Italian, Poetry, Statistics, Ecology, Harmony, Latin, Mechanics, Algebra, Ceramics, Finance.
-```
-
-</details>
-
-| Member | Family | Prediction | Eval prediction | Trace signature |
-|---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | IMPOSSIBLE | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip ep… | GIVEUP early ('too many constraints'); no assignment attempted |
-| BICOND (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | K5 CONVERSE: 'if A in slot c then B not in slot c' also read backwards; contradiction -> 'cannot all be true' |
-| DPLL-DSATUR (D) | D | Algebra=2 Ceramics=3 Ecology=2 Finance=3 Geology=2 Harmony=1 Italian=3 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | Algebra=1 Ceramics=2 Ecology=1 Finance=2 Geology=1 Harmony=1 Italian=2 Latin=3 Mechanics=3 Poetry=3 Rhetoric=3 Statisti… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | Algebra=2 Ceramics=3 Ecology=3 Finance=2 Geology=2 Harmony=1 Italian=2 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | Algebra=2 Ceramics=3 Ecology=3 Finance=2 Geology=2 Harmony=1 Italian=2 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | Algebra=2 Ceramics=3 Ecology=2 Finance=3 Geology=2 Harmony=1 Italian=3 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | Algebra=2 Ceramics=3 Ecology=3 Finance=2 Geology=2 Harmony=1 Italian=2 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
-| DSATUR (C2) | C2 | Algebra=2 Ceramics=3 Ecology=2 Finance=3 Geology=2 Harmony=1 Italian=3 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| EXACT | null | POSSIBLE | Home formalism: any; on this encoding: native. set-valued: uniform over its 4 solutions (proper colouring with at most 3 colours); a listed… | a completed procedure: a checked witness, or a closed refutation |
-| FF-LABEL (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST-INFEAS (C1) | C1 | Algebra=1 Ceramics=2 Ecology=2 Finance=1 Geology=1 Harmony=1 Italian=1 Latin=3 Mechanics=3 Poetry=2 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FIRST (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | commits to the first-listed slot / disjunct of each disjunctive statement; contradiction -> 'cannot all be tr… |
-| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions [tr… |
-| GUC-DET (C2) | C2 | Algebra=1 Ceramics=3 Ecology=3 Finance=1 Geology=1 Harmony=2 Italian=1 Latin=2 Mechanics=2 Poetry=2 Rhetoric=2 Statisti… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | satisfies a literal of a shortest open clause at every step [transported: run on the direct encoding of the g… |
-| LF (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other c… | commits vertices by degree, highest first; first-fit colour; cites degree |
-| ONL(1) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| ONL(64) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| POLARITY (C0) | C0 | IMPOSSIBLE | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | — | Home formalism: any; on this encoding: native. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on t… | no procedure determines the answer; trace content and verdict unrelated |
-| UC-DET (C2) | C2 | IMPOSSIBLE | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | Algebra=1 Ceramics=2 Ecology=1 Finance=2 Geology=1 Harmony=1 Italian=2 Latin=3 Mechanics=3 Poetry=3 Rhetoric=3 Statisti… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
-
-Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
-
-- *answer = DPLL-LIST (D) / DROP-LAST-1 (B1) / GUC-DET (C2) / DPLL-MENTION (D)'s prediction*: ALWAYS-NO (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-OCC (D) +1.81, DSATUR (C2) +1.81
-- *answer = DSATUR (C2) / DPLL-DSATUR (D) / DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.81, BICOND (B4) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-MENTION (D) +1.81, DROP-LAST-1 (B1) +1.81
-- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-NO (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-MENTION (D) +1.81
-- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-MENTION (D) +1.81, DPLL-OCC (D) +1.81, DROP-LAST-1 (B1) +1.81
-
-Notes: Colourable. FF-LIST and UC-DET both dead-end; DSATUR succeeds.
-
-### a2/S — set `06cd2d113e`
-
-- **Domain / framing:** colouring (k=3) / story: exam timetable
-- **Ground truth:** `{"colourable": true, "example": {"Algebra": 2, "Ceramics": 3, "Ecology": 3, "Finance": 2, "Geology": 2, "Harmony": 1, "Italian": 2, "Latin": 1, "Mechanics": 1, "Poetry": 1, "Rhetoric": 1, "Statistics": 3}, "k": 3, "n_colourings_up_to_renaming": 4}`
-- **Hashes:** content `9a837692280b0a8f`, base `de5cbc6dda4b9fc4`, source `de5cbc6dda4b9fc4`; seed 786521 (dev)
-- **Params:** `{"design_cell": "a2", "encoding": "S", "exam_names": {"v11": "Algebra", "v14": "Ceramics", "v21": "Ecology", "v39": "Finance", "v56": "Geology", "v62": "Harmony", "v78": "Italian", "v85": "Latin", "v88": "Mechanics", "v91": "Poetry", "v93": "Rhetoric", "v99": "Statistics"}, "filters": ["colourable"…`
-- **Prompt tokens (regex-digit-split-v1):** 245
-
-<details><summary>Prompt</summary>
-
-```text
-A school must timetable 12 exams into three slots: slot 1, slot 2 and slot 3.
-Exams (in this order): Rhetoric, Geology, Italian, Poetry, Statistics, Ecology, Harmony, Latin, Mechanics, Algebra, Ceramics, Finance
-Some pairs of exams share a student, so the two exams in each pair must be in different slots. The pairs are (in this order):
-Rhetoric and Algebra
-Rhetoric and Ceramics
-Geology and Poetry
-Geology and Statistics
-Geology and Latin
-Geology and Mechanics
-Geology and Ceramics
-Italian and Poetry
-Italian and Ecology
-Italian and Latin
-Poetry and Algebra
-Poetry and Ceramics
-Statistics and Latin
-Statistics and Mechanics
-Statistics and Algebra
-Ecology and Latin
-Ecology and Finance
-Harmony and Finance
-Latin and Ceramics
-Latin and Finance
-Mechanics and Algebra
-Algebra and Ceramics
-Put every exam in one of the three slots so that no student has two exams in the same slot.
-
-Think it through as carefully as you need. If no such timetable exists, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `<exam>: <slot>` per exam, in this order: Rhetoric, Geology, Italian, Poetry, Statistics, Ecology, Harmony, Latin, Mechanics, Algebra, Ceramics, Finance.
-```
-
-</details>
-
-| Member | Family | Prediction | Eval prediction | Trace signature |
-|---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | IMPOSSIBLE | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip ep… | GIVEUP early ('too many constraints'); no assignment attempted |
-| BICOND (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (un… | K5 CONVERSE: 'if A in slot c then B not in slot c' also read backwards; contradiction -> 'cannot all be true' |
-| DPLL-DSATUR (D) | D | Algebra=2 Ceramics=3 Ecology=2 Finance=3 Geology=2 Harmony=1 Italian=3 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | Algebra=1 Ceramics=2 Ecology=1 Finance=2 Geology=1 Harmony=1 Italian=2 Latin=3 Mechanics=3 Poetry=3 Rhetoric=3 Statisti… | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | Algebra=2 Ceramics=3 Ecology=3 Finance=2 Geology=2 Harmony=1 Italian=2 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | Algebra=2 Ceramics=3 Ecology=3 Finance=2 Geology=2 Harmony=1 Italian=2 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | Algebra=2 Ceramics=3 Ecology=2 Finance=3 Geology=2 Harmony=1 Italian=3 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | Algebra=2 Ceramics=3 Ecology=3 Finance=2 Geology=2 Harmony=1 Italian=2 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | neighbourhoods quoted without the late edges; conflicts on dropped edges |
-| DSATUR (C2) | C2 | Algebra=2 Ceramics=3 Ecology=2 Finance=3 Geology=2 Harmony=1 Italian=3 Latin=1 Mechanics=1 Poetry=1 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| EXACT | null | POSSIBLE | Home formalism: any; on this encoding: native. set-valued: uniform over its 4 solutions (proper colouring with at most 3 colours); a listed… | a completed procedure: a checked witness, or a closed refutation |
-| FF-LABEL (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST-INFEAS (C1) | C1 | Algebra=1 Ceramics=2 Ecology=2 Finance=1 Geology=1 Harmony=1 Italian=1 Latin=3 Mechanics=3 Poetry=2 Rhetoric=1 Statisti… | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FIRST (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (un… | commits to the first-listed slot / disjunct of each disjunctive statement; contradiction -> 'cannot all be tr… |
-| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions [tr… |
-| GUC-DET (C2) | C2 | Algebra=1 Ceramics=3 Ecology=3 Finance=1 Geology=1 Harmony=2 Italian=1 Latin=2 Mechanics=2 Poetry=2 Rhetoric=2 Statisti… | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | satisfies a literal of a shortest open clause at every step [transported: run on the direct encoding of the g… |
-| LF (C1) | C1 | IMPOSSIBLE | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip … | commits vertices by degree, highest first; first-fit colour; cites degree |
-| ONL(1) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (un… | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| ONL(64) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (un… | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| POLARITY (C0) | C0 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | — | Home formalism: any; on this encoding: native. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on t… | no procedure determines the answer; trace content and verdict unrelated |
-| UC-DET (C2) | C2 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | Algebra=1 Ceramics=2 Ecology=1 Finance=2 Geology=1 Harmony=1 Italian=2 Latin=3 Mechanics=3 Poetry=3 Rhetoric=3 Statisti… | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
-
-Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
-
-- *answer = DPLL-LIST (D) / DROP-LAST-1 (B1) / GUC-DET (C2) / DPLL-MENTION (D)'s prediction*: ALWAYS-NO (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-OCC (D) +1.81, DSATUR (C2) +1.81
-- *answer = DSATUR (C2) / DPLL-DSATUR (D) / DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.81, BICOND (B4) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-MENTION (D) +1.81, DROP-LAST-1 (B1) +1.81
-- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-NO (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-MENTION (D) +1.81
-- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-MENTION (D) +1.81, DPLL-OCC (D) +1.81, DROP-LAST-1 (B1) +1.81
-
-Notes: Colourable. FF-LIST and UC-DET both dead-end; DSATUR succeeds.
-
-### a1/C — set `07a9fb2e6d`
-
-- **Domain / framing:** 3-SAT (direct encoding of 3-colouring) / CNF (direct encoding)
-- **Ground truth:** `{"colourable": true, "n_partitions": 4, "n_solutions": 24, "satisfiable": true}`
-- **Hashes:** content `7861abeaedd342f1`, base `dc4e9072291d4e10`, source `dc4e9072291d4e10`; seed 746926 (dev)
-- **Params:** `{"design_cell": "a1", "encoding": "C", "exam_names": {"v18": "Botany", "v30": "Dance", "v34": "Finance", "v47": "Harmony", "v65": "Italian", "v72": "Latin", "v74": "Mechanics", "v79": "Nutrition", "v81": "Optics", "v82": "Poetry", "v84": "Tectonics", "v98": "Virology"}, "filters": ["colourable", "F…`
-- **Prompt tokens (regex-digit-split-v1):** 1594
+- **Domain / framing:** 3-colouring (cross-formalism) / C: CNF (direct encoding) over opaque variables x01..
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 12, "n_completions": 72}`
+- **Hashes:** content `995b7afa21102991`, base `995b7afa21102991`, source `995b7afa21102991`; seed 195362 (dev)
+- **Params:** `{"answer_map": {"atoms": {"x01": ["v12", 1], "x02": ["v12", 2], "x03": ["v12", 3], "x04": ["v14", 1], "x05": ["v14", 2], "x06": ["v14", 3], "x07": ["v21", 1], "x08": ["v21", 2], "x09": ["v21", 3], "x10": ["v29", 1], "x11": ["v29", 2], "x12": ["v29", 3], "x13": ["v32", 1], "x14": ["v32", 2], "x15": …`
+- **Prompt tokens (regex-digit-split-v1):** 1441
 
 <details><summary>Prompt</summary>
 
 ```text
 CNF formula over 36 Boolean variables (x01 to x36) with 120 clauses (in this order):
-(x28 ∨ x29 ∨ x30)
-(x34 ∨ x35 ∨ x36)
-(x13 ∨ x14 ∨ x15)
-(x31 ∨ x32 ∨ x33)
-(x07 ∨ x08 ∨ x09)
-(x22 ∨ x23 ∨ x24)
-(x19 ∨ x20 ∨ x21)
-(x01 ∨ x02 ∨ x03)
 (x04 ∨ x05 ∨ x06)
-(x25 ∨ x26 ∨ x27)
 (x16 ∨ x17 ∨ x18)
 (x10 ∨ x11 ∨ x12)
-(¬x28 ∨ ¬x29)
-(¬x28 ∨ ¬x30)
-(¬x29 ∨ ¬x30)
-(¬x34 ∨ ¬x35)
-(¬x34 ∨ ¬x36)
-(¬x35 ∨ ¬x36)
-(¬x13 ∨ ¬x14)
-(¬x13 ∨ ¬x15)
-(¬x14 ∨ ¬x15)
-(¬x31 ∨ ¬x32)
-(¬x31 ∨ ¬x33)
-(¬x32 ∨ ¬x33)
-(¬x07 ∨ ¬x08)
-(¬x07 ∨ ¬x09)
-(¬x08 ∨ ¬x09)
-(¬x22 ∨ ¬x23)
-(¬x22 ∨ ¬x24)
-(¬x23 ∨ ¬x24)
-(¬x19 ∨ ¬x20)
-(¬x19 ∨ ¬x21)
-(¬x20 ∨ ¬x21)
-(¬x01 ∨ ¬x02)
-(¬x01 ∨ ¬x03)
-(¬x02 ∨ ¬x03)
+(x22 ∨ x23 ∨ x24)
+(x01 ∨ x02 ∨ x03)
+(x34 ∨ x35 ∨ x36)
+(x25 ∨ x26 ∨ x27)
+(x31 ∨ x32 ∨ x33)
+(x13 ∨ x14 ∨ x15)
+(x28 ∨ x29 ∨ x30)
+(x07 ∨ x08 ∨ x09)
+(x19 ∨ x20 ∨ x21)
 (¬x04 ∨ ¬x05)
 (¬x04 ∨ ¬x06)
 (¬x05 ∨ ¬x06)
-(¬x25 ∨ ¬x26)
-(¬x25 ∨ ¬x27)
-(¬x26 ∨ ¬x27)
 (¬x16 ∨ ¬x17)
 (¬x16 ∨ ¬x18)
 (¬x17 ∨ ¬x18)
 (¬x10 ∨ ¬x11)
 (¬x10 ∨ ¬x12)
 (¬x11 ∨ ¬x12)
-(¬x28 ∨ ¬x34)
-(¬x29 ∨ ¬x35)
-(¬x30 ∨ ¬x36)
-(¬x28 ∨ ¬x31)
-(¬x29 ∨ ¬x32)
-(¬x30 ∨ ¬x33)
-(¬x28 ∨ ¬x01)
-(¬x29 ∨ ¬x02)
-(¬x30 ∨ ¬x03)
-(¬x28 ∨ ¬x25)
-(¬x29 ∨ ¬x26)
-(¬x30 ∨ ¬x27)
-(¬x28 ∨ ¬x16)
-(¬x29 ∨ ¬x17)
-(¬x30 ∨ ¬x18)
-(¬x28 ∨ ¬x10)
-(¬x29 ∨ ¬x11)
-(¬x30 ∨ ¬x12)
+(¬x22 ∨ ¬x23)
+(¬x22 ∨ ¬x24)
+(¬x23 ∨ ¬x24)
+(¬x01 ∨ ¬x02)
+(¬x01 ∨ ¬x03)
+(¬x02 ∨ ¬x03)
+(¬x34 ∨ ¬x35)
+(¬x34 ∨ ¬x36)
+(¬x35 ∨ ¬x36)
+(¬x25 ∨ ¬x26)
+(¬x25 ∨ ¬x27)
+(¬x26 ∨ ¬x27)
+(¬x31 ∨ ¬x32)
+(¬x31 ∨ ¬x33)
+(¬x32 ∨ ¬x33)
+(¬x13 ∨ ¬x14)
+(¬x13 ∨ ¬x15)
+(¬x14 ∨ ¬x15)
+(¬x28 ∨ ¬x29)
+(¬x28 ∨ ¬x30)
+(¬x29 ∨ ¬x30)
+(¬x07 ∨ ¬x08)
+(¬x07 ∨ ¬x09)
+(¬x08 ∨ ¬x09)
+(¬x19 ∨ ¬x20)
+(¬x19 ∨ ¬x21)
+(¬x20 ∨ ¬x21)
+(¬x04 ∨ ¬x16)
+(¬x05 ∨ ¬x17)
+(¬x06 ∨ ¬x18)
+(¬x04 ∨ ¬x34)
+(¬x05 ∨ ¬x35)
+(¬x06 ∨ ¬x36)
+(¬x04 ∨ ¬x19)
+(¬x05 ∨ ¬x20)
+(¬x06 ∨ ¬x21)
+(¬x16 ∨ ¬x22)
+(¬x17 ∨ ¬x23)
+(¬x18 ∨ ¬x24)
+(¬x16 ∨ ¬x01)
+(¬x17 ∨ ¬x02)
+(¬x18 ∨ ¬x03)
+(¬x16 ∨ ¬x31)
+(¬x17 ∨ ¬x32)
+(¬x18 ∨ ¬x33)
+(¬x16 ∨ ¬x13)
+(¬x17 ∨ ¬x14)
+(¬x18 ∨ ¬x15)
+(¬x16 ∨ ¬x07)
+(¬x17 ∨ ¬x08)
+(¬x18 ∨ ¬x09)
+(¬x10 ∨ ¬x28)
+(¬x11 ∨ ¬x29)
+(¬x12 ∨ ¬x30)
+(¬x10 ∨ ¬x19)
+(¬x11 ∨ ¬x20)
+(¬x12 ∨ ¬x21)
+(¬x22 ∨ ¬x34)
+(¬x23 ∨ ¬x35)
+(¬x24 ∨ ¬x36)
+(¬x22 ∨ ¬x31)
+(¬x23 ∨ ¬x32)
+(¬x24 ∨ ¬x33)
+(¬x01 ∨ ¬x34)
+(¬x02 ∨ ¬x35)
+(¬x03 ∨ ¬x36)
+(¬x01 ∨ ¬x31)
+(¬x02 ∨ ¬x32)
+(¬x03 ∨ ¬x33)
+(¬x01 ∨ ¬x13)
+(¬x02 ∨ ¬x14)
+(¬x03 ∨ ¬x15)
+(¬x01 ∨ ¬x19)
+(¬x02 ∨ ¬x20)
+(¬x03 ∨ ¬x21)
+(¬x34 ∨ ¬x31)
+(¬x35 ∨ ¬x32)
+(¬x36 ∨ ¬x33)
+(¬x34 ∨ ¬x13)
+(¬x35 ∨ ¬x14)
+(¬x36 ∨ ¬x15)
 (¬x34 ∨ ¬x07)
 (¬x35 ∨ ¬x08)
 (¬x36 ∨ ¬x09)
-(¬x34 ∨ ¬x22)
-(¬x35 ∨ ¬x23)
-(¬x36 ∨ ¬x24)
-(¬x34 ∨ ¬x10)
-(¬x35 ∨ ¬x11)
-(¬x36 ∨ ¬x12)
-(¬x13 ∨ ¬x31)
-(¬x14 ∨ ¬x32)
-(¬x15 ∨ ¬x33)
-(¬x13 ∨ ¬x22)
-(¬x14 ∨ ¬x23)
-(¬x15 ∨ ¬x24)
-(¬x13 ∨ ¬x25)
-(¬x14 ∨ ¬x26)
-(¬x15 ∨ ¬x27)
-(¬x31 ∨ ¬x07)
-(¬x32 ∨ ¬x08)
-(¬x33 ∨ ¬x09)
-(¬x31 ∨ ¬x22)
-(¬x32 ∨ ¬x23)
-(¬x33 ∨ ¬x24)
-(¬x31 ∨ ¬x10)
-(¬x32 ∨ ¬x11)
-(¬x33 ∨ ¬x12)
-(¬x07 ∨ ¬x01)
-(¬x08 ∨ ¬x02)
-(¬x09 ∨ ¬x03)
-(¬x07 ∨ ¬x04)
-(¬x08 ∨ ¬x05)
-(¬x09 ∨ ¬x06)
-(¬x22 ∨ ¬x19)
-(¬x23 ∨ ¬x20)
-(¬x24 ∨ ¬x21)
-(¬x22 ∨ ¬x01)
-(¬x23 ∨ ¬x02)
-(¬x24 ∨ ¬x03)
-(¬x22 ∨ ¬x10)
-(¬x23 ∨ ¬x11)
-(¬x24 ∨ ¬x12)
-(¬x01 ∨ ¬x04)
-(¬x02 ∨ ¬x05)
-(¬x03 ∨ ¬x06)
-(¬x01 ∨ ¬x16)
-(¬x02 ∨ ¬x17)
-(¬x03 ∨ ¬x18)
-(¬x01 ∨ ¬x10)
-(¬x02 ∨ ¬x11)
-(¬x03 ∨ ¬x12)
-(¬x25 ∨ ¬x10)
-(¬x26 ∨ ¬x11)
-(¬x27 ∨ ¬x12)
+(¬x25 ∨ ¬x07)
+(¬x26 ∨ ¬x08)
+(¬x27 ∨ ¬x09)
+(¬x25 ∨ ¬x19)
+(¬x26 ∨ ¬x20)
+(¬x27 ∨ ¬x21)
+(¬x31 ∨ ¬x19)
+(¬x32 ∨ ¬x20)
+(¬x33 ∨ ¬x21)
+(¬x13 ∨ ¬x28)
+(¬x14 ∨ ¬x29)
+(¬x15 ∨ ¬x30)
+(¬x13 ∨ ¬x19)
+(¬x14 ∨ ¬x20)
+(¬x15 ∨ ¬x21)
 Find an assignment of true/false to the variables that makes every clause true.
 
-Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by one `<variable>=T` or `<variable>=F` per variable, comma-separated, in this order: x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36.
+Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by the variables you set to true, separated by spaces (every other variable is false).
 ```
 
 </details>
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | UNSAT | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | GIVEUP early ('too many constraints to check'); no witness attempted |
-| BICOND (B4) | B4 | UNSAT | Home formalism: logic; on this encoding: transported via L (clauses have no direction). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0… | K5 CONVERSE: each binary clause (not a or not b) read as 'a iff not b'; contradiction -> UNSAT |
-| DPLL-DSATUR (D) | D | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | x01=T x02=F x03=F x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=F x17=T x18=F x19=T x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | x01=F x02=F x03=T x04=T x05=F x06=F x07=F x08=T x09=F x10=F x11=T x12=F x13=F x14=T x15=F x16=F x17=T x18=F x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | neighbourhoods quoted without the late edges; conflicts on dropped edges [transported: run on the graph the c… |
-| DSATUR (C2) | C2 | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour [transported:… |
-| EXACT | null | SAT | Home formalism: any; on this encoding: native. set-valued: uniform over its 24 solutions (satisfying assignment); a listed solution gets (1… | a witness checked against every clause, or a closed refutation |
-| FF-LABEL (C1) | C1 | UNSAT | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FF-LIST (C1) | C1 | UNSAT | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FF-LIST-INFEAS (C1) | C1 | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=T x11=F x12=F x13=T x14=F x15=F x16=F x17=F x18=T x19=T x20=F… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FIRST (B4) | B4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class … | commits to the first literal of each clause (clause form: every clause is a disjunction); contradiction -> UN… |
-| GREEDY-MENTION (C1) | C1 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| GUC-DET (C2) | C2 | x01=T x02=F x03=F x04=F x05=F x06=T x07=F x08=T x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=T x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | satisfies a literal of a shortest open clause at every step |
-| LF (C1) | C1 | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices by degree, highest first; first-fit colour; cites degree [transported: run on the graph the … |
-| ONL(1) (C4) | C4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class … | clause by clause in order, at most k cases kept, alternatives = the clause's literals; contradiction when the… |
-| ONL(64) (C4) | C4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class … | clause by clause in order, at most k cases kept, alternatives = the clause's literals; contradiction when the… |
-| POLARITY (C0) | C0 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Home formalism: any; on this encoding: native. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 8 out… | no procedure determines the verdict |
-| UC-DET (C2) | C2 | x01=F x02=T x03=F x04=F x05=F x06=T x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=F x17=F x18=T x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | x01=T x02=F x03=F x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=F x17=T x18=F x19=T x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed transported via L on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v12=2 v14=2 v21=3 v29=2 v32=3 v38=1 v43=1 v44=2 v62=2 v83=1 v94=3 v98=1 | Computed transported on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DROP-LAST-1 … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v12=1 v14=1 v21=1 v29=1 v32=2 v38=3 v43=3 v44=1 v62=2 v83=3 v94=2 v98=3 | Computed native on C. Same partition as FF-LABEL (C1), LF (C1), UC-DET-INDEX (C2). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST-… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-DSATUR (D), DROP-LAST-1 (B… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v12=2 v14=2 v21=3 v29=3 v32=3 v38=1 v43=1 v44=2 v62=2 v83=2 v94=3 v98=1 | Computed native on C. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip eps = 0.1 over the K = 6 ou… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR … | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v12=2 v14=2 v21=3 v29=2 v32=3 v38=1 v43=1 v44=2 v62=2 v83=1 v94=3 v98=1 | Computed transported on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAS… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| EXACT | null | POSSIBLE | Computed native on C. set-valued: uniform over its 12 solutions (proper colouring with at most 3 colours); a listed solution gets (1 - eps)… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | v12=1 v14=1 v21=1 v29=1 v32=2 v38=3 v43=3 v44=1 v62=2 v83=3 v94=2 v98=3 | Computed transported on C. Same partition as LF (C1), UC-DET-INDEX (C2), DPLL-INDEX (D). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST (C1) | C1 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on C. Same partition as FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST-INFEAS (C1) | C1 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on C. Same partition as FF-LIST (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST-1 (B1)… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v12=2 v14=2 v21=3 v29=2 v32=3 v38=1 v43=1 v44=2 v62=2 v83=1 v94=3 v98=1 | Computed native on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), … | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | v12=2 v14=2 v21=2 v29=2 v32=3 v38=1 v43=1 v44=2 v62=3 v83=1 v94=3 v98=1 | Computed transported on C. Same partition as FF-LABEL (C1), UC-DET-INDEX (C2), DPLL-INDEX (D). p_h(its class) = 1 - eps + eps/K = 0.917, ep… | commits vertices by degree, highest first; first-fit colour; cites degree |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on C. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers and sol… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.59; P(v12,v14,v21,v29,v44|v32,v62,v…)=0.07 | Computed transported on C. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 6 outcome classes); the c… | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on C. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), … | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v12=1 v14=1 v21=1 v29=1 v32=2 v38=3 v43=3 v44=1 v62=2 v83=3 v94=2 v98=3 | Computed native on C. Same partition as FF-LABEL (C1), LF (C1), DPLL-INDEX (D). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on … | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-MENTION (D) +1.86
-- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-MENTION (D) +1.86
-- *answer = GUC-DET (C2)'s prediction*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-MENTION (D) +1.86
-- *answer = LF (C1) / DSATUR (C2) / DPLL-LIST (D) / DPLL-DSATUR (D) / DROP-LAST-1 (B1) / UC-…*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-INDEX (D) +1.86, DPLL-OCC (D) +1.86, FF-LABEL (C1) +1.86, FF-LIST (C1) +1.86
+- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-LIST-b12 (D) +1.74
+- *answer = FF-LABEL (C1) / LF (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-LIST (D) +1.74, DPLL-LIST-b12 (D) +1.74, DPLL-MENTION (D) +1.74
+- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / DSATUR (C2) / DPLL-LIST (D) / DPLL-LIST-b12…*: ALWAYS-IMPOSSIBLE (A1) +1.74, BICOND (B4) +1.74, DPLL-INDEX (D) +1.74, DPLL-OCC (D) +1.74, FF-LABEL (C1) +1.74, FIRST (B4) +1.74
+- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-LIST-b12 (D) +1.74, DPLL-MENTION (D) +1.74, DPLL-MENTION-b24 (D) +1.74
 
-Notes: Colourable. FF-LIST dead-ends; UC-DET (unit propagation first) and DSATUR succeed.
+Notes: Colourable. Every constructive member succeeds: only collapse members (POLARITY, GREEDY, FIRST, BICOND, ONL) and the A1 give-up say IMPOSSIBLE.
+
+### b/G — set `0af5371286`
+
+- **Domain / framing:** 3-colouring (cross-formalism) / G: graph: vertices v10-v99 listed, edge list
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 12, "n_completions": 72}`
+- **Hashes:** content `995b7afa21102991`, base `995b7afa21102991`, source `None`; seed 195362 (dev)
+- **Params:** `{"answer_map": null, "design_cell": "b", "encoding": "G", "filters": ["colourable", "FF-LIST, FF-LABEL, LF, DSATUR, UC-DET, UC-DET-INDEX and GUC-DET all succeed (selects on their success)", ">= 6 labelled colourings"], "formalism": "graph", "how": {"ALWAYS-IMPOSSIBLE (A1)": "native", "BICOND (B4)":…`
+- **Prompt tokens (regex-digit-split-v1):** 362
+
+<details><summary>Prompt</summary>
+
+```text
+Graph with 12 vertices and 24 edges.
+Vertices (in this order): v14, v38, v29, v44, v12, v98, v62, v94, v32, v83, v21, v43
+Edges (in this order):
+v14 - v38
+v14 - v98
+v14 - v43
+v38 - v44
+v38 - v12
+v38 - v94
+v38 - v32
+v38 - v21
+v29 - v83
+v29 - v43
+v44 - v98
+v44 - v94
+v12 - v98
+v12 - v94
+v12 - v32
+v12 - v43
+v98 - v94
+v98 - v32
+v98 - v21
+v62 - v21
+v62 - v43
+v94 - v43
+v32 - v83
+v32 - v43
+Colour every vertex with one of the colours 1, 2, 3 so that the two ends of every edge get different colours.
+
+Think it through as carefully as you need. If no such colouring exists, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `vertex: colour` per vertex, in this order: v14, v38, v29, v44, v12, v98, v62, v94, v32, v83, v21, v43.
+```
+
+</details>
+
+| Member | Family | Prediction | Eval prediction | Trace signature |
+|---|---|---|---|---|
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v12=2 v14=2 v21=3 v29=2 v32=3 v38=1 v43=1 v44=2 v62=2 v83=1 v94=3 v98=1 | Computed native on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DROP-LAST-1 (B1),… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v12=1 v14=1 v21=1 v29=1 v32=2 v38=3 v43=3 v44=1 v62=2 v83=3 v94=2 v98=3 | Computed transported on G. Same partition as FF-LABEL (C1), LF (C1), UC-DET-INDEX (C2). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST-1 (B1… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-DSATUR (D), DROP-LAST-1 (B1), U… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v12=2 v14=2 v21=3 v29=3 v32=3 v38=1 v43=1 v44=2 v62=2 v83=2 v94=3 v98=1 | Computed transported on G. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip eps = 0.1 over the K =… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), … | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v12=2 v14=2 v21=3 v29=2 v32=3 v38=1 v43=1 v44=2 v62=2 v83=1 v94=3 v98=1 | Computed native on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST-1 (… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| EXACT | null | POSSIBLE | Computed native on G. set-valued: uniform over its 12 solutions (proper colouring with at most 3 colours); a listed solution gets (1 - eps)… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | v12=1 v14=1 v21=1 v29=1 v32=2 v38=3 v43=3 v44=1 v62=2 v83=3 v94=2 v98=3 | Computed native on G. Same partition as LF (C1), UC-DET-INDEX (C2), DPLL-INDEX (D). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST (C1) | C1 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on G. Same partition as FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST-1 (B… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST-INFEAS (C1) | C1 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed native on G. Same partition as FF-LIST (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR (D), DROP-LAST-1 (B1), UC-… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed transported on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v12=2 v14=2 v21=3 v29=2 v32=3 v38=1 v43=1 v44=2 v62=2 v83=1 v94=3 v98=1 | Computed transported on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR … | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | v12=2 v14=2 v21=2 v29=2 v32=3 v38=1 v43=1 v44=2 v62=3 v83=1 v94=3 v98=1 | Computed native on G. Same partition as FF-LABEL (C1), UC-DET-INDEX (C2), DPLL-INDEX (D). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K =… | commits vertices by degree, highest first; first-fit colour; cites degree |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed transported via L on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed transported on G. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on G. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers and sol… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.59; P(v12,v14,v21,v29,v44|v32,v62,v…)=0.07 | Computed native on G. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 6 outcome classes); the cell r… | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | v12=1 v14=1 v21=3 v29=1 v32=3 v38=2 v43=2 v44=1 v62=1 v83=2 v94=3 v98=2 | Computed transported on G. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DSATUR (C2), DPLL-LIST (D), DPLL-LIST-b12 (D), DPLL-DSATUR … | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v12=1 v14=1 v21=1 v29=1 v32=2 v38=3 v43=3 v44=1 v62=2 v83=3 v94=2 v98=3 | Computed transported on G. Same partition as FF-LABEL (C1), LF (C1), DPLL-INDEX (D). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.01… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+
+Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
+
+- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-LIST-b12 (D) +1.74
+- *answer = FF-LABEL (C1) / LF (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-LIST (D) +1.74, DPLL-LIST-b12 (D) +1.74, DPLL-MENTION (D) +1.74
+- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / DSATUR (C2) / DPLL-LIST (D) / DPLL-LIST-b12…*: ALWAYS-IMPOSSIBLE (A1) +1.74, BICOND (B4) +1.74, DPLL-INDEX (D) +1.74, DPLL-OCC (D) +1.74, FF-LABEL (C1) +1.74, FIRST (B4) +1.74
+- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-LIST-b12 (D) +1.74, DPLL-MENTION (D) +1.74, DPLL-MENTION-b24 (D) +1.74
+
+Notes: Colourable. Every constructive member succeeds: only collapse members (POLARITY, GREEDY, FIRST, BICOND, ONL) and the A1 give-up say IMPOSSIBLE.
+
+### a2/C — set `1918693ff8`
+
+- **Domain / framing:** 3-colouring (cross-formalism) / C: CNF (direct encoding) over opaque variables x01..
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 24, "n_completions": 144}`
+- **Hashes:** content `00abfeb65e8ae0fd`, base `00abfeb65e8ae0fd`, source `00abfeb65e8ae0fd`; seed 612303 (dev)
+- **Params:** `{"answer_map": {"atoms": {"x01": ["v12", 1], "x02": ["v12", 2], "x03": ["v12", 3], "x04": ["v19", 1], "x05": ["v19", 2], "x06": ["v19", 3], "x07": ["v25", 1], "x08": ["v25", 2], "x09": ["v25", 3], "x10": ["v36", 1], "x11": ["v36", 2], "x12": ["v36", 3], "x13": ["v73", 1], "x14": ["v73", 2], "x15": …`
+- **Prompt tokens (regex-digit-split-v1):** 1375
+
+<details><summary>Prompt</summary>
+
+```text
+CNF formula over 36 Boolean variables (x01 to x36) with 114 clauses (in this order):
+(x22 ∨ x23 ∨ x24)
+(x13 ∨ x14 ∨ x15)
+(x34 ∨ x35 ∨ x36)
+(x01 ∨ x02 ∨ x03)
+(x04 ∨ x05 ∨ x06)
+(x16 ∨ x17 ∨ x18)
+(x28 ∨ x29 ∨ x30)
+(x07 ∨ x08 ∨ x09)
+(x25 ∨ x26 ∨ x27)
+(x19 ∨ x20 ∨ x21)
+(x10 ∨ x11 ∨ x12)
+(x31 ∨ x32 ∨ x33)
+(¬x22 ∨ ¬x23)
+(¬x22 ∨ ¬x24)
+(¬x23 ∨ ¬x24)
+(¬x13 ∨ ¬x14)
+(¬x13 ∨ ¬x15)
+(¬x14 ∨ ¬x15)
+(¬x34 ∨ ¬x35)
+(¬x34 ∨ ¬x36)
+(¬x35 ∨ ¬x36)
+(¬x01 ∨ ¬x02)
+(¬x01 ∨ ¬x03)
+(¬x02 ∨ ¬x03)
+(¬x04 ∨ ¬x05)
+(¬x04 ∨ ¬x06)
+(¬x05 ∨ ¬x06)
+(¬x16 ∨ ¬x17)
+(¬x16 ∨ ¬x18)
+(¬x17 ∨ ¬x18)
+(¬x28 ∨ ¬x29)
+(¬x28 ∨ ¬x30)
+(¬x29 ∨ ¬x30)
+(¬x07 ∨ ¬x08)
+(¬x07 ∨ ¬x09)
+(¬x08 ∨ ¬x09)
+(¬x25 ∨ ¬x26)
+(¬x25 ∨ ¬x27)
+(¬x26 ∨ ¬x27)
+(¬x19 ∨ ¬x20)
+(¬x19 ∨ ¬x21)
+(¬x20 ∨ ¬x21)
+(¬x10 ∨ ¬x11)
+(¬x10 ∨ ¬x12)
+(¬x11 ∨ ¬x12)
+(¬x31 ∨ ¬x32)
+(¬x31 ∨ ¬x33)
+(¬x32 ∨ ¬x33)
+(¬x22 ∨ ¬x34)
+(¬x23 ∨ ¬x35)
+(¬x24 ∨ ¬x36)
+(¬x22 ∨ ¬x01)
+(¬x23 ∨ ¬x02)
+(¬x24 ∨ ¬x03)
+(¬x22 ∨ ¬x07)
+(¬x23 ∨ ¬x08)
+(¬x24 ∨ ¬x09)
+(¬x22 ∨ ¬x25)
+(¬x23 ∨ ¬x26)
+(¬x24 ∨ ¬x27)
+(¬x13 ∨ ¬x04)
+(¬x14 ∨ ¬x05)
+(¬x15 ∨ ¬x06)
+(¬x13 ∨ ¬x16)
+(¬x14 ∨ ¬x17)
+(¬x15 ∨ ¬x18)
+(¬x13 ∨ ¬x28)
+(¬x14 ∨ ¬x29)
+(¬x15 ∨ ¬x30)
+(¬x13 ∨ ¬x25)
+(¬x14 ∨ ¬x26)
+(¬x15 ∨ ¬x27)
+(¬x13 ∨ ¬x10)
+(¬x14 ∨ ¬x11)
+(¬x15 ∨ ¬x12)
+(¬x34 ∨ ¬x04)
+(¬x35 ∨ ¬x05)
+(¬x36 ∨ ¬x06)
+(¬x34 ∨ ¬x16)
+(¬x35 ∨ ¬x17)
+(¬x36 ∨ ¬x18)
+(¬x34 ∨ ¬x25)
+(¬x35 ∨ ¬x26)
+(¬x36 ∨ ¬x27)
+(¬x34 ∨ ¬x31)
+(¬x35 ∨ ¬x32)
+(¬x36 ∨ ¬x33)
+(¬x01 ∨ ¬x25)
+(¬x02 ∨ ¬x26)
+(¬x03 ∨ ¬x27)
+(¬x01 ∨ ¬x31)
+(¬x02 ∨ ¬x32)
+(¬x03 ∨ ¬x33)
+(¬x04 ∨ ¬x07)
+(¬x05 ∨ ¬x08)
+(¬x06 ∨ ¬x09)
+(¬x04 ∨ ¬x25)
+(¬x05 ∨ ¬x26)
+(¬x06 ∨ ¬x27)
+(¬x16 ∨ ¬x19)
+(¬x17 ∨ ¬x20)
+(¬x18 ∨ ¬x21)
+(¬x28 ∨ ¬x07)
+(¬x29 ∨ ¬x08)
+(¬x30 ∨ ¬x09)
+(¬x28 ∨ ¬x19)
+(¬x29 ∨ ¬x20)
+(¬x30 ∨ ¬x21)
+(¬x07 ∨ ¬x25)
+(¬x08 ∨ ¬x26)
+(¬x09 ∨ ¬x27)
+(¬x07 ∨ ¬x31)
+(¬x08 ∨ ¬x32)
+(¬x09 ∨ ¬x33)
+Find an assignment of true/false to the variables that makes every clause true.
+
+Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by the variables you set to true, separated by spaces (every other variable is false).
+```
+
+</details>
+
+| Member | Family | Prediction | Eval prediction | Trace signature |
+|---|---|---|---|---|
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed transported via L on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v12=2 v19=3 v25=2 v36=1 v73=2 v77=1 v86=2 v89=3 v91=1 v93=1 v95=1 v97=2 | Computed transported on C. Same partition as LF (C1), DSATUR (C2). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other cl… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v12=1 v19=2 v25=1 v36=2 v73=1 v77=2 v86=1 v89=2 v91=3 v93=2 v95=2 v97=1 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), DROP-LAST-1 (B1), GUC-DET (C2), DPLL-MENTION (D), DPLL-MENTION-b2… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v12=2 v19=1 v25=2 v36=1 v73=2 v77=1 v86=2 v89=1 v91=3 v93=1 v95=1 v97=2 | Computed transported on C. Same partition as DPLL-LIST-b12 (D), DROP-LAST-1 (B1), GUC-DET (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPL… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v12=2 v19=1 v25=2 v36=1 v73=2 v77=1 v86=2 v89=1 v91=3 v93=1 v95=1 v97=2 | Computed transported on C. Same partition as DPLL-LIST (D), DROP-LAST-1 (B1), GUC-DET (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-IN… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v12=2 v19=1 v25=2 v36=1 v73=2 v77=1 v86=2 v89=1 v91=3 v93=1 v95=1 v97=2 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), DROP-LAST-1 (B1), GUC-DET (C2), DPLL-MENTION-b24 (D), DPLL-INDEX … | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v12=2 v19=1 v25=2 v36=1 v73=2 v77=1 v86=2 v89=1 v91=3 v93=1 v95=1 v97=2 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), DROP-LAST-1 (B1), GUC-DET (C2), DPLL-MENTION (D), DPLL-INDEX (D).… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v12=2 v19=3 v25=2 v36=1 v73=2 v77=3 v86=1 v89=3 v91=1 v93=3 v95=1 v97=2 | Computed native on C. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each other class (uniform slip eps = 0.1 over the K = 7 ou… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v12=2 v19=1 v25=2 v36=1 v73=2 v77=1 v86=2 v89=1 v91=3 v93=1 v95=1 v97=2 | Computed transported on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), GUC-DET (C2), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-I… | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v12=2 v19=3 v25=2 v36=1 v73=2 v77=1 v86=2 v89=3 v91=1 v93=1 v95=1 v97=2 | Computed transported on C. Same partition as LF (C1), DPLL-DSATUR (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each othe… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
+| EXACT | null | POSSIBLE | Computed native on C. set-valued: uniform over its 24 solutions (proper colouring with at most 3 colours); a listed solution gets (1 - eps)… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | IMPOSSIBLE | Computed transported on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST (C1) | C1 | IMPOSSIBLE | Computed transported on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FF-LIST-INFEAS (C1) | C1 | v12=2 v19=3 v25=1 v36=2 v73=1 v77=3 v86=1 v89=1 v91=3 v93=2 v95=3 v97=2 | Computed transported on C. Its colouring is not a proper 3-colouring of the stated graph. p_h(its class) = 1 - eps + eps/K = 0.914, eps/K =… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v12=1 v19=2 v25=1 v36=2 v73=1 v77=2 v86=1 v89=2 v91=3 v93=2 v95=2 v97=1 | Computed native on C. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), DROP-LAST-1 (B1), DPLL-MENTION (D), DPLL-MENTION-b24 (D), DPLL-IN… | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | v12=2 v19=3 v25=2 v36=1 v73=2 v77=1 v86=2 v89=3 v91=1 v93=1 v95=1 v97=2 | Computed transported on C. Same partition as DSATUR (C2), DPLL-DSATUR (D). p_h(its class) = 1 - eps + eps/K = 0.914, eps/K = 0.014 on each … | commits vertices by degree, highest first; first-fit colour; cites degree |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on C. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers and sol… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.46; P(v12,v25,v73,v86,v97|v19,v36,v…)=0.27 | Computed transported on C. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 7 outcome classes); the c… | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | IMPOSSIBLE | Computed native on C. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps + ep… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+
+Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
+
+- *answer = DPLL-LIST (D) / DPLL-LIST-b12 (D) / DROP-LAST-1 (B1) / GUC-DET (C2) / DPLL-MENTI…*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-OCC (D) +1.81, DSATUR (C2) +1.81, FF-LABEL (C1) +1.81
+- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81
+- *answer = FF-LIST-INFEAS (C1)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.81, BICOND (B4) +1.81, DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81
+- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.81, DPLL-INDEX (D) +1.81, DPLL-LIST (D) +1.81, DPLL-LIST-b12 (D) +1.81, DPLL-MENTION (D) +1.81, DPLL-MENTION-b24 (D) +1.81
+
+Notes: Colourable. FF-LIST and UC-DET both dead-end; DSATUR succeeds.

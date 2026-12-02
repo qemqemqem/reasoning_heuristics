@@ -2403,7 +2403,7 @@
    "smoke": {
     "items": 20,
     "bases": 4,
-    "attempts": 45,
+    "attempts": 26,
     "coverage": {
      "designed_cells": 20,
      "covered": 20,
@@ -2424,7 +2424,7 @@
    "dev": {
     "items": 100,
     "bases": 20,
-    "attempts": 686,
+    "attempts": 305,
     "coverage": {
      "designed_cells": 20,
      "covered": 20,
@@ -2454,7 +2454,7 @@
    "smoke": {
     "items": 16,
     "bases": 3,
-    "attempts": 6,
+    "attempts": 8,
     "coverage": {
      "designed_cells": 16,
      "covered": 16,
@@ -2475,7 +2475,7 @@
    "dev": {
     "items": 80,
     "bases": 15,
-    "attempts": 30,
+    "attempts": 23,
     "coverage": {
      "designed_cells": 16,
      "covered": 16,
@@ -2505,7 +2505,7 @@
    "smoke": {
     "items": 3,
     "bases": 1,
-    "attempts": 115,
+    "attempts": 4,
     "coverage": {
      "designed_cells": 3,
      "covered": 3,
@@ -2526,7 +2526,7 @@
    "dev": {
     "items": 15,
     "bases": 5,
-    "attempts": 488,
+    "attempts": 258,
     "coverage": {
      "designed_cells": 3,
      "covered": 3,

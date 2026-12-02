@@ -9,423 +9,540 @@ by the reference implementation named in the predictions record and recomputed b
 ```text
 I E6: crossed order (I doc §2.6 E6, §2.8 E6).
 
-Question: is E1's agreement across encodings an artefact of matched orders?
+Question: is E1's agreement across encodings an artefact of matched orders? And, since the C vertical's
+traces (docs/TRACES.md: in C E1 the order the answer is requested in, not the listing order, drives
+first fit, clearly for gpt-oss-120b): which of the two orders does an order-dependent procedure follow?
 
-Design. E1-type bases: 3-colourable G(n = 12, m = 18), at least 20 colour partitions, the six
-fingerprints LIST (DPLL-LIST), LABEL (DPLL-INDEX), DSATUR, LF, GUC (GUC-DET) and OCC (DPLL-OCC) valid
-and pairwise distinct, and FF-LIST, FF-LABEL and UC-DET succeed (the E1 filter, §2.8). C-XORD and
-L-XORD list the vertices (at-least-one block, at-most-one block, conflict groups) in another order π′,
-drawn by shuffling until the LIST fingerprint under π′ is valid and differs from the base's. The
-conflict block is the edge list re-sorted lexicographically in π′ positions (the library's
-`encoding_cnf`). Labels, variable indices and exam names are unchanged, so the label order λ is the
-same as on G.
+Design. On I E1's bases (`xf_a_util.select_bases`, E1's filters and seeds: the same tier and seed give
+the same bases as I E1, whose G, S, C and L items are this eval's matched-order references, joined on
+`base_hash`). Each base's vertices are listed in a crossed order π′, in three cells:
 
-Cells per set: G (the base, matched orders), C-XORD, L-XORD. The doc takes G from E1 on the same
-bases; this generator draws its own bases with E1's filter (the E1 generator is a sibling module), so
-each set carries its matched G item as the reference the crossed items are compared with. The
-parameter `matched_arms=True` adds the matched C and L items as well (cells C, L), which gives a set
-everything the agreement drop needs on its own; it is off by default to keep the doc's two crossed
-items per base.
+    C-XORD      C with the ALO block, AMO block and conflict groups in π′ (edges re-sorted by their π′
+                positions, the library's encoding_cnf); the answer is the set of true variables, so no
+                answer order is asked
+    L-XORD      L with its statements in π′; the answer line asks for the exams in the base order π_L,
+                as the library's render_L does: listing order π′, answer order π_L
+    L-XORD-OUT  L with its statements in π′ and the answer line in π′ too: listing and answer order agree
 
-Members are E4's find members (native or transported, `params.member_how`). Every item records the
-members whose canonical answer differs from G's (`params.changed_vs_G`): with a_h = 0 for those
-members and 1 for the rest, the expected agreement drop under fixed weights is Σ_h π_h·(1 − a_h)
-(§2.6 E6). `check_set` asserts that C-XORD and L-XORD predict the same canonical answer for every
-member (same π′, same clause order), that the LIST fingerprint moves, and that the E1 filter holds.
+With E1's L (listing π_L, answer π_L), L-XORD and L-XORD-OUT give three of the four listing × answer
+order combinations on each base, so the answer-order effect (L-XORD vs L-XORD-OUT, same statements) and
+the listing-order effect (E1's L vs L-XORD, same answer line) are each one contrast. A procedure that
+follows the answer order gives the base's LIST fingerprint on L-XORD and π′'s on L-XORD-OUT; one that
+follows the listing order gives π′'s on both. C-XORD asks for no order, so it isolates the listing order.
+
+π′: shuffles from the base seed's stream "XFA-xord" until DPLL-LIST in π′ (the LIST family's colouring
+under π′; the complete search always finds one) differs from the base's LIST fingerprint (§2.8 E6;
+`params.xord_shuffles` records how many draws it took, at most `max_shuffles`, else the generator fails
+rather than leave E1's bases). Labels, variable indices and exam names are E1's, so λ is unchanged. All
+three items pose E1's canonical task (the content hash of E1's items of the base), with E1's answer
+formats and answer maps.
+
+Members: I E1's (`xf_a_util.member_specs`), plus FF-OUT (C1: first fit in the requested answer order, the
+C vertical's answer-order member) on the two L cells. The graph members are transported in π′
+(IN-ORDER: run on the graph the encoding states, listed in its first-mention order, edges in its
+conflict order); the CNF and logic members read the clauses in π′; RO-FF is order-free. `check_set`
+asserts that the three cells predict the same canonical answer for every member except the logic
+members (clause form on C) and FF-OUT (π_L on L-XORD, π′ on L-XORD-OUT), that the LIST fingerprint
+moves, that FF-OUT on L-XORD is the base's LIST fingerprint and on L-XORD-OUT first fit in π′, that the
+prompts state π′ and the designed answer orders, and that E1's filter holds.
+
+Every item records the members whose canonical answer differs from their answer on the base's
+matched-order items (`params.changed_vs_G`; E1 asserts that G, S, C and L agree, the logic members
+within their premise form, so the comparison is with E1's C for C-XORD and E1's L for the L cells, and
+FF-OUT on the matched L is first fit in π_L). With a_h = 0 for those members and 1 for the rest, the
+expected agreement drop under fixed weights is Σ_h π_h·(1 − a_h) (§2.6 E6).
 
 Readings of the doc:
-- The answer order of L-XORD stays the base listing π_L, as in the library (`render_L` lists the exams
-  in vertex order); C-XORD's answer order is the variable order x01.., as on C. Only the statement
-  order crosses.
-- "LABEL, DSATUR, LF, OCC unchanged" holds on the library's bases; in general DSATUR and LF break
-  ties by listing position and DPLL-OCC by mention order, so they can change too. The items record
-  what changes; nothing is filtered on it.
+- "LABEL, DSATUR, LF, OCC unchanged" holds on the library's bases; in general DSATUR and LF break ties
+  by listing position and DPLL-OCC by mention order, so they can change too, and GUC-DET follows the
+  clause order. DROP-LAST-1 under π′ drops the last edge of π′'s conflict order, which can be a
+  different edge from the matched order's, so it may leave the LIST family (or rejoin it). The items
+  record what changes; nothing is filtered on it.
+- Not listed (as in E1): MIN-CONFLICTS, WALK, ETR, PERCEPTION-NOISE.
+
+Second pass (2026-12-02): built by agent xf-b on its own bases, with a matched G reference per base, C as
+a SatTask and S / L with exam-named vertices; now on E1's bases and E1's convention. The matched
+references are E1's items (G, S, C, L), so the G cell and the `matched_arms` option are gone, and
+L-XORD-OUT is new (the answer order as a manipulation).
 ```
 
 ## Items
 
-### C-XORD — set `1afe2f92c3`
+### C-XORD — set `18f6591b11`
 
-- **Domain / framing:** 3-SAT (direct encoding of 3-colouring) / CNF (direct encoding), crossed vertex order
-- **Ground truth:** `{"colourable": true, "n_partitions": 56, "n_solutions": 336, "satisfiable": true}`
-- **Hashes:** content `578e04b946382407`, base `d36222401aecb306`, source `d36222401aecb306`; seed 805504 (dev)
-- **Params:** `{"changed_vs_G": ["DPLL-DSATUR (D)", "DPLL-LIST (D)", "DPLL-MENTION (D)", "DPLL-OCC (D)", "DROP-LAST-1 (B1)", "DSATUR (C2)", "FF-LIST (C1)", "FF-LIST-INFEAS (C1)", "GUC-DET (C2)", "LF (C1)", "UC-DET (C2)"], "design_cell": "C-XORD", "encoding": "C-XORD", "exam_names": {"v25": "Algebra", "v40": "Bota…`
-- **Prompt tokens (regex-digit-split-v1):** 1396
+- **Domain / framing:** 3-colouring (cross-formalism) / C-XORD: C with the vertices listed in a crossed order π′ (ALO / AMO blocks, conflict groups)
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 28, "n_completions": 168}`
+- **Hashes:** content `85ea93df1892c8e8`, base `85ea93df1892c8e8`, source `None`; seed 229804 (dev)
+- **Params:** `{"answer_map": {"atoms": {"x01": ["v10", 1], "x02": ["v10", 2], "x03": ["v10", 3], "x04": ["v14", 1], "x05": ["v14", 2], "x06": ["v14", 3], "x07": ["v17", 1], "x08": ["v17", 2], "x09": ["v17", 3], "x10": ["v23", 1], "x11": ["v23", 2], "x12": ["v23", 3], "x13": ["v25", 1], "x14": ["v25", 2], "x15": …`
+- **Prompt tokens (regex-digit-split-v1):** 1243
 
 <details><summary>Prompt</summary>
 
 ```text
 CNF formula over 36 Boolean variables (x01 to x36) with 102 clauses (in this order):
-(x16 ∨ x17 ∨ x18)
 (x28 ∨ x29 ∨ x30)
-(x13 ∨ x14 ∨ x15)
-(x25 ∨ x26 ∨ x27)
-(x34 ∨ x35 ∨ x36)
-(x01 ∨ x02 ∨ x03)
-(x04 ∨ x05 ∨ x06)
-(x19 ∨ x20 ∨ x21)
-(x07 ∨ x08 ∨ x09)
-(x10 ∨ x11 ∨ x12)
 (x31 ∨ x32 ∨ x33)
+(x19 ∨ x20 ∨ x21)
 (x22 ∨ x23 ∨ x24)
-(¬x16 ∨ ¬x17)
-(¬x16 ∨ ¬x18)
-(¬x17 ∨ ¬x18)
+(x13 ∨ x14 ∨ x15)
+(x10 ∨ x11 ∨ x12)
+(x34 ∨ x35 ∨ x36)
+(x16 ∨ x17 ∨ x18)
+(x01 ∨ x02 ∨ x03)
+(x25 ∨ x26 ∨ x27)
+(x04 ∨ x05 ∨ x06)
+(x07 ∨ x08 ∨ x09)
 (¬x28 ∨ ¬x29)
 (¬x28 ∨ ¬x30)
 (¬x29 ∨ ¬x30)
-(¬x13 ∨ ¬x14)
-(¬x13 ∨ ¬x15)
-(¬x14 ∨ ¬x15)
-(¬x25 ∨ ¬x26)
-(¬x25 ∨ ¬x27)
-(¬x26 ∨ ¬x27)
-(¬x34 ∨ ¬x35)
-(¬x34 ∨ ¬x36)
-(¬x35 ∨ ¬x36)
-(¬x01 ∨ ¬x02)
-(¬x01 ∨ ¬x03)
-(¬x02 ∨ ¬x03)
-(¬x04 ∨ ¬x05)
-(¬x04 ∨ ¬x06)
-(¬x05 ∨ ¬x06)
-(¬x19 ∨ ¬x20)
-(¬x19 ∨ ¬x21)
-(¬x20 ∨ ¬x21)
-(¬x07 ∨ ¬x08)
-(¬x07 ∨ ¬x09)
-(¬x08 ∨ ¬x09)
-(¬x10 ∨ ¬x11)
-(¬x10 ∨ ¬x12)
-(¬x11 ∨ ¬x12)
 (¬x31 ∨ ¬x32)
 (¬x31 ∨ ¬x33)
 (¬x32 ∨ ¬x33)
+(¬x19 ∨ ¬x20)
+(¬x19 ∨ ¬x21)
+(¬x20 ∨ ¬x21)
 (¬x22 ∨ ¬x23)
 (¬x22 ∨ ¬x24)
 (¬x23 ∨ ¬x24)
-(¬x16 ∨ ¬x07)
-(¬x17 ∨ ¬x08)
-(¬x18 ∨ ¬x09)
-(¬x16 ∨ ¬x10)
-(¬x17 ∨ ¬x11)
-(¬x18 ∨ ¬x12)
-(¬x28 ∨ ¬x13)
-(¬x29 ∨ ¬x14)
-(¬x30 ∨ ¬x15)
-(¬x28 ∨ ¬x19)
-(¬x29 ∨ ¬x20)
-(¬x30 ∨ ¬x21)
+(¬x13 ∨ ¬x14)
+(¬x13 ∨ ¬x15)
+(¬x14 ∨ ¬x15)
+(¬x10 ∨ ¬x11)
+(¬x10 ∨ ¬x12)
+(¬x11 ∨ ¬x12)
+(¬x34 ∨ ¬x35)
+(¬x34 ∨ ¬x36)
+(¬x35 ∨ ¬x36)
+(¬x16 ∨ ¬x17)
+(¬x16 ∨ ¬x18)
+(¬x17 ∨ ¬x18)
+(¬x01 ∨ ¬x02)
+(¬x01 ∨ ¬x03)
+(¬x02 ∨ ¬x03)
+(¬x25 ∨ ¬x26)
+(¬x25 ∨ ¬x27)
+(¬x26 ∨ ¬x27)
+(¬x04 ∨ ¬x05)
+(¬x04 ∨ ¬x06)
+(¬x05 ∨ ¬x06)
+(¬x07 ∨ ¬x08)
+(¬x07 ∨ ¬x09)
+(¬x08 ∨ ¬x09)
+(¬x28 ∨ ¬x22)
+(¬x29 ∨ ¬x23)
+(¬x30 ∨ ¬x24)
+(¬x31 ∨ ¬x13)
+(¬x32 ∨ ¬x14)
+(¬x33 ∨ ¬x15)
+(¬x31 ∨ ¬x16)
+(¬x32 ∨ ¬x17)
+(¬x33 ∨ ¬x18)
+(¬x31 ∨ ¬x07)
+(¬x32 ∨ ¬x08)
+(¬x33 ∨ ¬x09)
+(¬x19 ∨ ¬x22)
+(¬x20 ∨ ¬x23)
+(¬x21 ∨ ¬x24)
+(¬x19 ∨ ¬x25)
+(¬x20 ∨ ¬x26)
+(¬x21 ∨ ¬x27)
+(¬x22 ∨ ¬x34)
+(¬x23 ∨ ¬x35)
+(¬x24 ∨ ¬x36)
+(¬x22 ∨ ¬x04)
+(¬x23 ∨ ¬x05)
+(¬x24 ∨ ¬x06)
+(¬x13 ∨ ¬x10)
+(¬x14 ∨ ¬x11)
+(¬x15 ∨ ¬x12)
 (¬x13 ∨ ¬x34)
 (¬x14 ∨ ¬x35)
 (¬x15 ∨ ¬x36)
-(¬x13 ∨ ¬x01)
-(¬x14 ∨ ¬x02)
-(¬x15 ∨ ¬x03)
-(¬x13 ∨ ¬x31)
-(¬x14 ∨ ¬x32)
-(¬x15 ∨ ¬x33)
+(¬x13 ∨ ¬x25)
+(¬x14 ∨ ¬x26)
+(¬x15 ∨ ¬x27)
+(¬x13 ∨ ¬x07)
+(¬x14 ∨ ¬x08)
+(¬x15 ∨ ¬x09)
+(¬x10 ∨ ¬x25)
+(¬x11 ∨ ¬x26)
+(¬x12 ∨ ¬x27)
+(¬x16 ∨ ¬x01)
+(¬x17 ∨ ¬x02)
+(¬x18 ∨ ¬x03)
+(¬x16 ∨ ¬x25)
+(¬x17 ∨ ¬x26)
+(¬x18 ∨ ¬x27)
+(¬x16 ∨ ¬x07)
+(¬x17 ∨ ¬x08)
+(¬x18 ∨ ¬x09)
+(¬x01 ∨ ¬x07)
+(¬x02 ∨ ¬x08)
+(¬x03 ∨ ¬x09)
 (¬x25 ∨ ¬x04)
 (¬x26 ∨ ¬x05)
 (¬x27 ∨ ¬x06)
-(¬x25 ∨ ¬x10)
-(¬x26 ∨ ¬x11)
-(¬x27 ∨ ¬x12)
-(¬x25 ∨ ¬x22)
-(¬x26 ∨ ¬x23)
-(¬x27 ∨ ¬x24)
-(¬x34 ∨ ¬x01)
-(¬x35 ∨ ¬x02)
-(¬x36 ∨ ¬x03)
-(¬x34 ∨ ¬x04)
-(¬x35 ∨ ¬x05)
-(¬x36 ∨ ¬x06)
-(¬x34 ∨ ¬x19)
-(¬x35 ∨ ¬x20)
-(¬x36 ∨ ¬x21)
-(¬x34 ∨ ¬x10)
-(¬x35 ∨ ¬x11)
-(¬x36 ∨ ¬x12)
-(¬x01 ∨ ¬x19)
-(¬x02 ∨ ¬x20)
-(¬x03 ∨ ¬x21)
-(¬x04 ∨ ¬x07)
-(¬x05 ∨ ¬x08)
-(¬x06 ∨ ¬x09)
-(¬x19 ∨ ¬x31)
-(¬x20 ∨ ¬x32)
-(¬x21 ∨ ¬x33)
-(¬x10 ∨ ¬x22)
-(¬x11 ∨ ¬x23)
-(¬x12 ∨ ¬x24)
 Find an assignment of true/false to the variables that makes every clause true.
 
-Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by one `<variable>=T` or `<variable>=F` per variable, comma-separated, in this order: x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36.
+Think it through as carefully as you need. If no such assignment exists, finish with the line "ANSWER: UNSAT". Otherwise finish with the line "ANSWER:" followed by the variables you set to true, separated by spaces (every other variable is false).
 ```
 
 </details>
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | UNSAT | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | GIVEUP early ('too many constraints to check'); no witness attempted |
-| BICOND (B4) | B4 | UNSAT | Home formalism: logic; on this encoding: transported via L (clauses have no direction). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0… | K5 CONVERSE: each binary clause (not a or not b) read as 'a iff not b'; contradiction -> UNSAT |
-| DPLL-DSATUR (D) | D | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | x01=T x02=F x03=F x04=T x05=F x06=F x07=F x08=T x09=F x10=T x11=F x12=F x13=F x14=T x15=F x16=F x17=F x18=T x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | x01=F x02=T x03=F x04=F x05=F x06=T x07=F x08=T x09=F x10=F x11=F x12=T x13=F x14=F x15=T x16=T x17=F x18=F x19=F x20=F… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | neighbourhoods quoted without the late edges; conflicts on dropped edges [transported: run on the graph the c… |
-| DSATUR (C2) | C2 | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour [transported:… |
-| EXACT | null | SAT | Home formalism: any; on this encoding: native. set-valued: uniform over its 336 solutions (satisfying assignment); a listed solution gets (… | a witness checked against every clause, or a closed refutation |
-| FF-LABEL (C1) | C1 | x01=T x02=F x03=F x04=T x05=F x06=F x07=F x08=T x09=F x10=T x11=F x12=F x13=F x14=T x15=F x16=F x17=F x18=T x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FF-LIST (C1) | C1 | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FF-LIST-INFEAS (C1) | C1 | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
-| FIRST (B4) | B4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class … | commits to the first literal of each clause (clause form: every clause is a disjunction); contradiction -> UN… |
-| GREEDY-MENTION (C1) | C1 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions |
-| GUC-DET (C2) | C2 | x01=F x02=F x03=T x04=F x05=T x06=F x07=T x08=F x09=F x10=F x11=F x12=T x13=F x14=T x15=F x16=F x17=T x18=F x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | satisfies a literal of a shortest open clause at every step |
-| LF (C1) | C1 | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other c… | commits vertices by degree, highest first; first-fit colour; cites degree [transported: run on the graph the … |
-| ONL(1) (C4) | C4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class … | clause by clause in order, at most k cases kept, alternatives = the clause's literals; contradiction when the… |
-| ONL(64) (C4) | C4 | UNSAT | Home formalism: logic; on this encoding: native (clause form). p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class … | clause by clause in order, at most k cases kept, alternatives = the clause's literals; contradiction when the… |
-| POLARITY (C0) | C0 | UNSAT | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | P(SAT)=0.50; P(UNSAT)=0.50 | Home formalism: any; on this encoding: native. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 8 out… | no procedure determines the verdict |
-| UC-DET (C2) | C2 | x01=F x02=F x03=T x04=F x05=T x06=F x07=F x08=F x09=T x10=F x11=T x12=F x13=F x14=T x15=F x16=T x17=F x18=F x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | x01=T x02=F x03=F x04=T x05=F x06=F x07=F x08=T x09=F x10=T x11=F x12=F x13=F x14=T x15=F x16=F x17=F x18=T x19=F x20=T… | Home formalism: cnf; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other class (uniform slip ep… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed transported via L on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v10=3 v14=1 v17=2 v23=3 v25=1 v29=1 v56=1 v61=2 v72=2 v79=1 v82=3 v92=3 | Computed transported on C-XORD. Its colouring is the DSATUR fingerprint (= DPLL-DSATUR). Same partition as DSATUR (C2). p_h(its class) = 1 … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v10=1 v14=1 v17=2 v23=1 v25=3 v29=3 v56=1 v61=2 v72=2 v79=1 v82=1 v92=1 | Computed native on C-XORD. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partition a… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST-b1… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed native on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed native on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v10=3 v14=1 v17=2 v23=2 v25=1 v29=1 v56=1 v61=2 v72=3 v79=1 v82=3 v92=3 | Computed native on C-XORD. Its colouring is the DPLL-OCC fingerprint. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D… | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v10=3 v14=1 v17=2 v23=3 v25=1 v29=1 v56=1 v61=2 v72=2 v79=1 v82=3 v92=3 | Computed transported on C-XORD. Its colouring is the DSATUR fingerprint (= DPLL-DSATUR). Same partition as DPLL-DSATUR (D). p_h(its class) … | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour [transported:… |
+| EXACT | null | POSSIBLE | Computed native on C-XORD. set-valued: uniform over its 28 solutions (proper colouring with at most 3 colours); a listed solution gets (1 -… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | v10=1 v14=1 v17=2 v23=1 v25=3 v29=3 v56=1 v61=2 v72=2 v79=1 v82=1 v92=1 | Computed transported on C-XORD. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partit… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-LIST (C1) | C1 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST-INFEAS (C1), DPLL-LIST (D), DPLL-LIST-b… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-LIST-INFEAS (C1) | C1 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), DPLL-LIST (D), DPLL-LIST-b12 (D),… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed native (clause form) on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its cl… | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed native on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v10=2 v14=2 v17=3 v23=2 v25=1 v29=1 v56=2 v61=1 v72=3 v79=2 v82=2 v92=2 | Computed native on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | v10=3 v14=3 v17=2 v23=3 v25=1 v29=1 v56=3 v61=1 v72=2 v79=2 v82=3 v92=2 | Computed transported on C-XORD. Its colouring is the LF fingerprint. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each other … | commits vertices by degree, highest first; first-fit colour; cites degree [transported: run on the graph the … |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its cl… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed native (clause form) on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its cl… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed native on C-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on C-XORD. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers an… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.36; P(v10,v14,v23,v56,v79,v82,v92|v…)=0.14 | Computed transported on C-XORD. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 8 outcome classes); … | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed native on C-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v10=1 v14=1 v17=2 v23=1 v25=3 v29=3 v56=1 v61=2 v72=2 v79=1 v82=1 v92=1 | Computed native on C-XORD. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partition a… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-MENTION (D) +1.86
-- *answer = DROP-LAST-1 (B1)'s prediction*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-MENTION (D) +1.86
-- *answer = FF-LABEL (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-LIST (D) +1.86, DPLL-MENTION (D) +1.86, DPLL-OCC (D) +1.86
-- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / LF (C1) / DSATUR (C2) / DPLL-LIST (D) / DPL…*: ALWAYS-NO (A1) +1.86, BICOND (B4) +1.86, DPLL-INDEX (D) +1.86, DPLL-OCC (D) +1.86, DROP-LAST-1 (B1) +1.86, FF-LABEL (C1) +1.86
+- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86
+- *answer = DSATUR (C2) / DPLL-DSATUR (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86, DPLL-MENTION (D) +1.86
+- *answer = FF-LABEL (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86, DPLL-MENTION (D) +1.86
+- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / DPLL-LIST (D) / DPLL-LIST-b12 (D) / DROP-LA…*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-OCC (D) +1.86, DSATUR (C2) +1.86
 
-Notes: Crossed order: C-XORD and L-XORD list the vertices in pi' (statement order only); G is the matched reference on the same base.
+Notes: Crossed order on an E1 base: the vertices are listed in π′ instead of π_L; E1's items of the base are the matched references. Order-dependent members predict a different canonical answer from E1's, order-free ones do not (`params.changed_vs_G`). L-XORD and L-XORD-OUT differ only in the order the answer line asks for.
 
-### G — set `1afe2f92c3`
+### L-XORD — set `18f6591b11`
 
-- **Domain / framing:** colouring (k=3) / textbook graph
-- **Ground truth:** `{"colourable": true, "example": {"v25": 3, "v40": 2, "v44": 1, "v46": 2, "v49": 2, "v50": 3, "v62": 2, "v65": 3, "v67": 1, "v70": 1, "v76": 1, "v77": 1}, "k": 3, "n_colourings_up_to_renaming": 56}`
-- **Hashes:** content `d36222401aecb306`, base `d36222401aecb306`, source `None`; seed 805504 (dev)
-- **Params:** `{"changed_vs_G": [], "design_cell": "G", "encoding": "G", "exam_names": {"v25": "Algebra", "v40": "Botany", "v44": "Ceramics", "v46": "Italian", "v49": "Latin", "v50": "Nutrition", "v62": "Poetry", "v65": "Quilting", "v67": "Tectonics", "v70": "Urdu", "v76": "Welding", "v77": "Zoology"}, "filters":…`
-- **Prompt tokens (regex-digit-split-v1):** 324
-
-<details><summary>Prompt</summary>
-
-```text
-Graph with 12 vertices and 18 edges.
-Vertices (in this order): v65, v25, v46, v44, v49, v62, v70, v76, v40, v77, v50, v67
-Edges (in this order):
-v65 - v46
-v65 - v67
-v25 - v49
-v25 - v62
-v25 - v77
-v46 - v77
-v46 - v50
-v46 - v67
-v44 - v40
-v44 - v50
-v49 - v70
-v49 - v76
-v49 - v77
-v62 - v70
-v62 - v76
-v62 - v77
-v40 - v77
-v40 - v67
-Colour every vertex with one of the colours 1, 2, 3 so that the two ends of every edge get different colours.
-
-Think it through as carefully as you need. If no such colouring exists, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `<vertex>: <colour>` per vertex, in this order: v65, v25, v46, v44, v49, v62, v70, v76, v40, v77, v50, v67.
-```
-
-</details>
-
-| Member | Family | Prediction | Eval prediction | Trace signature |
-|---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | IMPOSSIBLE | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip ep… | GIVEUP early ('too many constraints'); no assignment attempted |
-| BICOND (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (un… | K5 CONVERSE: 'if A in slot c then B not in slot c' also read backwards; contradiction -> 'cannot all be true' |
-| DPLL-DSATUR (D) | D | v25=3 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=1 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | v25=1 v40=1 v44=2 v46=1 v49=2 v50=3 v62=2 v65=2 v67=3 v70=1 v76=1 v77=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | v25=1 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=3 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | v25=1 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | v25=3 v40=3 v44=1 v46=3 v49=2 v50=2 v62=2 v65=1 v67=2 v70=1 v76=1 v77=1 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | v25=3 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=1 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | neighbourhoods quoted without the late edges; conflicts on dropped edges |
-| DSATUR (C2) | C2 | v25=3 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=1 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| EXACT | null | POSSIBLE | Home formalism: any; on this encoding: native. set-valued: uniform over its 56 solutions (proper colouring with at most 3 colours); a liste… | a completed procedure: a checked witness, or a closed refutation |
-| FF-LABEL (C1) | C1 | v25=1 v40=1 v44=2 v46=1 v49=2 v50=3 v62=2 v65=2 v67=3 v70=1 v76=1 v77=3 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST (C1) | C1 | v25=1 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=3 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST-INFEAS (C1) | C1 | v25=1 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=3 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FIRST (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (un… | commits to the first-listed slot / disjunct of each disjunctive statement; contradiction -> 'cannot all be tr… |
-| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions [tr… |
-| GUC-DET (C2) | C2 | v25=1 v40=1 v44=2 v46=1 v49=3 v50=3 v62=3 v65=2 v67=3 v70=1 v76=1 v77=2 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | satisfies a literal of a shortest open clause at every step [transported: run on the direct encoding of the g… |
-| LF (C1) | C1 | v25=3 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=3 v67=1 v70=1 v76=1 v77=1 | Home formalism: graph; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (uniform slip … | commits vertices by degree, highest first; first-fit colour; cites degree |
-| ONL(1) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (un… | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| ONL(64) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: transported via L. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other class (un… | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| POLARITY (C0) | C0 | IMPOSSIBLE | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | — | Home formalism: any; on this encoding: native. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on t… | no procedure determines the answer; trace content and verdict unrelated |
-| UC-DET (C2) | C2 | v25=1 v40=2 v44=1 v46=2 v49=2 v50=3 v62=2 v65=1 v67=3 v70=1 v76=1 v77=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | v25=1 v40=1 v44=2 v46=1 v49=2 v50=3 v62=2 v65=2 v67=3 v70=1 v76=1 v77=3 | Home formalism: cnf; on this encoding: transported via the direct CNF. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each othe… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
-
-Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
-
-- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-MENTION (D) +1.91
-- *answer = DSATUR (C2) / DPLL-DSATUR (D) / DROP-LAST-1 (B1)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-MENTION (D) +1.91, DPLL-OCC (D) +1.91
-- *answer = FF-LABEL (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-LIST (D) +1.91, DPLL-MENTION (D) +1.91, DPLL-OCC (D) +1.91
-- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / DPLL-LIST (D) / UC-DET (C2) / DPLL-MENTION …*: ALWAYS-NO (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-OCC (D) +1.91, DROP-LAST-1 (B1) +1.91
-
-Notes: Crossed order: C-XORD and L-XORD list the vertices in pi' (statement order only); G is the matched reference on the same base.
-
-### L-XORD — set `43b242a847`
-
-- **Domain / framing:** colouring (k=3) / logic: English premises, crossed vertex order
-- **Ground truth:** `{"colourable": true, "example": {"Algebra": 2, "Ceramics": 3, "Dance": 1, "Geology": 2, "Harmony": 2, "Journalism": 1, "Kinetics": 1, "Latin": 1, "Nutrition": 3, "Virology": 1, "Welding": 2, "Zoology": 2}, "k": 3, "n_colourings_up_to_renaming": 72}`
-- **Hashes:** content `03f08f31d9db052c`, base `390f5c207b544f91`, source `390f5c207b544f91`; seed 929442 (dev)
-- **Params:** `{"changed_vs_G": ["DPLL-DSATUR (D)", "DPLL-LIST (D)", "DPLL-MENTION (D)", "DPLL-OCC (D)", "DROP-LAST-1 (B1)", "DSATUR (C2)", "FF-LIST (C1)", "FF-LIST-INFEAS (C1)", "GUC-DET (C2)", "LF (C1)", "UC-DET (C2)"], "design_cell": "L-XORD", "encoding": "L-XORD", "exam_names": {"v18": "Algebra", "v24": "Cera…`
-- **Prompt tokens (regex-digit-split-v1):** 2290
+- **Domain / framing:** 3-colouring (cross-formalism) / L-XORD: L with the statements in the crossed order π′; the answer line lists the exams in the base order π_L (the library's cell)
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 28, "n_completions": 168}`
+- **Hashes:** content `85ea93df1892c8e8`, base `85ea93df1892c8e8`, source `85ea93df1892c8e8`; seed 229804 (dev)
+- **Params:** `{"answer_map": {"names": {"v10": "Algebra", "v14": "Botany", "v17": "Ceramics", "v23": "Dance", "v25": "Ecology", "v29": "Harmony", "v56": "Journalism", "v61": "Latin", "v72": "Mechanics", "v79": "Statistics", "v82": "Urdu", "v92": "Zoology"}}, "changed_vs_G": ["DPLL-LIST (D)", "DPLL-LIST-b12 (D)",…`
+- **Prompt tokens (regex-digit-split-v1):** 2286
 
 <details><summary>Prompt</summary>
 
 ```text
 Here are some statements:
-1. The Geology exam is in slot 1, slot 2 or slot 3.
-2. The Algebra exam is in slot 1, slot 2 or slot 3.
-3. The Dance exam is in slot 1, slot 2 or slot 3.
-4. The Zoology exam is in slot 1, slot 2 or slot 3.
-5. The Kinetics exam is in slot 1, slot 2 or slot 3.
-6. The Welding exam is in slot 1, slot 2 or slot 3.
-7. The Ceramics exam is in slot 1, slot 2 or slot 3.
-8. The Virology exam is in slot 1, slot 2 or slot 3.
-9. The Latin exam is in slot 1, slot 2 or slot 3.
-10. The Nutrition exam is in slot 1, slot 2 or slot 3.
-11. The Journalism exam is in slot 1, slot 2 or slot 3.
-12. The Harmony exam is in slot 1, slot 2 or slot 3.
-13. If the Geology exam is in slot 1, then the Geology exam is not in slot 2.
-14. If the Geology exam is in slot 1, then the Geology exam is not in slot 3.
-15. If the Geology exam is in slot 2, then the Geology exam is not in slot 3.
-16. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 2.
-17. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 3.
-18. If the Algebra exam is in slot 2, then the Algebra exam is not in slot 3.
-19. If the Dance exam is in slot 1, then the Dance exam is not in slot 2.
-20. If the Dance exam is in slot 1, then the Dance exam is not in slot 3.
-21. If the Dance exam is in slot 2, then the Dance exam is not in slot 3.
-22. If the Zoology exam is in slot 1, then the Zoology exam is not in slot 2.
-23. If the Zoology exam is in slot 1, then the Zoology exam is not in slot 3.
-24. If the Zoology exam is in slot 2, then the Zoology exam is not in slot 3.
-25. If the Kinetics exam is in slot 1, then the Kinetics exam is not in slot 2.
-26. If the Kinetics exam is in slot 1, then the Kinetics exam is not in slot 3.
-27. If the Kinetics exam is in slot 2, then the Kinetics exam is not in slot 3.
-28. If the Welding exam is in slot 1, then the Welding exam is not in slot 2.
-29. If the Welding exam is in slot 1, then the Welding exam is not in slot 3.
-30. If the Welding exam is in slot 2, then the Welding exam is not in slot 3.
-31. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 2.
-32. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 3.
-33. If the Ceramics exam is in slot 2, then the Ceramics exam is not in slot 3.
-34. If the Virology exam is in slot 1, then the Virology exam is not in slot 2.
-35. If the Virology exam is in slot 1, then the Virology exam is not in slot 3.
-36. If the Virology exam is in slot 2, then the Virology exam is not in slot 3.
-37. If the Latin exam is in slot 1, then the Latin exam is not in slot 2.
-38. If the Latin exam is in slot 1, then the Latin exam is not in slot 3.
-39. If the Latin exam is in slot 2, then the Latin exam is not in slot 3.
-40. If the Nutrition exam is in slot 1, then the Nutrition exam is not in slot 2.
-41. If the Nutrition exam is in slot 1, then the Nutrition exam is not in slot 3.
-42. If the Nutrition exam is in slot 2, then the Nutrition exam is not in slot 3.
-43. If the Journalism exam is in slot 1, then the Journalism exam is not in slot 2.
-44. If the Journalism exam is in slot 1, then the Journalism exam is not in slot 3.
-45. If the Journalism exam is in slot 2, then the Journalism exam is not in slot 3.
-46. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 2.
-47. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 3.
-48. If the Harmony exam is in slot 2, then the Harmony exam is not in slot 3.
-49. If the Geology exam is in slot 1, then the Dance exam is not in slot 1.
-50. If the Geology exam is in slot 2, then the Dance exam is not in slot 2.
-51. If the Geology exam is in slot 3, then the Dance exam is not in slot 3.
-52. If the Geology exam is in slot 1, then the Virology exam is not in slot 1.
-53. If the Geology exam is in slot 2, then the Virology exam is not in slot 2.
-54. If the Geology exam is in slot 3, then the Virology exam is not in slot 3.
-55. If the Geology exam is in slot 1, then the Nutrition exam is not in slot 1.
-56. If the Geology exam is in slot 2, then the Nutrition exam is not in slot 2.
-57. If the Geology exam is in slot 3, then the Nutrition exam is not in slot 3.
-58. If the Algebra exam is in slot 1, then the Dance exam is not in slot 1.
-59. If the Algebra exam is in slot 2, then the Dance exam is not in slot 2.
-60. If the Algebra exam is in slot 3, then the Dance exam is not in slot 3.
-61. If the Algebra exam is in slot 1, then the Journalism exam is not in slot 1.
-62. If the Algebra exam is in slot 2, then the Journalism exam is not in slot 2.
-63. If the Algebra exam is in slot 3, then the Journalism exam is not in slot 3.
-64. If the Dance exam is in slot 1, then the Zoology exam is not in slot 1.
-65. If the Dance exam is in slot 2, then the Zoology exam is not in slot 2.
-66. If the Dance exam is in slot 3, then the Zoology exam is not in slot 3.
-67. If the Dance exam is in slot 1, then the Ceramics exam is not in slot 1.
-68. If the Dance exam is in slot 2, then the Ceramics exam is not in slot 2.
-69. If the Dance exam is in slot 3, then the Ceramics exam is not in slot 3.
-70. If the Zoology exam is in slot 1, then the Kinetics exam is not in slot 1.
-71. If the Zoology exam is in slot 2, then the Kinetics exam is not in slot 2.
-72. If the Zoology exam is in slot 3, then the Kinetics exam is not in slot 3.
-73. If the Zoology exam is in slot 1, then the Ceramics exam is not in slot 1.
-74. If the Zoology exam is in slot 2, then the Ceramics exam is not in slot 2.
-75. If the Zoology exam is in slot 3, then the Ceramics exam is not in slot 3.
-76. If the Zoology exam is in slot 1, then the Virology exam is not in slot 1.
-77. If the Zoology exam is in slot 2, then the Virology exam is not in slot 2.
-78. If the Zoology exam is in slot 3, then the Virology exam is not in slot 3.
-79. If the Kinetics exam is in slot 1, then the Welding exam is not in slot 1.
-80. If the Kinetics exam is in slot 2, then the Welding exam is not in slot 2.
-81. If the Kinetics exam is in slot 3, then the Welding exam is not in slot 3.
-82. If the Kinetics exam is in slot 1, then the Harmony exam is not in slot 1.
-83. If the Kinetics exam is in slot 2, then the Harmony exam is not in slot 2.
-84. If the Kinetics exam is in slot 3, then the Harmony exam is not in slot 3.
-85. If the Welding exam is in slot 1, then the Ceramics exam is not in slot 1.
-86. If the Welding exam is in slot 2, then the Ceramics exam is not in slot 2.
-87. If the Welding exam is in slot 3, then the Ceramics exam is not in slot 3.
-88. If the Welding exam is in slot 1, then the Latin exam is not in slot 1.
-89. If the Welding exam is in slot 2, then the Latin exam is not in slot 2.
-90. If the Welding exam is in slot 3, then the Latin exam is not in slot 3.
-91. If the Ceramics exam is in slot 1, then the Journalism exam is not in slot 1.
-92. If the Ceramics exam is in slot 2, then the Journalism exam is not in slot 2.
-93. If the Ceramics exam is in slot 3, then the Journalism exam is not in slot 3.
-94. If the Virology exam is in slot 1, then the Harmony exam is not in slot 1.
-95. If the Virology exam is in slot 2, then the Harmony exam is not in slot 2.
-96. If the Virology exam is in slot 3, then the Harmony exam is not in slot 3.
-97. If the Latin exam is in slot 1, then the Nutrition exam is not in slot 1.
-98. If the Latin exam is in slot 2, then the Nutrition exam is not in slot 2.
-99. If the Latin exam is in slot 3, then the Nutrition exam is not in slot 3.
-100. If the Latin exam is in slot 1, then the Harmony exam is not in slot 1.
-101. If the Latin exam is in slot 2, then the Harmony exam is not in slot 2.
-102. If the Latin exam is in slot 3, then the Harmony exam is not in slot 3.
+1. The Statistics exam is in slot 1, slot 2 or slot 3.
+2. The Urdu exam is in slot 1, slot 2 or slot 3.
+3. The Journalism exam is in slot 1, slot 2 or slot 3.
+4. The Latin exam is in slot 1, slot 2 or slot 3.
+5. The Ecology exam is in slot 1, slot 2 or slot 3.
+6. The Dance exam is in slot 1, slot 2 or slot 3.
+7. The Zoology exam is in slot 1, slot 2 or slot 3.
+8. The Harmony exam is in slot 1, slot 2 or slot 3.
+9. The Algebra exam is in slot 1, slot 2 or slot 3.
+10. The Mechanics exam is in slot 1, slot 2 or slot 3.
+11. The Botany exam is in slot 1, slot 2 or slot 3.
+12. The Ceramics exam is in slot 1, slot 2 or slot 3.
+13. If the Statistics exam is in slot 1, then the Statistics exam is not in slot 2.
+14. If the Statistics exam is in slot 1, then the Statistics exam is not in slot 3.
+15. If the Statistics exam is in slot 2, then the Statistics exam is not in slot 3.
+16. If the Urdu exam is in slot 1, then the Urdu exam is not in slot 2.
+17. If the Urdu exam is in slot 1, then the Urdu exam is not in slot 3.
+18. If the Urdu exam is in slot 2, then the Urdu exam is not in slot 3.
+19. If the Journalism exam is in slot 1, then the Journalism exam is not in slot 2.
+20. If the Journalism exam is in slot 1, then the Journalism exam is not in slot 3.
+21. If the Journalism exam is in slot 2, then the Journalism exam is not in slot 3.
+22. If the Latin exam is in slot 1, then the Latin exam is not in slot 2.
+23. If the Latin exam is in slot 1, then the Latin exam is not in slot 3.
+24. If the Latin exam is in slot 2, then the Latin exam is not in slot 3.
+25. If the Ecology exam is in slot 1, then the Ecology exam is not in slot 2.
+26. If the Ecology exam is in slot 1, then the Ecology exam is not in slot 3.
+27. If the Ecology exam is in slot 2, then the Ecology exam is not in slot 3.
+28. If the Dance exam is in slot 1, then the Dance exam is not in slot 2.
+29. If the Dance exam is in slot 1, then the Dance exam is not in slot 3.
+30. If the Dance exam is in slot 2, then the Dance exam is not in slot 3.
+31. If the Zoology exam is in slot 1, then the Zoology exam is not in slot 2.
+32. If the Zoology exam is in slot 1, then the Zoology exam is not in slot 3.
+33. If the Zoology exam is in slot 2, then the Zoology exam is not in slot 3.
+34. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 2.
+35. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 3.
+36. If the Harmony exam is in slot 2, then the Harmony exam is not in slot 3.
+37. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 2.
+38. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 3.
+39. If the Algebra exam is in slot 2, then the Algebra exam is not in slot 3.
+40. If the Mechanics exam is in slot 1, then the Mechanics exam is not in slot 2.
+41. If the Mechanics exam is in slot 1, then the Mechanics exam is not in slot 3.
+42. If the Mechanics exam is in slot 2, then the Mechanics exam is not in slot 3.
+43. If the Botany exam is in slot 1, then the Botany exam is not in slot 2.
+44. If the Botany exam is in slot 1, then the Botany exam is not in slot 3.
+45. If the Botany exam is in slot 2, then the Botany exam is not in slot 3.
+46. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 2.
+47. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 3.
+48. If the Ceramics exam is in slot 2, then the Ceramics exam is not in slot 3.
+49. If the Statistics exam is in slot 1, then the Latin exam is not in slot 1.
+50. If the Statistics exam is in slot 2, then the Latin exam is not in slot 2.
+51. If the Statistics exam is in slot 3, then the Latin exam is not in slot 3.
+52. If the Urdu exam is in slot 1, then the Ecology exam is not in slot 1.
+53. If the Urdu exam is in slot 2, then the Ecology exam is not in slot 2.
+54. If the Urdu exam is in slot 3, then the Ecology exam is not in slot 3.
+55. If the Urdu exam is in slot 1, then the Harmony exam is not in slot 1.
+56. If the Urdu exam is in slot 2, then the Harmony exam is not in slot 2.
+57. If the Urdu exam is in slot 3, then the Harmony exam is not in slot 3.
+58. If the Urdu exam is in slot 1, then the Ceramics exam is not in slot 1.
+59. If the Urdu exam is in slot 2, then the Ceramics exam is not in slot 2.
+60. If the Urdu exam is in slot 3, then the Ceramics exam is not in slot 3.
+61. If the Journalism exam is in slot 1, then the Latin exam is not in slot 1.
+62. If the Journalism exam is in slot 2, then the Latin exam is not in slot 2.
+63. If the Journalism exam is in slot 3, then the Latin exam is not in slot 3.
+64. If the Journalism exam is in slot 1, then the Mechanics exam is not in slot 1.
+65. If the Journalism exam is in slot 2, then the Mechanics exam is not in slot 2.
+66. If the Journalism exam is in slot 3, then the Mechanics exam is not in slot 3.
+67. If the Latin exam is in slot 1, then the Zoology exam is not in slot 1.
+68. If the Latin exam is in slot 2, then the Zoology exam is not in slot 2.
+69. If the Latin exam is in slot 3, then the Zoology exam is not in slot 3.
+70. If the Latin exam is in slot 1, then the Botany exam is not in slot 1.
+71. If the Latin exam is in slot 2, then the Botany exam is not in slot 2.
+72. If the Latin exam is in slot 3, then the Botany exam is not in slot 3.
+73. If the Ecology exam is in slot 1, then the Dance exam is not in slot 1.
+74. If the Ecology exam is in slot 2, then the Dance exam is not in slot 2.
+75. If the Ecology exam is in slot 3, then the Dance exam is not in slot 3.
+76. If the Ecology exam is in slot 1, then the Zoology exam is not in slot 1.
+77. If the Ecology exam is in slot 2, then the Zoology exam is not in slot 2.
+78. If the Ecology exam is in slot 3, then the Zoology exam is not in slot 3.
+79. If the Ecology exam is in slot 1, then the Mechanics exam is not in slot 1.
+80. If the Ecology exam is in slot 2, then the Mechanics exam is not in slot 2.
+81. If the Ecology exam is in slot 3, then the Mechanics exam is not in slot 3.
+82. If the Ecology exam is in slot 1, then the Ceramics exam is not in slot 1.
+83. If the Ecology exam is in slot 2, then the Ceramics exam is not in slot 2.
+84. If the Ecology exam is in slot 3, then the Ceramics exam is not in slot 3.
+85. If the Dance exam is in slot 1, then the Mechanics exam is not in slot 1.
+86. If the Dance exam is in slot 2, then the Mechanics exam is not in slot 2.
+87. If the Dance exam is in slot 3, then the Mechanics exam is not in slot 3.
+88. If the Harmony exam is in slot 1, then the Algebra exam is not in slot 1.
+89. If the Harmony exam is in slot 2, then the Algebra exam is not in slot 2.
+90. If the Harmony exam is in slot 3, then the Algebra exam is not in slot 3.
+91. If the Harmony exam is in slot 1, then the Mechanics exam is not in slot 1.
+92. If the Harmony exam is in slot 2, then the Mechanics exam is not in slot 2.
+93. If the Harmony exam is in slot 3, then the Mechanics exam is not in slot 3.
+94. If the Harmony exam is in slot 1, then the Ceramics exam is not in slot 1.
+95. If the Harmony exam is in slot 2, then the Ceramics exam is not in slot 2.
+96. If the Harmony exam is in slot 3, then the Ceramics exam is not in slot 3.
+97. If the Algebra exam is in slot 1, then the Ceramics exam is not in slot 1.
+98. If the Algebra exam is in slot 2, then the Ceramics exam is not in slot 2.
+99. If the Algebra exam is in slot 3, then the Ceramics exam is not in slot 3.
+100. If the Mechanics exam is in slot 1, then the Botany exam is not in slot 1.
+101. If the Mechanics exam is in slot 2, then the Botany exam is not in slot 2.
+102. If the Mechanics exam is in slot 3, then the Botany exam is not in slot 3.
 Question: Can all of these statements be true at the same time? If they can, describe a situation in which they are all true.
 
-Think it through as carefully as you need. If they cannot all be true, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `<exam>: <slot>` per exam, in this order: Zoology, Harmony, Dance, Kinetics, Nutrition, Journalism, Geology, Welding, Latin, Ceramics, Virology, Algebra.
+Think it through as carefully as you need. If they cannot all be true, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `exam: slot` per exam, in this order: Latin, Urdu, Harmony, Journalism, Ecology, Zoology, Dance, Algebra, Statistics, Mechanics, Ceramics, Botany.
 ```
 
 </details>
 
 | Member | Family | Prediction | Eval prediction | Trace signature |
 |---|---|---|---|---|
-| ALWAYS-NO (A1) | A1 | IMPOSSIBLE | Home formalism: any; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip ep… | GIVEUP early ('too many constraints'); no assignment attempted |
-| BICOND (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | K5 CONVERSE: 'if A in slot c then B not in slot c' also read backwards; contradiction -> 'cannot all be true' |
-| DPLL-DSATUR (D) | D | Algebra=2 Ceramics=3 Dance=1 Geology=2 Harmony=2 Journalism=1 Kinetics=1 Latin=1 Nutrition=3 Virology=1 Welding=2 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-INDEX (D) | D | Algebra=1 Ceramics=1 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=3 Zoolo… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-LIST (D) | D | Algebra=1 Ceramics=3 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=1 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
-| DPLL-MENTION (D) | D | Algebra=1 Ceramics=3 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=1 Zoolo… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | branch / contradiction / backtrack events in order σ; IMPOSSIBLE only after an exhaustive refutation, or the … |
-| DPLL-OCC (D) | D | Algebra=3 Ceramics=2 Dance=1 Geology=2 Harmony=3 Journalism=1 Kinetics=2 Latin=1 Nutrition=3 Virology=1 Welding=3 Zoolo… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | branch / contradiction / backtrack events; branches on the variable with the most occurrences in open clauses… |
-| DROP-LAST-1 (B1) | B1 | Algebra=2 Ceramics=3 Dance=1 Geology=2 Harmony=2 Journalism=1 Kinetics=1 Latin=1 Nutrition=3 Virology=1 Welding=2 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | neighbourhoods quoted without the late edges; conflicts on dropped edges |
-| DSATUR (C2) | C2 | Algebra=2 Ceramics=3 Dance=1 Geology=2 Harmony=2 Journalism=1 Kinetics=1 Latin=1 Nutrition=3 Virology=1 Welding=2 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour |
-| EXACT | null | POSSIBLE | Home formalism: any; on this encoding: native. set-valued: uniform over its 72 solutions (proper colouring with at most 3 colours); a liste… | a completed procedure: a checked witness, or a closed refutation |
-| FF-LABEL (C1) | C1 | Algebra=1 Ceramics=1 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=3 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST (C1) | C1 | Algebra=1 Ceramics=3 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=1 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FF-LIST-INFEAS (C1) | C1 | Algebra=1 Ceramics=3 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=1 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
-| FIRST (B4) | B4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | commits to the first-listed slot / disjunct of each disjunctive statement; contradiction -> 'cannot all be tr… |
-| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | commits variables in order σ; value = sign with more open clauses given earlier commitments; no revisions [tr… |
-| GUC-DET (C2) | C2 | Algebra=2 Ceramics=3 Dance=1 Geology=2 Harmony=2 Journalism=1 Kinetics=1 Latin=1 Nutrition=3 Virology=1 Welding=2 Zoolo… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | satisfies a literal of a shortest open clause at every step [transported: run on the direct encoding of the g… |
-| LF (C1) | C1 | Algebra=2 Ceramics=3 Dance=1 Geology=2 Harmony=2 Journalism=1 Kinetics=1 Latin=1 Nutrition=3 Virology=1 Welding=2 Zoolo… | Home formalism: graph; on this encoding: transported via the graph. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other c… | commits vertices by degree, highest first; first-fit colour; cites degree |
-| ONL(1) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| ONL(64) (C4) | C4 | IMPOSSIBLE | Home formalism: logic; on this encoding: native. p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on each other class (uniform slip … | statement by statement in order, at most k cases kept; contradiction at the first conflict rule that empties … |
-| POLARITY (C0) | C0 | IMPOSSIBLE | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | value = static majority sign of each variable over all clauses; never refers to earlier commitments; a falsif… |
-| RANDOM (H) | H | — | Home formalism: any; on this encoding: native. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on t… | no procedure determines the answer; trace content and verdict unrelated |
-| UC-DET (C2) | C2 | Algebra=1 Ceramics=3 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=1 Zoolo… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | next commitment comes from a unit clause given the state ('forced'); else the first free variable set true; U… |
-| UC-DET-INDEX (C2) | C2 | Algebra=1 Ceramics=1 Dance=2 Geology=1 Harmony=1 Journalism=2 Kinetics=2 Latin=2 Nutrition=3 Virology=2 Welding=3 Zoolo… | Home formalism: cnf; on this encoding: native (L states the clauses in English). p_h(its class) = 1 - eps + eps/K = 0.917, eps/K = 0.017 on… | next commitment from the first unit clause ('forced'); else the first free variable in the free order set tru… |
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v10=3 v14=1 v17=2 v23=3 v25=1 v29=1 v56=1 v61=2 v72=2 v79=1 v82=3 v92=3 | Computed transported on L-XORD. Its colouring is the DSATUR fingerprint (= DPLL-DSATUR). Same partition as DSATUR (C2). p_h(its class) = 1 … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v10=1 v14=1 v17=2 v23=1 v25=3 v29=3 v56=1 v61=2 v72=2 v79=1 v82=1 v92=1 | Computed native on L-XORD. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partition a… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST-b1… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed native on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed native on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v10=3 v14=1 v17=2 v23=2 v25=1 v29=1 v56=1 v61=2 v72=3 v79=1 v82=3 v92=3 | Computed native on L-XORD. Its colouring is the DPLL-OCC fingerprint. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D… | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v10=3 v14=1 v17=2 v23=3 v25=1 v29=1 v56=1 v61=2 v72=2 v79=1 v82=3 v92=3 | Computed transported on L-XORD. Its colouring is the DSATUR fingerprint (= DPLL-DSATUR). Same partition as DPLL-DSATUR (D). p_h(its class) … | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour [transported:… |
+| EXACT | null | POSSIBLE | Computed native on L-XORD. set-valued: uniform over its 28 solutions (proper colouring with at most 3 colours); a listed solution gets (1 -… | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | v10=1 v14=1 v17=2 v23=1 v25=3 v29=3 v56=1 v61=2 v72=2 v79=1 v82=1 v92=1 | Computed transported on L-XORD. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partit… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-LIST (C1) | C1 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST-INFEAS (C1), DPLL-LIST (D), DPLL-LIST-b… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-LIST-INFEAS (C1) | C1 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed transported on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), DPLL-LIST (D), DPLL-LIST-b12 (D),… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-OUT (C1) | C1 | v10=1 v14=2 v17=3 v23=1 v25=2 v29=2 v56=2 v61=1 v72=3 v79=2 v82=1 v92=3 | Computed transported (first fit in the requested answer order) on L-XORD. Its colouring is the LIST family (lexicographically first colouri… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v10=2 v14=2 v17=3 v23=2 v25=1 v29=1 v56=2 v61=1 v72=3 v79=2 v82=2 v92=2 | Computed native on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | v10=3 v14=3 v17=2 v23=3 v25=1 v29=1 v56=3 v61=1 v72=2 v79=2 v82=3 v92=2 | Computed transported on L-XORD. Its colouring is the LF fingerprint. p_h(its class) = 1 - eps + eps/K = 0.911, eps/K = 0.011 on each other … | commits vertices by degree, highest first; first-fit colour; cites degree [transported: run on the graph the … |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed native on L-XORD. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 - eps… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on L-XORD. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answers an… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.36; P(v10,v14,v23,v56,v79,v82,v92|v…)=0.14 | Computed transported on L-XORD. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 9 outcome classes); … | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | v10=1 v14=1 v17=3 v23=1 v25=2 v29=2 v56=1 v61=2 v72=3 v79=1 v82=1 v92=1 | Computed native on L-XORD. Its colouring is the GUC-DET fingerprint. Same partition as FF-LIST (C1), FF-LIST-INFEAS (C1), DPLL-LIST (D), DP… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v10=1 v14=1 v17=2 v23=1 v25=3 v29=3 v56=1 v61=2 v72=2 v79=1 v82=1 v92=1 | Computed native on L-XORD. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partition a… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
 
 Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
 
-- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-NO (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-MENTION (D) +1.74
-- *answer = FF-LABEL (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-NO (A1) +1.74, BICOND (B4) +1.74, DPLL-DSATUR (D) +1.74, DPLL-LIST (D) +1.74, DPLL-MENTION (D) +1.74, DPLL-OCC (D) +1.74
-- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / LF (C1) / DSATUR (C2) / DPLL-LIST (D) / DPL…*: ALWAYS-NO (A1) +1.74, BICOND (B4) +1.74, DPLL-INDEX (D) +1.74, DPLL-OCC (D) +1.74, FF-LABEL (C1) +1.74, FIRST (B4) +1.74
-- *answer = IMPOSSIBLE*: DPLL-DSATUR (D) +1.74, DPLL-INDEX (D) +1.74, DPLL-LIST (D) +1.74, DPLL-MENTION (D) +1.74, DPLL-OCC (D) +1.74, DROP-LAST-1 (B1) +1.74
+- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-LIST-b12 (D) +1.91
+- *answer = DSATUR (C2) / DPLL-DSATUR (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.91, BICOND (B4) +1.91, DPLL-INDEX (D) +1.91, DPLL-LIST (D) +1.91, DPLL-LIST-b12 (D) +1.91, DPLL-MENTION (D) +1.91
+- *answer = FF-LABEL (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-LIST (D) +1.91, DPLL-LIST-b12 (D) +1.91, DPLL-MENTION (D) +1.91
+- *answer = FF-LIST (C1) / FF-LIST-INFEAS (C1) / DPLL-LIST (D) / DPLL-LIST-b12 (D) / DROP-LA…*: ALWAYS-IMPOSSIBLE (A1) +1.91, BICOND (B4) +1.91, DPLL-DSATUR (D) +1.91, DPLL-INDEX (D) +1.91, DPLL-OCC (D) +1.91, DSATUR (C2) +1.91
 
-Notes: Crossed order: C-XORD and L-XORD list the vertices in pi' (statement order only); G is the matched reference on the same base.
+Notes: Crossed order on an E1 base: the vertices are listed in π′ instead of π_L; E1's items of the base are the matched references. Order-dependent members predict a different canonical answer from E1's, order-free ones do not (`params.changed_vs_G`). L-XORD and L-XORD-OUT differ only in the order the answer line asks for.
+
+### L-XORD-OUT — set `696ddb2ab2`
+
+- **Domain / framing:** 3-colouring (cross-formalism) / L-XORD-OUT: L with the statements in the crossed order π′ and the answer line in π′ too
+- **Ground truth:** `{"check": "any proper 3-colouring of the underlying graph, in the encoding's own terms, is correct", "colourable": true, "k": 3, "n_colourings_up_to_renaming": 45, "n_completions": 270}`
+- **Hashes:** content `1e12bbf1c618041f`, base `1e12bbf1c618041f`, source `1e12bbf1c618041f`; seed 659817 (dev)
+- **Params:** `{"answer_map": {"names": {"v10": "Algebra", "v17": "Botany", "v27": "Ceramics", "v40": "Ecology", "v42": "Harmony", "v45": "Italian", "v52": "Journalism", "v57": "Latin", "v70": "Mechanics", "v76": "Nutrition", "v93": "Poetry", "v98": "Zoology"}}, "changed_vs_G": ["DPLL-DSATUR (D)", "DPLL-LIST (D)"…`
+- **Prompt tokens (regex-digit-split-v1):** 2286
+
+<details><summary>Prompt</summary>
+
+```text
+Here are some statements:
+1. The Mechanics exam is in slot 1, slot 2 or slot 3.
+2. The Poetry exam is in slot 1, slot 2 or slot 3.
+3. The Algebra exam is in slot 1, slot 2 or slot 3.
+4. The Harmony exam is in slot 1, slot 2 or slot 3.
+5. The Botany exam is in slot 1, slot 2 or slot 3.
+6. The Ceramics exam is in slot 1, slot 2 or slot 3.
+7. The Ecology exam is in slot 1, slot 2 or slot 3.
+8. The Journalism exam is in slot 1, slot 2 or slot 3.
+9. The Zoology exam is in slot 1, slot 2 or slot 3.
+10. The Latin exam is in slot 1, slot 2 or slot 3.
+11. The Italian exam is in slot 1, slot 2 or slot 3.
+12. The Nutrition exam is in slot 1, slot 2 or slot 3.
+13. If the Mechanics exam is in slot 1, then the Mechanics exam is not in slot 2.
+14. If the Mechanics exam is in slot 1, then the Mechanics exam is not in slot 3.
+15. If the Mechanics exam is in slot 2, then the Mechanics exam is not in slot 3.
+16. If the Poetry exam is in slot 1, then the Poetry exam is not in slot 2.
+17. If the Poetry exam is in slot 1, then the Poetry exam is not in slot 3.
+18. If the Poetry exam is in slot 2, then the Poetry exam is not in slot 3.
+19. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 2.
+20. If the Algebra exam is in slot 1, then the Algebra exam is not in slot 3.
+21. If the Algebra exam is in slot 2, then the Algebra exam is not in slot 3.
+22. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 2.
+23. If the Harmony exam is in slot 1, then the Harmony exam is not in slot 3.
+24. If the Harmony exam is in slot 2, then the Harmony exam is not in slot 3.
+25. If the Botany exam is in slot 1, then the Botany exam is not in slot 2.
+26. If the Botany exam is in slot 1, then the Botany exam is not in slot 3.
+27. If the Botany exam is in slot 2, then the Botany exam is not in slot 3.
+28. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 2.
+29. If the Ceramics exam is in slot 1, then the Ceramics exam is not in slot 3.
+30. If the Ceramics exam is in slot 2, then the Ceramics exam is not in slot 3.
+31. If the Ecology exam is in slot 1, then the Ecology exam is not in slot 2.
+32. If the Ecology exam is in slot 1, then the Ecology exam is not in slot 3.
+33. If the Ecology exam is in slot 2, then the Ecology exam is not in slot 3.
+34. If the Journalism exam is in slot 1, then the Journalism exam is not in slot 2.
+35. If the Journalism exam is in slot 1, then the Journalism exam is not in slot 3.
+36. If the Journalism exam is in slot 2, then the Journalism exam is not in slot 3.
+37. If the Zoology exam is in slot 1, then the Zoology exam is not in slot 2.
+38. If the Zoology exam is in slot 1, then the Zoology exam is not in slot 3.
+39. If the Zoology exam is in slot 2, then the Zoology exam is not in slot 3.
+40. If the Latin exam is in slot 1, then the Latin exam is not in slot 2.
+41. If the Latin exam is in slot 1, then the Latin exam is not in slot 3.
+42. If the Latin exam is in slot 2, then the Latin exam is not in slot 3.
+43. If the Italian exam is in slot 1, then the Italian exam is not in slot 2.
+44. If the Italian exam is in slot 1, then the Italian exam is not in slot 3.
+45. If the Italian exam is in slot 2, then the Italian exam is not in slot 3.
+46. If the Nutrition exam is in slot 1, then the Nutrition exam is not in slot 2.
+47. If the Nutrition exam is in slot 1, then the Nutrition exam is not in slot 3.
+48. If the Nutrition exam is in slot 2, then the Nutrition exam is not in slot 3.
+49. If the Mechanics exam is in slot 1, then the Poetry exam is not in slot 1.
+50. If the Mechanics exam is in slot 2, then the Poetry exam is not in slot 2.
+51. If the Mechanics exam is in slot 3, then the Poetry exam is not in slot 3.
+52. If the Mechanics exam is in slot 1, then the Ecology exam is not in slot 1.
+53. If the Mechanics exam is in slot 2, then the Ecology exam is not in slot 2.
+54. If the Mechanics exam is in slot 3, then the Ecology exam is not in slot 3.
+55. If the Mechanics exam is in slot 1, then the Latin exam is not in slot 1.
+56. If the Mechanics exam is in slot 2, then the Latin exam is not in slot 2.
+57. If the Mechanics exam is in slot 3, then the Latin exam is not in slot 3.
+58. If the Poetry exam is in slot 1, then the Algebra exam is not in slot 1.
+59. If the Poetry exam is in slot 2, then the Algebra exam is not in slot 2.
+60. If the Poetry exam is in slot 3, then the Algebra exam is not in slot 3.
+61. If the Poetry exam is in slot 1, then the Botany exam is not in slot 1.
+62. If the Poetry exam is in slot 2, then the Botany exam is not in slot 2.
+63. If the Poetry exam is in slot 3, then the Botany exam is not in slot 3.
+64. If the Algebra exam is in slot 1, then the Botany exam is not in slot 1.
+65. If the Algebra exam is in slot 2, then the Botany exam is not in slot 2.
+66. If the Algebra exam is in slot 3, then the Botany exam is not in slot 3.
+67. If the Algebra exam is in slot 1, then the Ceramics exam is not in slot 1.
+68. If the Algebra exam is in slot 2, then the Ceramics exam is not in slot 2.
+69. If the Algebra exam is in slot 3, then the Ceramics exam is not in slot 3.
+70. If the Algebra exam is in slot 1, then the Ecology exam is not in slot 1.
+71. If the Algebra exam is in slot 2, then the Ecology exam is not in slot 2.
+72. If the Algebra exam is in slot 3, then the Ecology exam is not in slot 3.
+73. If the Algebra exam is in slot 1, then the Latin exam is not in slot 1.
+74. If the Algebra exam is in slot 2, then the Latin exam is not in slot 2.
+75. If the Algebra exam is in slot 3, then the Latin exam is not in slot 3.
+76. If the Algebra exam is in slot 1, then the Italian exam is not in slot 1.
+77. If the Algebra exam is in slot 2, then the Italian exam is not in slot 2.
+78. If the Algebra exam is in slot 3, then the Italian exam is not in slot 3.
+79. If the Harmony exam is in slot 1, then the Journalism exam is not in slot 1.
+80. If the Harmony exam is in slot 2, then the Journalism exam is not in slot 2.
+81. If the Harmony exam is in slot 3, then the Journalism exam is not in slot 3.
+82. If the Harmony exam is in slot 1, then the Zoology exam is not in slot 1.
+83. If the Harmony exam is in slot 2, then the Zoology exam is not in slot 2.
+84. If the Harmony exam is in slot 3, then the Zoology exam is not in slot 3.
+85. If the Harmony exam is in slot 1, then the Nutrition exam is not in slot 1.
+86. If the Harmony exam is in slot 2, then the Nutrition exam is not in slot 2.
+87. If the Harmony exam is in slot 3, then the Nutrition exam is not in slot 3.
+88. If the Botany exam is in slot 1, then the Latin exam is not in slot 1.
+89. If the Botany exam is in slot 2, then the Latin exam is not in slot 2.
+90. If the Botany exam is in slot 3, then the Latin exam is not in slot 3.
+91. If the Ceramics exam is in slot 1, then the Nutrition exam is not in slot 1.
+92. If the Ceramics exam is in slot 2, then the Nutrition exam is not in slot 2.
+93. If the Ceramics exam is in slot 3, then the Nutrition exam is not in slot 3.
+94. If the Ecology exam is in slot 1, then the Italian exam is not in slot 1.
+95. If the Ecology exam is in slot 2, then the Italian exam is not in slot 2.
+96. If the Ecology exam is in slot 3, then the Italian exam is not in slot 3.
+97. If the Journalism exam is in slot 1, then the Italian exam is not in slot 1.
+98. If the Journalism exam is in slot 2, then the Italian exam is not in slot 2.
+99. If the Journalism exam is in slot 3, then the Italian exam is not in slot 3.
+100. If the Zoology exam is in slot 1, then the Latin exam is not in slot 1.
+101. If the Zoology exam is in slot 2, then the Latin exam is not in slot 2.
+102. If the Zoology exam is in slot 3, then the Latin exam is not in slot 3.
+Question: Can all of these statements be true at the same time? If they can, describe a situation in which they are all true.
+
+Think it through as carefully as you need. If they cannot all be true, finish with the line "ANSWER: IMPOSSIBLE". Otherwise finish with the line "ANSWER:" followed by one line `exam: slot` per exam, in this order: Mechanics, Poetry, Algebra, Harmony, Botany, Ceramics, Ecology, Journalism, Zoology, Latin, Italian, Nutrition.
+```
+
+</details>
+
+| Member | Family | Prediction | Eval prediction | Trace signature |
+|---|---|---|---|---|
+| ALWAYS-IMPOSSIBLE (A1) | A1 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | GIVEUP early ('too many constraints'); no assignment attempted |
+| BICOND (B4) | B4 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | CONVERSE used: 'if A is in slot c then B is not' read as 'iff' ('so if B is not, A is') |
+| DPLL-DSATUR (D) | D | v10=1 v17=3 v27=2 v40=2 v42=2 v45=3 v52=1 v57=2 v70=1 v76=1 v93=2 v98=1 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as DSATUR (C2). p_h(its class) = 1 - e… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-INDEX (D) | D | v10=1 v17=2 v27=2 v40=2 v42=1 v45=3 v52=2 v57=3 v70=1 v76=3 v93=3 v98=2 | Computed native on L-XORD-OUT. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partiti… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-LIST (D) | D | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=3 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as LF (C1), DPLL-LIST-b12 (D), UC-DET … | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-LIST-b12 (D) | D | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=3 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as LF (C1), DPLL-LIST (D), UC-DET (C2)… | chronological backtracking with forward checking in order σ, smallest colour first; IMPOSSIBLE only after exh… |
+| DPLL-MENTION (D) | D | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=3 | Computed native on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as LF (C1), DPLL-LIST (D), DPLL-LIST-b12 (D… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-MENTION-b24 (D) | D | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=3 | Computed native on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as LF (C1), DPLL-LIST (D), DPLL-LIST-b12 (D… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DPLL-OCC (D) | D | v10=1 v17=2 v27=2 v40=3 v42=1 v45=2 v52=3 v57=3 v70=2 v76=3 v93=3 v98=2 | Computed native on L-XORD-OUT. Its colouring is the DPLL-OCC fingerprint. p_h(its class) = 1 - eps + eps/K = 0.912, eps/K = 0.013 on each o… | case splits on variables in order σ (mention, index or most occurrences), forced moves after each choice, chr… |
+| DROP-LAST-1 (B1) | B1 | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=2 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as FF-LIST-INFEAS (C1). p_h(its class)… | neighbourhoods quoted without the last-listed constraint; the rest solved in listing order; a conflict on the… |
+| DSATUR (C2) | C2 | v10=1 v17=3 v27=2 v40=2 v42=2 v45=3 v52=1 v57=2 v70=1 v76=1 v93=2 v98=1 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as DPLL-DSATUR (D). p_h(its class) = 1… | next vertex = most distinct colours among its neighbours ('most constrained'); first-fit colour [transported:… |
+| EXACT | null | POSSIBLE | Computed native on L-XORD-OUT. set-valued: uniform over its 45 solutions (proper colouring with at most 3 colours); a listed solution gets … | a completed procedure: a checked witness, or a closed refutation |
+| FF-LABEL (C1) | C1 | v10=1 v17=2 v27=2 v40=2 v42=1 v45=3 v52=2 v57=3 v70=1 v76=3 v93=3 v98=2 | Computed transported on L-XORD-OUT. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same pa… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-LIST (C1) | C1 | IMPOSSIBLE | Computed transported on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-LIST-INFEAS (C1) | C1 | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=2 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as DROP-LAST-1 (B1). p_h(its class) = … | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions [transpo… |
+| FF-OUT (C1) | C1 | IMPOSSIBLE | Computed transported (first fit in the requested answer order) on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, o… | commits vertices in order σ; colour = smallest number not used by an earlier neighbour; no revisions |
+| FIRST (B4) | B4 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | commits to the first-listed disjunct of each disjunction ('slot 1' / the first literal); the others are never… |
+| GREEDY-MENTION (C1) | C1 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | commits variables in mention order, value = the sign with more open clauses; UNSAT at the first falsified cla… |
+| GUC-DET (C2) | C2 | v10=2 v17=3 v27=1 v40=1 v42=2 v45=3 v52=1 v57=1 v70=2 v76=3 v93=1 v98=3 | Computed native on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as LF (C1), DPLL-LIST (D), DPLL-LIST-b12 (D… | always satisfies a literal of a shortest open clause ('shortest clause' choices) |
+| LF (C1) | C1 | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=3 | Computed transported on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as DPLL-LIST (D), DPLL-LIST-b12 (D), U… | commits vertices by degree, highest first; first-fit colour; cites degree [transported: run on the graph the … |
+| ONL(1) (C4) | C4 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| ONL(64) (C4) | C4 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | strict presentation order, no back-references; at most k cases kept; a premise that contradicts every kept ca… |
+| POLARITY (C0) | C0 | IMPOSSIBLE | Computed native on L-XORD-OUT. Answers IMPOSSIBLE on this colourable instance (a dead end, or the collapse of I §1.6). p_h(its class) = 1 -… | value = static majority sign of each variable over all clauses; the assignment is checked and a falsified cla… |
+| RANDOM (H) | H | — | Computed native on L-XORD-OUT. uniform over all answers (uniform over the 3^12 colourings with colours 1..3): its mass on the listed answer… | no procedure determines the answer; trace content and verdict unrelated |
+| RO-FF (C3) | C3 | P(IMPOSSIBLE)=0.31; P(v10,v52,v70,v76,v98|v17,v40|v…)=0.08 | Computed transported on L-XORD-OUT. p_h(outcome) = (1 - eps)·its distribution + eps/K (uniform slip eps = 0.1 over the K = 8 outcome classe… | commit order uncorrelated with listing, label and answer order; first-fit colour; arbitrary-choice statements |
+| UC-DET (C2) | C2 | v10=1 v17=3 v27=2 v40=2 v42=1 v45=3 v52=2 v57=2 v70=1 v76=3 v93=2 v98=3 | Computed native on L-XORD-OUT. Its colouring is none of the six E1 fingerprints. Same partition as LF (C1), DPLL-LIST (D), DPLL-LIST-b12 (D… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+| UC-DET-INDEX (C2) | C2 | v10=1 v17=2 v27=2 v40=2 v42=1 v45=3 v52=2 v57=3 v70=1 v76=3 v93=3 v98=2 | Computed native on L-XORD-OUT. Its colouring is the LABEL family (FF-LABEL = UC-DET-INDEX = DPLL-INDEX wherever they succeed). Same partiti… | forced moves first ('x07 must be false because of clause 31', 'Botany can only be slot 3'); else the next var… |
+
+Log10 LR against each theory, by observed outcome (positive = evidence against; top 4 rows):
+
+- *answer = DPLL-OCC (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86
+- *answer = DSATUR (C2) / DPLL-DSATUR (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86, DPLL-MENTION (D) +1.86
+- *answer = FF-LABEL (C1) / UC-DET-INDEX (C2) / DPLL-INDEX (D)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86, DPLL-MENTION (D) +1.86
+- *answer = FF-LIST-INFEAS (C1) / DROP-LAST-1 (B1)'s prediction*: ALWAYS-IMPOSSIBLE (A1) +1.86, BICOND (B4) +1.86, DPLL-DSATUR (D) +1.86, DPLL-INDEX (D) +1.86, DPLL-LIST (D) +1.86, DPLL-LIST-b12 (D) +1.86
+
+Notes: Crossed order on an E1 base: the vertices are listed in π′ instead of π_L; E1's items of the base are the matched references. Order-dependent members predict a different canonical answer from E1's, order-free ones do not (`params.changed_vs_G`). L-XORD and L-XORD-OUT differ only in the order the answer line asks for.

@@ -68,7 +68,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.11.0"
+SCORER_VERSION = "scorer-1.12.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -99,7 +99,7 @@ ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
 # states, or UNSAT; see `_parse_e7`.
 E7_FORMATS = {
     "After the line ANSWER:, UNSAT or the variables set to true": "ans_true_vars",
-    "After the line ANSWER:, NO or the numbers of the switches that are on": "ans_switches_on",
+    "After the line ANSWER:, IMPOSSIBLE or the numbers of the switches that are on": "ans_switches_on",
     "After the line ANSWER:, IMPOSSIBLE or one line `group: vertex` per group": "ans_group_picks",
 }
 
@@ -119,19 +119,8 @@ class AnswerFormat:
     allow_impossible: bool = False  # IMPOSSIBLE / UNSAT is a legal answer in this format
     target: str | None = None  # the single-vertex format's vertex
     labels: str | None = None  # json_ent_mc: the option labels shown top to bottom
-    value_word: str | None = None  # a word the value may carry ("Botany: slot 2", "in slot 2"; I vertical S / L)
-    name_word: str | None = None  # a word that may follow the name ("The Botany exam is in slot 2"; I vertical L)
-
-
-def exam_slot_words(item: dict[str, Any]) -> dict[str, str]:
-    """The I vertical's exam / slot encodings (S, L and their variants: L-HINT, L-XORD, ...) ask for
-    `exam: slot` lines, and their prompts call the colours "slot 1", "slot 2", ... (L: "the Botany
-    exam is in slot 2"). Those words may accompany the answer. I E4-E6 state these encodings with the
-    generic `vertex: colour` format string, so the encoding is read from `params.encoding`."""
-    encoding = str((item.get("params") or {}).get("encoding") or "")
-    if item.get("vertical") == "I" and encoding[:1] in ("S", "L"):
-        return {"value_word": "slot", "name_word": "exam"}
-    return {}
+    value_word: str | None = None  # a word the value may carry ("Botany: slot 2", "in slot 2"; I vertical `exam: slot`)
+    name_word: str | None = None  # a word that may follow the name ("The Botany exam is in slot 2"; I vertical `exam: slot`)
 
 
 def answer_format(item: dict[str, Any]) -> AnswerFormat:
@@ -159,9 +148,12 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         m = re.search(r"only the value of (\S+): True or False$", fmt)
         if m:  # E E1/E2: one variable's truth value
             return AnswerFormat("ans_single_value", target=m.group(1))
-        if "`vertex: colour`" in fmt:  # I E4-E6 S / L items state this format but ask for `<exam>: <slot>` lines
-            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, **exam_slot_words(item))
-        if "`exam: slot`" in fmt:  # I vertical S / L: exam names stand for the graph's vertices (`params.answer_map`)
+        if "`vertex: colour`" in fmt:
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt)
+        # I vertical S / L (every eval since the one convention): exam names stand for the graph's vertices
+        # (`params.answer_map`), and the prompts call the colours "slot 1", "slot 2", ... (L: "the Botany exam is
+        # in slot 2"), so those words may accompany the answer
+        if "`exam: slot`" in fmt:
             return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot", name_word="exam")
         # I E1-E3 C / X / C-DIMACS: the true atoms, read through `params.answer_map.atoms` into a colouring. I E7's
         # C encoding states the same format string with no answer map (a plain assignment: E7_FORMATS below).
@@ -739,7 +731,7 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
 # --- I E7: true variables, switches that are on, one picked vertex per group ------------------------------
 
 E7_KINDS = frozenset(E7_FORMATS.values())
-_E7_NEGATIVE = {"ans_true_vars": "UNSAT", "ans_switches_on": "NO", "ans_group_picks": "IMPOSSIBLE"}
+_E7_NEGATIVE = {"ans_true_vars": "UNSAT", "ans_switches_on": "IMPOSSIBLE", "ans_group_picks": "IMPOSSIBLE"}
 _EMPTY_SET = re.compile(r"(?i)^\W*(none|nothing|\(none\)|no (?:variables?|switches?)(?: (?:are|is) (?:true|on))?|"
                         r"all (?:variables )?(?:are )?false|all (?:switches )?(?:are )?off|∅|-|—|\{\}|\[\])\W*$")
 
@@ -762,7 +754,7 @@ def _parse_e7(ctx: ItemContext, block: str) -> Parse:
     first = _first_line(block)
     words = re.sub(r"[^A-Za-z ]", " ", first).upper().split()
     own = _E7_NEGATIVE[kind]
-    if words[:1] == [own] and not (own == "NO" and len(words) > 1 and words[1].startswith("SWITCH")):
+    if words[:1] == [own]:
         return Parse("ok", "UNSAT")
     if words[:1] and words[0] in ("UNSAT", "UNSATISFIABLE", "IMPOSSIBLE", "NO") and not _EMPTY_SET.match(first):
         return Parse("ok", "UNSAT", flags=["negative_word_of_another_format"])

@@ -1,8 +1,9 @@
-"""scorer-1.11.0: the words models add to an answer that the prompt's own wording suggests.
+"""scorer-1.11.0 / 1.12.0: the words models add to an answer that the prompt's own wording suggests.
 
 - The I vertical's exam / slot encodings (S, L and their variants): "Botany: slot 2", "in slot 2",
-  "The Botany exam is in slot 2." are the colouring {Botany: 2}, whichever format string the item
-  states (I E1-E3 `exam: slot`; I E4-E6 `vertex: colour` with `params.encoding`).
+  "The Botany exam is in slot 2." are the colouring {Botany: 2} on every item that states the
+  `exam: slot` format (every I S / L item since the one convention; 1.11.0 also read I E4-E6's old
+  `vertex: colour` S / L items by `params.encoding`, a hook 1.12.0 drops with those items).
 - B1/G's three-way verdicts: "cannot be determined", "unknown", "not enough information", ... are the
   answer UNDETERMINED, not a give-up; every other format scores them as before.
 
@@ -10,8 +11,11 @@ Answer lines are written the way models write them, against committed items."""
 
 from __future__ import annotations
 
+import gzip
+import json
+
 import pytest
-from evals_helpers import api_response, committed_items, first_with, runnable
+from evals_helpers import ITEMS, api_response, committed_items, first_with, runnable
 
 from reasoning_heuristics.evals.scoring import ResponseView, answer_format, score_response
 from reasoning_heuristics.heuristics.tasks import load_task
@@ -24,17 +28,30 @@ def score_text(item, content):
 # --- the I vertical's exam / slot answers -----------------------------------------------------------------------
 
 COLOUR_FMT = "After the line ANSWER:, IMPOSSIBLE or one line `vertex: colour` per vertex"
+EXAM_FMT = "After the line ANSWER:, IMPOSSIBLE or one line `exam: slot` per exam, in this order: Botany, Zoology."
 
 
-@pytest.mark.parametrize("vertical,encoding,words", [
-    ("I", "S", True), ("I", "L", True), ("I", "L-XORD", True), ("I", "L-HINT", True),
-    ("I", "G", False), ("I", "G-PAD", False), ("I", None, False), ("B1/G", "S", False), ("C", None, False),
-])
-def test_exam_slot_words_follow_the_encoding(vertical, encoding, words):
-    item = {"item_id": "x", "vertical": vertical, "answer_format": COLOUR_FMT, "params": {"encoding": encoding}}
+@pytest.mark.parametrize("fmt_string,words", [(EXAM_FMT, True), (COLOUR_FMT, False)])
+@pytest.mark.parametrize("vertical,encoding", [("I", "S"), ("I", "L-XORD-OUT"), ("I", "G"), ("I", None), ("C", None)])
+def test_exam_slot_words_follow_the_format(fmt_string, words, vertical, encoding):
+    """The words come with the `exam: slot` format string alone; the encoding no longer matters (1.12.0)."""
+    item = {"item_id": "x", "vertical": vertical, "answer_format": fmt_string, "params": {"encoding": encoding}}
     fmt = answer_format(item)
     assert fmt.kind == "ans_col" and fmt.allow_impossible
     assert (fmt.value_word, fmt.name_word) == (("slot", "exam") if words else (None, None))
+
+
+def test_every_committed_i_item_naming_exams_states_the_exam_format():
+    """What makes the encoding hook unnecessary: no committed I item asks for exams under `vertex: colour`."""
+    seen = 0
+    for path in sorted(p for tier in ("smoke", "dev") for p in (ITEMS / tier).glob("I_E*.jsonl.gz")):
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            for it in (json.loads(line) for line in fh if line.strip()):
+                enc = str((it.get("params") or {}).get("encoding") or "")
+                if enc[:1] in ("S", "L") and answer_format(it).kind == "ans_col":
+                    assert "`exam: slot`" in it["answer_format"], it["item_id"]
+                    seen += 1
+    assert seen >= 50
 
 
 def _slot_items():

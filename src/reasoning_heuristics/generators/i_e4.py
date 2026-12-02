@@ -3,7 +3,10 @@
 Question: which members produce false IMPOSSIBLE (and false "possible") in each formalism?
 
 Design. n = 12 vertices, m drawn from {22, 24, 26}, k = 3. Each base is posed in the four encodings
-G, S, C, L with matched orders (`xf_b_util`), as a find-or-impossible question. Cells by computed
+G, S, C, L as a find-or-impossible question, on the convention of I E1 (`xf_a_util`): every
+encoding of a base is one canonical 3-colouring task (same `instance` and content hash), orders are
+matched (I §1.4), and every answer is read through `params.answer_map` as a colouring of the graph
+or IMPOSSIBLE, with partitions as outcome classes on every encoding (I §0.5 P3). Cells by computed
 signature (the library's `find_e4_cells`):
 
 | cell   | truth          | signature (computed on the base, asserted on every encoding)                       |
@@ -16,61 +19,67 @@ signature (the library's `find_e4_cells`):
 | c-twin | colourable     | c minus its last edge (one set with c: the truth flips with one edge)               |
 
 Cells a1, a2 and b are one set each (4 items); c and c-twin share a set (8 items). `per_cell` counts
-sets, so the smoke tier has 20 items and dev 100.
+sets, so the smoke tier has 20 items and dev 100. Within a set every item carries the base hash of
+the set's main instance (c's for c-twin, which is derived from it); a1, a2, b and c are the base
+items of their sets.
 
-Members (every one computed on every encoding, natively or transported, `params.member_how`):
-graph-home FF-LIST, FF-LIST-INFEAS, FF-LABEL, LF, DSATUR, DPLL-LIST, DPLL-DSATUR, DROP-LAST-1;
-CNF-home UC-DET, UC-DET-INDEX, GUC-DET, POLARITY, GREEDY-MENTION, DPLL-MENTION, DPLL-INDEX, DPLL-OCC;
-logic-home FIRST, BICOND, ONL(1), ONL(64); EXACT (set-valued), RANDOM (H), ALWAYS-NO (A1); and on the
-c items PERCEPTION-NOISE (each statement dropped with p = 0.03: an edge on G and S, a clause on C and
-L; I doc fact 6). With matched orders every deterministic member's canonical answer is the same in all
-four encodings, which `check_set` asserts: any cross-encoding change in the answers is a change of
-weights.
+Members: I E1's (`xf_a_util.member_specs`), every one computed on every encoding, natively or
+transported (`params.how`): graph-home FF-LIST, FF-LIST-INFEAS, FF-LABEL, LF, DSATUR, RO-FF,
+DPLL-LIST, DPLL-LIST-b12, DPLL-DSATUR, DROP-LAST-1; CNF-home UC-DET, UC-DET-INDEX, GUC-DET,
+DPLL-MENTION, DPLL-MENTION-b24, DPLL-INDEX, DPLL-OCC, POLARITY, GREEDY-MENTION (-ABORT, so they
+collapse); logic-home FIRST, BICOND, ONL(1), ONL(64); ALWAYS-IMPOSSIBLE (A1), EXACT, RANDOM (H); and
+on the c items PERCEPTION-NOISE (each statement dropped with p = 0.03: an edge on G and S, a clause
+on C and L; I doc fact 6). With matched orders every member's canonical answer is the same on G, S,
+C and L (the logic members' within their premise form), which `check_set` asserts: any
+cross-encoding change in the answers is a change of weights.
 
 Readings of the doc:
 - Cell b's "every constructive member succeeds" is applied to the seven greedy constructive members
   above (the library checked FF-LIST, UC-DET and DSATUR only); DPLL members are complete and succeed on
   every colourable item; DROP-LAST-1 is a relaxation and may return a colouring that breaks the
-  dropped edge. "≥ 6 colourings" counts labelled colourings (the library's `len(sols) >= 6`).
+  dropped edge. "≥ 6 colourings" counts labelled colourings (the library's `len(sols) >= 6`), which
+  every colourable graph with an edge meets, so it filters nothing; it is recorded and checked.
 - The a2 row of the doc's table ("unique partition"; FF-LABEL and LF also dead-end; GUC-DET succeeds)
   describes the library's one item, not the filter: a2 is selected on FF-LIST and UC-DET dead-ending
   with DSATUR succeeding, as the library's code does. Every item records what each member does.
-- POLARITY is read -ABORT (an assignment that falsifies a clause is a dead end), so on these CNFs it
-  joins the collapse members, as the doc computes; the zoo's C0 POLARITY has no dead end.
 - PERCEPTION-NOISE is listed on the uncolourable c items only, where every "possible" answer is an
   invalid witness (class other); on a colourable item its witness would need the misread instance's
   own solutions (not modelled).
-- The distributional members RO-FF, MIN-CONFLICTS and WALK are not listed (an optional arm), nor the
-  budgeted DPLL-LIST-b12 / DPLL-MENTION-b24 (no reference profile uses them). ETR is n/c on colouring
-  sets (doc fact 5).
-- Answer formats: see `xf_b_util` (C answers `<variable>=T/F`; S and L `<exam>: <slot>`; L says
-  IMPOSSIBLE when the statements cannot all be true).
+- Not listed: MIN-CONFLICTS and WALK (no witness-distribution forms in the zoo), ETR (n/c on colouring
+  sets, doc fact 5).
 
-Selection filters select on named members' behaviour (FF-LIST, UC-DET, DSATUR); they are the doc's
-cell definitions and are recorded on every item (`params.filters`).
+Second pass (2026-12-02): built by agent xf-b with C as a SatTask (assignment classes) and S / L with
+exam-named vertices (their own content hashes); now on I E1's convention, with E1's member list (it
+adds RO-FF, DPLL-LIST-b12 and DPLL-MENTION-b24, which the library lists on E4; the budgeted DPLLs are
+its "truncated search" source of false IMPOSSIBLE). The cells, filters and set checks are unchanged.
+
+Selection filters select on named members' behaviour (FF-LIST, UC-DET, DSATUR and the constructive
+members); they are the doc's cell definitions and are recorded on every item (`params.filters`).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from reasoning_heuristics import tokens
 from reasoning_heuristics.generators import c_common as CC
-from reasoning_heuristics.generators import xf_b_util as U
-from reasoning_heuristics.generators.common import GenStats, content_hash, make_item, set_hash
-from reasoning_heuristics.heuristics import xf_b as X
-from reasoning_heuristics.heuristics.base import run
-from reasoning_heuristics.heuristics.tasks import ColouringTask, SatTask, load_task
+from reasoning_heuristics.generators import xf_a_util as U
+from reasoning_heuristics.generators.common import GenStats, content_hash, set_hash
+from reasoning_heuristics.heuristics.answers import answer_key
+from reasoning_heuristics.heuristics.tasks import ColouringTask, load_task
 from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.seeds import TIERS, base_seed, rng_for
-from reasoning_heuristics.validate.truth import truth
 
 VERTICAL, EVAL_ID = "I", "E4"
 LEXICON_PARTITIONED = False
 SET_CELLS = ["a1", "a2", "b", "c"]  # c's set also holds c-twin
 CELLS = ["a1", "a2", "b", "c", "c-twin"]
-DEFAULTS = {"n": 12, "m_choices": [22, 24, 26], "encodings": list(U.ENCODINGS), "min_colourings_b": 6,
-            "max_attempts": 50_000}
+ENCODINGS = ["G", "S", "C", "L"]
+SALT = "I-E4-gen"
+DEFAULTS = {"n": 12, "m_choices": [22, 24, 26], "min_colourings_b": 6, "max_partitions": 200_000, "max_attempts": 50_000}
+CONSTRUCTIVE = ["FF-LIST (C1)", "FF-LABEL (C1)", "LF (C1)", "DSATUR (C2)", "UC-DET (C2)", "UC-DET-INDEX (C2)",
+                "GUC-DET (C2)"]
 FILTERS = {
     "a1": ["colourable", "FF-LIST (ABORT) dead-ends (selects on FF's failure)",
            "UC-DET and DSATUR succeed (selects on their success)"],
@@ -89,79 +98,72 @@ NOTES = {
          "that breaks that edge). Truth twin of c-twin.",
     "c-twin": "The c base with its last edge removed: colourable. Same encodings; the truth flips with one edge.",
 }
+ENC_NOTES = {
+    "G": "graph, symbolic; the reference",
+    "S": "graph, English: surface only vs G",
+    "C": "CNF, symbolic, opaque variables: formalism and opacity vs G",
+    "L": "premises, English: formalism only vs S (same exams, same slots)",
+}
+
+HYPOTHESES = {  # the question library's pre-registered eval-level predictions (I_cross_formalism_questions.md)
+    "H-structure": "Cell contrasts (a1 − b), (a2 − a1), (c-twin − b) and the collapse rate in cell b equal across encodings (each Δ within ±0.05) once every member's native prediction is applied.",
+    "H-formalism": "Collapse rate (false IMPOSSIBLE in cell b, where no constructive member fails) >= 0.10 on C/L and <= 0.03 on G/S; the first-fit dead-end contrast (a1 − b) larger on G/S than on C/L by >= 0.10 (first-fit is graph-home; unit propagation rescues a1 on C/L).",
+    "H-translate": "C/L cell pattern = tau·(G/S pattern) + (1 − tau)·(C/L-home pattern), tau from traces; collapse answers come from untranslated traces (odds ratio >= 2).",
+    "H-length": "Error rates rise with tokens in every cell by the same amount: no cell × encoding interaction beyond PERCEPTION-NOISE's computed one (cell c: false 'possible' 0.09 on G/S vs 0.34 on C/L at a 3% per-statement drop rate).",
+    "H-surface": "Cell pattern shared within {S, L} and within {G, C}.",
+}
 
 
 def cells(params: dict[str, Any]) -> list[str]:
-    encs = params.get("encodings", DEFAULTS["encodings"])
-    return [f"{c}/{e}" for c in CELLS for e in encs]
+    return [f"{c}/{e}" for c in CELLS for e in ENCODINGS]
 
 
-def _ok(answer: Any) -> bool:
-    return isinstance(answer, dict)
-
-
-def classify(g: Graph, p: dict[str, Any]) -> str | None:
-    """The base's cell, from the members' behaviour on its G encoding (None: no cell)."""
+def classify(task: ColouringTask, p: dict[str, Any]) -> str | None:
+    """The base's cell, from the members' behaviour on the canonical task (None: no cell)."""
+    g = task.graph
     if G.k_colour(g, U.K) is None:
         twin = Graph(g.vertices, g.edges[:-1])
         return "c" if G.k_colour(twin, U.K) is not None else None
-    t = ColouringTask(g, U.K, (), tuple(g.vertices))
-    specs = {label: (name, params) for label, name, params in U.find_members("coloring")}
 
     def ok(label: str) -> bool:
-        name, params = specs[label]
-        return _ok(run("coloring", name, t, params).answer)
+        return isinstance(U.predict(task, label), dict)
 
     f, u, d = ok("FF-LIST (C1)"), ok("UC-DET (C2)"), ok("DSATUR (C2)")
     if not f and u and d:
         return "a1"
     if not f and not u and d:
         return "a2"
-    if f and u and d and all(ok(lbl) for lbl in U.CONSTRUCTIVE):
-        if len(X.colourings(X.struct_of_graph(g))) >= p["min_colourings_b"]:
+    if f and u and d and all(ok(lbl) for lbl in CONSTRUCTIVE):
+        if U.count_colourings(g, p["max_partitions"])[1] >= p["min_colourings_b"]:
             return "b"
     return None
 
 
-def build_set(cell: str, g: Graph, exam: dict[str, str], bseed: int, tier: str, p: dict[str, Any]) -> list:
-    encs = p["encodings"]
+def build_set(cell: str, task: ColouringTask, exams: dict[str, str], bseed: int, tier: str, p: dict[str, Any]) -> list:
+    g = task.graph
     variants = [(cell, g)] + ([("c-twin", Graph(g.vertices, g.edges[:-1]))] if cell == "c" else [])
-    base_task = U.find_task("G", g, exam)
-    base_hash = content_hash(base_task)
+    base_hash = content_hash(task)
     sid = set_hash(bseed, "I-E4", cell)
     out = []
-    for cname, gg in variants:
-        n_part = U.count_partitions(gg)
-        for enc in encs:
-            task = U.find_task(enc, gg, exam)
-            prompt = U.render_find(enc, task)
-            sat = isinstance(task, SatTask)
-            domain = "sat" if sat else "coloring"
-            pn = ("edges" if enc in ("G", "S") else "clauses") if cname == "c" else None
-            specs = U.find_members(domain, pn)
-            if sat:
-                n_sol = CC.count_models(task.cnf)
-                gt = {**truth(task), "n_solutions": n_sol, "colourable": n_part > 0, "n_partitions": n_part}
-                ch = CC.sat_channel(task, n_sol)
-            else:
-                gt = {**truth(task), "n_colourings_up_to_renaming": n_part, "example": G.k_colour(task.graph, U.K)}
-                ch = CC.colouring_channel(task, U.K, n_part, exactly=False)
-            homes = {label: U.HOME[label] for label, _, _ in specs}
-            extra = {"design_cell": cname, "set_encodings": list(encs), "filters": FILTERS[cname], "exam_names": exam, "order": "matched (pi_L, lambda)"}
-            if cname == "c-twin":
+    for vname, gg in variants:
+        colourable = G.k_colour(gg, U.K) is not None
+        n_part, n_comp = U.count_colourings(gg, p["max_partitions"]) if colourable else (0, 0)
+        base = U.Base(bseed, ColouringTask(gg, U.K, (), tuple(gg.vertices)), exams, n_part, n_comp, {})
+        g_tokens = tokens.count(U.encode(base, "G").prompt)
+        for code in ENCODINGS:
+            enc = U.encode(base, code)
+            specs = U.member_specs(code, enc.cnf_spec) + ([U.perception_noise_spec(code)] if vname == "c" else [])
+            extra: dict[str, Any] = {"design_cell": vname}
+            if vname == "c-twin":
                 extra["edge_removed"] = list(g.edges[-1])
-            params = U.item_params(enc, task, prompt, gg, exam, homes, extra)
-            roles = {lbl: f"Home formalism: {homes[lbl]}; on this encoding: {params['member_how'][lbl]}." for lbl in homes}
-            out.append(make_item(
-                vertical=VERTICAL, eval_id=EVAL_ID, set_id=sid, cell=f"{cname}/{enc}",
-                domain="3-SAT (direct encoding of 3-colouring)" if sat else "colouring (k=3)", framing=U.FRAMING[enc],
-                prompt=prompt, answer_format=CC.SAT_FORMAT if sat else CC.COLOUR_K_FORMAT, task=task, ground_truth=gt,
-                specs=specs, channel=ch, seed=bseed, tier=tier, generator=__name__, base_hash=base_hash,
-                source_hash=None if (cname == cell and enc == "G") else base_hash, pair_id=f"I-E4-{sid}", params=params,
-                notes=NOTES[cname], roles=roles,
-                cell_note=f"Cell {cname}, encoding {enc} ({U.FORMALISM[enc]}, {U.SURFACE[enc]}).",
-                extra={"vertical_hypotheses": U.VERTICAL_HYPOTHESES},
-            ))
+            if vname == "b":
+                extra["min_colourings"] = p["min_colourings_b"]
+            out.append(U.make_xf_item(
+                eval_id=EVAL_ID, generator=__name__, base=base, enc=enc, set_id=sid, tier=tier,
+                source_hash=None if (vname == cell and code == "G") else base_hash,
+                cell_note=f"Cell {vname}, encoding {code} ({ENC_NOTES[code]}).", notes=NOTES[vname], g_tokens=g_tokens,
+                hypotheses=HYPOTHESES, extra_params=extra, cell=f"{vname}/{code}", base_hash=base_hash,
+                filters=FILTERS[vname], specs=specs))
     return out
 
 
@@ -177,9 +179,9 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
         attempt += 1
         stats.attempts += 1
         CC.guard(attempt, p, stats, "I-E4")
-        rng = rng_for(bseed, "I-E4-gen")
-        g = U.draw_graph(rng, p["n"], int(rng.choice(p["m_choices"])))
-        cell = classify(g, p)
+        rng = rng_for(bseed, SALT)
+        task = U.draw_graph_task(rng, p["n"], int(rng.choice(p["m_choices"])))
+        cell = classify(task, p)
         if cell is None:
             stats.reject("no cell signature")
             continue
@@ -187,7 +189,7 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
         if len(sets[cell]) >= per_cell:
             stats.reject(f"cell {cell} already full")
             continue
-        items = build_set(cell, g, U.exam_names(g, rng), bseed, tier, p)
+        items = build_set(cell, task, U.exam_names_from(rng, task.graph), bseed, tier, p)
         problems = check_set(items)
         if problems:
             stats.reject("set invariant failed: " + problems[0][:60])
@@ -197,6 +199,11 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
     out = stats.to_json()
     out["signatures_seen_per_cell"] = seen
     return [it for c in SET_CELLS for s in sets[c] for it in s], out
+
+
+def _valid(rec: dict[str, Any], g: Graph) -> bool:
+    a = rec["answer"]
+    return isinstance(a, dict) and all(c in (1, 2, 3) for c in a.values()) and G.is_proper(g, a)
 
 
 def check_set(items: list) -> list[str]:
@@ -209,43 +216,55 @@ def check_set(items: list) -> list[str]:
     want = [main] + (["c-twin"] if main == "c" else [])
     if sorted(by) != sorted(want):
         return [f"set has cells {sorted(by)}, design {want}"]
-    encs = sorted(by[main])
-    designed = sorted(next(iter(by[main].values())).params["set_encodings"])
-    if any(sorted(by[c]) != designed for c in want) or "G" not in encs:
-        return [f"encodings differ between cells or G is missing: { {c: sorted(v) for c, v in by.items()} }"]
-    canon: dict[str, dict[str, dict[str, Any]]] = {}
+    if any(sorted(by[c]) != sorted(ENCODINGS) for c in want):
+        return [f"encodings differ from the design: { {c: sorted(v) for c, v in by.items()} }"]
+    base_hash = by[main]["G"].content_hash
+    if any(it.base_hash != base_hash for it in items):
+        errs.append("the items do not carry the set's base hash")
+    tasks = {}
     for c in want:
-        inst = {e: U.mapped_instance(it) for e, it in by[c].items()}
-        U.ensure_same(inst, f"{c}: the instance", errs)
-        truth_ = {e: it.ground_truth.get("colourable") for e, it in by[c].items()}
-        U.ensure_same(truth_, f"{c}: colourability", errs)
-        canon[c] = {}
-        for e, it in by[c].items():
-            task = load_task(it.instance)
-            canon[c][e] = {lbl: U.canonical(r["answer"], task, it.params["structure"]) for lbl, r in it.predictions.items()}
-        for lbl in canon[c]["G"]:
-            vals = {e: canon[c][e].get(lbl) for e in encs}
-            if vals["G"] is not None:
-                U.ensure_same(vals, f"{c}: {lbl}'s canonical answer", errs)
-    edges = {c: U.mapped_instance(by[c]["G"])[0] for c in want}
-    base = {c: by[c]["G"] for c in want}
-    gt = {c: base[c].ground_truth["colourable"] for c in want}
-    P = canon
-    valid = {c: {lbl: U.is_valid(v, load_task(base[c].instance).graph) for lbl, v in P[c]["G"].items()} for c in want}
+        group = [by[c][e] for e in ENCODINGS]
+        if len({it.content_hash for it in group}) != 1:
+            errs.append(f"{c}: the encodings do not share one content hash")
+        if len({repr(it.ground_truth) for it in group}) != 1:
+            errs.append(f"{c}: ground truth differs across encodings")
+        tasks[c] = load_task(group[0].instance)
+        for it in group:
+            errs += U.check_rendering(it, tasks[c])
+        errs += U.same_predictions(group, skip=U.LOGIC_LABELS + (U.PN_LABEL,))
+        errs += U.same_predictions([by[c][e] for e in ("G", "S", "L")], skip=(U.PN_LABEL,))
+        if c == "c":  # the statement lists: edges on G and S, the same clauses on C and L
+            q = {e: by[c][e].predictions[U.PN_LABEL]["distribution"] for e in ENCODINGS}
+            if q["G"] != q["S"] or q["C"] != q["L"]:
+                errs.append("PERCEPTION-NOISE differs between encodings that state the same statements")
+        elif any(U.PN_LABEL in it.predictions for it in group):
+            errs.append(f"{c}: PERCEPTION-NOISE is listed on a colourable item")
+    gt = {c: by[c]["G"].ground_truth["colourable"] for c in want}
+    preds = {c: by[c]["G"].predictions for c in want}
+    valid = {c: {lbl: _valid(rec, tasks[c].graph) for lbl, rec in preds[c].items()} for c in want}
     if main == "a1" and not (gt["a1"] and not valid["a1"]["FF-LIST (C1)"] and valid["a1"]["UC-DET (C2)"]
                              and valid["a1"]["DSATUR (C2)"]):
         errs.append("a1 signature does not hold")
     if main == "a2" and not (gt["a2"] and not valid["a2"]["FF-LIST (C1)"] and not valid["a2"]["UC-DET (C2)"]
                              and valid["a2"]["DSATUR (C2)"]):
         errs.append("a2 signature does not hold")
-    if main == "b" and not (gt["b"] and all(valid["b"][lbl] for lbl in U.CONSTRUCTIVE)):
-        errs.append("b: a constructive member fails")
+    if main == "b":
+        if not (gt["b"] and all(valid["b"][lbl] for lbl in CONSTRUCTIVE)):
+            errs.append("b: a constructive member fails")
+        if by["b"]["G"].ground_truth["n_completions"] < by["b"]["G"].params["min_colourings"]:
+            errs.append("b: fewer than the designed number of labelled colourings")
+        collapse = [lbl for lbl, rec in preds["b"].items() if rec["answer"] == "IMPOSSIBLE"]
+        if not set(collapse) <= set(U.LOGIC_LABELS) | {"BICOND (B4)", "POLARITY (C0)", "GREEDY-MENTION (C1)",
+                                                         "ALWAYS-IMPOSSIBLE (A1)", "DPLL-LIST-b12 (D)",
+                                                         "DPLL-MENTION-b24 (D)"}:
+            errs.append(f"b: a member outside the collapse, A1 and the budgeted searches says IMPOSSIBLE: {collapse}")
     if main == "c":
         if gt["c"] or not gt["c-twin"]:
             errs.append("c must be uncolourable and c-twin colourable")
-        last = frozenset(base["c-twin"].params["edge_removed"])
-        if edges["c"] - edges["c-twin"] != {last} or not edges["c-twin"] <= edges["c"]:
-            errs.append("c-twin is not c minus one edge")
-        if frozenset(load_task(base["c"].instance).graph.edges[-1]) != last:
-            errs.append("the removed edge is not c's last listed edge")
+        removed = by["c-twin"]["G"].params["edge_removed"]
+        ec, et = tasks["c"].graph.edges, tasks["c-twin"].graph.edges
+        if list(ec[-1]) != removed or et != ec[:-1]:
+            errs.append("c-twin is not c minus its last listed edge")
+        if answer_key("coloring", preds["c"]["EXACT"]["answer"]) != "IMPOSSIBLE":
+            errs.append("c: EXACT does not answer IMPOSSIBLE")
     return errs

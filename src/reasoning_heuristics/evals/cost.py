@@ -87,11 +87,9 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
     # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
     ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
-    # docs/verticals/I_cross_formalism.md §5 (BE). COL pools the graph tasks of G, S and L (E4: 8k, 8k, 15k; E6: G 5k,
-    # L-XORD 12k) and every E5 encoding (G/S 5k, C/L 10k); SAT is C. Direct: the answer's size
-    ("I", "E4", "COL"): (10300, 100), ("I", "E4", "SAT"): (15000, 220),
-    ("I", "E5", "COL"): (7500, 5),
-    ("I", "E6", "COL"): (8500, 100), ("I", "E6", "SAT"): (12000, 220),
+    # docs/verticals/I_cross_formalism.md §5 (BE), averaged over each eval's encodings, which are all colouring tasks
+    # (E4: G/S 8k, C/L 15k; E5: G/S 5k, C/L 10k; E6: C-XORD, L-XORD, L-XORD-OUT 12k). Direct: the answer's size
+    ("I", "E4", "COL"): (11500, 100), ("I", "E5", "COL"): (7500, 5), ("I", "E6", "COL"): (12000, 100),
     # docs/verticals/I_cross_formalism.md cost table (BE; E7 is 8,000 on C and L-SW and 12,000 on G-GROUP, averaged
     # over the three encodings); direct: our assumption from the answer's size
     ("I", "E7", "SAT"): (9300, 80), ("I", "E8", "ENT"): (1500, 10),
@@ -105,8 +103,8 @@ SOURCES = {
            "direct assumed from E1's row and the answer size",
     "E": "docs/verticals/E_message_passing.md §5 compute budget (think-hi priors and dev-batch rows; E1 blends E1-S and "
          "E1-C); direct assumed from the answer size where the item asks for a whole assignment",
-    "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings; E4-E6 pooled over "
-         "the encodings sharing a kind); direct sizes assumed from the answer",
+    "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes "
+         "assumed from the answer",
 }
 
 

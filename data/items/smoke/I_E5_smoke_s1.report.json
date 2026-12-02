@@ -24,10 +24,11 @@
   "NF-READ/L"
  ],
  "generation": {
-  "attempts": 6,
+  "attempts": 8,
   "accepted": 3,
   "rejections": {
-   "no needed cell has a query": 3
+   "fewer than 4 colourings": 1,
+   "no needed cell has a query": 4
   }
  },
  "path": "data/items/smoke/I_E5_smoke_s1.jsonl",

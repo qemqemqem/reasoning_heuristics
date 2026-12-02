@@ -172,10 +172,10 @@ Each module's docstring states its design and every reading of the vertical doc 
 | I | E1 | Witness fingerprints across four formalisms | `i_e1` | 4 | — | 4 / 20 | prompts | MIN-CONFLICTS, WALK, ETR and PERCEPTION-NOISE not listed; DROP-LAST-1 sometimes improper (not always in the LIST family); hypothesis-level LRs not built |
 | I | E2 | Length ladder | `i_e2` | 3 | — | 3 / 15 | prompts | G-PAD padded to proxy-token length (more than the doc's 6 words per label) |
 | I | E3 | Translation dial | `i_e3` | 5 | — | 5 / 25 | prompts | headers token-matched under the proxy tokenizer (±2%); FF-LABEL not listed on C-SCRAMBLE |
-| I | E4 | Feasibility near the threshold | `i_e4` | 20 | — | 20 / 100 | prompts | "≥ 6 colourings" counts labelled colourings, so cell b's filter is vacuous; POLARITY read -ABORT; C posed as a SAT task (xf-b's convention, not xf-a's) |
+| I | E4 | Feasibility near the threshold | `i_e4` | 20 | — | 20 / 100 | prompts | "≥ 6 colourings" counts labelled colourings, so cell b's filter is vacuous; POLARITY read -ABORT; E1's member list, so RO-FF and the budgeted DPLL-LIST-b12 / DPLL-MENTION-b24 are listed (they never truncate at n = 12) |
 | I | E5 | Backbone entailment | `i_e5` | 16 | — | 16 / 80 | prompts | precolouring stated before the edges (the library's G and S put it after) |
-| I | E6 | Crossed order | `i_e6` | 3 | — | 3 / 15 | prompts | its own E1-type bases, not E1's; L-XORD's answer line keeps the matched order; LABEL, DSATUR, LF and OCC can change too (use `changed_vs_G`) |
-| I | E7 | Reverse direction: a SAT-native base | `i_e7` | 6 | — | 6 / 30 | prompts | full cell signature by default (about 15 bases per 1,000 draws per cell); POLARITY never aborts, so it claims SAT in r2 |
+| I | E6 | Crossed order | `i_e6` | 3 | — | 3 / 15 | prompts | on I E1's bases (E1's items are the matched references); L-XORD's answer line keeps the base order, as the library's does, and L-XORD-OUT crosses it too; DSATUR, LF, DPLL-OCC and GUC-DET can change under π′ (use `changed_vs_G`) |
+| I | E7 | Reverse direction: a SAT-native base | `i_e7` | 6 | — | 6 / 30 | prompts | full cell signature by default (about 15 bases per 1,000 draws per cell); POLARITY read -ABORT (UNSAT in r2), as in I E1–E6; L-SW's negative word is IMPOSSIBLE (the library's: NO) |
 | I | E8 | A logic-native gadget in three logical forms | `i_e8` | 12 | — | 12 / 60 | prompts | plain "or" in L-CNF (an exclusive reading would change g on M·L-CNF); C prompts identical across frames by default |
 
 **Totals:** 52 evals, 1,227 cells, 1,227 smoke and 6,135 dev items. D/F E10 (thrashing ladders) and E11 (obstruction triples) are in PR #83; they get rows here when it merges.
@@ -183,7 +183,7 @@ Each module's docstring states its design and every reading of the vertical doc 
 **Shared caveats.**
 
 - B1/G E1–E3 and E5's entailment arm use the three-way answer format (TRUE / FALSE / UNDETERMINED). Since scorer-1.11.0 the scorer reads "cannot be determined", "unknown" and the like there as UNDETERMINED, not as a give-up; and on the I vertical's exam / slot encodings it reads "Botany: slot 2" as {Botany: 2}.
-- The I vertical uses two encoding conventions. I E1–E3 (xf-a) pose every encoding as one colouring task per base. I E4–E6 (xf-b) pose C as a SAT task and give S and L their own exam-named vertices, so their content hashes differ across encodings.
+- The I vertical uses one encoding convention (#88): every encoding of a base poses one canonical task (one content hash), and colouring answers are read through `params.answer_map` as a partition of the graph or IMPOSSIBLE, C included. I E4–E6 were built on another convention (C as a SAT task, exam-named vertices) and moved onto I E1–E3's.
 - The D/F members carry `DFA-` and `dfb:` prefixes, and D/F E1–E3's DPLL differs from `heuristics/search.py`'s `SEARCH` on useless decisions. A later pass is to consolidate them under the doc's names.
 
 ### Spec items: what the runner still needs

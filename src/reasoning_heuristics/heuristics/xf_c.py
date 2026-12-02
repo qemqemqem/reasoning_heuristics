@@ -18,11 +18,15 @@ graph form on the rendered graph, and I E7's set check asserts they agree).
 - `MCG` (C2, most-constrained group, DSATUR-like): repeatedly take the group with the fewest
   compatible vertices (ties: listed order) and pick its first compatible vertex.
 
-Each aborts ("UNSAT": the format's IMPOSSIBLE / NO / UNSAT) when a group has no compatible
+Each aborts ("UNSAT": the format's IMPOSSIBLE / UNSAT) when a group has no compatible
 vertex. A completed run's picks are consistent, so they satisfy every clause. The answer is the
 assignment the picks state, in the C and L-SW answer convention: a variable is true iff one of
 its positive literals is picked; every other variable is false. Definitions follow the scratch
 implementation `scripts/cross_formalism/cf_other_bases.py` the vertical doc's numbers come from.
+
+- `XF-POLARITY` (C0): the zoo's POLARITY read -ABORT, as everywhere else in the I vertical (I §1.6's
+  collapse; the library's `polarity(abort=True)`): the one-shot majority-sign assignment is checked and
+  a falsified clause answers UNSAT. (The zoo's C0 POLARITY returns its assignment unchecked.)
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Callable
 
-from reasoning_heuristics.heuristics.base import Prediction, member
+from reasoning_heuristics.heuristics.base import Prediction, member, run
 from reasoning_heuristics.heuristics.sat import effective_cnf
 from reasoning_heuristics.heuristics.tasks import SatTask
 from reasoning_heuristics.problems.sat.cnf import CNF
@@ -114,3 +118,12 @@ def pick_mindeg(task: SatTask, params: dict[str, Any]) -> Prediction:
 def mcg(task: SatTask, params: dict[str, Any]) -> Prediction:
     cnf = _plain(task)
     return _answer(cnf, *mcg_run(cnf))
+
+
+@member("XF-POLARITY", "C0", D, "value = static majority sign of each variable over all clauses; never refers to earlier "
+        "commitments; a falsified clause is a dead end (-ABORT)")
+def xf_polarity(task: SatTask, params: dict[str, Any]) -> Prediction:
+    pred = run(D, "POLARITY", task, {})
+    if pred.trace_features["falsified"]:
+        return Prediction("UNSAT", {**pred.trace_features, "aborted": True})
+    return pred
