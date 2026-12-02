@@ -65,7 +65,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.10.0"
+SCORER_VERSION = "scorer-1.11.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -96,7 +96,7 @@ ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
 # states, or UNSAT; see `_parse_e7`.
 E7_FORMATS = {
     "After the line ANSWER:, UNSAT or the variables set to true": "ans_true_vars",
-    "After the line ANSWER:, NO or the numbers of the switches that are on": "ans_switches_on",
+    "After the line ANSWER:, IMPOSSIBLE or the numbers of the switches that are on": "ans_switches_on",
     "After the line ANSWER:, IMPOSSIBLE or one line `group: vertex` per group": "ans_group_picks",
 }
 
@@ -687,7 +687,7 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
 # --- I E7: true variables, switches that are on, one picked vertex per group ------------------------------
 
 E7_KINDS = frozenset(E7_FORMATS.values())
-_E7_NEGATIVE = {"ans_true_vars": "UNSAT", "ans_switches_on": "NO", "ans_group_picks": "IMPOSSIBLE"}
+_E7_NEGATIVE = {"ans_true_vars": "UNSAT", "ans_switches_on": "IMPOSSIBLE", "ans_group_picks": "IMPOSSIBLE"}
 _EMPTY_SET = re.compile(r"(?i)^\W*(none|nothing|\(none\)|no (?:variables?|switches?)(?: (?:are|is) (?:true|on))?|"
                         r"all (?:variables )?(?:are )?false|all (?:switches )?(?:are )?off|∅|-|—|\{\}|\[\])\W*$")
 
@@ -710,7 +710,7 @@ def _parse_e7(ctx: ItemContext, block: str) -> Parse:
     first = _first_line(block)
     words = re.sub(r"[^A-Za-z ]", " ", first).upper().split()
     own = _E7_NEGATIVE[kind]
-    if words[:1] == [own] and not (own == "NO" and len(words) > 1 and words[1].startswith("SWITCH")):
+    if words[:1] == [own]:
         return Parse("ok", "UNSAT")
     if words[:1] and words[0] in ("UNSAT", "UNSATISFIABLE", "IMPOSSIBLE", "NO") and not _EMPTY_SET.match(first):
         return Parse("ok", "UNSAT", flags=["negative_word_of_another_format"])

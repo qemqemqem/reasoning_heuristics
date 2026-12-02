@@ -1,36 +1,29 @@
-"""Cross-formalism members for the I vertical's E4-E6 (agent tag xf-b; a later pass consolidates the
-I vertical's helpers).
+"""Cross-formalism members for I E4 and I E5 (written by agent xf-b for E4-E6; trimmed in the
+second pass, 2026-12-02, when E4-E6 moved onto the convention of E1-E3: every encoding of a base is
+one canonical task, so the find members are xf_a.py's and the transport wrappers are gone).
 
-One colouring instance (k = 3, optional precolouring) is posed as a graph (G), a story (S), a CNF
-in the direct encoding (C) or English premises clause for clause with C (L). The I doc (§1.5)
-computes every member on every encoding: natively where the member is defined on that surface,
-otherwise *transported* (translate the input to the member's home formalism with the encoding's own
-orders, run the member there, map the answer back). This module holds
+What is left:
 
-- the direct encoding and its inverse (`encode`, `struct_of`): variable index = rank of the vertex
-  in label order x 3 + colour; clause order UNIT (precolouring), ALO (at least one colour), AMO (at
-  most one), CONF (one per edge and colour, the earlier-listed endpoint first), every block in the
-  encoding's vertex / edge order. Decoding reads that structure back from any CNF or premise list
-  and fails loudly if the clauses are not a direct encoding;
-- transport wrappers, registered per inner member so the family stays the member's own:
-  `VIA-CNF:<sat member>` (domain coloring: G, S and L items, whose task is the graph) and
-  `VIA-GRAPH:<colouring member>` (domain sat: C items);
-- members the zoo lacks: UC-DET with the index free order, POLARITY with the -ABORT reading, DPLL
-  branching on open occurrences, the logic-native FIRST / BICOND / ONL on colouring-derived clauses
-  (FIND and backbone forms), WP-t singleton propagation, the backbone READ / CM members, SAMPLE-m
-  and statement-drop perception noise.
+- the direct encoding read back from a clause or premise list (`Struct`, `Encoded`, `decode`,
+  `View`): variable index = rank of the vertex in label order x 3 + colour; clause order UNIT
+  (precolouring), ALO (at least one colour), AMO (at most one), CONF (one per edge and colour, the
+  earlier-listed endpoint first). Decoding fails loudly if the clauses are not a direct encoding;
+- I E4's statement-drop perception noise (`XF-PERCEPTION-NOISE`, I doc fact 6);
+- I E5's backbone members on the entailment task "does vertex w have colour c in every colouring
+  that keeps the fixed colours?": EXACT, WP-t singleton propagation, the READ / counter-model (CM)
+  members, the B4 restrictions FIRST and BICOND and the C4 ONL on the encoding's premise form, and
+  SAMPLE-m.
 
-Readings (also in the generator docstrings):
-- POLARITY has no dead end in the zoo (C0 always returns its assignment). Here it is read -ABORT, as
-  the I doc's "collapse" requires (the library's `polarity(abort=True)`): a falsified clause after
-  the one-shot assignment answers UNSAT / IMPOSSIBLE.
-- FIRST and ONL read the surface form of the clauses: in premise form (G, S, L; "if a then not b")
-  only the at-least-one premises are disjunctions; in clause form (C) every clause is. BICOND reads
-  every binary negative clause as "if a then not b" (C has no direction, so it is transported via L)
-  and adds the converse (a or b).
-- Backbone READ / CM members (E5): READ builds one colouring (-INFEAS, so it always completes) and
-  reads the query off it; CM tries to build a counter-example (query colour forbidden) and answers
-  YES when that construction dead-ends.
+Readings:
+- I E5 poses one task in every encoding: the direct encoding's clauses as premises ("if a then not
+  b" over atoms `v37.2`). FIRST and ONL read the encoding's surface form, given as `params["form"]`:
+  "L" (premise form, G, S and L: only the at-least-one premises are disjunctions, a conditional's
+  alternatives are {a, not b} and {not a}) or "C" (clause form, C: every clause is a disjunction of
+  its literals). BICOND reads every binary negative clause as "if a then not b" and adds the
+  converse (a or b), whatever the surface (C has no direction, so it is transported via L).
+- Backbone READ / CM members: READ builds one colouring (-INFEAS, so it always completes) and reads
+  the query off it; CM tries to build a counter-example (query colour forbidden) and answers YES when
+  that construction dead-ends.
 """
 
 from __future__ import annotations
@@ -44,15 +37,16 @@ from typing import Any
 import numpy as np
 from pysat.solvers import Solver
 
-from reasoning_heuristics.heuristics import coloring, sat, search  # noqa: F401  (registers the inner members)
-from reasoning_heuristics.heuristics.base import REGISTRY, Prediction, member, run
-from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, SatTask
+from reasoning_heuristics.heuristics import coloring, entailment  # noqa: F401  (registers the inner members)
+from reasoning_heuristics.heuristics.base import Prediction, member, run
+from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask
 from reasoning_heuristics.problems.coloring.graph import Graph, label_key
+from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat.cnf import CNF
 
 K = 3
 SOLVER = "g4"  # Glucose 4 on the generator path (the validators use CaDiCaL)
-COL, SAT, ENT = "coloring", "sat", "entailment"
+COL, ENT = "coloring", "entailment"
 
 # --- the direct encoding ------------------------------------------------------------------------------
 
@@ -106,9 +100,6 @@ class Encoded:
     @property
     def cnf(self) -> CNF:
         return CNF(self.names, self.clauses)
-
-    def to_assignment(self, col: dict[str, int]) -> dict[str, bool]:
-        return {self.names[i - 1]: col[v] == c for i, (v, c) in sorted(self.vc_of.items())}
 
 
 def struct_of_graph(g: Graph, fixed: tuple[tuple[str, int], ...] = (), k: int = K) -> Struct:
@@ -183,14 +174,24 @@ def premise_clause(p: tuple) -> tuple[Lit, ...]:
     raise ValueError(f"not a clause-shaped premise: {p}")
 
 
+def clause_form(task: EntailmentTask) -> EntailmentTask:
+    """The task with every premise written as the clause it states (`if a then not b` -> `not a or not
+    b`, literal order kept): the clause-form surface of the C encoding."""
+    def clause(p: tuple) -> tuple:
+        lits = premise_clause(p)
+        return F.lit(*lits[0]) if len(lits) == 1 else ("or", tuple(F.lit(a, s) for a, s in lits))
+
+    return EntailmentTask(tuple(clause(p) for p in task.premises), task.probe, task.fmt, task.options, task.reading)
+
+
 @lru_cache(maxsize=512)
 def view(task: Any) -> "View":
     return View(task)
 
 
 class View:
-    """Both readings of one task: the colouring structure and the clause list (in the encoding's
-    clause order, variables numbered 1..N with `names`)."""
+    """Both readings of one task: the colouring structure and the clause list (in the task's clause
+    order, variables numbered 1..N with `names`)."""
 
     def __init__(self, task: Any):
         self.task = task
@@ -203,14 +204,6 @@ class View:
             self.clauses = self.enc.clauses
             self.vc = {self.names[i - 1]: vc for i, vc in self.enc.vc_of.items()}
             self.form = "L"
-        elif isinstance(task, SatTask):
-            if task.fixed or task.inverted or task.inverted_clauses:
-                raise ValueError("I-vertical SAT tasks state no fixed values and no inverted rule")
-            cnf = task.cnf
-            self.names = cnf.var_names
-            self.clauses = cnf.clauses
-            self.st, self.vc = decode([tuple((cnf.name(l), l > 0) for l in c) for c in cnf.clauses])
-            self.form = "C"
         elif isinstance(task, EntailmentTask):
             if task.fmt != "YN" or task.reading != "standard" or task.probe is None or task.probe[0] != "lit":
                 raise ValueError("I-vertical entailment tasks ask whether one atom follows")
@@ -237,64 +230,8 @@ class View:
     def colouring_task(self) -> ColouringTask:
         return ColouringTask(self.st.graph, K, self.st.fixed)
 
-    def colouring_of(self, values: dict[int, bool]) -> dict[str, int] | None:
-        """The colouring an assignment (variable index -> value) names, or None if some vertex
-        gets no colour or two."""
-        col: dict[str, int] = {}
-        for i, b in values.items():
-            if b:
-                v, c = self.vc[self.names[i - 1]]
-                if v in col:
-                    return None
-                col[v] = c
-        return col if len(col) == len(self.st.vertices) else None
 
-    def assignment_of(self, col: dict[str, int]) -> dict[str, bool]:
-        return {name: col[self.vc[name][0]] == self.vc[name][1] for name in self.names}
-
-
-# --- transport ---------------------------------------------------------------------------------------
-
-# Families of the inner members (fixed here so registration does not depend on import order).
-CNF_HOME = {"UC": "C2", "GUC": "C2", "GREEDY": "C1", "SEARCH": "D", "XF-UC": "C2", "XF-POLARITY": "C0",
-            "XF-DPLL-OCC": "D"}
-GRAPH_HOME = {"FF": "C1", "LF": "C1", "DSATUR": "C2", "SEARCH": "D", "DROP-LAST": "B1"}
-
-
-def _via_cnf(inner: str):
-    def fn(task: ColouringTask, params: dict[str, Any]) -> Prediction:
-        vw = view(task)
-        pred = run(SAT, inner, SatTask(vw.cnf), params)
-        trace = {"transported": "graph -> direct CNF -> graph", **pred.trace_features}
-        if pred.answer == "UNSAT":
-            return Prediction("IMPOSSIBLE", trace)
-        if not isinstance(pred.answer, dict):
-            raise ValueError(f"VIA-CNF:{inner}: answer {pred.answer!r} has no colouring reading")
-        col = vw.colouring_of({vw.cnf.index(k): b for k, b in pred.answer.items()})
-        if col is None:
-            raise ValueError(f"VIA-CNF:{inner}: its assignment gives some vertex no colour or two")
-        return Prediction(col, trace)
-
-    return fn
-
-
-def _via_graph(inner: str):
-    def fn(task: SatTask, params: dict[str, Any]) -> Prediction:
-        vw = view(task)
-        pred = run(COL, inner, vw.colouring_task(), params)
-        trace = {"transported": "CNF -> graph -> CNF", **pred.trace_features}
-        if pred.answer == "IMPOSSIBLE":
-            return Prediction("UNSAT", trace)
-        if not isinstance(pred.answer, dict):
-            raise ValueError(f"VIA-GRAPH:{inner}: answer {pred.answer!r} has no assignment reading")
-        return Prediction(vw.assignment_of(pred.answer), trace)
-
-    return fn
-
-
-
-
-# --- CNF-native members the zoo lacks ----------------------------------------------------------------
+# --- clause helpers ---------------------------------------------------------------------------------
 
 
 def _status(c: tuple[int, ...], values: dict[int, bool]) -> tuple[str, list[int]]:
@@ -340,36 +277,6 @@ def uc_run(clauses: tuple[tuple[int, ...], ...], n: int, free: list[int], abort:
         trace["commit_order"].append(rest[0])
 
 
-def _free_order(cnf: CNF, which: str) -> list[int]:
-    if which == "MENTION":
-        mo = cnf.mention_order()
-        return mo + [v for v in range(1, cnf.n + 1) if v not in mo]
-    if which == "INDEX":
-        return sorted(range(1, cnf.n + 1), key=lambda v: label_key(cnf.var_names[v - 1]))
-    raise ValueError(which)
-
-
-@member("XF-UC", "C2", SAT, "next commitment from the first unit clause ('forced'); else the first free variable in the "
-        "free order set true; UNSAT at the first falsified clause")
-def xf_uc(task: SatTask, params: dict[str, Any]) -> Prediction:
-    """UC-DET with a choice of free order (MENTION = the zoo's UC; INDEX = the I doc's UC-DET-INDEX)."""
-    cnf = task.cnf
-    values, trace = uc_run(cnf.clauses, cnf.n, _free_order(cnf, params.get("free", "MENTION")), True)
-    trace["commit_order"] = [cnf.var_names[v - 1] for v in trace["commit_order"]]
-    if values is None:
-        return Prediction("UNSAT", trace)
-    return Prediction({cnf.var_names[v - 1]: b for v, b in sorted(values.items())}, trace)
-
-
-@member("XF-POLARITY", "C0", SAT, "value = static majority sign of each variable over all clauses; never refers to earlier "
-        "commitments; a falsified clause is a dead end (-ABORT)")
-def xf_polarity(task: SatTask, params: dict[str, Any]) -> Prediction:
-    pred = run(SAT, "POLARITY", task, {})
-    if pred.trace_features["falsified"]:
-        return Prediction("UNSAT", {**pred.trace_features, "aborted": True})
-    return pred
-
-
 def unit_propagate_seq(clauses, values: dict[int, bool]) -> tuple[dict[int, bool], bool]:
     """Sequential UP to a fixpoint, the first unit clause in clause order first. (values, ok)."""
     values = dict(values)
@@ -385,48 +292,6 @@ def unit_propagate_seq(clauses, values: dict[int, bool]) -> tuple[dict[int, bool
         if unit is None:
             return values, True
         values[abs(unit)] = unit > 0
-
-
-@member("XF-DPLL-OCC", "D", SAT, "branch / contradiction / backtrack events; branches on the variable with the most "
-        "occurrences in open clauses, true first; IMPOSSIBLE only after an exhaustive refutation")
-def xf_dpll_occ(task: SatTask, params: dict[str, Any]) -> Prediction:
-    """D DPLL-OCC (I doc §1.5, the library's `dpll_cnf(branch='OCC')`): unit propagation to a fixpoint,
-    branch on the free variable with the most occurrences in clauses not yet satisfied (ties: mention
-    order), value true first, chronological backtracking, no budget. Nodes = values tried."""
-    cnf = task.cnf
-    clauses = cnf.clauses
-    free_order = _free_order(cnf, "MENTION")
-    nodes = [0]
-
-    def pick(values: dict[int, bool]) -> int | None:
-        free = [v for v in free_order if v not in values]
-        if not free:
-            return None
-        occ = Counter(abs(l) for c in clauses if _status(c, values)[0] != "sat" for l in c)
-        return max(free, key=lambda v: (occ[v], -free.index(v)))
-
-    def rec(values: dict[int, bool]) -> dict[int, bool] | None:
-        values, ok = unit_propagate_seq(clauses, values)
-        if not ok:
-            return None
-        v = pick(values)
-        if v is None:
-            return values
-        for b in (True, False):
-            nodes[0] += 1
-            r = rec({**values, v: b})
-            if r is not None:
-                return r
-        return None
-
-    sol = rec({})
-    trace = {"nodes": nodes[0]}
-    if sol is None:
-        return Prediction("UNSAT", trace)
-    return Prediction({cnf.var_names[v - 1]: sol[v] for v in range(1, cnf.n + 1)}, trace)
-
-
-# --- logic-native members on colouring-derived clauses (FIND form) --------------------------------------
 
 
 def _kinds(vw: View) -> list[str]:
@@ -464,106 +329,11 @@ def solve_clauses(clauses, assumptions: list[int] = ()) -> list[int] | None:
         return s.get_model()
 
 
-def first_model(clauses, n: int) -> dict[int, bool] | None:
-    """A deterministic model: DPLL in mention order, true first (the zoo's SEARCH), or None."""
-    from reasoning_heuristics.heuristics.search import search_sat
-
-    names = tuple(f"a{i}" for i in range(1, n + 1))
-    sol, _ = search_sat(CNF(names, tuple(tuple(c) for c in clauses)), {}, {"order": "MENTION", "value": "TRUE"})
-    return sol
-
-
-def alternatives(c: tuple[int, ...], kind: str, form: str) -> list[frozenset[int]]:
-    """B4/C4 §1.1 alts(P) in surface order: a fact -> {l}; a disjunction -> its disjuncts; 'if a then
-    not b' -> {a, not b}, {not a}. In clause form every clause is a disjunction."""
-    if form == "C" or kind in ("UNIT", "ALO"):
-        return [frozenset([l]) for l in c]
-    a, b = -c[0], c[1]
-    return [frozenset([a, b]), frozenset([-a])]
-
-
-def onl_states(vw: View, k: int, form: str, strict: bool) -> tuple[list[frozenset[int]] | None, int]:
-    """C4 ONLINE-STATE(k): premise at a time, the first k consistent alternatives kept; on an empty
-    state X (strict) or a reset to the premise's own alternatives. (states or None for X, resets)."""
-    states = [frozenset()]
-    resets = 0
-    for c, kind in zip(vw.clauses, _kinds(vw)):
-        alts = alternatives(c, kind, form)
-        nxt: list[frozenset[int]] = []
-        for s in states:
-            for a in alts:
-                u = s | a
-                if not any(-l in u for l in u) and u not in nxt:
-                    nxt.append(u)
-        if not nxt:
-            if strict:
-                return None, resets
-            nxt = list(alts)
-            resets += 1
-        states = nxt[:k]
-    return states, resets
-
-
-def _logic_find(vw: View, params: dict[str, Any]) -> tuple[dict[int, bool] | None, dict[str, Any]]:
-    rule = params["rule"]
+def _form(params: dict[str, Any], vw: View) -> str:
     form = params.get("form", vw.form)
-    n = len(vw.names)
-    if rule == "FIRST":
-        return first_model(first_clauses(vw, form), n), {"rule": "FIRST", "form": form}
-    if rule == "BICOND":
-        return first_model(bicond_clauses(vw), n), {"rule": "BICOND"}
-    if rule == "ONL":
-        states, resets = onl_states(vw, params["k"], form, strict=True)
-        trace = {"rule": f"ONL({params['k']})", "form": form, "strict": True}
-        if states is None:
-            return None, trace
-        return {v: (v in states[0]) for v in range(1, n + 1)}, {**trace, "kept": len(states)}
-    raise ValueError(rule)
-
-
-@member("XF-FIRST", "B4", COL, "commits to the first-listed slot / disjunct of each disjunctive statement; contradiction -> "
-        "'cannot all be true'")
-def xf_first_col(task: ColouringTask, params: dict[str, Any]) -> Prediction:
-    return _logic_col(task, {**params, "rule": "FIRST"})
-
-
-@member("XF-BICOND", "B4", COL, "K5 CONVERSE: 'if A in slot c then B not in slot c' also read backwards; contradiction -> "
-        "'cannot all be true'")
-def xf_bicond_col(task: ColouringTask, params: dict[str, Any]) -> Prediction:
-    return _logic_col(task, {**params, "rule": "BICOND"})
-
-
-@member("XF-ONL", "C4", COL, "statement by statement in order, at most k cases kept; contradiction at the first conflict "
-        "rule that empties the state (strict)")
-def xf_onl_col(task: ColouringTask, params: dict[str, Any]) -> Prediction:
-    return _logic_col(task, {**params, "rule": "ONL"})
-
-
-def _logic_col(task: ColouringTask, params: dict[str, Any]) -> Prediction:
-    vw = view(task)
-    values, trace = _logic_find(vw, params)
-    if values is None:
-        return Prediction("IMPOSSIBLE", trace)
-    col = vw.colouring_of(values)
-    if col is None:
-        raise ValueError(f"XF-{params['rule']}: its model has no colouring reading")
-    return Prediction(col, trace)
-
-
-def _logic_sat(task: SatTask, params: dict[str, Any]) -> Prediction:
-    vw = view(task)
-    values, trace = _logic_find(vw, params)
-    if values is None:
-        return Prediction("UNSAT", trace)
-    return Prediction({vw.names[v - 1]: b for v, b in sorted(values.items())}, trace)
-
-
-member("XF-FIRST", "B4", SAT, "commits to the first literal of each clause (clause form: every clause is a disjunction); "
-       "contradiction -> UNSAT")(lambda task, params: _logic_sat(task, {**params, "rule": "FIRST"}))
-member("XF-BICOND", "B4", SAT, "K5 CONVERSE: each binary clause (not a or not b) read as 'a iff not b'; contradiction -> "
-       "UNSAT")(lambda task, params: _logic_sat(task, {**params, "rule": "BICOND"}))
-member("XF-ONL", "C4", SAT, "clause by clause in order, at most k cases kept, alternatives = the clause's literals; "
-       "contradiction when the state empties (strict)")(lambda task, params: _logic_sat(task, {**params, "rule": "ONL"}))
+    if form not in ("C", "L"):
+        raise ValueError(f"unknown surface form {form!r}")
+    return form
 
 
 # --- perception noise: each statement dropped ---------------------------------------------------------
@@ -616,12 +386,6 @@ def perception_noise(vw: View, params: dict[str, Any]) -> tuple[float, dict[str,
 def xf_pn_col(task: ColouringTask, params: dict[str, Any]) -> Prediction:
     q, trace = perception_noise(view(task), params)
     return Prediction(None, trace, {"IMPOSSIBLE": 1 - q, "_other": q})
-
-
-@member("XF-PERCEPTION-NOISE", "nuisance", SAT, "a dropped clause predicts where the answer goes wrong", deterministic=False)
-def xf_pn_sat(task: SatTask, params: dict[str, Any]) -> Prediction:
-    q, trace = perception_noise(view(task), params)
-    return Prediction(None, trace, {"UNSAT": 1 - q, "_other": q})
 
 
 # --- backbone (E5) members: does the query (w, c) hold in every colouring? ------------------------------
@@ -772,7 +536,8 @@ def _restricted_follows(clauses, q: int) -> str:
         "state -> X (NO)")
 def xf_first_ent(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
     vw = view(task)
-    return Prediction(_restricted_follows(first_clauses(vw, vw.form), vw.var_of[vw.query]), {"form": vw.form})
+    form = _form(params, vw)
+    return Prediction(_restricted_follows(first_clauses(vw, form), vw.var_of[vw.query]), {"form": form})
 
 
 @member("XF-BICOND", "B4", ENT, "K5 CONVERSE of each conditional 'if A in slot c then B not in slot c'; a contradictory "
@@ -780,6 +545,17 @@ def xf_first_ent(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
 def xf_bicond_ent(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
     vw = view(task)
     return Prediction(_restricted_follows(bicond_clauses(vw), vw.var_of[vw.query]), {})
+
+
+@member("XF-ONL", "C4", ENT, "statement by statement in order, at most k cases kept, RESET when a statement contradicts every "
+        "kept case; the alternatives are the surface's (a clause's literals, or a conditional's two cases)")
+def xf_onl_ent(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
+    """The B4/C4 zoo's ONL (primacy truncation, reset) on the encoding's surface form: the task's premise
+    form ("L") or the clauses it states ("C", `clause_form`)."""
+    form = _form(params, view(task))
+    inner = {k: v for k, v in params.items() if k != "form"}
+    pred = run(ENT, "ONL", clause_form(task) if form == "C" else task, inner)
+    return Prediction(pred.answer, {**pred.trace_features, "form": form}, pred.distribution)
 
 
 @member("XF-SAMPLE", "H", ENT, "checks two or three example colourings / scenarios, no exhaustiveness claim; YES when all "
@@ -795,13 +571,3 @@ def xf_sample(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
     rho = sum(1 for s in sols if s[w] != c) / len(sols)
     p_yes = round((1 - rho) ** params.get("m", 3), 6)
     return Prediction(None, {"rho": round(rho, 6), "models": len(sols)}, {"YES": p_yes, "NO": round(1 - p_yes, 6)})
-
-
-# --- transport registration (after the XF members, so every inner member is registered) ---------------
-
-for _name, _fam in CNF_HOME.items():
-    member(f"VIA-CNF:{_name}", _fam, COL, REGISTRY[(SAT, _name)].cot + " [transported: run on the direct encoding of "
-           "the graph, one variable per vertex-colour pair]")(_via_cnf(_name))
-for _name, _fam in GRAPH_HOME.items():
-    member(f"VIA-GRAPH:{_name}", _fam, SAT, REGISTRY[(COL, _name)].cot + " [transported: run on the graph the clauses "
-           "encode, at-least-one clauses = vertices, conflict clauses = edges]")(_via_graph(_name))
