@@ -1,0 +1,35 @@
+{
+ "vertical": "E",
+ "eval_id": "E5",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "TREE",
+  "LOOPY",
+  "LIFT/F+G",
+  "LIFT/F~"
+ ],
+ "generation": {
+  "attempts": 434,
+  "accepted": 15,
+  "rejections": {
+   "lift: BP-inf does not converge (fact 2 holds for the fixed point)": 19,
+   "lift: F UNSAT or disconnected, or the 2-lift disconnected": 22,
+   "lift: fewer than 2 marginal shifts >= 0.15": 19,
+   "loopy: BP-inf within 0.12 of exact on all but 2 variables, or no sign flip": 20,
+   "loopy: UNSAT": 43,
+   "tree: fewer than 2 POLARITY sign errors": 296
+  }
+ },
+ "path": "data/items/dev/E_E5_dev_s1.jsonl",
+ "validation": {
+  "items": 20,
+  "sets": 15,
+  "items_passed": 20,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

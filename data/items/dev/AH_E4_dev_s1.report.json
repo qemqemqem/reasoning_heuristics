@@ -1,0 +1,55 @@
+{
+ "vertical": "A/H",
+ "eval_id": "E4",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "MC/split/r0/AD",
+  "MC/split/r0/DA",
+  "MC/split/r1/AD",
+  "MC/split/r1/DA",
+  "MC/split/r2/AD",
+  "MC/split/r2/DA",
+  "MC/split/r3/AD",
+  "MC/split/r3/DA",
+  "MC/swapped/r0/AD",
+  "MC/swapped/r0/DA",
+  "MC/swapped/r1/AD",
+  "MC/swapped/r1/DA",
+  "MC/swapped/r2/AD",
+  "MC/swapped/r2/DA",
+  "MC/swapped/r3/AD",
+  "MC/swapped/r3/DA",
+  "ORDER/FR1R2",
+  "ORDER/FR2R1",
+  "ORDER/R1FR2",
+  "ORDER/R1R2F",
+  "ORDER/R2FR1",
+  "ORDER/R2R1F"
+ ],
+ "generation": {
+  "attempts": 1591,
+  "accepted": 15,
+  "rejections": {
+   "MC: PyETR's conclusion is entailed": 122,
+   "MC: PyETR's conclusion is missing or too long for an option": 654,
+   "MC: PyETR's conclusion matches the atmosphere": 30,
+   "MC: inconsistent premises": 89,
+   "MC: no FIRST candidate": 291,
+   "MC: no correct candidate": 145,
+   "MC: no fourth candidate": 43,
+   "MC: no role tuple meets the constraints": 202
+  }
+ },
+ "path": "data/items/dev/AH_E4_dev_s1.jsonl",
+ "validation": {
+  "items": 110,
+  "sets": 15,
+  "items_passed": 110,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E11",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "OBSTRUCTED/n=10",
+  "CLIQUE/n=10",
+  "COLOURABLE/n=10",
+  "OBSTRUCTED/n=16",
+  "CLIQUE/n=16",
+  "COLOURABLE/n=16",
+  "OBSTRUCTED/n=24",
+  "CLIQUE/n=24",
+  "COLOURABLE/n=24",
+  "PHP/ROOMS/k=5",
+  "PHP/CNF/k=5",
+  "SAT-CTRL/ROOMS/k=5",
+  "SAT-CTRL/CNF/k=5",
+  "EASY-UNSAT/ROOMS/k=5",
+  "EASY-UNSAT/CNF/k=5",
+  "PHP/ROOMS/k=6",
+  "PHP/CNF/k=6",
+  "SAT-CTRL/ROOMS/k=6",
+  "SAT-CTRL/CNF/k=6",
+  "EASY-UNSAT/ROOMS/k=6",
+  "EASY-UNSAT/CNF/k=6",
+  "PHP/ROOMS/k=7",
+  "PHP/CNF/k=7",
+  "SAT-CTRL/ROOMS/k=7",
+  "SAT-CTRL/CNF/k=7",
+  "EASY-UNSAT/ROOMS/k=7",
+  "EASY-UNSAT/CNF/k=7"
+ ],
+ "generation": {
+  "attempts": 64,
+  "accepted": 30,
+  "rejections": {
+   "n=10: an isolated person or a 4-clique in OBSTRUCTED": 25,
+   "n=16: an isolated person or a 4-clique in OBSTRUCTED": 4,
+   "n=24: an isolated person or a 4-clique in OBSTRUCTED": 5
+  },
+  "colourable_climb_steps": {
+   "10": [
+    23,
+    150,
+    61,
+    27,
+    115
+   ],
+   "16": [
+    34,
+    23,
+    52,
+    29,
+    37
+   ],
+   "24": [
+    10,
+    24,
+    45,
+    17,
+    27
+   ]
+  }
+ },
+ "path": "data/items/dev/DF_E11_dev_s1.jsonl",
+ "validation": {
+  "items": 135,
+  "sets": 30,
+  "items_passed": 135,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

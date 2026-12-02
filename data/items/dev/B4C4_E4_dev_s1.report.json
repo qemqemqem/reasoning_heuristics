@@ -1,0 +1,36 @@
+{
+ "vertical": "B4/C4",
+ "eval_id": "E4",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "SomeAB·catA·Qf",
+  "SomeAB·catA·cf",
+  "SomeAB·catB·Qf",
+  "SomeAB·catB·cf",
+  "SomeBA·catA·Qf",
+  "SomeBA·catA·cf",
+  "SomeBA·catB·Qf",
+  "SomeBA·catB·cf",
+  "Ctrl·catA·Qf",
+  "Ctrl·catA·cf",
+  "Ctrl·catB·Qf",
+  "Ctrl·catB·cf"
+ ],
+ "generation": {
+  "attempts": 5,
+  "accepted": 5,
+  "rejections": {}
+ },
+ "path": "data/items/dev/B4C4_E4_dev_s1.jsonl",
+ "validation": {
+  "items": 60,
+  "sets": 5,
+  "items_passed": 60,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "vertical": "B1/G",
+ "eval_id": "E5",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "COL2/NC/CLU",
+  "COL2/NC/INT",
+  "COL2/SC/CLU",
+  "COL2/SC/INT",
+  "COL2/BD/CLU",
+  "COL2/BD/INT",
+  "COL3/NC/CLU",
+  "COL3/NC/INT",
+  "COL3/SC/CLU",
+  "COL3/SC/INT",
+  "COL3/BD/CLU",
+  "COL3/BD/INT",
+  "SAT/NC/CLU",
+  "SAT/NC/INT",
+  "SAT/SC/CLU",
+  "SAT/SC/INT",
+  "SAT/BD/CLU",
+  "SAT/BD/INT",
+  "ENT/NOHEADER",
+  "ENT/SPLIT",
+  "ENT/FACT",
+  "ENT/JOINED",
+  "ENT/CATCH"
+ ],
+ "generation": {
+  "attempts": 21,
+  "accepted": 20,
+  "rejections": {
+   "no endpoint-degree signature realises NC, SC and BD": 1
+  }
+ },
+ "path": "data/items/dev/B1G_E5_dev_s1.jsonl",
+ "validation": {
+  "items": 115,
+  "sets": 20,
+  "items_passed": 115,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

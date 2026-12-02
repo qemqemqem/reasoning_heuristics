@@ -1,0 +1,46 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E9",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "SWAP-EASY/BASE",
+  "SWAP-EASY/PERM",
+  "SWAP-EASY/DECOY",
+  "SWAP-TRAP/BASE",
+  "SWAP-TRAP/PERM",
+  "SWAP-TRAP/DECOY",
+  "DEEP-BOUND/BASE",
+  "DEEP-BOUND/PERM",
+  "DEEP-BOUND/DECOY"
+ ],
+ "generation": {
+  "attempts": 2887,
+  "accepted": 15,
+  "rejections": {
+   "SWAP-EASY already full": 166,
+   "SWAP-TRAP already full": 13,
+   "no cell: deep, but BB-32 is a swap local optimum": 12,
+   "no cell: deep, but BB-32 is the runner-up packing": 2,
+   "no cell: not SWAP-EASY and the five named members are not distinct": 1357,
+   "no decoy meets the rule": 10,
+   "optimum not unique": 986,
+   "runner-up packing not unique": 326
+  },
+  "decoys": {
+   "changes BB-8 or BB-32": 15,
+   "path only": 0
+  }
+ },
+ "path": "data/items/dev/DF_E9_dev_s1.jsonl",
+ "validation": {
+  "items": 45,
+  "sets": 15,
+  "items_passed": 45,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

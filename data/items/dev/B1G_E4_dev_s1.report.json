@@ -1,0 +1,49 @@
+{
+ "vertical": "B1/G",
+ "eval_id": "E4",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "COL/UNSAT/O1",
+  "COL/UNSAT/O2",
+  "COL/UNSAT/O3",
+  "COL/UNSAT/O4",
+  "COL/FEAS/O1",
+  "COL/RELOC/O1",
+  "COL/PEND-LAST/O1",
+  "COL/PEND-FIRST/O1",
+  "SAT/UNSAT/O1",
+  "SAT/UNSAT/O2",
+  "SAT/UNSAT/O3",
+  "SAT/UNSAT/O4",
+  "SAT/FEAS/O1",
+  "SAT/RELOC/O1",
+  "SAT/PEND-LAST/O1",
+  "SAT/PEND-FIRST/O1",
+  "SAT2P/UNSAT/O1",
+  "SAT2P/UNSAT/O2",
+  "SAT2P/FEAS/O1",
+  "ODD/UNSAT/O1",
+  "ODD/UNSAT/O2",
+  "ODD/UNSAT/O3",
+  "ODD/UNSAT/O4"
+ ],
+ "generation": {
+  "attempts": 23,
+  "accepted": 20,
+  "rejections": {
+   "2+p MUS with too few width-3 clauses": 3
+  }
+ },
+ "path": "data/items/dev/B1G_E4_dev_s1.jsonl",
+ "validation": {
+  "items": 115,
+  "sets": 20,
+  "items_passed": 115,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

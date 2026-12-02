@@ -1,0 +1,63 @@
+{
+ "vertical": "E",
+ "eval_id": "E4",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "n24/a3.0",
+  "n24/a3.5",
+  "n24/a3.8",
+  "n24/a4.0",
+  "n24/a4.2/SAT",
+  "n24/a4.2/UNSAT",
+  "n24/a4.4/SAT",
+  "n24/a4.4/UNSAT",
+  "n24/a4.7/SAT",
+  "n24/a4.7/UNSAT",
+  "n24/a5.0/SAT",
+  "n24/a5.0/UNSAT",
+  "n36/a3.0",
+  "n36/a3.5",
+  "n36/a3.8",
+  "n36/a4.0",
+  "n36/a4.2/SAT",
+  "n36/a4.2/UNSAT",
+  "n36/a4.4/SAT",
+  "n36/a4.4/UNSAT",
+  "n36/a4.7/SAT",
+  "n36/a4.7/UNSAT",
+  "n36/a5.0/SAT",
+  "n36/a5.0/UNSAT",
+  "n48/a3.0",
+  "n48/a3.5",
+  "n48/a3.8",
+  "n48/a4.0",
+  "n48/a4.2/SAT",
+  "n48/a4.2/UNSAT",
+  "n48/a4.4/SAT",
+  "n48/a4.4/UNSAT",
+  "n48/a4.7/SAT",
+  "n48/a4.7/UNSAT",
+  "n48/a5.0/SAT",
+  "n48/a5.0/UNSAT"
+ ],
+ "generation": {
+  "attempts": 85,
+  "accepted": 24,
+  "rejections": {
+   "no single-literal flip of 50 makes it UNSAT": 7,
+   "paired cell: base draw UNSAT": 54
+  }
+ },
+ "path": "data/items/smoke/E_E4_smoke_s1.jsonl",
+ "validation": {
+  "items": 36,
+  "sets": 24,
+  "items_passed": 36,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

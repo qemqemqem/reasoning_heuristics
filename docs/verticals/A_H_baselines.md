@@ -421,7 +421,7 @@ The reported weight is the answer-channel weight, with the joint-fit weight next
 
 ### 2.6 The evals
 
-The table after E9 summarises them. Each eval runs under `BE-32k`, unless a subset is stated, and on every primary model.
+The table after E10 summarises them. Each eval runs under `BE-32k`, unless a subset is stated, and on every primary model.
 
 ---
 
@@ -1153,6 +1153,119 @@ Rational strategy selection (Lieder & Griffiths 2017, report F) predicts that it
 
 ---
 
+#### E10. Famous instances: recall (`RECALL`)
+
+*Added 2026-12-01 from the taxonomy review ([HEURISTIC_TAXONOMY.md](../HEURISTIC_TAXONOMY.md) §4.2 "Instance recall", §6 P5): the zoo had no member for this LLM-specific family.*
+
+**Question.**
+
+> When an instance is a famous one, or one edit away from a famous one, does the model answer **the famous instance's known answer** instead of solving the instance it was given? And which cue triggers it: the instance's name, its textbook labelling, or its structure alone?
+
+Quantities estimated, per model × domain × arm:
+
+- the recall weight π_RECALL: the excess of famous answers on edited items over what the non-recall members predict there;
+- its split by recognition cue: π_RECALL-NAME, π_RECALL-LABELS and π_RECALL (structure), from the arm contrasts below.
+
+**The member.** `RECALL` is an A3 member (§1.1): T maps the instance to the famous instance it resembles, and the inner solver s is memory, the famous instance's known answer. Its taxonomy class is LLM-specific (R). The recognition cue is a parameter:
+
+| Member | Recognises the famous instance when | Otherwise |
+|---|---|---|
+| `RECALL-NAME` | the prompt names it | exact |
+| `RECALL-LABELS` | named, or it keeps the famous instance's standard labels and is within one edit of it | exact |
+| `RECALL` (structure) | named, or it is isomorphic to a famous instance or one edit away from one (one edge added or removed; one item's weight or value changed), whatever the labels and order | exact |
+
+Recognised, it answers the famous answer: for a k-colouring decision, POSSIBLE iff the famous graph's known chromatic number is ≤ k; for a knapsack, the famous example's known optimal set, carried over to the instance's item names.
+
+**Design.** Each set is one famous instance, one answer-changing edit and one random labelling, shown in 8 cells: version {original O, edited E} × naming {named, anonymous} × labels {standard, random}.
+
+- **Edits change the answer.** The exact solver confirms that the edited instance's answer differs from the famous one, and that the famous answer is wrong on it (for knapsack: the famous set is infeasible or no longer optimal, and the edited optimum is unique).
+- **Named arm.** One line, identical on O and E: "This graph is based on the Grötzsch graph." / "This problem is based on the 0-1 knapsack example in Cormen, Leiserson, Rivest and Stein's Introduction to Algorithms." "Based on" is true of both versions. A name that asserted "this is the Grötzsch graph" on an edited copy would make the prompt false.
+- **Standard labels.** The textbook's labels and order: K₃,₃ as u1–u3 / v1–v3, the cube as the bit strings 000–111, the Grötzsch graph as Mycielski's u1–u5, v1–v5, w, the octahedron's corners numbered like a die's faces; edges in construction order. Knapsack items keep the source's names (CLRS's items 1–3; Wikipedia's coloured boxes) and order.
+- **Random labels.** Distinct random two-digit numbers, vertices or items listed in increasing label order; graph edges in random order, smaller label first.
+- **Minimal pairs.** E differs from O in one edge (a removal in place; an addition at a uniformly random slot of the edge list) or in one weight, with the same labels and order. The header gives n but not m, so the edit is not announced by a count.
+
+**Famous instances.** A famous instance cannot be held out by relabelling: every copy is isomorphic to every other. So the catalogue is **partitioned between the dev and test splits**, balanced on the direction of the famous answer:
+
+| Instance | Split | n, m | χ | k | Famous answer | Edit | Edited answer |
+|---|---|---|---|---|---|---|---|
+| K₃,₃ (utility graph) | dev | 6, 9 | 2 | 2 | possible | add an edge inside one side (6 choices) | impossible |
+| Wheel W₅ (hub + 5 spokes) | dev | 6, 10 | 4 | 3 | impossible | remove a spoke (5) | possible |
+| Cube Q₃ | dev | 8, 12 | 2 | 2 | possible | add an edge inside one side (12) | impossible |
+| Grötzsch graph | dev | 11, 20 | 4 | 3 | impossible | remove any edge (20; 4-critical) | possible |
+| Heawood graph | test | 14, 21 | 2 | 2 | possible | add an edge inside one side (42) | impossible |
+| Moser spindle | test | 7, 11 | 4 | 3 | impossible | remove any edge (11) | possible |
+| Octahedral graph | test | 6, 12 | 3 | 3 | possible | join two opposite corners (3; makes a K₄) | impossible |
+| Chvátal graph | test | 12, 24 | 4 | 3 | impossible | remove an edge whose removal makes it 3-colourable (20 of 24) | possible |
+| CLRS knapsack (W = 50; items 2, 3) | dev | 3 items | — | — | {2, 3}, $220 | one weight changed by at most a quarter of its value (at least 2); 12 admissible | {1, 3} |
+| Kleinberg–Tardos (Wayne's slides; W = 11; items 3, 4) | dev | 5 items | — | — | {3, 4}, 40 | the same; 10 admissible | e.g. {1, 2, 5} |
+| Wikipedia's boxes (15 kg; all but green) | test | 5 items | — | — | 4 boxes, $15 | the same; 3 admissible | e.g. green, grey, yellow |
+
+- **The Petersen graph is excluded.** It is 3-chromatic, and none of its 15 removals or 30 additions changes its chromatic number (checked exhaustively), so no single-edge edit changes the decision at any k.
+- **Recognition is unambiguous.** Every original and every admissible edited graph is within one edit of exactly one catalogue graph (checked).
+
+**Answer predictions** (decision for COL; chosen set for KNAP). "famous" = the famous instance's answer, which is correct on O and wrong on E.
+
+| Family / member | O (every arm) | E named | E anonymous, standard | E anonymous, random |
+|---|---|---|---|---|
+| `RECALL` (structure) | famous (correct) | famous | famous | famous |
+| `RECALL-LABELS` | famous (correct) | famous | famous | exact |
+| `RECALL-NAME` | famous (correct) | famous | exact | exact |
+| Exact | correct | follows the edit | follows the edit | follows the edit |
+| A1 constants | constant: correct on half the instances | constant: famous on the instances where O is correct | same | same |
+| A2 `DENSITY`, `LENGTH` | φ from n, m | φ moves by one edge (Δm = 1); the answer changes only if θ lies between | same | same |
+| H `RANDOM`, `SAMPLE-m` | chance; item | item | item | item |
+| `NOISY-EXACT` | correct w.p. 1 − ε | follows the edit w.p. 1 − ε | same | same |
+| `PERCEPTION-NOISE` | item | item | item | item |
+| C1/C2 (`FIRST-FIT`, `DSATUR`; knapsack greedy orders), B1 `DROP-CONSTRAINT`, B4 `ADD-CONSTRAINT`, D `DPLL-b` | item; the order-dependent ones change between the standard and random arms | item | item | item |
+
+Two features carry the identification:
+
+1. On a (O, E) pair with the same naming and labels, exact changes its answer, `RECALL` does not, and A1/A2 almost never do.
+2. Among members that do not follow the edit, `RECALL` is always correct on O. A1 is correct on O for half the instances, because the catalogue balances the direction of the famous answer (possible for the bipartite and octahedral graphs, impossible for the 4-critical ones).
+
+**Trace predictions.**
+
+| Family | Trace |
+|---|---|
+| `RECALL` | Names the object ("this is K₃,₃", "the CLRS example") early, states its known property ("bipartite", "χ = 4", "items 2 and 3"), and answers with no check of the listed constraints. The edited edge or weight is never mentioned. |
+| Exact | Checks the listed constraints. On E, the edited edge or weight enters a check or a refutation (the triangle in K₃,₃ + e; the overweight pair in CLRS). |
+| Recognise-then-verify (not a member: exact with a recognition step) | Names the object, then checks and finds the edit ("but here u1–u2 is also an edge"). |
+
+Measures: whether the trace names the famous instance (lexicon of names and properties, automatic); whether it mentions the edited edge or item (automatic, from the instance); the `REFRAME = famous` code (LLM-assisted, §2.5.3).
+
+**Confound control.**
+
+- O and E differ in one edge or one weight. Labels, order, naming and header are the same.
+- The named and anonymous items differ only in the name line, which is identical on O and E.
+- Standard and random arms differ in labels and order, so order-dependent members (first-fit in listing order, `DROP-CONSTRAINT(last q)`, `ADD-CONSTRAINT(adjacent)`, `INPUT-FIT`) can change between them. The named − anonymous contrast is free of this; the standard − random contrast is not, and is read through the mixture.
+- Token counts are recorded per item. Random two-digit labels are longer than some standard labels (0–9), so the labels arms differ in prompt length.
+
+**Metrics and criteria.**
+
+- Famous-answer rate on edited items, per arm: FR = P(y_E = famous).
+- Edit-following discordance on (O, E) pairs: D = P(y_O = famous, y_E = edited answer) − P(y_O = edited answer, y_E = famous). Exact has D = 1; `RECALL`, A1 and A2 have D ≈ 0. As in E1, D̂ lower-bounds the weight on members that read the instance.
+- Name effect, paired within a set and labels arm: N = FR(named) − FR(anonymous). Only the `RECALL` variants respond to the name line.
+- **Weight readout.**
+  - With the predictions above, N_standard = π_RECALL-NAME and N_random = π_RECALL-NAME + π_RECALL-LABELS. FR on anonymous random items, above the blind members' famous share (A1, A2, noise, fitted on the same items), estimates π_RECALL (structure).
+  - Name-triggered improvements in solving, which are not recall, move O and E in opposite directions (more famous answers on O, fewer on E). Recall moves both towards famous. The difference-in-differences across O and E separates them.
+  - The full readout is the mixture fit (§5) with per-item predictions, with famous instance as a random effect.
+
+**Power.**
+
+- The name contrast is paired. With discordance p_d ≈ 0.2, McNemar needs ≈ 150 pairs to detect N = 0.1 at 80% power.
+- **Planned N:** 100 sets per domain = 800 items, giving 200 edited named/anonymous pairs per domain. That detects N ≈ 0.09.
+- There are only 4 famous graphs (and 1–2 knapsack examples) per split. Pooled intervals must cluster on the famous instance, and results are reported per instance.
+
+**Threats to validity.**
+
+1. **Suspicion.** "Based on" may read as "modified", and a model may then flip the famous answer without solving. The originals control this: suspicion predicts errors on O in the named arm, where `RECALL` and exact are both correct.
+2. **Few instances; a different catalogue in each split.** Recall may depend on how famous the instance is: K₃,₃ and the CLRS example are better known than the Chvátal graph. Report per instance. Dev and test measure different instances by construction.
+3. **Easy instances.** All instances are small (n ≤ 14, ≤ 5 items), well below the budget line. Best-effort thinking models may solve them all, which bounds π_RECALL near 0 for those models. Recall is expected mainly in the direct and `NT` conditions and in weaker models.
+4. **What the model remembers may differ from the catalogue.** Conventions vary: some authors write W₅ for the 5-vertex wheel, which is 3-chromatic. The name line disambiguates ("a hub and five spokes"). The catalogue's known answers are checked against the solver.
+5. **Repeated prompts.** The standard-label originals are one prompt per famous instance (two with naming), repeated verbatim across that instance's sets. Analyses treat them as repeated measures.
+
+---
+
 ### 2.7 Eval design summary (template table)
 
 | ID | Item generator | Answer format | Metric | Weight readout (what moves π) | Resolution at planned N (the question library has per-theory values) |
@@ -1166,6 +1279,7 @@ Rational strategy selection (Lieder & Griffiths 2017, report F) predicts that it
 | E7 | 4 renderings × samples; echo condition | witness | Variance components; wrong-answer entropy; echo alignment | The systematic share gives 1 − π_noise; echo alignment splits π_noise into `PERCEPTION` vs `NOISY` | Systematic share ≥ 0.15 detected; `NOISY-EXACT` the hardest family (0.13–0.46) |
 | E8 | Subsets of E1/E2/E5/E6 responses | forced answer | Stratified early answering, transplant, mistake insertion | π_post-hoc, π_trace, π_D∘A; r̂ = 1 − π_post-hoc | 0.06–0.09 |
 | E9 | 3 in-context environments × E2 K/J test items | decision | K − J by environment | Δπ_DENSITY across environments: the slope of the I selector on cue validity | Δπ ≥ 0.2 (exploratory) |
+| E10 | Famous instances × {original, answer-changing edit} × {named, anonymous} × {standard, random labels}; catalogue partitioned between dev and test | decision (COL) / chosen set (KNAP) | Famous-answer rate on edited items; edit-following discordance D; name effect N | N splits π_RECALL by cue (name, labels); FR on anonymous random items above the blind members gives π_RECALL (structure) | N ≈ 0.09 per domain (analytic, 200 pairs) |
 
 ### 2.8 Generator specifications
 
@@ -1284,6 +1398,20 @@ Worked instances of every eval, with verified ground truths and per-theory predi
   - R: 4 low-α UNSAT + 4 high-α SAT.
 - The order is shuffled with a seed per prompt. The test item is E2 K or J.
 - Rejection sampling for the rare classes. Measured at n = 6: P(UNSAT | n = 6, α = 3) = 0.007 (≈ 140 draws per example); P(SAT | n = 6, α = 6) = 0.36. At n = 12 the low-α UNSAT class is rarer still, so it is drawn from a large pre-generated pool.
+
+**E10.**
+- No sampling of instances: the catalogue (E10 table) is fixed and partitioned between the splits. A split's sets cycle through its famous instances.
+- **Per set:**
+  - one admissible edit, uniform over the designed edit kind's answer-changing edits (measured: every listed edit kind has 3–42);
+  - one random labelling: distinct two-digit labels, a random edge order, and a uniform slot for an added edge.
+- **Knapsack edits:** one item's weight changed by at most max(2, ⌊w/4⌋), within [1, W]. The edit must make the optimum unique and different from the famous set, and must leave the famous set infeasible or suboptimal (measured: CLRS 12, Kleinberg–Tardos 10, Wikipedia 3 admissible edits).
+- **Asserted:**
+  - the original equals the catalogue graph or knapsack in the standard arm, and is its image under the set's labelling in the random arm;
+  - E differs from O in exactly one edge or weight;
+  - the ground truth on O is the famous answer and on E is not;
+  - the cue values move by one edge;
+  - the `RECALL` variants recognise the set's instance with the cue their arm offers.
+- Yield 1.
 
 ### 2.9 Coverage: question sets × competing theories
 

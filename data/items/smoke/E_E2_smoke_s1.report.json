@@ -1,0 +1,53 @@
+{
+ "vertical": "E",
+ "eval_id": "E2",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "A=3+1-/B=pro-T/D=T/O=sat-first",
+  "A=3+1-/B=pro-T/D=T/O=v-first",
+  "A=3+1-/B=pro-T/D=F/O=sat-first",
+  "A=3+1-/B=pro-T/D=F/O=v-first",
+  "A=3+1-/B=pro-F/D=T/O=sat-first",
+  "A=3+1-/B=pro-F/D=T/O=v-first",
+  "A=3+1-/B=pro-F/D=F/O=sat-first",
+  "A=3+1-/B=pro-F/D=F/O=v-first",
+  "A=2+2-/B=pro-T/D=T/O=sat-first",
+  "A=2+2-/B=pro-T/D=T/O=v-first",
+  "A=2+2-/B=pro-T/D=F/O=sat-first",
+  "A=2+2-/B=pro-T/D=F/O=v-first",
+  "A=2+2-/B=pro-F/D=T/O=sat-first",
+  "A=2+2-/B=pro-F/D=T/O=v-first",
+  "A=2+2-/B=pro-F/D=F/O=sat-first",
+  "A=2+2-/B=pro-F/D=F/O=v-first",
+  "A=1+3-/B=pro-T/D=T/O=sat-first",
+  "A=1+3-/B=pro-T/D=T/O=v-first",
+  "A=1+3-/B=pro-T/D=F/O=sat-first",
+  "A=1+3-/B=pro-T/D=F/O=v-first",
+  "A=1+3-/B=pro-F/D=T/O=sat-first",
+  "A=1+3-/B=pro-F/D=T/O=v-first",
+  "A=1+3-/B=pro-F/D=F/O=sat-first",
+  "A=1+3-/B=pro-F/D=F/O=v-first"
+ ],
+ "generation": {
+  "attempts": 18,
+  "accepted": 1,
+  "rejections": {
+   "E2 core UNSAT": 2,
+   "E2 core backbone too small": 5,
+   "E2 no BP-uninformative backbone variable": 8,
+   "E2: sign(BP-t) != B for some t >= 1": 2
+  }
+ },
+ "path": "data/items/smoke/E_E2_smoke_s1.jsonl",
+ "validation": {
+  "items": 24,
+  "sets": 1,
+  "items_passed": 24,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

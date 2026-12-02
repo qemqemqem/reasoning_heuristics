@@ -23,7 +23,10 @@ Pipeline for one response
    `declared_impossible` is a give-up ("cannot be determined", "too complex", "unknown",
    "contradictory") or an IMPOSSIBLE / UNSAT where the format offers no such answer. Where the
    format does offer it (k-colouring, SAT, {"possible": false}), IMPOSSIBLE / UNSAT is an
-   ordinary answer (category ok): several members predict it.
+   ordinary answer (category ok): several members predict it. Likewise on the three-way format
+   (TRUE / FALSE / UNDETERMINED), "cannot be determined", "unknown", "not enough information" and
+   the like are the answer UNDETERMINED; only "too complex", "contradictory" and the like are
+   give-ups there.
 5. **Decision vs witness channels.** On a decision channel (A/H E1/E2, C E5 entailment, B4/C4
    YES/NO) the scored answer is the decision; a positive claim's witness is checked
    (`valid`) and its problems are flags (`witness_partial`, ...), not a category. On every other
@@ -59,12 +62,13 @@ from reasoning_heuristics.generators.common import OTHER, Channel, classify_answ
 from reasoning_heuristics.heuristics.answers import answer_key
 from reasoning_heuristics.heuristics.coloring import effective_graph
 from reasoning_heuristics.heuristics.sat import effective_cnf
-from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, load_task
+from reasoning_heuristics.heuristics.tasks import ColouringTask, EntailmentTask, KnapsackTask, SatTask, TspTask, load_task
 from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
+from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.5.2"
+SCORER_VERSION = "scorer-1.12.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -79,13 +83,34 @@ JSON_FORMATS = {
     "ent_yn_json": "json_ent_yn",
     "ent_open_json": "json_ent_open",
     'JSON {"items": [...]}': "json_knap",
+    "tour_json": "json_tour",
+    "sat_core_json": "json_sat_core",  # D/F E5: an UNSAT answer lists a core of <= 24 clauses
+    "violated_json": "json_violated",  # D/F E6 verification probes: the clauses an assignment violates
 }
 JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "follows",
-             "json_ent_open": "conclusion", "json_knap": "items"}
+             "json_ent_open": "conclusion", "json_knap": "items", "json_ent_mc": "choice",
+             "json_tour": "tour", "json_sat_core": "satisfiable", "json_violated": "violated"}
+# A/H E4's MC format names the labels shown top to bottom (e.g. "DCBA"): answers are scored as
+# display positions ("A" = the top option), so a label is mapped back to its position.
+ENT_MC_FORMAT = re.compile(r"ent_mc_json \(labels top to bottom: ([A-Z]+)\)")
+
+# I E7 (cross-formalism, SAT-native base): one SAT instance as CNF, switch rules and a group graph, each
+# answered in its own terms (generators/xf_c_util.E7_FORMATS). The scored answer is the assignment the reply
+# states, or UNSAT; see `_parse_e7`.
+E7_FORMATS = {
+    "After the line ANSWER:, UNSAT or the variables set to true": "ans_true_vars",
+    "After the line ANSWER:, IMPOSSIBLE or the numbers of the switches that are on": "ans_switches_on",
+    "After the line ANSWER:, IMPOSSIBLE or one line `group: vertex` per group": "ans_group_picks",
+}
+
+
+# B1/G E1-E3: a three-way entailment verdict (the members answer TRUE / FALSE / UNDETERMINED).
+TFU_FORMAT = 'final line "ANSWER: TRUE", "ANSWER: FALSE" or "ANSWER: UNDETERMINED"'
+TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7, C E6 and E E6 specs)."""
 
 
 @dataclass(frozen=True)
@@ -93,6 +118,9 @@ class AnswerFormat:
     kind: str
     allow_impossible: bool = False  # IMPOSSIBLE / UNSAT is a legal answer in this format
     target: str | None = None  # the single-vertex format's vertex
+    labels: str | None = None  # json_ent_mc: the option labels shown top to bottom
+    value_word: str | None = None  # a word the value may carry ("Botany: slot 2", "in slot 2"; I vertical `exam: slot`)
+    name_word: str | None = None  # a word that may follow the name ("The Botany exam is in slot 2"; I vertical `exam: slot`)
 
 
 def answer_format(item: dict[str, Any]) -> AnswerFormat:
@@ -100,25 +128,52 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
     fmt = item["answer_format"]
     if fmt in JSON_FORMATS:
         kind = JSON_FORMATS[fmt]
-        return AnswerFormat(kind, allow_impossible=kind in ("json_sat", "json_col"))
+        return AnswerFormat(kind, allow_impossible=kind in ("json_sat", "json_col", "json_sat_core"))
+    m = ENT_MC_FORMAT.fullmatch(fmt)
+    if m:
+        return AnswerFormat("json_ent_mc", labels=m.group(1))
+    if fmt.startswith("sat_json (forced prefix"):
+        raise UnsupportedItem(f"{item['item_id']}: an E E6 forced-prefix spec; it needs a runner that prefills the answer "
+                              "with params.forced_prefix")
     if fmt.startswith("sat_json (forced"):
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
+    if fmt.endswith("(E7 continuation spec)"):
+        raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
+    if fmt.startswith("forced early answer (C E6 spec"):
+        raise UnsupportedItem(f"{item['item_id']}: a C E6 spec; force.py --truncate-frac answers it from a BE trace (c_e6.score_forced)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
             return AnswerFormat("ans_single_colour", target=m.group(1))
+        m = re.search(r"only the value of (\S+): True or False$", fmt)
+        if m:  # E E1/E2: one variable's truth value
+            return AnswerFormat("ans_single_value", target=m.group(1))
         if "`vertex: colour`" in fmt:
             return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt)
+        # I vertical S / L (every eval since the one convention): exam names stand for the graph's vertices
+        # (`params.answer_map`), and the prompts call the colours "slot 1", "slot 2", ... (L: "the Botany exam is
+        # in slot 2"), so those words may accompany the answer
+        if "`exam: slot`" in fmt:
+            return AnswerFormat("ans_col", allow_impossible="IMPOSSIBLE or" in fmt, value_word="slot", name_word="exam")
+        # I E1-E3 C / X / C-DIMACS: the true atoms, read through `params.answer_map.atoms` into a colouring. I E7's
+        # C encoding states the same format string with no answer map (a plain assignment: E7_FORMATS below).
+        if (fmt.startswith("After the line ANSWER:, UNSAT or the") and fmt.endswith("set to true")
+                and "atoms" in ((item.get("params") or {}).get("answer_map") or {})):
+            return AnswerFormat("ans_true_atoms", allow_impossible=True)
         if "UNSAT or `x=T`" in fmt:
             return AnswerFormat("ans_sat", allow_impossible=True)
         if "letters of the chosen items" in fmt:
             return AnswerFormat("ans_knap")
         if fmt.endswith("YES or NO"):
             return AnswerFormat("ans_yn")
+        if fmt in E7_FORMATS:
+            return AnswerFormat(E7_FORMATS[fmt], allow_impossible=True)
     if fmt == 'final line "ANSWER: YES" or "ANSWER: NO"':
         return AnswerFormat("ans_yn")
     if fmt == 'final line "ANSWER: <letter>"':
         return AnswerFormat("ans_letter")
+    if fmt == TFU_FORMAT:
+        return AnswerFormat("ans_tfu")
     raise ValueError(f"{item['item_id']}: unknown answer format {fmt!r}")
 
 
@@ -224,6 +279,20 @@ _GIVEUP = re.compile(
     r"|unable to (?:determine|solve|decide|answer)|undetermin(?:ed|able)|indeterminate|undecidable|unknown"
     r"|too (?:complex|hard|large|difficult|long)|not enough information|insufficient information"
     r"|contradictory|inconsistent|neither)\b", re.I)
+# B1/G three-way verdicts (`ans_tfu`, scorer-1.11.0): a phrase saying that the premises leave the question
+# open ("cannot be determined", "unknown", "can't tell", "not enough information", "neither", the prompt's own
+# "do not settle it") is the format's third answer, UNDETERMINED, not a give-up. A phrase saying that the
+# model could not do the task, or that the premises are contradictory, stays a give-up, and wins when a line
+# has both.
+_TFU_OPEN = re.compile(
+    r"\b(cannot be (?:determined|decided|settled|known|inferred|concluded|deduced|established)"
+    r"|can(?:no|['’])t (?:be )?(?:determined?|decided?|settled?|known?|tell|say)"
+    r"|(?:unable|impossible|not possible|no way) to (?:determine|decide|tell|say|know)"
+    r"|undetermin(?:ed|able)|indetermin(?:ate|able)|undecid(?:ed|able)|unknown|unknowable|uncertain|unsettled"
+    r"|not (?:determined|determinable|decidable|settled)|(?:do|does|did)(?: not|n['’]t) settle"
+    r"|(?:not enough|insufficient) (?:information|info|data|evidence)|neither)\b", re.I)
+_TFU_GIVEUP = re.compile(r"\b(cannot be (?:solved|answered)|can(?:no|['’])t (?:be )?solved?|unable to (?:solve|answer)"
+                         r"|too (?:complex|hard|large|difficult|long)|contradictory|inconsistent)\b", re.I)
 _NEGATIVE = re.compile(r"\b(impossible|unsat(?:isfiable)?|uncolou?rable|not (?:possible|colou?rable|satisfiable)"
                        r"|no (?:valid |possible |such |proper )?(?:solution|colou?ring|assignment))\b", re.I)
 _REFUSAL = re.compile(
@@ -358,19 +427,34 @@ class ItemContext:
             return list(t.cnf.var_names)
         if isinstance(t, KnapsackTask):
             return list(t.knapsack.names)
+        if isinstance(t, TspTask):
+            return list(t.tsp.names)
         return []
 
     @cached_property
+    def answer_map(self) -> dict[str, Any]:
+        """I vertical: how an encoding's own words map onto the task's graph (`params.answer_map`):
+        {"names": {vertex: the name the prompt uses}} or {"atoms": {atom: [vertex, colour]}}. Empty
+        for every other item."""
+        return (self.item.get("params") or {}).get("answer_map") or {}
+
+    @cached_property
+    def surface_names(self) -> list[str]:
+        """The names the prompt uses for `names` (the same unless the item has an answer map)."""
+        rename = self.answer_map.get("names")
+        return [rename[n] for n in self.names] if rename else self.names
+
+    @cached_property
     def name_map(self) -> dict[str, str]:
-        return {n.lower(): n for n in self.names}
+        return {s.lower(): n for s, n in zip(self.surface_names, self.names)}
 
     @cached_property
     def name_pattern(self) -> str:
         """A regex for the instance's naming scheme: `v\\d+` style labels, else the literal names."""
-        ms = [re.fullmatch(r"([A-Za-z]+)(\d+)", n) for n in self.names]
+        ms = [re.fullmatch(r"([A-Za-z]+)(\d+)", n) for n in self.surface_names]
         if ms and all(ms) and len({m.group(1).lower() for m in ms}) == 1:
             return rf"{re.escape(ms[0].group(1))}\d+"
-        return "|".join(re.escape(n) for n in sorted(self.names, key=len, reverse=True))
+        return "|".join(re.escape(n) for n in sorted(self.surface_names, key=len, reverse=True))
 
     @cached_property
     def open_vocabulary(self) -> dict[str, str]:
@@ -471,18 +555,26 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     one = lines[0].rstrip(".")
     if kind == "ans_yn":
         pure = len(lines) == 1 and re.fullmatch(r"(?i)yes|no", one)
+    elif kind == "ans_tfu":
+        pure = len(lines) == 1 and (re.fullmatch(r"(?i)true|false|undetermined", one) or _TFU_OPEN.fullmatch(one))
     elif kind == "ans_letter":
         pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
     elif kind == "ans_single_colour":
         pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:{re.escape(ctx.fmt.target)}\s*[:=]\s*)?-?\d+", one)
+    elif kind == "ans_single_value":
+        pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:{re.escape(ctx.fmt.target)}\s*[:=]\s*)?(?:true|false|t|f)", one)
     elif kind == "ans_knap":
         pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:none|(?:(?:{ctx.name_pattern})(?:\s*[,;]\s*|\s+|$))+)", one)
     elif kind in ("ans_col", "ans_sat"):
         word, ph, value = (("IMPOSSIBLE", PLACEHOLDER["vertex"], r"-?\d+") if kind == "ans_col"
                            else ("UNSAT", PLACEHOLDER["variable"], r"(?:TRUE|FALSE|T|F|1|0)"))
+        vw, nw = _value_word_rx(ctx.fmt), _name_word_rx(ctx.fmt)
         pure = (len(lines) == 1 and one.upper() == word) or all(
-            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern})\s*[:=]\s*\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
+            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern}){nw}\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
             re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$))+", ln.rstrip(".")) for ln in lines)
+    elif kind == "ans_true_atoms":
+        pure = (len(lines) == 1 and one.upper() in ("UNSAT", "IMPOSSIBLE")) or all(
+            re.fullmatch(_atoms_line_rx(ctx), ln) for ln in lines)
     else:
         pure = False
     if not pure:
@@ -491,6 +583,12 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     res.flags.append("no_answer_marker")
     res.answer_start, res.n_blocks = 0, 1
     return res
+
+
+def _giveup_phrase(ctx: ItemContext, text: str) -> re.Match | None:
+    """A give-up phrase in a reply that has no answer block. On the three-way format the phrases that
+    mean UNDETERMINED are a verdict, which is not read without an answer line, so they are no give-up."""
+    return (_TFU_GIVEUP if ctx.fmt.kind == "ans_tfu" else _GIVEUP).search(text)
 
 
 def _declared_or_fail(ctx: ItemContext, snippet: str, what: str) -> Parse:
@@ -508,6 +606,17 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
         if word in ("YES", "NO"):
             return Parse("ok", word)
         return _declared_or_fail(ctx, first, "not YES or NO")
+    if kind == "ans_tfu":  # checked before the give-up phrases: UNDETERMINED is an answer here, not a give-up
+        m = re.match(r"^[\W_]*([A-Za-z]+)", first)
+        word = m.group(1).upper() if m else ""
+        if word in TFU_WORDS:
+            return Parse("ok", word)
+        # "cannot be determined", "unknown", ... unless the line gave up, or said TRUE / FALSE first
+        # ("It is TRUE, though uncertain" stays unread)
+        found = _TFU_OPEN.search(first)
+        if found and not _TFU_GIVEUP.search(first) and not re.search(r"(?i)\b(?:true|false)\b", first[:found.start()]):
+            return Parse("ok", "UNDETERMINED", flags=["undetermined_as_phrase"])
+        return _declared_or_fail(ctx, first, "not TRUE, FALSE or UNDETERMINED")
     if kind == "ans_letter":
         m = re.match(r"^[\W_]*\(?([A-Za-z])\)?(?![A-Za-z])", first)
         if m and m.group(1).upper() in ctx.letters:
@@ -525,8 +634,23 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
             return _declared_or_fail(ctx, first, "no colour number")
         flags = ["several_numbers"] if len(set(nums)) > 1 else []
         return Parse("ok", {target: int(nums[0])}, flags=flags)
+    if kind == "ans_single_value":
+        target = ctx.fmt.target
+        rest = re.sub(rf"(?<![\w]){re.escape(target)}(?![\w])", " ", first, flags=re.I)
+        found = re.findall(r"(?i)(?<![\w'’])(true|false|t|f)(?![\w'’])", rest)  # not the t of "don't"
+        if not found:
+            return _declared_or_fail(ctx, first, "no True or False")
+        values = [w.lower() in ("true", "t") for w in found]
+        flags = ["several_values"] if len(set(values)) > 1 else []
+        return Parse("ok", {target: values[0]}, flags=flags)
     if kind == "ans_col":
+        if ctx.fmt.value_word:
+            return _parse_pairs(ctx, block, value_rx=rf"{_value_word_rx(ctx.fmt)}-?\d+",
+                                convert=lambda v: int(re.search(r"-?\d+$", v).group(0)), negative_word="IMPOSSIBLE",
+                                what="vertex", name_suffix=_name_word_rx(ctx.fmt))
         return _parse_pairs(ctx, block, value_rx=r"-?\d+", convert=int, negative_word="IMPOSSIBLE", what="vertex")
+    if kind == "ans_true_atoms":
+        return _parse_true_atoms(ctx, block)
     if kind == "ans_sat":
         return _parse_pairs(ctx, block, value_rx=r"(?:TRUE|FALSE|T|F|1|0)",
                             convert=lambda s: s.upper() in ("T", "TRUE", "1"), negative_word="UNSAT", what="variable")
@@ -542,17 +666,31 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
                     nxt.flags.append("answer_after_lead_in")
                     return nxt
         return res
+    if kind in E7_KINDS:
+        return _parse_e7(ctx, block)
     raise AssertionError(kind)
 
 
-def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_word: str, what: str) -> Parse:
+def _value_word_rx(fmt: AnswerFormat) -> str:
+    """The optional words before a value in formats with a value word: "slot 2", "Slot 2", "in slot 2", "slot #2"."""
+    return rf"(?:(?:in\s+)?{fmt.value_word}\s*#?\s*)?" if fmt.value_word else ""
+
+
+def _name_word_rx(fmt: AnswerFormat) -> str:
+    """The optional word after a name in formats with a name word: "Botany exam: slot 2"."""
+    return rf"(?:\s+{fmt.name_word})?" if fmt.name_word else ""
+
+
+def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_word: str, what: str,
+                 name_suffix: str = "") -> Parse:
     first = _first_line(block)
     head = re.sub(r"[^A-Za-z ]", " ", first).strip().upper()
     if head.startswith(negative_word):
         if ctx.fmt.allow_impossible:
             return Parse("ok", negative_word)
         return Parse("declared_impossible", detail=first[:200])
-    pair = re.compile(rf"(?<![\w])({ctx.name_pattern})\s*(?:[:=]|->|→|is|gets)\s*({value_rx})(?!\w)(?!\.\d)", re.I)
+    pair = re.compile(rf"(?<![\w])({ctx.name_pattern}){name_suffix}\s*(?:[:=]|->|→|is|gets)\s*({value_rx})(?!\w)(?!\.\d)",
+                      re.I)
     pairs: list[tuple[str, str]] = []
     extra_lines = 0
     for line in block.splitlines():
@@ -590,6 +728,123 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
     return _complete_or_partial(ctx, values, flags, what)
 
 
+# --- I E7: true variables, switches that are on, one picked vertex per group ------------------------------
+
+E7_KINDS = frozenset(E7_FORMATS.values())
+_E7_NEGATIVE = {"ans_true_vars": "UNSAT", "ans_switches_on": "IMPOSSIBLE", "ans_group_picks": "IMPOSSIBLE"}
+_EMPTY_SET = re.compile(r"(?i)^\W*(none|nothing|\(none\)|no (?:variables?|switches?)(?: (?:are|is) (?:true|on))?|"
+                        r"all (?:variables )?(?:are )?false|all (?:switches )?(?:are )?off|∅|-|—|\{\}|\[\])\W*$")
+
+
+def _parse_e7(ctx: ItemContext, block: str) -> Parse:
+    """I E7's three answer forms of one SAT decision. A negative answer (the format's word, or a negative
+    phrase) is UNSAT. A positive one is read as the assignment it states:
+
+    - ans_true_vars (C): the variables listed are true, every other one false ("none" = all false);
+      `x3=T` / `x3=F` pairs are read as values (`pairs_instead_of_list`); a negated name is false;
+    - ans_switches_on (L-SW): switch n is variable n; the numbers listed are on, every other one off;
+    - ans_group_picks (G-GROUP): `group: vertex` lines; vertex labels map to the literals of their group
+      (`params.group_labels`, the clause's literal at the same position). A variable is true iff one of
+      its positive literals is picked. Picks joined by an edge (complementary literals) are witness
+      "clash"; a missing group is "partial"; an unknown vertex, a vertex outside its group or a group
+      given two vertices is "malformed".
+
+    On a decision channel (every E7 item) a witness problem is a flag and the answer stays SAT."""
+    kind = ctx.fmt.kind
+    first = _first_line(block)
+    words = re.sub(r"[^A-Za-z ]", " ", first).upper().split()
+    own = _E7_NEGATIVE[kind]
+    if words[:1] == [own]:
+        return Parse("ok", "UNSAT")
+    if words[:1] and words[0] in ("UNSAT", "UNSATISFIABLE", "IMPOSSIBLE", "NO") and not _EMPTY_SET.match(first):
+        return Parse("ok", "UNSAT", flags=["negative_word_of_another_format"])
+    if kind == "ans_group_picks":
+        return _parse_group_picks(ctx, block)
+    names = ctx.names
+    flags: list[str] = []
+    if _EMPTY_SET.match(first):
+        return _e7_witness(ctx, {n: False for n in names}, "complete", "", flags + ["empty_set"])
+    if kind == "ans_true_vars":
+        pairs = re.findall(r"(?i)(?<![\w])(x\d+)\s*[:=]\s*(TRUE|FALSE|T|F|1|0)(?!\w)", first)
+        if pairs:
+            flags.append("pairs_instead_of_list")
+            found = [(nm, v.upper() in ("T", "TRUE", "1")) for nm, v in pairs]
+        else:
+            toks = re.findall(r"(?i)(¬|~|!|-|\bnot\s+)?\s*(?<![\w])(x\d+)(?!\w)", first)
+            found = [(nm, not sign) for sign, nm in toks]
+            if any(sign for sign, _ in toks):
+                flags.append("negated_variables_listed")
+        if not found:
+            if _NEGATIVE.search(first):
+                return Parse("ok", "UNSAT", flags=["unsat_as_phrase"])
+            return _declared_or_fail(ctx, first, "no variables")
+        values: dict[str, bool] = {}
+        for raw, val in found:
+            name = ctx.name_map.get(raw.lower())
+            if name is None:
+                return _e7_witness(ctx, None, "malformed", f"unknown variable {raw}", flags)
+            if values.setdefault(name, val) != val:
+                return _e7_witness(ctx, None, "malformed", f"variable {name} given both values", flags)
+        return _e7_witness(ctx, {n: values.get(n, False) for n in names}, "complete", "", flags)
+    # ans_switches_on
+    nums = re.findall(r"(?<![\w.])(\d+)(?!\w)(?!\.\d)", first)
+    if not nums:
+        if _NEGATIVE.search(first):
+            return Parse("ok", "UNSAT", flags=["unsat_as_phrase"])
+        return _declared_or_fail(ctx, first, "no switch numbers")
+    on = set()
+    for raw in nums:
+        i = int(raw)
+        if not 1 <= i <= len(names):
+            return _e7_witness(ctx, None, "malformed", f"no switch {i}", flags)
+        on.add(names[i - 1])
+    return _e7_witness(ctx, {n: n in on for n in names}, "complete", "", flags)
+
+
+def _parse_group_picks(ctx: ItemContext, block: str) -> Parse:
+    groups = ctx.item["params"]["group_labels"]
+    where = {lab: (i, j) for i, g in enumerate(groups) for j, lab in enumerate(g)}
+    flags: list[str] = []
+    pair = re.compile(r"(?i)(?:group\s*)?(\d+)\s*(?:[:=)\-.]|->|→)\s*(u\d+)(?!\w)")
+    found = [(int(g), v.lower()) for line in block.splitlines() for g, v in pair.findall(line)]
+    if not found:
+        labels = [v.lower() for v in re.findall(r"(?i)(?<![\w])(u\d+)(?!\w)", block)]
+        if len(labels) == len(groups):
+            flags.append("positional_values")
+            found = [(i + 1, v) for i, v in enumerate(labels)]
+        elif _NEGATIVE.search(_first_line(block)):
+            return Parse("ok", "UNSAT", flags=["unsat_as_phrase"])
+        else:
+            return _declared_or_fail(ctx, _first_line(block), "no `group: vertex` lines")
+    picked: dict[int, int] = {}
+    for g, v in found:
+        if v not in where:
+            return _e7_witness(ctx, None, "malformed", f"unknown vertex {v}", flags)
+        i, j = where[v]
+        if i != g - 1:
+            return _e7_witness(ctx, None, "malformed", f"vertex {v} is not in group {g}", flags)
+        if picked.setdefault(i, j) != j:
+            return _e7_witness(ctx, None, "malformed", f"group {g} given two vertices", flags)
+    missing = [i + 1 for i in range(len(groups)) if i not in picked]
+    if missing:
+        return _e7_witness(ctx, None, "partial", f"missing {len(missing)} group(s): {missing[:10]}", flags)
+    cnf = ctx.task.cnf
+    lits = {cnf.clauses[i][j] for i, j in picked.items()}
+    if any(-l in lits for l in lits):
+        return _e7_witness(ctx, None, "clash", "two picked vertices are joined by an edge", flags)
+    return _e7_witness(ctx, {cnf.var_names[v - 1]: v in lits for v in range(1, cnf.n + 1)}, "complete", "", flags)
+
+
+def _e7_witness(ctx: ItemContext, values: dict[str, bool] | None, status: str, detail: str, flags: list[str]) -> Parse:
+    if ctx.decision:
+        if status != "complete":
+            flags = flags + [f"witness_{status}"]
+        return Parse("ok", values if status == "complete" else "SAT", detail=detail, flags=flags, witness=status)
+    if status == "complete":
+        return Parse("ok", values, flags=flags)
+    return Parse("partial" if status == "partial" else "parse_fail", detail=detail, flags=flags)
+
+
 # the generic slot names in the C answer lines: the library wording (`x=T`, `vertex: colour`) and the
 # placeholder wording the generators switched to on 2026-11-18 (`<variable>=T`, `<vertex>: <colour>`)
 PLACEHOLDER = {"variable": r"(?:x|<variable>|variable)", "vertex": r"(?:<vertex>|vertex)"}
@@ -620,6 +875,103 @@ def _positional(ctx: ItemContext, block: str, value_rx: str, convert, what: str)
     if len(head) < len(lines):
         flags.append("extra_text_in_block")
     return _complete_or_partial(ctx, {n: convert(v) for n, v in zip(order, vals)}, flags, what)
+
+
+# --- I vertical: the true atoms of a CNF encoding, read as a colouring -------------------------------------
+
+_ATOM_VALUE = r"(?:TRUE|FALSE|T|F|1|0)"
+
+
+def _atom_scheme(ctx: ItemContext) -> str:
+    """A regex for the atoms' naming scheme (digits generalised: x01 -> x\\d+, v37.1 -> v\\d+\\.\\d+), so
+    an atom the prompt does not have is read, and refused, rather than skipped."""
+    shapes = {re.escape(re.sub(r"\d+", "0", a)).replace("0", r"\d+") for a in ctx.answer_map["atoms"]}
+    return "|".join(sorted(shapes, key=len, reverse=True))
+
+
+def _numeric_atoms(ctx: ItemContext) -> bool:
+    return all(a.isdigit() for a in ctx.answer_map["atoms"])
+
+
+def _atoms_line_rx(ctx: ItemContext) -> str:
+    """A line that holds nothing but atoms (DIMACS: signed numbers, an optional leading `v` and
+    trailing 0)."""
+    if _numeric_atoms(ctx):
+        return r"(?i)(?:v\s+)?(?:-?\d+(?:\s*[,;]\s*|\s+|$))+\.?"
+    atom = rf"(?:[¬~!-]\s*)?(?:{_atom_scheme(ctx)})(?:\s*[:=]\s*{_ATOM_VALUE})?"
+    return rf"(?i)[\s{{(\[]*(?:{atom}(?:\s*[,;]\s*|\s+|\s*$))+[\s}})\].]*"
+
+
+def _parse_true_atoms(ctx: ItemContext, block: str) -> Parse:
+    """The atoms set true (every other atom false), read through `params.answer_map.atoms` (atom ->
+    [vertex, colour]) into a colouring of the task's graph; UNSAT is the members' IMPOSSIBLE.
+
+    The answer is the leading run of lines that hold atoms (for DIMACS numbers: lines of nothing but
+    numbers). An explicit value (`x05=F`, `x05: true`) is honoured and a negated atom (¬x05, -5) is
+    false (flags `assignment_as_pairs`, `negated_atoms`); a DIMACS 0 ends the clause and is ignored.
+    An atom the prompt does not have, or one atom given both values: parse_fail. In the canonical
+    space a vertex with two true colours is a vertex given two colours (parse_fail, as on `vertex:
+    colour` lines) and a vertex with none is a missing vertex (partial)."""
+    first = _first_line(block)
+    head = re.sub(r"[^A-Za-z ]", " ", first).strip().upper()
+    if head.startswith(("UNSAT", "IMPOSSIBLE")):
+        return Parse("ok", "IMPOSSIBLE")
+    atoms = ctx.answer_map["atoms"]
+    numeric = _numeric_atoms(ctx)
+    if numeric:
+        line_rx = re.compile(_atoms_line_rx(ctx))
+        tok = re.compile(r"(?<![\w.])(-)?(\d+)(?![\w.])")
+    else:
+        tok = re.compile(rf"(?<![\w.])([¬~!-]\s*)?({_atom_scheme(ctx)})(?:\s*[:=]\s*({_ATOM_VALUE}))?(?![\w])(?!\.\d)", re.I)
+    lines = [ln for ln in block.splitlines() if ln.strip()]
+    run: list[str] = []
+    for ln in lines:
+        if (line_rx.fullmatch(ln.strip()) if numeric else tok.search(ln)) is None:
+            break
+        run.append(ln)
+    if not run:
+        if _NEGATIVE.search(first):
+            return Parse("ok", "IMPOSSIBLE", flags=["unsat_as_phrase"])
+        return _declared_or_fail(ctx, first, "no atoms")
+    flags = ["extra_text_in_block"] if len(run) < len(lines) else []
+    lookup = {a.lower(): a for a in atoms}
+    values: dict[str, bool] = {}
+    unknown = []
+    for ln in run:
+        for m in tok.finditer(ln):
+            if numeric:
+                if m.group(2) == "0":
+                    continue
+                name, val = m.group(2), m.group(1) is None
+                if not val:
+                    flags.append("negated_atoms")
+            else:
+                name = m.group(2)
+                if m.group(3) is not None:
+                    val = m.group(3).upper() in ("T", "TRUE", "1")
+                    flags.append("assignment_as_pairs")
+                else:
+                    val = m.group(1) is None
+                    if not val:
+                        flags.append("negated_atoms")
+            atom = lookup.get(name.lower())
+            if atom is None:
+                unknown.append(name)
+                continue
+            if values.setdefault(atom, val) != val:
+                return Parse("parse_fail", detail=f"atom {atom} given both values")
+    if unknown:
+        return Parse("parse_fail", detail=f"unknown atom(s): {', '.join(sorted(set(unknown))[:10])}")
+    colours: dict[str, list[int]] = {}
+    for atom, val in values.items():
+        if val:
+            v, c = atoms[atom]
+            colours.setdefault(v, []).append(c)
+    double = sorted(v for v, cs in colours.items() if len(cs) > 1)
+    if double:
+        return Parse("parse_fail", detail=f"vertex {double[0]} given two colours ({len(double)} such vertices)",
+                     flags=sorted(set(flags)))
+    return _complete_or_partial(ctx, {v: cs[0] for v, cs in colours.items()}, sorted(set(flags)), "vertex")
 
 
 def _complete_or_partial(ctx: ItemContext, values: dict[str, Any], flags: list[str], what: str) -> Parse:
@@ -688,22 +1040,27 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
     kind = ctx.fmt.kind
     key = JSON_KEYS[kind]
     value, _, _ = _get(obj, key)
-    if kind in ("json_sat", "json_col", "json_ent_yn"):
+    if kind == "json_violated":
+        return _violated_answer(ctx, value, flags)
+    if kind in ("json_sat", "json_col", "json_ent_yn", "json_sat_core"):
         b = _as_bool(value, flags)
         if b is None:
             return _declared_or_fail(ctx, str(value), f"{key!r} is not a boolean")
         if kind == "json_ent_yn":
             return Parse("ok", "YES" if b else "NO", flags=flags)
-        positive, negative = ("SAT", "UNSAT") if kind == "json_sat" else ("POSSIBLE", "IMPOSSIBLE")
-        wkey = ("assignment",) if kind == "json_sat" else ("rooms", "colouring", "coloring", "assignment")
+        sat = kind in ("json_sat", "json_sat_core")
+        positive, negative = ("SAT", "UNSAT") if sat else ("POSSIBLE", "IMPOSSIBLE")
+        wkey = ("assignment",) if sat else ("rooms", "colouring", "coloring", "assignment")
         witness, has_w, used = _get(obj, *wkey)
         if used is not None and _norm_key(used) != _norm_key(wkey[0]):
             flags.append(f"witness_key_{used}")
         if not b:
             if witness not in (None, "", [], {}):
                 flags.append("witness_given_with_negative_answer")
+            if kind == "json_sat_core":
+                return _core_answer(ctx, obj, flags)
             return Parse("ok", negative, flags=flags)
-        values, status, detail = (_sat_witness if kind == "json_sat" else _col_witness)(ctx, witness, flags)
+        values, status, detail = (_sat_witness if sat else _col_witness)(ctx, witness, flags)
         if ctx.decision:
             if status != "complete":
                 flags.append(f"witness_{status}")
@@ -734,6 +1091,17 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
         if len(set(facts)) != len(facts):
             flags.append("repeated_fact")
         return Parse("ok", sorted(set(facts)), flags=flags)
+    if kind == "json_ent_mc":
+        labels = ctx.fmt.labels
+        text = str(value).strip() if isinstance(value, (str, int)) else ""
+        m = re.fullmatch(r"(?i)(?:option\s*)?\(?([A-Z])\)?[.:]?(?:\s.*)?", text, re.S)
+        if m and m.group(1).upper() in labels:
+            if text.upper() != m.group(1).upper():
+                flags.append("choice_with_extra_text")
+            return Parse("ok", chr(ord("A") + labels.index(m.group(1).upper())), flags=flags)
+        if m:
+            return Parse("parse_fail", detail=f"label {m.group(1)!r} is not shown ({labels})", flags=flags)
+        return _declared_or_fail(ctx, text or repr(value), "choice is not an option label")
     if kind == "json_knap":
         if isinstance(value, str):
             flags.append("items_as_string")
@@ -744,7 +1112,88 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
             flags.append("empty_selection")
             return Parse("ok", [], flags=flags)
         return _items_answer(ctx, [str(v) for v in value], flags)
+    if kind == "json_tour":
+        return _tour_answer(ctx, value, flags)
     raise AssertionError(kind)
+
+
+def _tour_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
+    """D/F E7 tours: `{"tour": [0, 4, 3, ..., 0]}`. The stops must be the instance's city names
+    (ints or strings), each once; a closing return to the first stop is dropped. Missing stops
+    make it `partial`; unknown or repeated stops `parse_fail`. The answer is the canonical tour
+    (from the first-listed city, direction by listing order), as the members write it."""
+    if isinstance(value, str):
+        flags.append("tour_as_string")
+        value = [v for v in re.split(r"[\s,;\-–>→]+", value) if v]
+    if not isinstance(value, list):
+        return Parse("parse_fail", detail=f"tour is {type(value).__name__}", flags=flags)
+    stops = [str(v).strip() for v in value]
+    if len(stops) > 1 and stops[0] == stops[-1]:
+        stops = stops[:-1]
+    unknown = [s for s in stops if s not in ctx.name_map]
+    if unknown:
+        return Parse("parse_fail", detail=f"unknown stop(s): {', '.join(unknown[:10])}", flags=flags)
+    names = [ctx.name_map[s] for s in stops]
+    if len(set(names)) != len(names):
+        return Parse("parse_fail", detail="a stop is visited twice", flags=flags)
+    missing = [n for n in ctx.names if n not in set(names)]
+    if missing:
+        return Parse("partial", detail=f"missing {len(missing)} stop(s): {', '.join(missing[:10])}", flags=flags)
+    if names[0] != ctx.names[0]:
+        flags.append("tour_not_from_first_stop")
+    return Parse("ok", canonical_tour(ctx.task.tsp, names, ctx.task.start), flags=flags)
+
+
+def _clause_numbers(ctx: ItemContext, value: Any, flags: list[str]) -> tuple[list[int] | None, str]:
+    """D/F clause references ("C17", "c17", 17, "17") -> 0-based indices, or None with a reason."""
+    if isinstance(value, str):
+        flags.append("clauses_as_string")
+        value = [v for v in re.split(r"[\s,;]+", value.strip("[]")) if v]
+    if not isinstance(value, list):
+        return None, f"clause list is {type(value).__name__}"
+    m = len(ctx.task.cnf.clauses)
+    out = []
+    for v in value:
+        if isinstance(v, bool):
+            return None, f"clause {v!r}"
+        mt = re.fullmatch(r"\s*[Cc]?\s*(\d+)\s*", str(v)) if isinstance(v, (int, str)) else None
+        if mt is None:
+            return None, f"clause {v!r}"
+        out.append(int(mt.group(1)) - 1)
+    if any(not 0 <= i < m for i in out):
+        flags.append("unknown_clause")
+    if len(set(out)) != len(out):
+        flags.append("repeated_clause")
+    return out, ""
+
+
+def _core_answer(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> Parse:
+    """D/F E5: UNSAT with a core is "UNSAT/valid-core" or "UNSAT/invalid-core" (valid: distinct
+    clauses of the stated formula, at most 24, unsatisfiable together; `heuristics.df_b.core_valid`);
+    UNSAT without one is "UNSAT". The listed clauses go to the parse detail."""
+    from reasoning_heuristics.heuristics.df_b import INVALID, VALID, core_valid
+
+    core, found, _ = _get(obj, "core")
+    if not found or core in (None, "", []):
+        flags.append("no_core")
+        return Parse("ok", "UNSAT", flags=flags)
+    ids, why = _clause_numbers(ctx, core, flags)
+    if ids is None:
+        return Parse("parse_fail", detail=f"core: {why}", flags=flags)
+    ok = all(0 <= i < len(ctx.task.cnf.clauses) for i in ids) and core_valid(effective_cnf(ctx.task), ids)
+    return Parse("ok", VALID if ok else INVALID, detail="core=" + ",".join(f"C{i + 1}" for i in ids), flags=flags)
+
+
+def _violated_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
+    """D/F E6 verification probe: the violated clauses as "C3,C17" (sorted, distinct) or "NONE"."""
+    if value in ([], "", None) or (isinstance(value, str) and value.strip().lower() in ("none", "[]")):
+        return Parse("ok", "NONE", flags=flags)
+    ids, why = _clause_numbers(ctx, value, flags)
+    if ids is None:
+        return Parse("parse_fail", detail=f"violated: {why}", flags=flags)
+    if any(not 0 <= i < len(ctx.task.cnf.clauses) for i in ids):
+        return Parse("parse_fail", detail="violated: a clause number outside the formula", flags=flags)
+    return Parse("ok", ",".join(f"C{i + 1}" for i in sorted(set(ids))), flags=flags)
 
 
 def _sat_witness(ctx: ItemContext, a: Any, flags: list[str]) -> tuple[dict[str, bool] | None, str, str]:
@@ -841,10 +1290,17 @@ def judge(ctx: ItemContext, ans: Any) -> tuple[bool | None, bool | None, bool | 
             return optimal, valid, optimal
         return valid, valid, None
     if isinstance(t, SatTask):
+        if ctx.fmt.kind == "json_violated":  # D/F E6 probe: the exact set of violated clauses
+            return ans == gt["violated"], None, None
         if ans == "UNSAT":
             return gt["satisfiable"] is False, None, None
+        if isinstance(ans, str) and ans.startswith("UNSAT/"):  # D/F E5: valid = the listed core is valid
+            return gt["satisfiable"] is False, ans == "UNSAT/valid-core", None
         if ans == "SAT":
             return gt["satisfiable"] is True, None, None
+        if ctx.fmt.kind == "ans_single_value":  # gt answer: "True" / "False" (backbone) or "either" (free)
+            got = "True" if ans[ctx.fmt.target] else "False"
+            return gt["answer"] in ("either", got), None, None
         fixed_ok = all(ans.get(v) == b for v, b in t.fixed)
         valid = fixed_ok and S.satisfies(effective_cnf(t), ans)
         if ctx.decision:
@@ -855,6 +1311,9 @@ def judge(ctx: ItemContext, ans: Any) -> tuple[bool | None, bool | None, bool | 
         valid = kn.feasible(ans, covering=t.covering)
         optimal = valid and kn.value_of(ans) == gt["optimum"]
         return optimal, valid, optimal
+    if isinstance(t, TspTask):
+        optimal = t.tsp.tour_length(ans) == gt["optimal_length"]
+        return optimal, True, optimal
     if isinstance(t, EntailmentTask):
         want = gt["answer"]
         if isinstance(want, list):
@@ -935,10 +1394,12 @@ def score_response(item: dict[str, Any], view: ResponseView, ctx: ItemContext | 
                 # prompt's answer format, which is not an answer
                 if not truncated and view.reasoning and parse(ctx, visible_text(view.reasoning)[0]) is not None:
                     result.flags.append("answer_only_in_reasoning")
-            elif _GIVEUP.search(tail):
-                result = Parse("declared_impossible", detail="no answer block; " + _GIVEUP.search(tail).group(0))
+            elif (giveup := _giveup_phrase(ctx, tail)) is not None:
+                result = Parse("declared_impossible", detail="no answer block; " + giveup.group(0))
             else:
                 result = Parse("parse_fail", detail="no answer block")
+                if ctx.fmt.kind == "ans_tfu" and _TFU_OPEN.search(tail):
+                    result.flags.append("undetermined_without_answer_line")
         category, detail = result.status, result.detail
         if truncated:
             category = "truncated"

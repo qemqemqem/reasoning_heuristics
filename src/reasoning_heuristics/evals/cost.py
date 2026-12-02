@@ -39,19 +39,75 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("A/H", "E2", "SAT"): (16000, 60), ("A/H", "E2", "COL"): (12000, 150), ("A/H", "E2", "ENT"): (7000, 10),
     ("A/H", "E5", "SAT"): (10000, 60), ("A/H", "E5", "COL"): (7000, 150), ("A/H", "E5", "ENT"): (7000, 40),
     ("A/H", "E5", "KNAP"): (6000, 30),
+    # A/H E3, E4, E9 (§7 rows; E4's one ENT key averages MC 8,000 and premise-order YN 6,000 over the study's
+    # 1,600 : 900 items); direct sizes as for E1 / E2
+    ("A/H", "E3", "SAT"): (15000, 60), ("A/H", "E3", "COL"): (12000, 150), ("A/H", "E4", "ENT"): (7300, 10),
+    ("A/H", "E9", "SAT"): (15000, 60),
+    # A/H E10 is not in §7: our assumption, below E5's rows (famous instances are small: n <= 14, <= 5 items)
+    ("A/H", "E10", "COL"): (6000, 120), ("A/H", "E10", "KNAP"): (4000, 30),
+    ("A/H", "E6", "ENT"): (7000, 10), ("A/H", "E6", "SAT"): (12000, 60),
+    # E7: the renderings' rows (the echo items' 11,000 is not separated: kinds are per domain)
+    ("A/H", "E7", "SAT"): (16000, 60), ("A/H", "E7", "COL"): (12000, 150), ("A/H", "E7", "ENT"): (8000, 40),
     # docs/verticals/C_constructive.md cost table (BE; ND = no thinking)
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),
     ("C", "E3", "COL-U"): (14000, 450), ("C", "E3", "COL-I"): (6000, 8),
+    ("C", "E4", "SAT"): (18000, 160), ("C", "E4", "COL"): (16000, 250),
     ("C", "E5", "COL"): (10000, 150), ("C", "E5", "SAT"): (18000, 160), ("C", "E5", "STATE"): (7000, 100),
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    ("B4/C4", "E3", "ENT"): (3500, 10), ("B4/C4", "E4", "ENT"): (1500, 10), ("B4/C4", "E5", "ENT"): (1600, 10),
+    ("B4/C4", "E6", "COL"): (9000, 120), ("B4/C4", "E6", "SAT"): (9000, 120),
+    # docs/verticals/B1_G_relax_decompose.md §6 (BE-32k; DIRECT ≈ 15)
+    ("B1/G", "E1", "ENT"): (6000, 15), ("B1/G", "E2", "ENT"): (4500, 15), ("B1/G", "E3", "ENT"): (5000, 15),
+    # docs/verticals/B1_G_relax_decompose.md §6 cost table (BE-32k); direct: our assumption (answer size)
+    ("B1/G", "E4", "COL"): (16000, 150), ("B1/G", "E4", "SAT"): (16000, 100),
+    ("B1/G", "E5", "COL"): (8000, 150), ("B1/G", "E5", "SAT"): (8000, 100), ("B1/G", "E5", "ENT"): (8000, 5),
+    ("B1/G", "E6", "KNAP"): (12000, 40),
+    # docs/verticals/D_F_search.md §5 (BE; direct 60 as the doc gives for E1, assumed for E2 and E3)
+    ("D/F", "E1", "SAT"): (16000, 60), ("D/F", "E2", "SAT"): (14000, 60), ("D/F", "E3", "SAT"): (12000, 60),
+    # docs/verticals/D_F_search.md §5 compute table (BE; direct: our assumption, JSON answer size)
+    ("D/F", "E4", "SAT"): (9000, 60), ("D/F", "E5", "SAT"): (17000, 120),
+    ("D/F", "E6", "SAT"): (1500, 20), ("D/F", "E6", "COL"): (12200, 400),
+    # docs/verticals/D_F_search.md §5 (BE; direct assumed from the JSON answer size). E8's BASE items share E7's SAT
+    # assumption; its prefilled items are not runnable by run.py (forced: 80 tokens, resumed: 10k, per §5)
+    ("D/F", "E7", "SAT"): (10000, 80), ("D/F", "E7", "COL"): (7000, 100), ("D/F", "E7", "TSP"): (9000, 60),
+    ("D/F", "E8", "SAT"): (10000, 80),
+    # D/F E9, docs/verticals/D_F_search.md §5's E9 rows (our assumption, nothing measured): C E2's knapsack 6,000 at
+    # n = 10, scaled for E9's 16-20 items with near-proportional values; below B1/G E6's 12,000. Direct as C E2's
+    ("D/F", "E9", "KNAP"): (10000, 70),
+    # D/F E10 and E11 are not in §5: our assumption. E10 as E5 (the same core answers); E11 as A/H E1's colouring
+    # decision (triples, rooms story) and SAT decision (pigeonhole CNF)
+    ("D/F", "E10", "SAT"): (17000, 120), ("D/F", "E11", "COL"): (14000, 150), ("D/F", "E11", "SAT"): (16000, 60),
+    # docs/verticals/E_message_passing.md §5 (think-hi priors; direct: a one-word or one-key JSON answer). E1 blends
+    # E1-S (6,000) and E1-C (22,000) by their dev-batch item counts; E3 thinking runs use the think-8k figure.
+    ("E", "E1", "SAT"): (10000, 4), ("E", "E2", "SAT"): (22000, 4),
+    ("E", "E3", "COL"): (2500, 8), ("E", "E3", "SAT"): (2500, 8),
+    # docs/verticals/E_message_passing.md §5 dev-batch rows (think-hi; E4's direct 180 is the doc's). E5 and E6 items
+    # ask for a whole assignment, so their direct size is assumed from the answer (the doc's 3 is a one-token query)
+    ("E", "E4", "SAT"): (21000, 180), ("E", "E5", "SAT"): (8000, 150), ("E", "E6", "SAT"): (8000, 150),
+    # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
+    # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
+    ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
+    # docs/verticals/I_cross_formalism.md §5 (BE), averaged over each eval's encodings, which are all colouring tasks
+    # (E4: G/S 8k, C/L 15k; E5: G/S 5k, C/L 10k; E6: C-XORD, L-XORD, L-XORD-OUT 12k). Direct: the answer's size
+    ("I", "E4", "COL"): (11500, 100), ("I", "E5", "COL"): (7500, 5), ("I", "E6", "COL"): (12000, 100),
+    # docs/verticals/I_cross_formalism.md cost table (BE; E7 is 8,000 on C and L-SW and 12,000 on G-GROUP, averaged
+    # over the three encodings); direct: our assumption from the answer's size
+    ("I", "E7", "SAT"): (9300, 80), ("I", "E8", "ENT"): (1500, 10),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "B1/G": "docs/verticals/B1_G_relax_decompose.md §6 (BE-32k and DIRECT; E4-E6 direct sizes assumed from the answer)",
+    "D/F": "docs/verticals/D_F_search.md §5 compute budget (BE; E6 probes at CoT-2k; E9 assumed from C E2's knapsack row); "
+           "direct assumed from E1's row and the answer size",
+    "E": "docs/verticals/E_message_passing.md §5 compute budget (think-hi priors and dev-batch rows; E1 blends E1-S and "
+         "E1-C); direct assumed from the answer size where the item asks for a whole assignment",
+    "I": "docs/verticals/I_cross_formalism.md §5 cost table (BE, averaged over each eval's encodings); direct sizes "
+         "assumed from the answer",
 }
 
 
@@ -69,6 +125,8 @@ def kind_of(item: dict[str, Any]) -> str:
         return "COL"
     if "knap" in d:
         return "KNAP"
+    if "tsp" in d:
+        return "TSP"
     raise KeyError(f"{item['item_id']}: no output-token assumption for domain {item['domain']!r}")
 
 

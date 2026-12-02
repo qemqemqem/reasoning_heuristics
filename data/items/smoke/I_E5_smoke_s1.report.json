@@ -1,0 +1,43 @@
+{
+ "vertical": "I",
+ "eval_id": "E5",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "F-UP/G",
+  "F-UP/S",
+  "F-UP/C",
+  "F-UP/L",
+  "F-CASE/G",
+  "F-CASE/S",
+  "F-CASE/C",
+  "F-CASE/L",
+  "F-CASE-twin/G",
+  "F-CASE-twin/S",
+  "F-CASE-twin/C",
+  "F-CASE-twin/L",
+  "NF-READ/G",
+  "NF-READ/S",
+  "NF-READ/C",
+  "NF-READ/L"
+ ],
+ "generation": {
+  "attempts": 8,
+  "accepted": 3,
+  "rejections": {
+   "fewer than 4 colourings": 1,
+   "no needed cell has a query": 4
+  }
+ },
+ "path": "data/items/smoke/I_E5_smoke_s1.jsonl",
+ "validation": {
+  "items": 16,
+  "sets": 3,
+  "items_passed": 16,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

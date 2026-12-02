@@ -1,0 +1,36 @@
+{
+ "vertical": "B1/G",
+ "eval_id": "E6",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "N16/LOW",
+  "N16/HIGH",
+  "N24/LOW",
+  "N24/HIGH"
+ ],
+ "generation": {
+  "attempts": 17,
+  "accepted": 2,
+  "rejections": {
+   "LOW: RATIO optimal": 2,
+   "LOW: weight groups or values out of range": 13
+  },
+  "pair_cost_ratio": {
+   "min": 2.359,
+   "median": 3.6335,
+   "max": 4.908
+  }
+ },
+ "path": "data/items/smoke/B1G_E6_smoke_s1.jsonl",
+ "validation": {
+  "items": 4,
+  "sets": 2,
+  "items_passed": 4,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

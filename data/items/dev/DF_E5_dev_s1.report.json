@@ -1,0 +1,48 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E5",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "L-easy/UNSAT",
+  "L-easy/SAT",
+  "L-hard/UNSAT",
+  "L-hard/SAT"
+ ],
+ "generation": {
+  "attempts": 17,
+  "accepted": 10,
+  "rejections": {
+   "L in the middle tercile": 6,
+   "L-easy already full": 1
+  },
+  "L": {
+   "L-easy": [
+    20.0,
+    23.0,
+    25.0,
+    26.0,
+    27.5
+   ],
+   "L-hard": [
+    39.5,
+    40.5,
+    48.0,
+    51.5,
+    53.5
+   ]
+  },
+  "a_core_valid": 4
+ },
+ "path": "data/items/dev/DF_E5_dev_s1.jsonl",
+ "validation": {
+  "items": 20,
+  "sets": 10,
+  "items_passed": 20,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

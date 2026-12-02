@@ -1,0 +1,51 @@
+{
+ "vertical": "B4/C4",
+ "eval_id": "E6",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "E6a·none",
+  "E6a·uv-early",
+  "E6a·uv-late",
+  "E6a·uw-early",
+  "E6a·uw-late",
+  "E6a·none·graph",
+  "E6a·uv-early·graph",
+  "E6a·uw-early·graph",
+  "E6b·closing-late",
+  "E6b·closing-early",
+  "E6c·A·order1",
+  "E6c·A·order2",
+  "E6c·B·order1",
+  "E6c·B·order2"
+ ],
+ "generation": {
+  "attempts": 61,
+  "accepted": 15,
+  "rejections": {
+   "E6a: FF not proper": 12,
+   "E6a: chi != k": 14,
+   "E6b: RANDOM's uniform fill not negligible (too many valid schedules)": 1,
+   "E6c: converse closure satisfiable (no twin A)": 5,
+   "E6c: formula unsatisfiable": 1,
+   "E6c: in a polynomial-time class after unit propagation": 11,
+   "E6c: no pair of orders with ONLINE-CLAUSE failing in exactly one (both twins)": 2
+  },
+  "sets_per_arm": {
+   "E6a": 5,
+   "E6b": 5,
+   "E6c": 5
+  }
+ },
+ "path": "data/items/dev/B4C4_E6_dev_s1.jsonl",
+ "validation": {
+  "items": 70,
+  "sets": 15,
+  "items_passed": 70,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
