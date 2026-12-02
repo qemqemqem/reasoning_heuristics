@@ -11,7 +11,7 @@ Reports and results are published at **https://qemqemqem.github.io/reasoning_heu
 
 For where the work stands now, see [docs/STATUS.md](docs/STATUS.md). Start with the design document, [docs/DESIGN.md](docs/DESIGN.md). The literature review behind it is [docs/LITERATURE.md](docs/LITERATURE.md), and [docs/PAPER_SKELETON.md](docs/PAPER_SKELETON.md) sketches the paper we expect to write.
 
-The per-heuristic eval designs and example question libraries are in [docs/verticals/](docs/verticals/) and [data/examples/](data/examples/). Every one of the 52 designed evals has an item generator; [docs/GENERATORS.md](docs/GENERATORS.md) says how to run them and lists each eval's cells and known deviations. The Phase 1 scope and costs are in [docs/SCOPE.md](docs/SCOPE.md).
+The per-heuristic eval designs and example question libraries are in [docs/verticals/](docs/verticals/) and [data/examples/](data/examples/). Every one of the 54 designed evals has an item generator; [docs/GENERATORS.md](docs/GENERATORS.md) says how to run them and lists each eval's cells and known deviations. The Phase 1 scope and costs are in [docs/SCOPE.md](docs/SCOPE.md).
 
 Theoretical priors for each heuristic family, written before any data, are in [docs/theory/](docs/theory/README.md): what transformers can compute, what RASP-L simplicity predicts they learn, and what LLMs are already known to do.
 

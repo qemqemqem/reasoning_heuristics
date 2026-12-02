@@ -168,20 +168,20 @@ F,sat,DFA-MINCONF,M,Local search and metaheuristics,coded,"min-conflicts (Minton
 Nuisance,sat,DFA-NOISY-DPLL,N,Noise model (not a heuristic),coded,"DPLL-b with slips (nests NOISY-EXACT); designed as NOISY-DPLL under D (class L); listed in D/F E1, E2, E3"
 F,sat,DFA-WALK,M,Local search and metaheuristics,coded,"WalkSAT (Selman, Kautz & Cohen 1994), k flips; listed in D/F E1, E2, E3"
 F,coloring,dfb:MIN-CONFLICTS,M,Local search and metaheuristics,coded,min-conflicts (Minton et al. 1992); listed in D/F E6
-A2,sat,dfb:A-CORE,S,Simple baselines,coded,densest cluster named as the core; the designed A-CORE; listed in D/F E5
+A2,sat,dfb:A-CORE,S,Simple baselines,coded,"densest cluster named as the core; the designed A-CORE; listed in D/F E5, E10"
 D,sat,dfb:BACKDOOR-k,L,"Logic, SAT and constraint solving",coded,"backdoor branching (Williams, Gomes & Selman 2003); listed in D/F E4"
-D,sat,dfb:BEAM-w,L,"Logic, SAT and constraint solving",coded,"beam search (Lowerre 1976); listed in D/F E4, E5"
-C2,sat,dfb:C-UC,L,"Logic, SAT and constraint solving",coded,"unit clause (Chao & Franco 1986), stopping or carrying on at a dead end; listed in D/F E4, E5"
+D,sat,dfb:BEAM-w,L,"Logic, SAT and constraint solving",coded,"beam search (Lowerre 1976); listed in D/F E4, E5, E10"
+C2,sat,dfb:C-UC,L,"Logic, SAT and constraint solving",coded,"unit clause (Chao & Franco 1986), stopping or carrying on at a dead end; listed in D/F E4, E5, E10"
 D,sat,dfb:DPLL-b,L,"Logic, SAT and constraint solving",coded,"DPLL (Davis, Logemann & Loveland 1962), truncated at b nodes, chronological backtracking (backjumping only for D/F E5's cores); listed in D/F E4, E5"
-Null,sat,dfb:EXACT-CORE,X,Reference (exact),coded,"exact, with a minimal unsatisfiable core when UNSAT; listed in D/F E5"
-F,sat,dfb:MIN-CONFLICTS,M,Local search and metaheuristics,coded,"min-conflicts (Minton et al. 1992); listed in D/F E4, E5"
+Null,sat,dfb:EXACT-CORE,X,Reference (exact),coded,"exact, with a minimal unsatisfiable core when UNSAT; listed in D/F E5, E10"
+F,sat,dfb:MIN-CONFLICTS,M,Local search and metaheuristics,coded,"min-conflicts (Minton et al. 1992); listed in D/F E4, E5, E10"
 Nuisance,sat,dfb:NOISY-EXACT,N,Noise model (not a heuristic),coded,"execution slips per clause visit of a complete DPLL; listed in D/F E4, E5"
-H,sat,dfb:UNIFORM,S,Simple baselines,coded,"random assignment; listed in D/F E4, E5"
-B1,sat,dfb:UP-DEFAULT,L,"Logic, SAT and constraint solving",coded,"unit propagation and failed-literal probing (the designed FLP-1; look-ahead SAT solvers), then a default; listed in D/F E4, E5"
+H,sat,dfb:UNIFORM,S,Simple baselines,coded,"random assignment; listed in D/F E4, E5, E10"
+B1,sat,dfb:UP-DEFAULT,L,"Logic, SAT and constraint solving",coded,"unit propagation and failed-literal probing (the designed FLP-1; look-ahead SAT solvers), then a default; listed in D/F E4, E5, E10"
 Null,sat,dfb:VERIFY,X,Reference (exact),coded,exact check of a given assignment (verification probe); listed in D/F E6
 H,sat,dfb:VERIFY-GUESS,S,Simple baselines,coded,verification probe answered at random (one clause named); listed in D/F E6
 Nuisance,sat,dfb:VERIFY-MISREAD,N,Noise model (not a heuristic),coded,verification probe under a persistent misreading; listed in D/F E6
-F,sat,dfb:WALK-k,M,Local search and metaheuristics,coded,"WalkSAT (Selman, Kautz & Cohen 1994), k flips; listed in D/F E4, E5"
+F,sat,dfb:WALK-k,M,Local search and metaheuristics,coded,"WalkSAT (Selman, Kautz & Cohen 1994), k flips; listed in D/F E4, E5, E10"
 A1,coloring,ECHO-SEED,S,Simple baselines,coded,copy the seed given in the prompt; listed in D/F E7
 F,coloring,MIN-CONFLICTS(init),M,Local search and metaheuristics,coded,min-conflicts (Minton et al. 1992) from a given seed; listed in D/F E7
 F,coloring,WALK-k(init),M,Local search and metaheuristics,coded,"min-conflicts with random-walk noise, from a given seed; listed in D/F E7"
@@ -201,6 +201,10 @@ H,tsp,RANDOM-TOUR,S,Simple baselines,coded,random tour; listed in D/F E7
 D,knapsack,BB,O,Operations research and combinatorial optimisation,coded,"branch and bound (Land & Doig 1960) with the LP bound (Dantzig 1957), truncated at b nodes (HEURISTIC_TAXONOMY P1); listed in D/F E9"
 Nuisance,knapsack,SECOND-BEST,N,Noise model (not a heuristic),coded,the runner-up maximal packing: a search one step short; listed in D/F E9
 F,knapsack,SWAP-LS,M,Local search and metaheuristics,coded,exchange local search from a greedy packing (HEURISTIC_TAXONOMY P1); listed in D/F E9
+D,sat,dfe:DPLL-b,L,"Logic, SAT and constraint solving",coded,"DPLL (Davis, Logemann & Loveland 1962) truncated at b nodes, with chronological backtracking, conflict-directed backjumping (Prosser 1993) or backjumping with nogood learning (Dechter 1990); an UNSAT answer can list the clauses its refutation used; listed in D/F E10, E11"
+Nuisance,sat,dfe:NOISY-EXACT,N,Noise model (not a heuristic),coded,execution slips per clause visit of a complete DPLL (dfb:NOISY-EXACT's model on dfe:DPLL-b's engine); listed in D/F E10
+graph,coloring,dfe:CERT,G,Graph theory and graph algorithms,coded,"obstruction certificate (HEURISTIC_TAXONOMY P2): 'impossible' only on finding a (k+1)-clique or, for k = 2, an odd cycle, else a fallback (first fit, or a truncated SEARCH that says 'possible' when its budget runs out); registry family 'graph', which is not one of the zoo's families; listed in D/F E11"
+graph,sat,dfe:CERT,L,"Logic, SAT and constraint solving",coded,"counting certificate: 'unsatisfiable' only on finding more pigeons (disjoint all-positive clauses) than holes (at-most-one cliques), else a fallback (the POLARITY fill or a truncated dfe:DPLL-b); class L as a counting argument from proof complexity (HEURISTIC_TAXONOMY section 4.2); registry family 'graph', item labels '(counting)'; listed in D/F E11"
 E,coloring,BP-t/decision,P,Message passing (statistical physics and probabilistic inference),coded,"belief propagation (Pearl 1988), t rounds, decision readout; listed in E E3"
 E,coloring,LOCAL-EXACT-r/decision,P,Message passing (statistical physics and probabilistic inference),coded,"exact on the radius-r ball (envelope), decision readout; listed in E E3"
 Nuisance,coloring,NOISY-EXACT/decision,N,Noise model (not a heuristic),coded,"execution slips, decision readout; listed in E E3"

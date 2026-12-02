@@ -185,7 +185,7 @@ Figure~\ref{fig:pipeline} shows the pipeline from problems to conclusions.
   \node[box, text width=2.1cm, right=of r] (f) {\textbf{Identification}\\\footnotesize mixtures, checks};
   \node[box, text width=1.7cm, right=of f, fill=paleblue] (q) {\textbf{Questions}\\\footnotesize and hypotheses};
   \foreach \a/\b in {g/i,i/m,m/r,r/f,f/q} \draw[arr] (\a) -- (\b);
-  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{good}{\Large$\bullet$} all 52 evals};
+  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{good}{\Large$\bullet$} all 54 evals};
   \node[lbl, below=2mm of i, text width=2.2cm] {\textcolor{good}{\Large$\bullet$} stored, checked by CI};
   \node[lbl, below=2mm of m, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} runner, forced answers, budgets};
   \node[lbl, below=2mm of r, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} scorer};
@@ -237,7 +237,7 @@ A cell of the grid holds the responses of one model setting to one condition's i
 \end{tikzpicture}
 \caption{The grid. Each axis is a design choice we control: which evals, which variants of the items, which
 models and settings. The runs so far use the 10 evals built first, and nine of them form the 23 eval units
-analysed; all 52 designed evals have items since 2 December. Of their 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
+analysed; all 54 designed evals have items since 2 December. Of their 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
 (Section~\ref{sec:where}).}
 \label{fig:grid}
 \end{figure}
@@ -586,7 +586,7 @@ pre-registered one (4 with the slip rate below its cap).
 \begin{enumerate}
   \item \textbf{Fill the grid where the primary question lives: reasoning models.}
     \begin{itemize}
-      \item Generate the remaining evals: done on 2 December, all 52 have items; none of the 42 new ones has been
+      \item Generate the remaining evals: done on 2 December, all 54 have items; none of the 44 new ones has been
         run.
       \item Raise item counts so that more units become fittable.
       \item Run the thinking settings with forced answers at a ladder of budgets.
@@ -609,7 +609,7 @@ pre-registered one (4 with the slip rate below its cap).
 
 \begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
   \item[Eval] A designed experiment that separates particular heuristics, e.g.\ by presenting the same graph in two
-    orders. 52 are designed (the original 50, and two that the taxonomy review proposed), grouped into 7
+    orders. 54 are designed (the original 50, and four that the taxonomy review proposed), grouped into 7
     verticals; all have items.
   \item[Vertical] A group of evals built around one family of heuristics, e.g.\ C, ``constructive / greedy''.
   \item[Eval unit] One eval on one kind of problem (colouring, SAT, knapsack, entailment). The unit of fitting.
@@ -617,7 +617,7 @@ pre-registered one (4 with the slip rate below its cap).
   \item[Item condition (cell)] A controlled variant of an eval's items: original, reordered, rule inverted, with a
     dead end, and so on.
   \item[Model setting] A model, its reasoning mode (direct, thinking at low or high effort) and its token budget.
-  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 263 are coded; one procedure can have
+  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 267 are coded; one procedure can have
     several entries, one per domain, answer format or generator branch (Appendix~\ref{app:families}).
   \item[Family] A group of heuristics that work the same way, e.g.\ C1 greedy, D truncated search.
   \item[Class] The research tradition a heuristic comes from, e.g.\ simple baselines, graph theory, operations research.
@@ -635,8 +635,9 @@ pre-registered one (4 with the slip rate below its cap).
 \end{description}
 
 \section{The evals}
+\label{app:evals}
 
-Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,227 smoke and 6,135 dev
+Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,266 smoke and 6,330 dev
 items). The designs are in \texttt{docs/verticals/}; \texttt{docs/GENERATORS.md} lists each generator's deviations. A/H E10
 and D/F E9--E11 came from the taxonomy review's proposals for families the zoo lacked (\texttt{docs/HEURISTIC\_TAXONOMY.md} \S6).
 
@@ -682,8 +683,8 @@ D/F search & E1 & Budget-line sweep, with a density arm & \checkmark\\
  & E7 & Initialisation counterfactuals: seeded candidates & \checkmark\\
  & E8 & Truncation, resumption and state corruption & \checkmark\\
  & E9 & Knapsack ladders: branch and bound and swap search & \checkmark\\
- & E10 & Thrashing ladders: backjumping and learning (items in PR \#83) & \\
- & E11 & Obstruction triples: certificates for ``impossible'' (items in PR \#83) & \\\midrule
+ & E10 & Thrashing ladders: backjumping and learning & \checkmark\\
+ & E11 & Obstruction triples: certificates for ``impossible'' & \checkmark\\\midrule
 E message passing & E1 & Locality and radius & \checkmark\\
  & E2 & Soft versus hard second-order evidence & \checkmark\\
  & E3 & Computation tree versus ball & \checkmark\\
@@ -729,8 +730,8 @@ Operations research 2 & 16\\
 C3 random-order greedy & greedy in a random order & random-order first fit & Graph theory 1, Logic/SAT 1 & 2\\
 C4 online, bounded state & keep only a few possibilities in mind & online state ($k$) & Psychology 5, Graph theory 1 &
 6\\
-D truncated search & systematic search, cut off, then a default & DPLL with budget $b$ & Logic/SAT 17, Operations
-research 1 & 18\\
+D truncated search & systematic search, cut off, then a default & DPLL with budget $b$, backjumping, learning &
+Logic/SAT 18, Operations research 1 & 19\\
 E message passing & neighbours exchange messages for a few rounds, then decide & belief propagation, decimation, local
 colouring rounds & Message passing 16, Graph theory 1 & 17\\
 F local search & improve a complete candidate by small moves & WalkSAT, min-conflicts & Local search & 20\\
@@ -738,14 +739,16 @@ G decompose and DP & split into parts, solve each, track or ignore the links & i
 research & 5\\
 H guess or sample & guess, or check a few cases & random, sample $m$ & Simple & 22\\
 I strategy selection & choose a procedure from cues in the context & the density cue read off examples & Simple & 1\\
+Obstruction certificate (registry family \texttt{graph}) & answer ``impossible'' only with a named obstruction, else
+fall back & a 4-clique, an odd cycle, more people than rooms & Graph theory 1, Logic/SAT 1 & 2\\
 Nuisance & execution and reading errors, so that they are not credited to heuristics & noisy exact, perception noise &
-\emph{Noise model} (not a heuristic) & 27\\
+\emph{Noise model} (not a heuristic) & 28\\
 Null & reference answers & exact & \emph{Reference} (exact) & 10\\\bottomrule
 \end{tabularx}}
 
 \medskip
-\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 226 coded heuristics
-(263 members, less 27 noise models and 10 exact references):
+\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 229 coded heuristics
+(267 members, less 28 noise models and 10 exact references):
 
 {\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}r@{}}
@@ -756,9 +759,9 @@ any decision problem & 61\\
 LLM-specific & answer from what the model has seen, or from where text sits in the prompt & famous problem forms; long
 prompts & 13\\
 Logic/SAT & propagation, branching scores, backtracking search over clauses and constraints & SAT, entailment,
-constraint satisfaction & 52\\
+constraint satisfaction & 54\\
 Graph theory & vertex orderings, colour classes, cliques, distributed and online graph algorithms & colouring, clique,
-independent set & 15\\
+independent set & 16\\
 Operations research & optimise an objective: ratio greedy, bounds, branch and bound, dynamic programming & knapsack,
 TSP, scheduling & 18\\
 Local search & hold a complete candidate and improve it by small moves & MAX-SAT, colouring, TSP & 21\\
@@ -773,7 +776,8 @@ readings & entailment, syllogisms & 30\\\bottomrule
 lacks. It recommends adding, in priority order: branch and bound and one-item swap search on knapsack; obstruction
 certificates for ``impossible'' (a clique too big for the palette, an odd cycle); non-chronological backtracking and
 nogood learning (backjumping and clause learning); self-seeded generate-and-test, where thinking starts from the fast
-answer and repairs it; and instance recall, answering a famous instance from memory.
+answer and repairs it; and instance recall, answering a famous instance from memory. All but self-seeded
+generate-and-test now have evals: D/F E9, E11 and E10, and A/H E10 (Appendix~\ref{app:evals}).
 
 \section{Models, settings and runs}
 
