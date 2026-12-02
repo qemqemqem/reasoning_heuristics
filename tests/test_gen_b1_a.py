@@ -305,3 +305,44 @@ def test_e2_t5_probabilities_by_enumeration():
         assert _p_brute(task) == pytest.approx(it.params["P_q"])
         if it.cell.endswith("·x"):
             assert it.params["P_q"] == pytest.approx(b1_e2.P_BINS[it.params["p_bin"]])
+
+
+# --- E3 -----------------------------------------------------------------------------------------------------
+
+from reasoning_heuristics.generators import b1_e3  # noqa: E402
+
+
+def test_e3_smoke_and_dev_validate_and_are_deterministic():
+    items, stats = b1_e3.generate("smoke", 3)
+    assert {it.cell for it in items} == set(b1_e3.cells({}))
+    assert run_checks(items, b1_e3.check_set)["failures"] == []
+    again, _ = b1_e3.generate("smoke", 3)
+    assert [json.dumps(i.to_json(), sort_keys=True) for i in items] == [json.dumps(i.to_json(), sort_keys=True) for i in again]
+    dev, _ = b1_e3.generate("dev", 3, per_cell=2)
+    assert run_checks(dev, b1_e3.check_set)["failures"] == []
+    test, _ = b1_e3.generate("test", 3, per_cell=1)
+    assert check_leakage(items + dev + test) == []
+
+
+def test_e3_overlap_strings_are_permuted_not_new():
+    items, _ = b1_e3.generate("smoke", 5, units=["O"])
+    by = {it.cell: it for it in items}
+    atoms = lambda c: set(F.atoms_of([F.from_json(p) for p in by[c].instance["premises"]]))
+    assert atoms("O·cond·hi") == atoms("O·cond·lo") == atoms("O·disj·hi") == atoms("O·disj·lo")
+    q = by["O·cond·hi"].instance["probe"][1]
+    # outside the chain, nothing shares a content word with the query
+    lemmas_q = M.lemmas(q)
+    hi = [F.from_json(p) for p in by["O·cond·hi"].instance["premises"]]
+    overlapping = [p for p in hi if M.overlap_score(p, q) > 0]
+    assert len(overlapping) == 8 + 1 + 1  # the fact and 8 links, and q's dead mention
+    assert all(lemmas_q & M.lemmas(a) for p in overlapping for a in F.atoms(p) if p[0] == "lit")
+
+
+def test_e3_position_cells_keep_every_other_slot():
+    items, _ = b1_e3.generate("smoke", 6, units=["P-d4"])
+    by = {it.cell: it for it in items}
+    slots = {c: [json.dumps(p) for p in by[c].instance["premises"]] for c in by if "catch" not in c}
+    swap = set(by["P-d4·late·fwd"].params["cone_positions"]) | set(by["P-d4·early·fwd"].params["cone_positions"])
+    for i in range(b1_e3.N):
+        if i + 1 not in swap:
+            assert len({s[i] for s in slots.values()}) == 1
