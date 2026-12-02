@@ -22,14 +22,17 @@
   "E6c·B·order2"
  ],
  "generation": {
-  "attempts": 26,
+  "attempts": 59,
   "accepted": 3,
   "rejections": {
    "E6a: DSATUR not proper": 1,
    "E6a: FF not proper": 5,
    "E6a: chi != k": 14,
    "E6a: no free vertex w": 2,
-   "E6c: converse closure satisfiable (no twin A)": 1
+   "E6c: converse closure satisfiable (no twin A)": 11,
+   "E6c: formula unsatisfiable": 1,
+   "E6c: in a polynomial-time class after unit propagation": 19,
+   "E6c: no pair of orders with ONLINE-CLAUSE failing in exactly one (both twins)": 3
   },
   "sets_per_arm": {
    "E6a": 1,
