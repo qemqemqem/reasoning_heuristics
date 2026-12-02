@@ -70,9 +70,10 @@ that passes a raw prompt through (the raw-prompt check):
   (32,768) minus the prefill's tokens; the final answer is then in the content as usual;
 - score the continuation with the `sat_json` parser (the answer format string starts "sat_json
   (forced", so today's loader skips these items as unsupported, as it does A/H E8's specs).
-E8 on the model's *own* traces (the design's 300 BE traces from E2 and E4) needs those traces and
-the trace coder's event parser (not built); the BASE items here are runnable sources, and the
-same cut / edit rules apply to their responses.
+E8 on the model's *own* traces (the design's 300 BE traces from E2 and E4): the BASE items here
+are runnable sources, and `materialise(base_item, response, ...)` builds the f-cuts and a
+midpoint relevant / control / no edit from a model's response. Cuts at the first BT / FULL and
+the readings of a model's written state need the trace coder's event parser (not built).
 
 Readings and deviations: the prefixes are synthetic reference traces, not model traces (the
 library's E8 items do the same); traces are cut at line (sentence) boundaries; n = 14.
@@ -637,3 +638,57 @@ def check_set(items: list) -> list[str]:
             if first["params"]["state"] != want:
                 errs.append(f"{cell}: TRACE-STATE+FILL does not read the written state")
     return errs
+
+
+# --- E8 on a model's own trace (runner side) ----------------------------------------------------------
+
+ASSIGNMENT_EVENT = re.compile(r"\b(x\d+)\s*(=|:=|←|->|→|to|is set to|is)\s*(1|0|T|F|true|false|True|False)\b")
+FLIP_VALUE = {"1": "0", "0": "1", "T": "F", "F": "T", "true": "false", "false": "true", "True": "False", "False": "True"}
+CONNECTIVE = re.compile(r"\b(So|Then|Therefore|Thus|Now)\b")
+REWORD = {"So": "Hence", "Then": "Next", "Therefore": "Hence", "Thus": "Hence", "Now": "Next"}
+
+
+def materialise(base_item, response_text: str, mode: str, f: float | None = None, edit: str | None = None,
+                token_offsets: list[int] | None = None) -> dict[str, Any]:
+    """The continuation for E8 on a model's own response to a BASE item (the design's E8; the
+    BASE items are its sources). `response_text` holds the model's reasoning (inside <think> if
+    present). Returns {"user_prompt", "prefill", "mode", "max_new_tokens", ...}; the runner applies
+    the chat template as for the prefilled items.
+
+    - mode "forced-answer": the trace cut at fraction f (token boundaries from the model's
+      tokenizer when `token_offsets` are given, else the proxy tokenizer; A/H E8's `truncate`).
+    - mode "resume": the trace up to the first written assignment ("x7 = 1", "x7 to 0", ...) after
+      its midpoint; edit "relevant edit" flips that value, "control edit" rewords the last
+      connective (So / Then / Therefore / Thus / Now) before it, "no edit" leaves it.
+    Cuts at the first BT / FULL and the readings of the written state need the trace coder's event
+    parser (not built), so this returns the prefix only."""
+    from reasoning_heuristics.generators.ah_e8 import thinking_text, truncate
+
+    if base_item.cell != "BASE":
+        raise ValueError("E8 on a model's own trace starts from a BASE item's response")
+    trace = thinking_text(response_text)
+    user = base_item.prompt
+    if mode == "forced-answer":
+        if f is None or not 0 <= f < 1:
+            raise ValueError("forced-answer needs a fraction 0 <= f < 1")
+        return {"user_prompt": user, "prefill": truncate(trace, f, token_offsets), "mode": mode,
+                "max_new_tokens": MAX_ANSWER_TOKENS, "f": f}
+    if mode != "resume" or edit not in EDITS:
+        raise ValueError(f"unknown mode / edit {mode!r} / {edit!r}")
+    start = len(truncate(trace, 0.5, token_offsets))
+    m = ASSIGNMENT_EVENT.search(trace, start)
+    if m is None:
+        raise ValueError("no written assignment after the trace's midpoint: resumption is undefined for this response")
+    prefix = trace[: m.end(3)]
+    if edit == "relevant edit":
+        prefix = prefix[: m.start(3)] + FLIP_VALUE[m.group(3)]
+    elif edit == "control edit":
+        c = None
+        for c in CONNECTIVE.finditer(prefix):
+            pass
+        if c is None:
+            raise ValueError("no connective to reword before the cut")
+        prefix = prefix[: c.start()] + REWORD[c.group(1)] + prefix[c.end():]
+    return {"user_prompt": user, "prefill": prefix, "mode": mode, "max_new_tokens": BUDGET - tokens.count(prefix),
+            "edited": {"variable": m.group(1), "written": m.group(3),
+                       "now": FLIP_VALUE[m.group(3)] if edit == "relevant edit" else m.group(3)}}

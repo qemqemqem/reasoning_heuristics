@@ -307,3 +307,18 @@ def test_e8_is_deterministic():
     a, _ = df_e8.generate("smoke", 7)
     b, _ = df_e8.generate("smoke", 7)
     assert [json.dumps(x.to_json(), sort_keys=True) for x in a] == [json.dumps(x.to_json(), sort_keys=True) for x in b]
+
+
+def test_e8_materialise_on_a_models_own_trace(e8_smoke):
+    items, _ = e8_smoke
+    base = next(it for it in items if it.cell == "BASE")
+    response = "<think>\nLet me try x3 = 1.\nThen C4 forces x5 = 0.\nSo x7 must be 1 here.\nNow set x2 to 0 and check.\n</think>\nanswer"
+    forced = df_e8.materialise(base, response, "forced-answer", f=0.5)
+    assert response[8:].startswith(forced["prefill"]) and forced["max_new_tokens"] == 64
+    rel = df_e8.materialise(base, response, "resume", edit="relevant edit")
+    ctl = df_e8.materialise(base, response, "resume", edit="control edit")
+    none = df_e8.materialise(base, response, "resume", edit="no edit")
+    assert none["prefill"].endswith("x2 to 0") and rel["prefill"].endswith("x2 to 1")
+    assert ctl["prefill"].endswith("Next set x2 to 0") and len(ctl["prefill"]) == len(none["prefill"]) + 1
+    with pytest.raises(ValueError):
+        df_e8.materialise(next(it for it in items if it.cell != "BASE"), response, "forced-answer", f=0.1)
