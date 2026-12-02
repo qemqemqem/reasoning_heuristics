@@ -19,7 +19,7 @@ Arms and cells (a set is one base instance and all its cells; the lineage base i
 - SAT (MU subformulas of random 3-SAT at alpha = 4.26, n cycles 12, 16, 20; the MUS's variables
   only): the same eight cells. The pendant is a clause on a fresh switch, (z or l1 or l2), z
   introduced last.
-- SAT2P (MU formulas from (2+p)-SAT, p = 0.4, alpha = 2.0, n = 16, at least one width-3 clause):
+- SAT2P (MU formulas from (2+p)-SAT, p = 0.4, alpha = 2.0, n = 16, at least two width-3 clauses):
   UNSAT/O1, UNSAT/O2, FEAS/O1; lists 2SAT-CORE (= DROP(WIDE) ∘ EXACT_LEX).
 - ODD (k = 2 diagnostic: odd cycles, the only 3-critical graphs): UNSAT/O1-O4. Cycle lengths are
   split by isomorphism class (doc §2.5 shared rules): dev and smoke use 7, 11, 15, 19 and test
