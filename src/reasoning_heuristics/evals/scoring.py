@@ -65,7 +65,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.8.0"
+SCORER_VERSION = "scorer-1.9.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -107,7 +107,7 @@ TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8 and B4/C4 E7 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7 and C E6 specs)."""
 
 
 @dataclass(frozen=True)
@@ -132,6 +132,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
     if fmt.endswith("(E7 continuation spec)"):
         raise UnsupportedItem(f"{item['item_id']}: a B4/C4 E7 spec; it needs the model's own trace (b4_e7.materialise)")
+    if fmt.startswith("forced early answer (C E6 spec"):
+        raise UnsupportedItem(f"{item['item_id']}: a C E6 spec; force.py --truncate-frac answers it from a BE trace (c_e6.score_forced)")
     if fmt.startswith("After the line ANSWER:"):
         m = re.search(r"only the colour number of (\S+)$", fmt)
         if m:
@@ -1079,6 +1081,8 @@ def _tour_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
     if names[0] != ctx.names[0]:
         flags.append("tour_not_from_first_stop")
     return Parse("ok", canonical_tour(ctx.task.tsp, names, ctx.task.start), flags=flags)
+
+
 def _clause_numbers(ctx: ItemContext, value: Any, flags: list[str]) -> tuple[list[int] | None, str]:
     """D/F clause references ("C17", "c17", 17, "17") -> 0-based indices, or None with a reason."""
     if isinstance(value, str):

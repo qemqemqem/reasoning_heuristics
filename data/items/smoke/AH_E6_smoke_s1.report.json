@@ -1,0 +1,62 @@
+{
+ "vertical": "A/H",
+ "eval_id": "E6",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "ENT/rho=0",
+  "ENT/rho=1/16",
+  "ENT/rho=1/8",
+  "ENT/rho=1/4",
+  "ENT/rho=1/2",
+  "ENT/rho=top",
+  "ENT-2x2/rho=1/16/kappa=lo",
+  "ENT-2x2/rho=1/16/kappa=hi",
+  "ENT-2x2/rho=1/2/kappa=lo",
+  "ENT-2x2/rho=1/2/kappa=hi",
+  "SAT/s=1-3",
+  "SAT/s=4-15",
+  "SAT/s=16-63",
+  "SAT/s>=64"
+ ],
+ "generation": {
+  "attempts": 27,
+  "accepted": 7,
+  "rejections": {
+   "ENT: no premise set with all six rho levels in one FREQ band from this seed": 14,
+   "SAT: bin s=4-15 full": 1,
+   "SAT: unsatisfiable": 1
+  },
+  "decorrelation": {
+   "pool": 5,
+   "selected": 1,
+   "non_entailed_items": 5,
+   "corr_rho_with": {
+    "kappa": -0.0711,
+    "eta": 0.0,
+    "etr": 0.0,
+    "freq": 0.0
+   },
+   "enforced": [
+    "kappa",
+    "eta",
+    "etr",
+    "freq"
+   ],
+   "max_abs": 0.1,
+   "selection_rounds": 2,
+   "met": true
+  }
+ },
+ "path": "data/items/smoke/AH_E6_smoke_s1.jsonl",
+ "validation": {
+  "items": 14,
+  "sets": 7,
+  "items_passed": 14,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
