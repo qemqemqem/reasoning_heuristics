@@ -14,7 +14,7 @@ from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.validate.checks import run_checks
 
-SMALL = {"sat_ns": [10], "sat_alphas": [3.0, 4.26, 6.0], "col_ns": [10], "col_degrees": [3.0, 4.69, 6.5]}
+SMALL = {"sat_ns": [10], "sat_alphas": [3.0, 4.26, 6.0], "col_ns": [10], "col_degrees": [2.5, 4.0, 6.0]}
 
 
 def brute_count(n: int, clauses) -> int:

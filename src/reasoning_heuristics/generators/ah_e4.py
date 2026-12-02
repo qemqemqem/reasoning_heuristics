@@ -13,7 +13,13 @@ the rest "either ... or", `ah_e1.random_premises`) and four options with fixed r
     cue      not entailed, endorsed by neither, mood = atm(P), and the strictly highest mean
              FREQ of the four: A2 FREQ and ATMOSPHERE both pick it.
 
-Exactly one option is entailed and no two are equivalent (asserted). Arms: in "split" sets the
+Exactly one option is entailed and no two are equivalent (asserted). Readings: PyETR's
+conclusion is used as an option when it is a literal, a conjunction of 2-3 literals, or a
+disjunction of two literals / 2-literal conjunctions (about a quarter of premise sets; the
+other roles are literals or 2-literal conjunctions / disjunctions). FIRST needs a consistent
+first-disjunct restriction, so when the drawn disjunct order makes it inconsistent the
+generator re-orders the disjuncts inside the premises (the same statements) to a uniformly
+drawn order where it is consistent. Arms: in "split" sets the
 correct option's mood differs from the atmosphere; in "swapped" sets the roles are swapped, so
 the correct option is the cue-maximising one (the only mood match, strictly highest mean FREQ)
 and the fourth option is a neutral distractor (not entailed, endorsed by neither, mood

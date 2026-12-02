@@ -12,9 +12,11 @@ trajectory across n, from cells that share m at different alpha, and from E2).
   60), which is what separates DENSITY from LENGTH within one tier.
 - COL: G(n, m) on n people, m = round(d n / 2), k = 3, pairs listed in random order (rooms
   framing, as A/H E2). The doc says only "mean degree in 9 levels around the 3-colouring
-  transition"; the grid here is d in {3.0, 3.5, 4.0, 4.3, 4.69, 5.0, 5.4, 6.0, 6.5} (4.69 is the
-  asymptotic threshold and the DENSITY default) x the same n: 45 cells. The top level stops at 6.5
-  so that G(10, 32) still has ~10^4 isomorphism classes (no dev/test isomorphs).
+  transition"; the grid here is d in {2.5, 3.0, 3.4, 3.7, 4.0, 4.3, 4.69, 5.2, 6.0} x the same n:
+  45 cells. At n = 10-40 the measured transition sits near d = 3-4.3, well below the asymptotic
+  4.69 (kept as a level: it is the DENSITY default), so most levels lie around it; a first grid
+  centred on 4.69 left five levels with no colourable graph. The top level stops at 6.0 so that
+  G(10, 30) still has ~10^5 isomorphism classes (no dev/test isomorphs).
 
 Members. SAT: the A/H SAT list (`ah_common.sat_members`), with the illustrative LENGTH-M
 threshold at m = 85 (alpha 4.26 at the middle n = 20). Two speed changes, recorded in each
@@ -23,8 +25,9 @@ DPLL counter, since enumerating ~10^5 solutions at n = 40 takes seconds), and th
 members use fewer runs (PERCEPTION-NOISE 50, WALK-200 10 runs) to keep the 90-cell sweep near a
 minute of CPU. COL: the A/H colouring list without SAMPLE-8. Its P(possible) = 1 - (1 - s/3^n)^8
 needs the number s of proper 3-colourings, which the zoo's partition enumeration cannot reach at
-n = 30-40; at the grid's sparsest cells s/3^n is about (2/3)^m, so SAMPLE-8 puts at most ~2% on
-"possible" at n = 10 and < 0.1% from n = 15 up: on this channel it is ALWAYS-IMPOSSIBLE.
+n = 30-40. s/3^n is about (2/3)^m: on the sparsest cell (d = 2.5, measured on dev draws) SAMPLE-8
+puts 3-7% on "possible" at n = 10, < 0.5% at n = 15 and < 0.05% at n = 20, less on denser cells,
+so on this channel it is ALWAYS-IMPOSSIBLE outside the smallest, sparsest cells.
 
 Recorded per item (`params`): the grid cell, n, m, alpha_U / alpha_D (SAT) or mean degree U / D
 (COL), prompt tokens; SAT hardness covariates (solution count, log2 solution density). Greedy, UC, WalkSAT and DPLL-b outcomes are the members'
@@ -59,7 +62,7 @@ VERTICAL, EVAL_ID = "A/H", "E3"
 LEXICON_PARTITIONED = False
 DOMAINS = ("SAT", "COL")
 SAT_ALPHAS = (3.0, 3.4, 3.8, 4.0, 4.26, 4.5, 4.8, 5.2, 6.0)
-COL_DEGREES = (3.0, 3.5, 4.0, 4.3, 4.69, 5.0, 5.4, 6.0, 6.5)
+COL_DEGREES = (2.5, 3.0, 3.4, 3.7, 4.0, 4.3, 4.69, 5.2, 6.0)
 NS = (10, 15, 20, 30, 40)
 SAT_LENGTH_THETA = 85  # clauses: alpha 4.26 at n = 20
 COL_LENGTH_THETA = 47  # pairs: mean degree 4.69 at n = 20
