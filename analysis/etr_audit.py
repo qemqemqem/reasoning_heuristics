@@ -4,8 +4,9 @@ answers match them (docs/HEURISTIC_TAXONOMY.md §3.3; 2026-12-02). No API calls.
     python analysis/etr_audit.py items [--workers 3]          # parts 1-3, every committed item file: analysis/out/etr_audit_items.{txt,json}
     python analysis/etr_audit.py runs RUN_DIR ... --out NAME  # part 4, scored or raw runs: analysis/out/NAME.{txt,json}
 
-The committed outputs: `runs` on the three 2026-12-02 smoke runs of the new evals (etr_audit_smoke; the runs sit in the
-smoke-new-evals worktree, not yet on main) and on the committed pilot runs (etr_audit_pilot, data/runs/2026-11-18-pc*).
+The committed outputs: `runs` on the three 2026-12-02 smoke runs of the new evals (etr_audit_smoke:
+data/runs/2026-12-02-smoke-new-{gpt-oss-20b,gpt-oss-120b}-thinking-low-deepinfra and -qwen3-14b-thinking-high, #97)
+and on the pilot runs (etr_audit_pilot: data/runs/2026-11-18-pc20-* and -pc40-*).
 
 Part 1, committed items. Every prediction an item lists whose member is an ETR member (ETR-default, ETR-1p, ETR/TFU,
 ETR-MONADIC), per item file and label. "Unique" means no listed member outside ETR gives an answer that the item's

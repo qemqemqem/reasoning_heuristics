@@ -311,7 +311,7 @@ ETR's dropping is match-driven: the alternative kept is the one the next premise
 
 **What the data say so far** (descriptive, small n).
 
-- **Smoke runs of the new evals** (2026-12-02: gpt-oss-20b and gpt-oss-120b at low effort, Qwen3-14B with thinking; read as scored with scorer-1.14.0 in the smoke-new-evals worktree; `analysis/out/etr_audit_smoke.txt`):
+- **Smoke runs of the new evals** (`data/runs/2026-12-02-smoke-new-*`, #97: gpt-oss-20b and gpt-oss-120b at low effort, Qwen3-14B with thinking, scored with scorer-1.14.0; `analysis/out/etr_audit_smoke.txt`):
   - **Entailment:** on items where an ETR member predicts, 20, 15 and 16 answers are wrong, of 240, 242 and 242 ok. Of those wrong answers, 16, 14 and 15 equal an ETR prediction, but none equals ETR's and no other member's: the matches are B1/G "undetermined" answers that NONE, the bounded propagators and others give too.
   - **SAT:** 47, 30 and 23 wrong answers equal ETR-CNF's, all false UNSATs that ALWAYS-UNSAT shares.
   - The smoke runs do not include A/H E5 or B4/C4 E1–E2. Nearly all entailment answers on the ETR-listed items are correct (A/H E4, B4/C4 E3–E5, I E8), so there are few chances to show a fallacy.

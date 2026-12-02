@@ -1,6 +1,6 @@
 # ETR audit: committed items and the overlay
 
-*Written by `python analysis/etr_audit.py items` (112 item files, 299 s). Definitions in the script's docstring. No API calls.*
+*Written by `python analysis/etr_audit.py items` (115 item files, 362 s). Definitions in the script's docstring. No API calls.*
 
 ## Part 1. ETR predictions listed on committed items
 
