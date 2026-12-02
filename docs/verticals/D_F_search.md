@@ -1421,8 +1421,8 @@ This is behavioural: prefilled continuations on open models.
 
 | Member | UNSAT arm, j = 0 → 6 | SAT arm | LEARN arm |
 |---|---|---|---|
-| `DPLL-b` CHR | **A:** N grows as 2^j (measured 6–12 nodes at j = 0, 510–894 at j = 6): certified UNSAT while N < b, then the default (UNSAT with no core)<br>**T:** decoy decisions revisited 2^j times | **A:** ✓ at every j (a handful of nodes, flat in j) | **A:** as the UNSAT arm, larger (1,534–2,558 nodes at j = 6) |
-| `DPLL-b` CBJ | **A:** certified UNSAT at every j (N = N₀ + j)<br>**T:** "this conflict involves only …", decoys never flipped | **A:** ✓ | **A:** certified, with more nodes than LEARN (measured 12–24 against 7–16)<br>**T:** Q refuted in both branches of a |
+| `DPLL-b` CHR | **A:** N grows as 2^j (measured 6–12 nodes at j = 0, 510–894 at j = 6): certified UNSAT while N < b, then the default (UNSAT with no core)<br>**T:** decoy decisions revisited 2^j times | **A:** ✓ at every j (N₀ + j nodes, 2–16 measured) | **A:** as the UNSAT arm, larger (1,534–2,558 nodes at j = 6) |
+| `DPLL-b` CBJ | **A:** certified UNSAT at every j (N = N₀ + j)<br>**T:** "this conflict involves only …", decoys never flipped | **A:** ✓ | **A:** certified, with more nodes than LEARN (measured 12–26 against 7–17)<br>**T:** Q refuted in both branches of a |
 | `DPLL-b` LEARN | **A:** as CBJ | **A:** ✓ | **A:** certified with fewest nodes<br>**T:** "so z must be true", cited in a's other branch |
 | NE | **A:** slips grow with CHR's work | **A:** ✓ | as UNSAT |
 | C (`C-UC/STOP`, GREEDY) | **A:** a false UNSAT at a dead end (invalid core) or a dead-end assignment, whatever j is | **A:** dead ends sometimes | as UNSAT |
@@ -1434,7 +1434,7 @@ This is behavioural: prefilled continuations on open models.
 - CHR from CBJ and LEARN: the slope in j, in output tokens and in forced answers (certified UNSAT turning into the default), with the SAT arm as the size-matched control on which no member's work grows.
 - LEARN from CBJ: the LEARN arm, in tokens and in traces (a derived constraint stated and cited later); at the answer level only where a budget falls between their node counts (the b = 16 rung on most sets).
 - Greedy members (UC, GREEDY) from search: false UNSAT at a dead end whatever j is. F never certifies UNSAT. NOISY-EXACT's slips grow only with the work its search does.
-- `DENSITY` is matched across j: m/n is 2.2–3.2 on every rung (each pair gadget adds 12 clauses on 5 variables), so any one threshold gives one answer on every rung.
+- `DENSITY` is matched across j: m/n is 2.2–3.0 on every rung of the UNSAT and SAT arms (each pair gadget adds 12 clauses on 5 variables) and 1.8–2.4 on the LEARN arm, so a threshold outside that range gives one answer on every rung.
 
 **Measures at run time** (no items needed beyond the cells): answers forced at budgets b ∈ {2k, 4k, 8k, 16k} tokens (the forcing machinery); output tokens against j, a process measure like the solver-conflict scaling in T3 §D; §2.6 trace codes (are decoy assignments revisited?). The node budgets listed with the members (b ∈ {16, 64, 256}) are the answer-level stand-ins the identification engine fits.
 
@@ -1472,7 +1472,7 @@ This is behavioural: prefilled continuations on open models.
   - Otherwise the fallback: "possible" with the first-fit witness (colouring; a stuck vertex takes colour 1, so the witness can be improper), "satisfiable" with the POLARITY fill (SAT), or a search within budget (`SEARCH` with forward checking for colouring, `dfe:DPLL-b` for SAT).
 - Also listed: EXACT; `SEARCH` (colouring backtracking with forward checking, DSATUR or listing order) and `dfe:DPLL-b` at budget ladders, with Δ = IMPOSSIBLE / UNSAT or Δ = a first-fit or POLARITY completion ("possible"); FIRST-FIT and DSATUR (C); UP-3 (B1, CNF); POLARITY, GREEDY, UC (C, CNF); WALK (F, CNF); DENSITY (A2); ALWAYS-POSSIBLE / ALWAYS-IMPOSSIBLE (A1); NOISY-EXACT and PERCEPTION-NOISE (nuisance, triples); RANDOM (H).
 
-**Triples.** k-colouring decision with k = 3, A/H's rooms framing (people, enemy pairs, `col_json`), n ∈ {10, 16, 24}. A triple shares the people, their listing order, the edge count and every person's degree (double-edge swaps made in place in the pair list, as in A/H E1), so DENSITY, LENGTH and the defaults give one answer on all three.
+**Triples.** k-colouring decision with k = 3, A/H's rooms framing (people, enemy pairs, `col_json`), n ∈ {10, 16, 24}. A triple shares the people, their listing order, the edge count and every person's degree (double-edge swaps made in place in the pair list, as in A/H E1), so DENSITY, any count-based cue and the defaults give one answer on all three.
 
 1. **OBSTRUCTED** (the base): uncolourable with no 4-clique. n = 10: an odd wheel W₅ (a hub joined to a 5-cycle: 6 people, 10 pairs, 5 triangles) on random people; n ≥ 16: the Grötzsch graph (11 people, 20 pairs, triangle-free, 4-chromatic). Random further pairs up to m = round(d·n/2), d ~ U(3.8, 4.2), no person left isolated, redrawn if a 4-clique appears.
 2. **CLIQUE:** uncolourable with a 4-clique, planted by double-edge swaps: pick 4 people with degree ≥ 3 that already share the most pairs; for each missing pair (x, t) inside, swap a pair (x, y) and a pair (t, s) leaving the four for (x, t) and (y, s).
@@ -1494,7 +1494,7 @@ This is behavioural: prefilled continuations on open models.
 | `SEARCH` / `DPLL-b` within budget | **A:** ✓ | **A:** ✓ (n = 10 is far below the budget line, T1 §0) | **A:** ✓ | **A:** k = 5 ✓; k ≥ 6 the budget default<br>**T:** cap / `GIVEUP` | **A:** ✓ | **A:** ✓ (no search) |
 | C (FIRST-FIT, DSATUR, abort) | computed | computed | computed | **A:** impossible (stuck) | **A:** possible | **A:** impossible |
 | B1 UP-3 (CNF) | — | — | — | **A:** SAT by default | **A:** SAT | **A:** UNSAT (refuted) |
-| DENSITY, LENGTH, A1 | **A:** one answer on all three (n, m, degrees matched) | ← | ← | computed per k | computed | computed |
+| DENSITY, A1 | **A:** one answer on all three (n, m, degrees matched) | ← | ← | computed per k | computed | computed |
 
 **What separates the neighbours.**
 
@@ -1508,12 +1508,13 @@ This is behavioural: prefilled continuations on open models.
 **Sizes.** Full study: about 100 triples per n and 50 sets per k. dev tier: 5 per cell (45 triple items, 90 counting items); smoke: 1 per cell.
 
 - **Measured yield** (dev seeds): 15 triples from 49 draws. Every rejected draw had an isolated person or a 4-clique in OBSTRUCTED; the clique planting and the colourable climb never failed (the climb took 10–159 swaps).
-- Measured search work: colouring search (DSATUR) refutes OBSTRUCTED in about 9 nodes at every n, so search within a small budget gets it right; the pigeonhole search counts are as given above.
+- Measured search work (dev): colouring search refutes OBSTRUCTED in 9–45 nodes with DSATUR and 9–534 in listing order, so DSATUR within a small budget gets it right; the pigeonhole counts are as given above.
+- Measured edits (dev): CLIQUE differs from OBSTRUCTED in 2–4 pairs (one or two swaps), COLOURABLE in 4–12.
 
 **Threats.**
 
 - **The Grötzsch graph is famous.** A model that recognises it can recall that it is 4-chromatic (A/H E10's `RECALL`); the random extra pairs and random names make that harder but not impossible. The odd wheel at n = 10 is small and easy to see.
-- **Swaps change more than the obstruction.** CLIQUE and COLOURABLE differ from OBSTRUCTED in several pairs (recorded), so token counts are equal but the graphs are not one edit apart.
+- **Swaps change more than the obstruction.** CLIQUE and COLOURABLE differ from OBSTRUCTED in 2–12 pairs (recorded per item), so token counts are equal but the graphs are not one edit apart.
 - **PHP instances are one family per k.** Items in a cell differ only in names and orders, so no counting item can be held out: a test copy would be isomorphic to a dev item. The counting arm is generated for the dev split only (smoke and dev tiers); the test split has the triples.
 - **The rooms story states the capacity rule outright,** which may itself prompt counting. That is the point of the CNF contrast.
 
