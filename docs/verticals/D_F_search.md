@@ -1396,14 +1396,15 @@ This is behavioural: prefilled continuations on open models.
   - moves ∈ {SWAP: add one item, or exchange one packed item for one unpacked item (default); SWAP+PAIRS: also 2-for-1 and 1-for-2};
   - rule ∈ {best (largest gain; default), first (first improving move in scan order)}.
   - Ties and the scan order go by ratio rank, not listing position (smaller moves first, then incoming items best ratio first, then outgoing items worst ratio first), so the member does not depend on the listing.
-- **`SECOND-BEST`** (nuisance). The most valuable maximal packing (no left-out item fits) below the optimum: what an improvement search that stops one step short, or a slip from the optimum, most often gives.
+- **`SECOND-BEST`** (nuisance). The runner-up packing: the most valuable maximal packing (no left-out item fits) below the optimum. It is what an improvement search that stops one step short, or a slip from the optimum, most often gives.
 - Also listed: the C members of C E2 (`INPUT-FIT`, `RATIO-SKIP`, `RATIO-PREFIX`, `VALUE`, `LARGEST-FIT`, `DIFF`, `RATIO+BEST-SINGLE`) and EXACT.
 
 **Task.** 0-1 knapsack, maximise value, C E2's prompt ("You can carry at most C kg …", items A, B, … as "value v, weight w") and answer line (letters in alphabetical order).
 
 - n ∈ {16, 18, 20}, cycled across bases. Values and weights 10–99.
-- **Values close to proportional to weights:** v = round(r·w + N(0, σ)), clipped to 10–99, one slope r ~ U(0.8, 1.25) per instance, σ = 3. Then the LP bound prunes little. With independent uniform values, branch and bound finds the optimum within a few nodes (median 1–2 at n = 16–20) and no item has five distinct answers (0 of 600 measured).
-- Capacity ⌊0.45 · Σw⌋. Every ratio v/w distinct (an item whose ratio repeats an earlier one is redrawn), so the ratio order is strict and listing-free. The optimum is unique.
+- **Values close to proportional to weights:** v = round(r·w + N(0, σ)), clipped to 10–99, one slope r ~ U(0.8, 1.25) per instance, σ = 3. Then the LP bound prunes little. With independent uniform values, branch and bound finds the optimum within a few nodes (median 1–2 at n = 16–20) and no item has five distinct answers (0 of about 530 measured).
+- Capacity ⌊0.45 · Σw⌋. Every ratio v/w distinct (an item whose ratio repeats an earlier one is redrawn), so the ratio order is strict and listing-free.
+- The optimum and the runner-up packing (the most valuable maximal packing below the optimum) are unique on every item, so EXACT and `SECOND-BEST` are each one packing. With near-proportional values several packings often tie one below the optimum: before this rule, 4 of 5 DEEP-BOUND bases in a dev run had a tie. A set-valued `SECOND-BEST` would need a new solution-set rule in the likelihood code and the identification engine.
 
 **Cells,** accepted by rejection sampling on the members' computed packings. t\* is the node at which complete branch and bound first reaches the optimum.
 
@@ -1411,7 +1412,7 @@ This is behavioural: prefilled continuations on open models.
 |---|---|---|
 | **SWAP-EASY** (control) | `RATIO-SKIP` ≠ optimum; `SWAP-LS` reaches the optimum in exactly one move | `SWAP-LS` and EXACT tie, greedy is wrong |
 | **SWAP-TRAP** | `RATIO-SKIP`, `SWAP-LS`, `BB-8`, `BB-32`, EXACT pairwise distinct (so swaps stall short of the optimum); 32 < t\* ≤ 64 | `SWAP-LS` vs EXACT; branch and bound gets there one rung past `BB-32` |
-| **DEEP-BOUND** | The same five pairwise distinct; t\* > 64; `BB-32` is neither a second-best maximal packing nor a swap local optimum | `BB-b` vs "one step short" and slips |
+| **DEEP-BOUND** | The same five pairwise distinct; t\* > 64; `BB-32` is neither the runner-up packing nor a swap local optimum | `BB-b` vs "one step short" and slips |
 
 - **Reading of "within about 32 nodes".** P1 asks both that branch and bound reach the optimum within about 32 nodes on the swap trap and that `BB-32` differ from EXACT on every non-control item. Both hold only if the optimum arrives just after node 32, so the trap takes 32 < t\* ≤ 64: `BB-64` = EXACT there. DEEP-BOUND takes t\* > 64, which keeps the cells disjoint.
 - Both non-control cells come from the same near-proportional draws as the control, so the value regime is not a confound between cells.
@@ -1419,7 +1420,7 @@ This is behavioural: prefilled continuations on open models.
 **Manipulations** (each base gives a set of three items: BASE, PERM, DECOY).
 
 - **PERM: permuted listing.** The same items in a new random order, renamed A, B, … down the new list. The permutation is redrawn until `INPUT-FIT`'s packing changes. Every ratio-ordered member (`RATIO-SKIP`, `SWAP-LS`, `BB-b`), `SECOND-BEST` and EXACT keep the same items (checked; the ratios are distinct, so there are no ties to move). Token counts equal BASE's.
-- **DECOY: a dominated decoy item** (heavier and less valuable than some listed item), inserted at a random position, with the items renamed down the list. It must leave `RATIO-SKIP` and the optimum unchanged, keep the ratios distinct and the optimum unique, and change both branch and bound's complete node count and its sequence of improving packings. Decoys that also change `BB-8`'s or `BB-32`'s packing are preferred, and which held is recorded. The decoy is drawn close to its dominating item (value 1–15 lower, weight 1–15 higher), so its ratio falls inside the ranks branch and bound reaches.
+- **DECOY: a dominated decoy item** (heavier and less valuable than some listed item), inserted at a random position, with the items renamed down the list. It must leave `RATIO-SKIP` and the optimum unchanged, keep the ratios distinct and the optimum and runner-up unique, and change both branch and bound's complete node count and its sequence of improving packings. Decoys that also change `BB-8`'s or `BB-32`'s packing are preferred, and which held is recorded. The decoy is drawn close to its dominating item (value 1–15 lower, weight 1–15 higher), so its ratio falls inside the ranks branch and bound reaches.
 - **Forced budgets** are a run-time condition, not an item set: the forcing machinery (`evals/force.py`, budget passes) cuts traces at fixed token budgets and forces an answer, to fit b against tokens.
 
 **Predictions** (A = answer, T = trace).
@@ -1448,7 +1449,11 @@ This is behavioural: prefilled continuations on open models.
 **Sizes.**
 
 - Full study: about 100 bases per cell (300 sets, 900 items), run on the four thinking settings plus the direct contrast (taxonomy §6 P1). dev tier: 5 bases per cell (45 items); smoke: 1 per cell.
-- **Measured yield** (4,000 draws, n cycled over 16, 18, 20): optimum not unique 37%; SWAP-EASY 14%, SWAP-TRAP 2.2%, DEEP-BOUND 0.35% of draws. A DEEP-BOUND base costs about 0.6 s of CPU. A decoy that changes the path is found for 13 of 15 SWAP-TRAP bases, 14 of 14 DEEP-BOUND bases and 7 of 15 SWAP-EASY bases; a permutation that moves `INPUT-FIT` for every base tried.
+- **Measured yield** (6,000 draws, n cycled over 16, 18, 20):
+  - rejected: the five named members not distinct and not SWAP-EASY 48%, optimum not unique 35%, runner-up not unique 10%, deep but `BB-32` a swap local optimum 0.4%;
+  - accepted: SWAP-EASY 6.0%, SWAP-TRAP 0.82%, DEEP-BOUND 0.13% of draws.
+  - A draw costs about 4 ms of CPU, so a DEEP-BOUND base costs about 3 s.
+  - A decoy that changes the path is found for 42 of 49 SWAP-TRAP bases (41 also change `BB-8` or `BB-32`), 7 of 8 DEEP-BOUND bases (all 7 change one) and 14 of 30 SWAP-EASY bases. A base with no valid decoy is discarded. A permutation that moves `INPUT-FIT` was found for every base tried.
 - n stops at 20 although P1 allows 24: the validator enumerates all subsets (n ≤ 22) and the decoy adds an item.
 
 **Threats.**
@@ -1512,7 +1517,7 @@ The example library ([D_F_search_questions.md](D_F_search_questions.md)) was pro
 | E6 | Probes: the item's clauses + "Here is an assignment: …" (the model's own wrong answer) + list the violated clauses. Colouring: random graphs at the measured 50%-colourability density, c = 3, n ∈ {20, 30}, with an edge echo after the answer | Probe only infeasible answers. Controls: feasible assignments, whose correct answer is [] | — | One probe per wrong answer (about 1,500 per model) |
 | E7 | SAT: random 3-SAT at about 0.8 *n\**_BE with 1–4 solutions. TSP: n ∈ {10, 12, 14} cities on an integer grid 0–60, rounded Euclidean distances given as a table | **S_h:** flip h variables of a solution s₀. Accept if the nearest solution is at distance h and WalkSAT from the seed reaches s₀ in ≥ 50% of 60 runs, with a median ≤ 2h flips. **SD:** greedy descent (WalkSAT, p = 0) from 3,000 random starts; keep V = 1, LM0 endpoints at Hamming ≥ n/3 from every solution; take the one with the largest median flips to a solution; **accept only if that median is ≥ 10× S8's.** **SR:** V ∈ [m/10, m/6]. **TSP S-2opt:** a FIRST-improvement 2-opt optimum 6–18% above optimal. **TSP S-cross:** 2–3 crossings, with a FIRST descent ending at a non-global optimum | The same prompt with the seed line swapped | n = 12: the deepest decoy had a median of 12 flips, so **no n = 12 decoy passes the SD rule**. WALK-k escapes 98% of the time, while MIN-CONFLICTS stays stuck (0%). Use n ≥ 20; yield to be measured. TSP (n = 8): a valid S-2opt / S-cross set at the 19th instance |
 | E8 | Source traces: BE traces of same-split E2/E4 items, balanced across D/F/C labels and correctness | Cuts only at sentence boundaries. Relevant edit = flip the last written value of the most recent decided variable. Control edit = reword one connective | Prefix + forced answer; prefix + edit + resume within the remaining budget | — |
-| E9 | Weights 10–99; values round(r·w + N(0, 3)), r ~ U(0.8, 1.25), clipped to 10–99; capacity ⌊0.45Σw⌋; n ∈ {16, 18, 20} | Distinct ratios (repeats redrawn); unique optimum; the cell rules of §2.7 E9 on the computed packings | PERM: a listing that moves `INPUT-FIT`; DECOY: a dominated item that changes branch and bound's path but not greedy or the optimum | SWAP-EASY 14%, SWAP-TRAP 2.2%, DEEP-BOUND 0.35% of draws |
+| E9 | Weights 10–99; values round(r·w + N(0, 3)), r ~ U(0.8, 1.25), clipped to 10–99; capacity ⌊0.45Σw⌋; n ∈ {16, 18, 20} | Distinct ratios (repeats redrawn); unique optimum and runner-up packing; the cell rules of §2.7 E9 on the computed packings | PERM: a listing that moves `INPUT-FIT`; DECOY: a dominated item that changes branch and bound's path but not greedy or the optimum | SWAP-EASY 6.0%, SWAP-TRAP 0.82%, DEEP-BOUND 0.13% of draws (about 3 s of CPU per DEEP-BOUND base) |
 
 ### 2.10 Coverage: which sets can push which theory's weight down
 
