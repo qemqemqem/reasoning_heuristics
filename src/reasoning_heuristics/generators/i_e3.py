@@ -52,6 +52,14 @@ CELL_NOTES = {
     "L-HINT": "Arm L-HINT: L plus a legend giving the relational reading.",
 }
 
+HYPOTHESES = {  # the question library's pre-registered eval-level predictions (I_cross_formalism_questions.md)
+    "H-structure": "No dial effect: π on C-SCRAMBLE, C-NEUTRAL, C-HINT, L-NEUTRAL, L-HINT all within ±0.05 of G.",
+    "H-formalism": "No dial effect (|Δ| <= 0.05, HINT − NEUTRAL within ±0.05) while all C/L arms differ from G by HAI >= 0.10.",
+    "H-translate": "Monotone dial: graph-home weight SCRAMBLE < NEUTRAL < HINT, with Δπ(HINT − SCRAMBLE) >= 0.10 and the change in tau predicting the change in π (fitted slope 0.5-2 of the latent model's prediction).",
+    "H-length": "HINT and NEUTRAL (token-matched) equal; SCRAMBLE equal to C (same tokens).",
+    "H-surface": "C-arms and L-arms differ by the same surface shift as in E1; no dial effect.",
+}
+
 
 def cells(params: dict[str, Any]) -> list[str]:
     return list(CELLS)
@@ -81,7 +89,7 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
         encs = [U.encode(base, c, index_perm=perm if c == "C-SCRAMBLE" else None) for c in CELLS]
         extra = {c: {"header_tolerance": p["header_tolerance"]} for c in CELLS}
         extra["C-SCRAMBLE"].update({"index_perm": perm, "scramble_draws": draws, "index_fingerprints_scrambled": keys})
-        set_items = U.build_set(EVAL_ID, __name__, base, encs, tier, NOTES, CELL_NOTES, extra)
+        set_items = U.build_set(EVAL_ID, __name__, base, encs, tier, NOTES, CELL_NOTES, HYPOTHESES, extra)
         problems = check_set(set_items)
         if problems:
             raise RuntimeError(f"I E3 base {base.seed}: {problems}")

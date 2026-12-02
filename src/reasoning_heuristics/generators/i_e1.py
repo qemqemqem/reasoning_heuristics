@@ -43,8 +43,10 @@ Readings and deviations (also in the PR):
   of them, and on these bases they spread like EXACT), ETR (n/c on colouring sets, §0.2 fact 5),
   PERCEPTION-NOISE (the E4 cell-c member).
 - The hypothesis-level likelihood ratios (H-structure, H-formalism, ...) and `set_disconfirms` of
-  the library rest on illustrative reference profiles (§2.10); items carry the member-level
-  uniform-slip table only, as every generator does. The hypotheses are tested by fitting π.
+  the library rest on illustrative reference profiles (§2.10) and are not built; items carry the
+  member-level uniform-slip table, as every generator does, and in `extra.vertical_hypotheses` each
+  hypothesis's pre-registered eval-level threshold (the question library's text) and CoT prediction
+  (§2.5). The hypotheses are tested by fitting π.
 - Token counts are the repo's proxy (`tokens.PROXY_NAME`), not o200k.
 """
 
@@ -70,6 +72,14 @@ CELL_NOTES = {
     "L": "Encoding L (premises, English): formalism only vs S (same exams, same slots).",
 }
 
+HYPOTHESES = {  # the question library's pre-registered eval-level predictions (I_cross_formalism_questions.md)
+    "H-structure": "Pooled over E1: every |Δπ_h(e, G)| 90% interval within ±0.05 (TOST); omnibus shared-π vs encoding-specific-π: ΔELPD < 2 SE and parametric-bootstrap LRT p > .05; cross-encoding / retest agreement ratio R >= 0.9; fingerprint distance <= 0.05.",
+    "H-formalism": "Home-advantage index HAI >= 0.10 (lower 95% > 0.05), using only components identifiable on E1 items: graph-home DSATUR (= DPLL-DSATUR) and LF weight higher on G/S than C/L; CNF/logic-home GUC-DET, DPLL-OCC and the collapse members (POLARITY, GREEDY, FIRST, BICOND, ONL; answer IMPOSSIBLE) higher on C/L than G/S; R <= 0.8.",
+    "H-translate": "Translation rate tau_C, tau_L >= 0.5 (κ-corrected); answer-trace association odds ratio >= 2 (graph-home answers in translated C/L traces); π on C/L lies on the segment between the C/L-home and G profiles.",
+    "H-length": "Valid-answer fingerprint distributions equal across encodings (total-variation distance <= 0.05) even where accuracy differs; accuracy differences absorbed by length-dependent slips (see E2).",
+    "H-surface": "Δπ(S − G) and Δπ(L − C) equal and non-zero (>= 0.10); Δπ(C − G) and Δπ(L − S) within ±0.05.",
+}
+
 
 def cells(params: dict[str, Any]) -> list[str]:
     return list(CELLS)
@@ -81,7 +91,7 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
     stats = GenStats()
     items = []
     for base in U.select_bases(tier, seed, per_cell, p, stats):
-        set_items = U.build_set(EVAL_ID, __name__, base, [U.encode(base, c) for c in CELLS], tier, NOTES, CELL_NOTES)
+        set_items = U.build_set(EVAL_ID, __name__, base, [U.encode(base, c) for c in CELLS], tier, NOTES, CELL_NOTES, HYPOTHESES)
         problems = check_set(set_items)
         if problems:
             raise RuntimeError(f"I E1 base {base.seed}: {problems}")

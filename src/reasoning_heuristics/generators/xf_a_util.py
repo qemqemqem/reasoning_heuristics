@@ -102,6 +102,27 @@ E1_FILTERS = [
 ]
 FINGERPRINTS = {"LIST": "FF-LIST (C1)", "LABEL": "FF-LABEL (C1)", "DSATUR": "DSATUR (C2)", "LF": "LF (C1)",
                 "GUC": "GUC-DET (C2)", "OCC": "DPLL-OCC (D)"}
+# I §2.5: the pre-registered chain-of-thought predictions of the vertical's hypotheses (TR codes: §2.5's table)
+COT_HYPOTHESES = {
+    "H-structure": "No requirement on vocabulary; the commitment pattern mapped to the canonical instance is the same "
+                   "member's across the encodings of a set.",
+    "H-formalism": "T = 1 (TR1 or TR2 in the first 1,500 thinking tokens) on < 20% of traces; TR3 dominated by the "
+                   "encoding's own lexicon; member codes of the home formalism (forced moves and clause references on C; "
+                   "'suppose' and premise numbers on L; neighbour colours on G/S).",
+    "H-translate": "T = 1 on >= 50% of C and L traces; graph-lexicon share >= 0.6 after the translation event; TR4 "
+                   "(the answer mapped back) before the answer.",
+    "H-length": "K11 misquote rate per statement equal across encodings at matched tokens.",
+    "H-surface": "No trace prediction beyond H-formalism's lexicon split by surface (English vs symbols).",
+}
+
+
+def vertical_hypotheses(eval_level: dict[str, str]) -> dict[str, dict[str, str]]:
+    """The vertical-level hypotheses on an item: the eval's pre-registered threshold (the question
+    library's text) and the CoT prediction. The hypothesis-level likelihood ratios of the library
+    rest on illustrative reference profiles and are not built; the hypotheses are tested by fitting π."""
+    return {h: {"eval_prediction": eval_level[h], "cot_prediction": COT_HYPOTHESES[h]} for h in COT_HYPOTHESES}
+
+
 BASE_DEFAULTS = {"n": 12, "m": 18, "min_partitions": 20, "max_partitions": 200_000, "max_attempts": 20_000}
 
 
@@ -461,7 +482,8 @@ def _roles(preds: dict[str, Any], enc: str, fingerprints: dict[str, str]) -> dic
 
 
 def make_xf_item(*, eval_id: str, generator: str, base: Base, enc: Encoding, set_id: str, tier: str, source_hash: str | None,
-                 cell_note: str, notes: str, g_tokens: int, extra_params: dict[str, Any] | None = None):
+                 cell_note: str, notes: str, g_tokens: int, hypotheses: dict[str, str],
+                 extra_params: dict[str, Any] | None = None):
     task = ColouringTask(base.task.graph, K, (), base.task.answer_order if enc.answer_order else None)
     specs = member_specs(enc.code, enc.cnf_spec)
     formalism, surface, what = ENCODINGS[enc.code]
@@ -481,6 +503,7 @@ def make_xf_item(*, eval_id: str, generator: str, base: Base, enc: Encoding, set
         ground_truth=ground_truth(base, task), specs=specs, channel=channel, seed=base.seed, tier=tier,
         generator=generator, base_hash=base.hash, source_hash=source_hash, pair_id=f"I-{base.hash[:10]}",
         params=params, notes=notes, cell_note=cell_note, roles={},
+        extra={"vertical_hypotheses": vertical_hypotheses(hypotheses)},
     )
     roles = _roles(item.predictions, enc.code, base.fingerprints)
     for lbl, text in roles.items():
@@ -489,7 +512,8 @@ def make_xf_item(*, eval_id: str, generator: str, base: Base, enc: Encoding, set
 
 
 def build_set(eval_id: str, generator: str, base: Base, encodings: list[Encoding], tier: str, notes: str,
-              cell_notes: dict[str, str], extra_params: dict[str, dict[str, Any]] | None = None) -> list:
+              cell_notes: dict[str, str], hypotheses: dict[str, str],
+              extra_params: dict[str, dict[str, Any]] | None = None) -> list:
     """One item per encoding; the first is the set's base item (no source), the others are derived
     from it (they pose the same content, so every item's base hash is the base's content hash)."""
     sid = set_hash(base.seed, f"I-{eval_id}")
@@ -498,7 +522,8 @@ def build_set(eval_id: str, generator: str, base: Base, encodings: list[Encoding
     for i, enc in enumerate(encodings):
         items.append(make_xf_item(eval_id=eval_id, generator=generator, base=base, enc=enc, set_id=sid, tier=tier,
                                   source_hash=None if i == 0 else base.hash, cell_note=cell_notes.get(enc.code, ""),
-                                  notes=notes, g_tokens=g_tokens, extra_params=(extra_params or {}).get(enc.code)))
+                                  notes=notes, g_tokens=g_tokens, hypotheses=hypotheses,
+                                  extra_params=(extra_params or {}).get(enc.code)))
     return items
 
 

@@ -48,6 +48,14 @@ CELL_NOTES = {
     "C-DIMACS": "Encoding C-DIMACS (CNF in DIMACS numbers): C's clauses in fewer tokens.",
 }
 
+HYPOTHESES = {  # the question library's pre-registered eval-level predictions (I_cross_formalism_questions.md)
+    "H-structure": "G-PAD, X and C-DIMACS have the same π as G and C (all |Δπ| within ±0.05).",
+    "H-formalism": "Δπ(G → G-PAD) within ±0.05 (tokens alone change nothing); Δπ(G → X) >= 0.10 toward CNF-home members; π(X) ≈ π(C) ≈ π(C-DIMACS).",
+    "H-translate": "X behaves like G (transparent atoms are translated: tau_X >= 0.8); C-DIMACS like C.",
+    "H-length": "Accuracy drop G → G-PAD >= 80% of the G → C drop, π equal on all five; the variant H-length-sel predicts π(G-PAD) ≈ π(C) (within ±0.05) and ≠ π(G).",
+    "H-surface": "All five encodings here are symbolic: no differences beyond ±0.05.",
+}
+
 
 def cells(params: dict[str, Any]) -> list[str]:
     return list(CELLS)
@@ -63,7 +71,7 @@ def generate(tier: str, seed: int, per_cell: int | None = None, **params) -> tup
         encs = [U.encode(base, c) for c in CELLS]
         ladder.update({e.code: tokens.count(e.prompt) for e in encs})
         extra = {c: {"ladder_prompt_tokens": ladder, "pad_tolerance": p["pad_tolerance"]} for c in CELLS}
-        set_items = U.build_set(EVAL_ID, __name__, base, encs, tier, NOTES, CELL_NOTES, extra)
+        set_items = U.build_set(EVAL_ID, __name__, base, encs, tier, NOTES, CELL_NOTES, HYPOTHESES, extra)
         problems = check_set(set_items)
         if problems:
             raise RuntimeError(f"I E2 base {base.seed}: {problems}")
