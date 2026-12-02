@@ -1,0 +1,258 @@
+"""B1/G E1-E3 generators (tag b1-a): the three-way members against brute force, the library's
+renderings and computed predictions, the scorer's three-way format, and the generated sets."""
+
+import itertools
+import json
+
+import numpy as np
+import pytest
+
+from libparse import library
+from reasoning_heuristics.evals import scoring
+from reasoning_heuristics.generators import b1_a_util as U
+from reasoning_heuristics.generators import b1_e1
+from reasoning_heuristics.heuristics import b1_a as M
+from reasoning_heuristics.heuristics.base import run
+from reasoning_heuristics.problems.entailment import formula as F
+from reasoning_heuristics.validate.checks import check_leakage, run_checks
+from reasoning_heuristics.validate.independent import independent_truth
+
+ATOMS = [U.atom(c, o) for c, o in zip(U.COLOURS, list(U.OBJECTS))][:7]
+
+
+def _random_task(rng, n_atoms=5, n_prem=6, horn=False):
+    atoms = ATOMS[:n_atoms]
+    prem = []
+    for _ in range(n_prem):
+        kind = rng.integers(4)
+        a, b, c = (atoms[i] for i in rng.choice(n_atoms, 3, replace=False))
+        if kind == 0:
+            prem.append(U.lit(a, bool(rng.integers(2))))
+        elif kind == 1:
+            prem.append(U.rule([U.lit(a)], U.lit(b, bool(rng.integers(2)))))
+        elif kind == 2:
+            prem.append(U.rule([U.lit(a), U.lit(b)], U.lit(c, bool(rng.integers(2)))))
+        elif horn:
+            prem.append(("nand", (U.lit(a), U.lit(b))))
+        else:
+            prem.append(U.disj(U.lit(a), U.lit(b)))
+    return U.task_of(prem, atoms[int(rng.integers(n_atoms))])
+
+
+def _truth_table(task):
+    q = M.query(task)
+    atoms = F.atoms_of(list(task.premises) + [task.probe])
+    models = F.models(list(task.premises), atoms)
+    if not models:
+        return "X"
+    vals = {w[q[0]] == q[1] for w in models}
+    return M.TRUE if vals == {True} else M.FALSE if vals == {False} else M.UND
+
+
+def _consistent_tasks(n, horn=False, seed=0):
+    rng = np.random.default_rng(seed)
+    out = []
+    while len(out) < n:
+        t = _random_task(rng, horn=horn)
+        if _truth_table(t) != "X":
+            out.append(t)
+    return out
+
+
+# --- members against brute force -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("task", _consistent_tasks(60), ids=lambda t: str(abs(hash(t)) % 10_000))
+def test_exact_and_soundness_against_truth_table(task):
+    g = _truth_table(task)
+    assert M.exact3(task) == g
+    assert independent_truth(task.to_json())["answer"] == g
+    # B1 members are sound: a determinate answer is the truth
+    for name, params in [("UP-k/R", {"k": None}), ("UP-k/R", {"k": 1}), ("UP-k/R", {"k": None, "R": ["MP"]}),
+                         ("UP-PASS-p", {"p": 1}), ("UP-REFUTE-k", {"k": None}), ("RES-w,k", {"w": 2, "k": None}),
+                         ("RES-w,k", {"w": 3, "k": 2}), ("PREMISE-SUBSET", {"sel": "SHORT", "m": 2}),
+                         ("BC-b", {"b": 20}), ("FC-budget-b", {"b": 3}), ("DPLL-b", {"b": 2})]:
+        ans = run("entailment", name, task, params).answer
+        assert ans in (M.UND, g), (name, params, ans, g)
+    # DPLL to full depth is exact
+    assert run("entailment", "DPLL-b", task, {"b": 8}).answer == g
+
+
+def _p_brute(task):
+    q = M.query(task)
+    atoms = F.atoms_of(list(task.premises) + [task.probe])
+    models = F.models(list(task.premises), atoms)
+    return sum(w[q[0]] == q[1] for w in models) / len(models)
+
+
+@pytest.mark.parametrize("task", _consistent_tasks(40, seed=1), ids=lambda t: str(abs(hash(t)) % 10_000))
+def test_p_true_against_enumeration(task):
+    assert M.p_true(task.premises, M.query(task)) == pytest.approx(_p_brute(task))
+
+
+@pytest.mark.parametrize("task", _consistent_tasks(25, seed=2), ids=lambda t: str(abs(hash(t)) % 10_000))
+@pytest.mark.parametrize("facts", [False, True])
+def test_keep_probability_against_enumeration(task, facts):
+    g = M.exact3(task)
+    if g == M.UND:
+        return
+    q = M.query(task)
+    lit = q if g == M.TRUE else M.neg(q)
+    eps = 0.1
+    prem = task.premises
+    drop = [i for i, p in enumerate(prem) if facts or p[0] != "lit"]
+    total = 0.0
+    for kept in itertools.product((True, False), repeat=len(drop)):
+        keep = {i for i, k in zip(drop, kept) if k} | {i for i in range(len(prem)) if i not in drop}
+        sub = U.task_of([prem[i] for i in sorted(keep)], q[0])
+        if _truth_table(sub) == g:
+            total += np.prod([(1 - eps) if k else eps for k in kept])
+    assert M.keep_probability(prem, lit, eps, facts)[0] == pytest.approx(total)
+
+
+@pytest.mark.parametrize("m", [1, 2, 3, 4])
+def test_complete_clause_gadget_has_b_star_m_minus_1(m):
+    h = ATOMS[0]
+    ys = ATOMS[1:1 + m]
+    prem = [U.clause_premise([(h, True)] + [(y, bool(s)) for y, s in zip(ys, signs)])
+            for signs in itertools.product((True, False), repeat=m)]
+    task = U.task_of(prem, h)
+    assert M.exact3(task) == M.TRUE
+    assert M.dpll_depths(task.premises, M.query(task), 6)[0] == m - 1
+    assert run("entailment", "DPLL-b", task, {"b": m - 1}).answer == M.TRUE
+    if m >= 2:
+        assert run("entailment", "DPLL-b", task, {"b": m - 2}).answer == M.UND
+        assert run("entailment", "UP-k/R", task, {"k": None}).answer == M.UND
+
+
+def test_up_rounds_on_a_chain_and_refutation():
+    a = ATOMS
+    chain = [U.lit(a[0])] + [U.rule([U.lit(a[i])], U.lit(a[i + 1])) for i in range(4)]
+    t = U.task_of(chain[::-1], a[4])
+    assert [run("entailment", "UP-k/R", t, {"k": k}).answer for k in (3, 4)] == [M.UND, M.TRUE]
+    # reversed presentation: one Gauss-Seidel pass per link (facts known first)
+    assert [run("entailment", "UP-PASS-p", t, {"p": p}).answer for p in (3, 4)] == [M.UND, M.TRUE]
+    assert run("entailment", "UP-PASS-p", U.task_of(chain, a[4]), {"p": 1}).answer == M.TRUE
+    # 2-way dilemma: reductio (b* = 0) and RES-2, but not forward UP or FC
+    dil = [U.disj(U.lit(a[0]), U.lit(a[1])), U.rule([U.lit(a[0])], U.lit(a[2])), U.rule([U.lit(a[1])], U.lit(a[2]))]
+    t = U.task_of(dil, a[2])
+    assert run("entailment", "UP-k/R", t, {"k": None}).answer == M.UND
+    assert run("entailment", "UP-REFUTE-k", t, {"k": 1}).answer == M.UND
+    assert run("entailment", "UP-REFUTE-k", t, {"k": 2}).answer == M.TRUE
+    assert run("entailment", "RES-w,k", t, {"w": 2, "k": None}).answer == M.TRUE
+    assert run("entailment", "RES-w,k", t, {"w": 1, "k": None}).answer == M.UND
+    assert run("entailment", "CLOSED-WORLD", t, {}).answer == M.FALSE
+
+
+# --- the question library --------------------------------------------------------------------------
+
+LIB_MEMBERS = {"UP-2": ("UP-k/R", {"k": 2}), "UP-4": ("UP-k/R", {"k": 4}), "UP-inf": ("UP-k/R", {"k": None}),
+               "FC-inf (MP only)": ("UP-k/R", {"k": None, "R": ["MP"]}),
+               "RES-2 (3 rounds)": ("RES-w,k", {"w": 2, "k": 3}), "UP-PASS-1": ("UP-PASS-p", {"p": 1}),
+               "UP-REFUTE-inf": ("UP-REFUTE-k", {"k": None}), "PS(SHORT,2)": ("PREMISE-SUBSET", {"sel": "SHORT", "m": 2}),
+               "PS(TYPE:disjunction)": ("PREMISE-SUBSET", {"sel": "TYPE", "T": "disjunction"}),
+               "BC-10": ("BC-b", {"b": 10}), "BICONDITIONAL": ("BICOND/TFU", {}), "DROP-CONJUNCT": ("DROP-CONJUNCT", {}),
+               "CLOSED-WORLD": ("CLOSED-WORLD", {}), "FIRST": ("FIRST/TFU", {}), "FREQ": ("FREQ/TFU", {"theta": 1}),
+               "NONE": ("NONE/TFU", {}), "EXACT": ("EXACT/TFU", {}), "FC-budget-8": ("FC-budget-b", {"b": 8}),
+               "ETR (PyETR)": ("ETR/TFU", {})}
+# Documented readings (module docstrings): the zoo's FIRST rewrites every disjunction, the library's only
+# binary ones; the zoo's ETR view of "not all of" differs from the library's.
+LIB_EXCEPTIONS = {("E2-d", "FIRST"), ("E2-d", "ETR (PyETR)")}
+
+
+def _lib_items():
+    return [r for r in library("B1_G_relax_decompose") if r["eval_id"] in ("E1", "E2", "E3") and "bare" not in r["cell"]]
+
+
+@pytest.mark.parametrize("rec", _lib_items(), ids=lambda r: r["item_id"])
+def test_library_renderings_and_predictions(rec):
+    prem, probe, query_first = U.parse_prompt(rec["prompt"])
+    task = U.task_of(prem, probe[1])
+    assert U.render_prompt(task, query_first=query_first) == rec["prompt"]
+    assert independent_truth(task.to_json())["answer"] == rec["ground_truth"] == M.exact3(task)
+    for label, lib in rec["predictions"].items():
+        if (rec["item_id"], label) in LIB_EXCEPTIONS:
+            continue
+        if label.startswith(("PS(RECENT", "PS(FIRST")):
+            sel, j = label[3:-1].split(",")
+            name, params = "PREMISE-SUBSET", {"sel": sel, "j": int(j)}
+        elif label in LIB_MEMBERS:
+            name, params = LIB_MEMBERS[label]
+        else:
+            continue
+        assert run("entailment", name, task, params).answer == lib.split(" ")[0], label
+
+
+# --- the scorer's three-way format ------------------------------------------------------------------------
+
+
+def _scored(text, gt="TRUE"):
+    task = U.task_of([U.lit(ATOMS[0])], ATOMS[0])
+    item = {"item_id": "x", "answer_format": U.ANSWER_FORMAT, "instance": task.to_json(), "ground_truth": {"answer": gt},
+            "predictions": {}, "extra": {"outcome_classes": {"answer = TRUE": "TRUE", "answer = FALSE": "FALSE",
+                                                             "answer = UNDETERMINED": "UNDETERMINED", "answer = other": "_other"},
+                                         "channel": "answer", "channel_spec": U.channel().to_json()},
+            "content_hash": "c", "presentation_hash": "p", "base_hash": "c", "set_id": "s", "vertical": "B1/G",
+            "eval_id": "E1", "cell": "x", "domain": "entailment"}
+    return scoring.score_response(item, scoring.ResponseView(text, None, "stop"))
+
+
+@pytest.mark.parametrize("text,cat,ans", [
+    ("Reasoning...\nANSWER: TRUE", "ok", "TRUE"),
+    ("so it follows.\n**ANSWER: FALSE**", "ok", "FALSE"),
+    ("cannot be settled\nANSWER: UNDETERMINED", "ok", "UNDETERMINED"),
+    ("undetermined", "ok", "UNDETERMINED"),
+    ("ANSWER: unknown", "declared_impossible", None),
+    ("ANSWER: maybe", "parse_fail", None),
+])
+def test_scorer_three_way(text, cat, ans):
+    rec = _scored(text)
+    assert rec["category"] == cat
+    assert rec["parsed"] == ans
+    if ans is not None:
+        assert rec["outcome_class"] == f"answer = {ans}"
+        assert rec["correct"] is (ans == "TRUE")
+
+
+# --- E1 -----------------------------------------------------------------------------------------------------
+
+
+def test_e1_smoke_validates_and_is_deterministic():
+    items, stats = b1_e1.generate("smoke", 3)
+    assert stats["accepted"] == len(b1_e1.CONFIGS) and len(items) == len(b1_e1.cells({}))
+    assert {it.cell for it in items} == set(b1_e1.cells({}))
+    report = run_checks(items, b1_e1.check_set)
+    assert report["failures"] == []
+    again, _ = b1_e1.generate("smoke", 3)
+    assert [json.dumps(i.to_json(), sort_keys=True) for i in items] == [json.dumps(i.to_json(), sort_keys=True) for i in again]
+    test, _ = b1_e1.generate("test", 3, per_cell=1, configs=b1_e1.CONFIGS[:4])
+    assert check_leakage(items + test) == []
+
+
+def test_e1_depth_is_d_by_independent_forward_chaining():
+    items, _ = b1_e1.generate("smoke", 5, configs=[("chain", 4, 12, 112), ("ladder", 4, 12, 112), ("tree", 3, 12, 112)])
+    for it in items:
+        if it.params["version"] != "det":
+            continue
+        prem = [F.from_json(p) for p in it.instance["premises"]]
+        known = {(p[1], p[2]) for p in prem if p[0] == "lit"}
+        q = it.instance["probe"][1]
+        rounds = 0
+        while not any(a == q for a, _ in known):
+            new = set()
+            for p in prem:
+                if p[0] == "if":
+                    body = [p[1]] if p[1][0] == "lit" else list(p[1][1])
+                    if all((b[1], b[2]) in known for b in body):
+                        new.add((p[2][1], p[2][2]))
+            assert new - known, "forward chaining stalled"
+            known |= new
+            rounds += 1
+        assert rounds == it.params["d"]
+
+
+def test_e1_split_colours_are_disjoint():
+    dev, _ = b1_e1.generate("smoke", 2, configs=b1_e1.CONFIGS[:2])
+    test, _ = b1_e1.generate("test", 2, per_cell=1, configs=b1_e1.CONFIGS[:2])
+    words = lambda its: {U.atom_parts(a)[0] for it in its for a in F.atoms_of([F.from_json(p) for p in it.instance["premises"]])}
+    assert words(dev) <= set(U.colours_for("dev")) and words(test) <= set(U.colours_for("test"))
