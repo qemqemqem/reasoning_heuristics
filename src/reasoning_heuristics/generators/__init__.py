@@ -35,6 +35,9 @@ REGISTRY: dict[tuple[str, str], str] = {
     # D/F search
 
     # E message passing
+    ("E", "E4"): "reasoning_heuristics.generators.e_e4",
+    ("E", "E5"): "reasoning_heuristics.generators.e_e5",
+    ("E", "E6"): "reasoning_heuristics.generators.e_e6",
 
     # I cross-formalism
 
