@@ -1,0 +1,36 @@
+{
+ "vertical": "B4/C4",
+ "eval_id": "E4",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "SomeAB·catA·Qf",
+  "SomeAB·catA·cf",
+  "SomeAB·catB·Qf",
+  "SomeAB·catB·cf",
+  "SomeBA·catA·Qf",
+  "SomeBA·catA·cf",
+  "SomeBA·catB·Qf",
+  "SomeBA·catB·cf",
+  "Ctrl·catA·Qf",
+  "Ctrl·catA·cf",
+  "Ctrl·catB·Qf",
+  "Ctrl·catB·cf"
+ ],
+ "generation": {
+  "attempts": 1,
+  "accepted": 1,
+  "rejections": {}
+ },
+ "path": "data/items/smoke/B4C4_E4_smoke_s1.jsonl",
+ "validation": {
+  "items": 12,
+  "sets": 1,
+  "items_passed": 12,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -121,9 +121,57 @@ def worlds(atom_list: list[str]) -> Iterable[World]:
         yield dict(zip(atom_list, bits))
 
 
+_ENUMERATE_UP_TO = 8  # above this many atoms, `models` prunes partial worlds instead of enumerating them all
+
+
+def _partial_value(f: Formula, w: World) -> bool | None:
+    """Kleene value of f under a partial world (None: not yet determined)."""
+    op = f[0]
+    if op == "lit":
+        v = w.get(f[1])
+        return None if v is None else v == f[2]
+    if op in ("and", "or", "nand", "nor"):
+        vals = [_partial_value(g, w) for g in f[1]]
+        if op in ("and", "nand"):
+            r = False if False in vals else (None if None in vals else True)
+            return r if op == "and" else (None if r is None else not r)
+        r = True if True in vals else (None if None in vals else False)
+        return r if op == "or" else (None if r is None else not r)
+    a, b = _partial_value(f[1], w), _partial_value(f[2], w)
+    if op == "if":
+        return True if a is False or b is True else (False if a is True and b is False else None)
+    if op == "iff":
+        return None if a is None or b is None else a == b
+    raise ValueError(op)
+
+
 def models(premises: list[Formula], atom_list: list[str] | None = None) -> list[World]:
+    """Every world over `atom_list` that satisfies the premises, in `worlds` (truth-table) order.
+
+    Above `_ENUMERATE_UP_TO` atoms the same list is built depth first in that order, abandoning a
+    partial world as soon as a premise is false under it (B4/C4 E3's chains have up to 17 atoms).
+    A premise can only turn false when one of its atoms is set, so only those premises are checked."""
     atom_list = atom_list if atom_list is not None else atoms_of(premises)
-    return [w for w in worlds(atom_list) if all(evaluate(p, w) for p in premises)]
+    if len(atom_list) <= _ENUMERATE_UP_TO:
+        return [w for w in worlds(atom_list) if all(evaluate(p, w) for p in premises)]
+    mentions = [set(atoms(p)) for p in premises]
+    touched = [[p for p, m in zip(premises, mentions) if a in m] for a in atom_list]
+    out: list[World] = []
+    w: World = {}
+
+    def rec(i: int) -> None:
+        if i == len(atom_list):
+            if all(evaluate(p, w) for p in premises):
+                out.append(dict(w))
+            return
+        for value in (True, False):
+            w[atom_list[i]] = value
+            if not any(_partial_value(p, w) is False for p in touched[i]):
+                rec(i + 1)
+            del w[atom_list[i]]
+
+    rec(0)
+    return out
 
 
 def entails(premises: list[Formula], conclusion: Formula) -> bool:

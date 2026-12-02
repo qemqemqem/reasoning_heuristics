@@ -87,6 +87,7 @@ def _ensure_loaded() -> None:
     from reasoning_heuristics.heuristics import ah_b  # noqa: F401  (A/H E7's open-format entailment members)
     from reasoning_heuristics.heuristics import ah_c  # noqa: F401  (A/H E10 RECALL and the famous-instance catalogue)
     from reasoning_heuristics.heuristics import c  # noqa: F401  (C E4's witness-channel SAT members)
+    from reasoning_heuristics.heuristics import b4_a  # noqa: F401  (B4/C4 E4 monadic members)
     from reasoning_heuristics.heuristics import b4_b  # noqa: F401  (B4/C4 E6 CSP members)
     from reasoning_heuristics.heuristics import df_a  # noqa: F401  (D/F E1-E3 members, gen-df-a)
     from reasoning_heuristics.heuristics import df_c  # noqa: F401  (D/F E7/E8 seeded and trace-state members)
