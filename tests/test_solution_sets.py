@@ -149,9 +149,10 @@ def test_every_committed_item_stores_the_classes_its_channel_rebuilds():
         for it in read(f):
             if "channel_spec" not in it["extra"]:
                 continue
-            why = stored_classes_differ(Item.from_json(it))
-            if why is not None:
-                bad.append((it["item_id"], why))
+            stored = set(it["extra"]["outcome_classes"].values())
+            rebuilt = set(likelihood_table(it["predictions"], item_channel(it)).keys)
+            if stored != rebuilt:
+                bad.append((it["item_id"], sorted(stored ^ rebuilt)))
             n += 1
     assert not bad, bad[:5]
     assert n > 7000
