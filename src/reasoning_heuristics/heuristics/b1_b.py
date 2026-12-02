@@ -530,16 +530,21 @@ def dp_round_member(task: KnapsackTask, params: dict[str, Any]) -> Prediction:
 
 
 def _propagate(clauses: list[frozenset], known: dict[str, bool]) -> dict[str, bool]:
+    """Unit propagation to the fixpoint. A conflict (a clause falsified, or one round deriving both
+    values of an atom) raises: the items' premises are consistent, so it would be a bug."""
     known = dict(known)
     while True:
-        new = {}
+        new: dict[str, bool] = {}
         for c in clauses:
             if any(known.get(a) == s for a, s in c):
                 continue
             open_l = [(a, s) for a, s in c if a not in known]
+            if not open_l:
+                raise ValueError("IC-TEXT: unit propagation falsified a clause (inconsistent premises in a section)")
             if len(open_l) == 1:
-                new[open_l[0][0]] = open_l[0][1]
-        new = {a: s for a, s in new.items() if a not in known}
+                a, s = open_l[0]
+                if new.setdefault(a, s) != s:
+                    raise ValueError(f"IC-TEXT: unit propagation derived both values of {a!r} (inconsistent premises)")
         if not new:
             return known
         known.update(new)
