@@ -5,8 +5,8 @@
 No API calls. For each hypothesis the simulation draws fresh data sets of the pre-registered sizes from what the models
 did on the pilot items (data/items/pc20, pc40; runs data/runs/2026-11-18-pc*-* and 2026-11-19-repeat-pc*-*), runs the
 confirmatory statistics of analysis/prereg_confirmatory.py on them, and applies its decision rule (Holm over the eight
-hypotheses, every run, the smallest effects of interest), in the configuration's runs (prereg_confirmatory.CONFIGS,
-the same `recommended` and `fallback` the confirmatory script takes as --runs). Reported per hypothesis:
+hypotheses, every run, the smallest effects of interest), in the configuration's runs (prereg_confirmatory.CONFIGS:
+`recommended`, the three runs). Reported per hypothesis:
 P(confirmed), P(disconfirmed), P(inconclusive); per run: P(supports), P(contradicts), the median estimate, and at the
 pilot's rates the median half-width of the 95% interval (from the first PRECISION_REPS data sets).
 
@@ -61,11 +61,10 @@ PILOT_RUNS = {  # setting -> (pc20 run, pc40 run); the repeat runs hold both sam
     "gpt-oss-20b low": ("2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low", "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low"),
     "gpt-oss-120b low": ("2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low", "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low"),
     "Qwen3-14B thinking": ("2026-11-18-pc20-qwen3-14b-thinking-high", "2026-11-18-pc40-qwen3-14b-thinking-high"),
-    "Qwen3-32B thinking": ("2026-11-18-pc20-qwen3-32b-thinking-high", "2026-11-18-pc40-qwen3-32b-thinking-high"),
 }
 # the pre-registered sizes (data/items/prereg-2026-12-02/MANIFEST.json): units per hypothesis
 SIZES = {"H1": 300, "H2a": 80, "H2b": 80, "H2c": 80, "H3": 600, "H4": 80, "H5a": 80, "H5b": 80}
-CONFIGS = {name: {"runs": list(runs), "sizes": SIZES} for name, runs in C.CONFIGS.items()}
+CONFIGS = {name: {"runs": list(runs), "replication": list(C.REPLICATION), "sizes": SIZES} for name, runs in C.CONFIGS.items()}
 
 
 def load_gz(p: Path) -> list[dict[str, Any]]:
@@ -355,7 +354,7 @@ def load_pilot() -> dict[str, Any]:
 
 def one_replicate(pilot, cfg_name: str, rng, scenario: dict[str, Any], bounds: bool = False) -> dict[str, dict[str, Any]]:
     cfg = CONFIGS[cfg_name]
-    sizes, runs = cfg["sizes"], cfg["runs"]
+    sizes, runs = cfg["sizes"], cfg["runs"] + cfg["replication"]
     res: dict[str, dict[str, Any]] = {h: {} for h in C.HYPOTHESES}
     for s in runs:
         P = pilot[s]
@@ -369,7 +368,7 @@ def one_replicate(pilot, cfg_name: str, rng, scenario: dict[str, Any], bounds: b
         elif scenario.get("H2b") == "half":
             rates = tuple(r / 2 for r in rates)
         res["H2b"][s] = sim_h2b(rates, sizes["H2b"], rng, ok_share=scenario.get("H2b_ok", 0.8), bounds=bounds)
-        if s in C.runs_of("H3", cfg_name):
+        if s in C.GPT_OSS and s in cfg["runs"]:
             res["H3"][s] = sim_h3(*P["h3"], sizes["H3"], rng, null=scenario.get("H3") == "null", bounds=bounds)
         res["H4"][s] = sim_h4(P["h4"], sizes["H4"], rng, one, null=scenario.get("H4") == "null", bounds=bounds)
         res["H5a"][s] = sim_h5a(P["h5"], sizes["H5a"], rng, one, null=scenario.get("H5a") == "null", bounds=bounds)
@@ -393,27 +392,42 @@ def simulate(pilot, cfg_name: str, scenario: dict[str, Any], reps: int, seed: in
     cfg = CONFIGS[cfg_name]
     rng = np.random.default_rng(seed)
     tallies = {h: {"confirmed": 0, "disconfirmed": 0, "inconclusive": 0} for h in C.HYPOTHESES}
-    per_run = {h: {s: {"supports": 0, "contradicts": 0, "est": [], "hw": []} for s in C.runs_of(h, cfg_name)}
+    rep_tallies = {h: {"supports": 0, "contradicts": 0, "inconclusive": 0, "holds_in_both_families": 0}
+                   for h in C.REPLICATION_HYPOTHESES}
+    per_run = {h: {s: {"supports": 0, "contradicts": 0, "est": [], "hw": []}
+                   for s in C.runs_of(h, cfg_name) + (cfg["replication"] if h in C.REPLICATION_HYPOTHESES else [])}
                for h in C.HYPOTHESES}
     for i in range(reps):
         with_bounds = precision and i < PRECISION_REPS
         res = one_replicate(pilot, cfg_name, rng, scenario, bounds=with_bounds)
-        dec = C.decide(res, cfg_name)
+        conf = {h: {s: r for s, r in d.items() if s in cfg["runs"]} for h, d in res.items()}
+        dec = C.decide(conf, cfg_name)
+        rep_res = {h: res[h].get(cfg["replication"][0]) for h in C.REPLICATION_HYPOTHESES} if cfg["replication"] else {}
+        rep_dec = C.replication_decisions(rep_res, dec) if cfg["replication"] else {}
         for h in C.HYPOTHESES:
             tallies[h][dec[h]["decision"]] += 1
             thr = dec[h]["holm"]["threshold"]
             for s, r in res[h].items():
                 pr = per_run[h][s]
-                p = r.get("p")
-                pr["supports"] += int(bool(r.get("evaluable")) and p is not None and math.isfinite(p) and p <= thr
-                                      and C.reaches_delta(h, r))
-                pr["contradicts"] += int(C.contradicts(h, r, cfg_name))
+                if s in cfg["runs"]:
+                    p = r.get("p")
+                    pr["supports"] += int(bool(r.get("evaluable")) and p is not None and math.isfinite(p) and p <= thr
+                                          and C.reaches_delta(h, r))
+                    pr["contradicts"] += int(C.contradicts(h, r, cfg_name))
+                else:  # the replication: its own Holm over seven hypotheses, contradictions at 0.05/7
+                    pr["supports"] += int(rep_dec[h]["decision"] == "supports")
+                    pr["contradicts"] += int(rep_dec[h]["decision"] == "contradicts")
                 e = r["estimate"]
                 pr["est"].append(list(e) if isinstance(e, tuple) else [e])
                 if with_bounds and h != "H2c":
                     pr["hw"].append(half_widths(h, r))
-    out = {"config": cfg_name, "runs": cfg["runs"], "sizes": cfg["sizes"], "scenario": scenario, "reps": reps,
-           "decisions": {h: {k: v / reps for k, v in t.items()} for h, t in tallies.items()}, "per_run": {}}
+        for h, d in rep_dec.items():
+            rep_tallies[h][d["decision"]] += 1
+            rep_tallies[h]["holds_in_both_families"] += int(d["holds_in_both_families"])
+    out = {"config": cfg_name, "runs": cfg["runs"], "replication": cfg["replication"], "sizes": cfg["sizes"],
+           "scenario": scenario, "reps": reps,
+           "decisions": {h: {k: v / reps for k, v in t.items()} for h, t in tallies.items()},
+           "replication_decisions": {h: {k: v / reps for k, v in t.items()} for h, t in rep_tallies.items()}, "per_run": {}}
     for h, d in per_run.items():
         out["per_run"][h] = {}
         for s, pr in d.items():
@@ -457,6 +471,12 @@ def markdown(all_res: list[dict[str, Any]], pilot_summary: dict[str, Any]) -> st
               "| Hypothesis | confirmed | disconfirmed | inconclusive |", "|---|---|---|---|"]
         for h, d in res["decisions"].items():
             L.append(f"| {h} | {d['confirmed']:.2f} | {d['disconfirmed']:.2f} | {d['inconclusive']:.2f} |")
+        if res.get("replication_decisions"):
+            L += ["", f"The replication ({', '.join(res['replication'])}; own Holm over seven hypotheses, contradiction at 0.05/7):",
+                  "", "| Hypothesis | supports | contradicts | inconclusive | holds in both families |", "|---|---|---|---|---|"]
+            for h, d in res["replication_decisions"].items():
+                L.append(f"| {h} | {d['supports']:.2f} | {d['contradicts']:.2f} | {d['inconclusive']:.2f} | "
+                         f"{d['holds_in_both_families']:.2f} |")
         L += ["", "| Hypothesis | run | P(supports) | P(contradicts) | median estimate | median 95% CI half-width |",
               "|---|---|---|---|---|---|"]
         for h, d in res["per_run"].items():
@@ -514,7 +534,7 @@ def main(argv: list[str] | None = None) -> int:
     for cfg in a.configs:
         for i, name in enumerate(a.scenarios):
             if cfg != "recommended" and name != "pilot rates":
-                continue  # the fallback is simulated at the pilot rates only
+                continue  # any other configuration is simulated at the pilot rates only
             r = simulate(pilot, cfg, SCENARIOS[name], a.reps, a.seed + i, precision=name == "pilot rates")
             r["scenario_name"] = name
             all_res.append(r)

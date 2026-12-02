@@ -87,9 +87,13 @@ def test_model_tails_are_exact_binomial_tails_with_identical_samples():
     # 50 clusters of two identical samples: the total is twice a Binomial(50, 0.1)
     pairs = {"copies": [([4, 96], [1, 0])], "sizes": {2: 50}, "observed": 5, "scale": 1, "range": (0, 1)}
     assert C.model_tails(pairs, 0.1)[0] == pytest.approx(binom.cdf(2, 50, 0.1))
+    # clusters of one and of two samples: the null mean may be split between them in any way, and the least
+    # favourable split is taken (here, more of the rate on the pairs)
     mixed = {"copies": [([4, 96], [1, 0])], "sizes": {2: 50, 1: 30}, "observed": 5, "scale": 1, "range": (0, 1)}
-    want = sum(binom.pmf(x2, 50, 0.1) * binom.cdf(5 - 2 * x2, 30, 0.1) for x2 in range(3))
-    assert C.model_tails(mixed, 0.1)[0] == pytest.approx(want)
+    even = sum(binom.pmf(x2, 50, 0.1) * binom.cdf(5 - 2 * x2, 30, 0.1) for x2 in range(3))
+    worst = max(sum(binom.pmf(x2, 50, t2) * binom.cdf(5 - 2 * x2, 30, (13 - 100 * t2) / 30) for x2 in range(3))
+                for t2 in np.linspace(0, 0.13, 2001))
+    assert even < C.model_tails(mixed, 0.1)[0] == pytest.approx(worst, rel=1e-3)
 
 
 def test_tilt_meets_the_null_and_keeps_every_category():
@@ -358,11 +362,11 @@ def test_decisions_confirm_disconfirm_inconclusive():
     base = all_confirmed()
     assert all(v["decision"] == "confirmed" for v in C.decide(base).values())
     # one run's estimate below delta: no longer confirmed; its contradiction test rejecting at alpha_dis: disconfirmed
-    base["H1"]["Qwen3-32B thinking"] = run_res(0.08, 1e-6, 0.01)
+    base["H1"]["gpt-oss-120b low"] = run_res(0.08, 1e-6, 0.01)
     assert C.decide(base)["H1"]["decision"] == "inconclusive"
-    base["H1"]["Qwen3-32B thinking"] = run_res(0.05, 1e-6, 0.0015)
+    base["H1"]["gpt-oss-120b low"] = run_res(0.05, 1e-6, 0.003)
     assert C.decide(base)["H1"]["decision"] == "disconfirmed"
-    base["H1"]["Qwen3-32B thinking"] = run_res(0.05, 1e-6, 0.0015, evaluable=False)  # only an evaluable run contradicts
+    base["H1"]["gpt-oss-120b low"] = run_res(0.05, 1e-6, 0.003, evaluable=False)  # only an evaluable run contradicts
     assert C.decide(base)["H1"]["decision"] == "inconclusive"
     # H5a: either prediction's contradiction counts
     base["H5a"]["gpt-oss-20b low"] = dict(base["H5a"]["gpt-oss-20b low"], estimate=(0.6, -0.05), p_dis_contrast=0.001)
@@ -375,19 +379,54 @@ def test_decisions_confirm_disconfirm_inconclusive():
     assert C.decide(base)["H3"]["decision"] == "inconclusive"
 
 
-def test_the_fallback_configuration_runs_on_the_frozen_code():
-    assert C.alpha_dis("H1") == pytest.approx(0.05 / 32) and C.alpha_dis("H3") == pytest.approx(0.05 / 16)
-    assert C.alpha_dis("H1", "fallback") == pytest.approx(0.05 / 24) and C.alpha_dis("H3", "fallback") == pytest.approx(0.05 / 16)
-    assert "Qwen3-14B thinking" not in C.runs_of("H1", "fallback") and C.runs_of("H3", "fallback") == C.GPT_OSS
-    base = all_confirmed("fallback")  # no Qwen3-14B results at all
-    d = C.decide(base, "fallback")
-    assert all(v["decision"] == "confirmed" and v["alpha_dis"] == C.alpha_dis(h, "fallback") for h, v in d.items())
-    # a contradiction at 0.0018 counts in the fallback (alpha_dis 0.0021) and not in the recommended plan (0.0016)
-    base["H4"]["gpt-oss-20b low"] = run_res(0.05, 1e-6, 0.0018)
-    assert C.decide(base, "fallback")["H4"]["decision"] == "disconfirmed"
-    rec4 = all_confirmed()
-    rec4["H4"]["gpt-oss-20b low"] = run_res(0.05, 1e-6, 0.0018)
-    assert C.decide(rec4)["H4"]["decision"] == "inconclusive"
+def test_configurations_two_gpt_oss_runs_or_one_after_a_budget_stop():
+    assert C.ALL_RUNS == C.GPT_OSS and C.REPLICATION == ["Qwen3-14B thinking"]
+    assert all(C.alpha_dis(h) == pytest.approx(0.05 / 16) for h in C.HYPOTHESES)  # H3 included: both runs answer it
+    one = "gpt-oss-120b low"  # a subset is allowed only after §2.3's budget stop (and is reported as a deviation)
+    assert C.runs_of("H1", one) == [one] and C.alpha_dis("H1", one) == pytest.approx(0.05 / 8)
+    with pytest.raises(ValueError):
+        C.config_runs("Qwen3-14B thinking")  # the replication is never part of a confirmatory configuration
+    base = all_confirmed(one)
+    d = C.decide(base, one)
+    assert all(v["decision"] == "confirmed" and v["alpha_dis"] == pytest.approx(0.05 / 8) for v in d.values())
+    # a contradiction at 0.005 counts with one run (alpha_dis 0.00625), not with both (0.003125)
+    base["H4"][one] = run_res(0.05, 1e-6, 0.005)
+    assert C.decide(base, one)["H4"]["decision"] == "disconfirmed"
+    both = all_confirmed()
+    both["H4"][one] = run_res(0.05, 1e-6, 0.005)
+    assert C.decide(both)["H4"]["decision"] == "inconclusive"
+
+
+def test_the_replication_has_its_own_holm_and_never_changes_a_gpt_oss_decision():
+    conf = C.decide(all_confirmed())
+    rep = {h: run_res(0.5, 1e-6, 0.9) for h in C.REPLICATION_HYPOTHESES}
+    rep["H5a"] = {"estimate": (0.6, 0.3), "p": 1e-6, "evaluable": True, "evaluable_control_only": True, "p_dis_control": 0.9,
+                  "p_dis_contrast": 0.9}
+    d = C.replication_decisions(rep, conf)
+    assert set(d) == set(C.REPLICATION_HYPOTHESES) and "H3" not in d
+    assert all(v["decision"] == "supports" and v["holds_in_both_families"] for v in d.values())
+    # its Holm is over seven: a p of 0.0065 is above 0.05/7's first step only if it is the smallest... here it is the
+    # largest of seven, so its threshold is 0.05
+    rep["H4"] = run_res(0.5, 0.0065, 0.9)
+    assert C.replication_decisions(rep, conf)["H4"]["holm"]["threshold"] == pytest.approx(0.05)
+    # a contradiction at 0.006 counts for the replication (0.05/7 = 0.0071)
+    rep["H2b"] = run_res(0.02, 0.5, 0.006)
+    d = C.replication_decisions(rep, conf)
+    assert d["H2b"]["decision"] == "contradicts" and not d["H2b"]["holds_in_both_families"]
+    assert conf["H2b"]["decision"] == "confirmed"  # the gpt-oss decision stands
+    # "holds in both families" needs the gpt-oss decision "confirmed"
+    conf2 = dict(conf, H1=dict(conf["H1"], decision="inconclusive"))
+    assert not C.replication_decisions(rep, conf2)["H1"]["holds_in_both_families"]
+
+
+def test_expected_runs_match_the_pins_frozen_with_the_document():
+    from reasoning_heuristics.evals.models import condition, get_model
+    for setting, exp in C.EXPECTED.items():
+        cfg = get_model(exp["model"])
+        assert exp["condition"] == condition(cfg, "thinking", exp["condition"]["effort"], None, False).to_json()
+        assert exp["provider_routing"] == cfg.provider
+    assert C.EXPECTED["gpt-oss-20b low"]["provider_routing"]["order"] == ["deepinfra/bf16/flex"]
+    assert C.EXPECTED["gpt-oss-120b low"]["provider_routing"]["order"] == ["deepinfra/bf16"]
 
 
 def test_run_deviations_flags_every_change(tmp_path):
@@ -421,7 +460,9 @@ CALIBRATION_CASES = [  # (generator, arguments, result key, evaluability key): e
     ("h5b", {"k3s": 0.0, "k3c": 0.0, "delta": -0.10, "rho": 0.9, "cross": 0.3}, "p", "evaluable"),  # k = 3 success 0
     ("h5b", {"k3s": 0.0, "k3c": 0.0, "delta": -0.10, "rho": 0.9, "cross": 0.3}, "p_dis", "evaluable"),
     ("h1_contra", {"wrong_rate": 0.3, "conc": 1.0, "rho": 0.9}, "p_dis", "evaluable"),  # rare matches, tied samples
-    ("h5a", {"r_s": 0.6, "r_c": 0.2, "rho": 0.9, "conc": 50.0}, "p_control", "evaluable_control_only"),
+    ("h5a", {"r_s": 0.4, "r_c": 0.2, "rho": 0.9, "conc": 50.0}, "p_control", "evaluable_control_only"),
+    ("h5a", {"r_s": 0.4, "r_c": 0.2, "rho": 0.9, "conc": 4.0, "ok_rate": 0.6, "size_corr": True}, "p_dis_control",
+     "evaluable_control_only"),  # give-ups only where both control answers are ok: the least favourable split
     ("h4", {"t_mean": 0.0, "conc": 1e9, "eff": 0.10, "rho": 0.9}, "p_dis", "evaluable"),  # textbook rate 0 under I+R
     ("h2a", {"base_mean": 0.02, "conc": 5.0, "loss": 0.0, "gain": 0.10, "rho": 0.9}, "p_dis", "evaluable"),
 ]
@@ -516,8 +557,8 @@ def test_end_to_end_through_the_real_scorer():
     res = C.analyse(items, set_of, {s: recs for s in C.ALL_RUNS})
     r, d = res["results"], res["decisions"]
     assert r["H1"]["gpt-oss-20b low"]["estimate"] == 1.0 and r["H1"]["gpt-oss-20b low"]["n_wrong"] == 2 * 241
-    assert r["H2a"]["Qwen3-14B thinking"]["estimate"] == pytest.approx(2.0)
-    assert r["H2b"]["Qwen3-32B thinking"]["estimate"] == pytest.approx(2.0)
+    assert r["H2a"]["gpt-oss-120b low"]["estimate"] == pytest.approx(2.0)
+    assert r["H2b"]["gpt-oss-20b low"]["estimate"] == pytest.approx(2.0)
     assert r["H2c"]["gpt-oss-120b low"]["estimate"] == 1.0
     assert r["H3"]["gpt-oss-20b low"]["estimate"] > 0.3
     assert r["H4"]["gpt-oss-120b low"]["estimate"] == pytest.approx(1.0)
@@ -526,10 +567,12 @@ def test_end_to_end_through_the_real_scorer():
     h5b = r["H5b"]["gpt-oss-20b low"]
     assert h5b["pairs"] == 320 and h5b["estimate"] == 0 and h5b["evaluable"]
     assert all(v["decision"] == "confirmed" for v in d.values()), {h: v["decision"] for h, v in d.items()}
-    assert "Qwen3-14B thinking" not in C.analyse(items, set_of, {s: recs for s in C.ALL_RUNS}, "fallback")["decisions"]["H1"]["runs"]
+    # the replication: the same records as Qwen3-14B's run (no knapsack), its own decisions, the combined statement
+    rep = C.analyse_replication(items, set_of, [x for x in recs if set_of[x["item_id"]] != "C_E2-KNAP"], d)
+    assert all(v["decision"] == "supports" and v["holds_in_both_families"] for v in rep["decisions"].values())
     # one run truncates every second fewest-colours response: H5b is not evaluable there, so at best inconclusive
     cut = [dict(x, category="truncated") if x["sample"] == 1 and set_of[x["item_id"]] == "C_E5-COL"
            and by_id[x["item_id"]]["cell"].endswith("FEWEST") else x for x in recs]
-    res = C.analyse(items, set_of, {s: (cut if s == "Qwen3-32B thinking" else recs) for s in C.ALL_RUNS})
-    assert not res["results"]["H5b"]["Qwen3-32B thinking"]["evaluable"]
+    res = C.analyse(items, set_of, {s: (cut if s == "gpt-oss-120b low" else recs) for s in C.ALL_RUNS})
+    assert not res["results"]["H5b"]["gpt-oss-120b low"]["evaluable"]
     assert res["decisions"]["H5b"]["decision"] == "inconclusive"

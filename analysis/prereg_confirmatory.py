@@ -1,15 +1,17 @@
 """Confirmatory analysis of the 2026-12-02 pre-registered rerun (docs/preregistration/2026-12-02-rerun.md, §3).
 
-    python analysis/prereg_confirmatory.py                        # writes analysis/out/prereg_2026_12_02/confirmatory.{json,md}
+    python analysis/prereg_confirmatory.py --runs recommended    # writes analysis/out/prereg_2026_12_02/confirmatory.{json,md}
+    python analysis/prereg_confirmatory.py --runs replication    # the secondary replication: replication.{json,md}
     python analysis/prereg_confirmatory.py --runs-root DIR --out DIR
 
 Written and committed before any data were collected, and frozen with the pre-registration at the git tag
 prereg-2026-12-02. It reads the frozen item files (data/items/prereg-2026-12-02/, checked against MANIFEST.json) and
-the scored records of the four confirmatory runs, data/runs/<date>-prereg-<model>-<condition>/scored.jsonl.gz, one run
-per setting (SETTINGS). No API calls.
+the scored records of the two confirmatory runs (gpt-oss-20b and gpt-oss-120b at low effort), and for the secondary
+replication those of Qwen3-14B with thinking: data/runs/<date>-prereg-<model>-<condition>/scored.jsonl.gz, one run per
+setting (SETTINGS). No API calls.
 
-Eight confirmatory hypotheses, each predicted in every run (each model at its setting), each tested in every run and
-decided by one rule (docs/preregistration/2026-12-02-rerun.md §3.9):
+Eight confirmatory hypotheses, each predicted in both gpt-oss runs, each tested in each run and decided by one rule
+(docs/preregistration/2026-12-02-rerun.md §3.9):
 
 - a run SUPPORTS h when its one-sided test of the no-effect value THETA0[h] rejects at h's Holm level and its point
   estimate reaches the smallest effect of interest DELTA[h];
@@ -20,10 +22,13 @@ decided by one rule (docs/preregistration/2026-12-02-rerun.md §3.9):
   contradicts it; otherwise INCONCLUSIVE. The two exclude each other (`decide` asserts it).
 
 Holm runs over the eight hypothesis-level p-values at familywise ALPHA = 0.05. A contradiction needs the level
-alpha_dis(h) = ALPHA / (8 x the number of runs of h in the configuration), Bonferroni over hypotheses and runs.
+alpha_dis(h) = ALPHA / (8 x the number of runs of h in the configuration), Bonferroni over hypotheses and runs: 0.05/16.
 
-The configuration (`--runs`) is frozen with the rest: `recommended` (all four runs) is the plan; `fallback` (without
-Qwen3-14B) applies only if the budget stop of §2.3 happens, and is then recorded as a deviation.
+The configuration (`--runs`) is frozen with the rest: `recommended` (both gpt-oss runs) is the plan. One run alone is
+allowed only after the budget stop of §2.3; the IUT and alpha_dis then follow it, and it is reported as a deviation.
+`--runs replication` analyses Qwen3-14B, the secondary second-family replication: the same statistics, its own Holm
+over its seven hypotheses (no knapsack), contradictions at 0.05/7, and "holds in both families" where the gpt-oss
+decision is "confirmed" and Qwen3-14B supports it. It never changes a gpt-oss decision.
 
 How every test and bound is computed (calibrated by analysis/prereg_calibration.py; §3.9 gives its table):
 - Randomisation tests where the null makes units exchangeable: H2a (copy labels permuted per base), H2b, H4 and H2c
@@ -97,6 +102,7 @@ from typing import Any, Callable
 
 import numpy as np
 from scipy.optimize import brentq
+from scipy.stats import binom
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "src"))
@@ -111,25 +117,42 @@ ALPHA = 0.05
 HYPOTHESES = ["H1", "H2a", "H2b", "H2c", "H3", "H4", "H5a", "H5b"]
 K = len(HYPOTHESES)
 GPT_OSS = ["gpt-oss-20b low", "gpt-oss-120b low"]
-QWEN3 = ["Qwen3-14B thinking", "Qwen3-32B thinking"]
-ALL_RUNS = GPT_OSS + QWEN3
+ALL_RUNS = GPT_OSS  # the confirmatory runs
+REPLICATION = ["Qwen3-14B thinking"]  # the secondary, second-family replication (`--runs replication`; §3.10)
 # setting -> the run directory's name pattern (data/runs/<date>-prereg-<model>-<condition>)
 SETTINGS = {
     "gpt-oss-20b low": "*-prereg-gpt-oss-20b-thinking-low",
     "gpt-oss-120b low": "*-prereg-gpt-oss-120b-thinking-low",
     "Qwen3-14B thinking": "*-prereg-qwen3-14b-thinking-high",
-    "Qwen3-32B thinking": "*-prereg-qwen3-32b-thinking-high",
 }
-EXPECTED = {  # what each run must be: model, condition label, samples per item (deviations are reported)
-    "gpt-oss-20b low": ("openai/gpt-oss-20b", "thinking-low"),
-    "gpt-oss-120b low": ("openai/gpt-oss-120b", "thinking-low"),
-    "Qwen3-14B thinking": ("qwen/qwen3-14b", "thinking-high"),
-    "Qwen3-32B thinking": ("qwen/qwen3-32b", "thinking-high"),
+
+
+def _pin(tag: str, quantization: str) -> dict[str, Any]:
+    return {"order": [tag], "allow_fallbacks": False, "require_parameters": True, "quantizations": [quantization]}
+
+
+_GPT_OSS_LOW = {"name": "thinking", "label": "thinking-low", "effort": "low", "max_tokens": 32768, "system_prompt": None,
+                "reasoning": {"effort": "low"}, "sampling": {"temperature": 1.0, "top_p": 1.0}, "prompt_suffix": ""}
+# What each run must be, frozen here rather than read from evals/models.py at analysis time (a later change there is
+# itself a deviation): the model, the condition exactly as the runner records it, and the provider routing.
+EXPECTED = {
+    "gpt-oss-20b low": {"model": "openai/gpt-oss-20b", "condition": _GPT_OSS_LOW,
+                        "provider_routing": _pin("deepinfra/bf16/flex", "bf16")},
+    "gpt-oss-120b low": {"model": "openai/gpt-oss-120b", "condition": _GPT_OSS_LOW,
+                         "provider_routing": _pin("deepinfra/bf16", "bf16")},
+    "Qwen3-14B thinking": {"model": "qwen/qwen3-14b",
+                           "condition": {"name": "thinking", "label": "thinking-high", "effort": "high", "max_tokens": 32768,
+                                         "system_prompt": None, "reasoning": {"effort": "high"},
+                                         "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20}, "prompt_suffix": ""},
+                           "provider_routing": _pin("deepinfra/fp8/flex", "fp8")},
 }
 SAMPLES = 2
-CONFIGS = {"recommended": ALL_RUNS, "fallback": ["gpt-oss-20b low", "gpt-oss-120b low", "Qwen3-32B thinking"]}
-FILES_OF = {"gpt-oss-20b low": "all", "gpt-oss-120b low": "all", "Qwen3-14B thinking": "no knapsack",
-            "Qwen3-32B thinking": "no knapsack"}
+# the plan: both gpt-oss runs. A subset (--runs with a setting's name) is allowed only after the budget stop of §2.3,
+# and the analysis then reports it as a deviation.
+CONFIGS = {"recommended": ALL_RUNS}
+FILES_OF = {"gpt-oss-20b low": "all", "gpt-oss-120b low": "all", "Qwen3-14B thinking": "no knapsack"}
+REPLICATION_HYPOTHESES = [h for h in HYPOTHESES if h != "H3"]  # Qwen3 is not run on knapsack
+ALPHA_REPLICATION = ALPHA / len(REPLICATION_HYPOTHESES)  # its contradictions: Bonferroni over its seven hypotheses
 SETS_OF = {"H1": "C_E2-COL", "H2a": "C_E1-COL", "H2b": "I_E6-L", "H2c": "C_E1-COL", "H3": "C_E2-KNAP", "H4": "AH_E5-ENT",
            "H5a": "C_E5-COL", "H5b": "C_E5-COL"}
 THETA0 = {"H1": None, "H2a": 0.0, "H2b": 0.0, "H2c": 0.5, "H3": 0.0, "H4": 0.0, "H5a": (0.2, 0.0), "H5b": -0.10}
@@ -138,15 +161,35 @@ PERMUTATIONS = 20_000
 PERM_SEED = 20261202
 
 
-def runs_of(h: str, config: str = "recommended") -> list[str]:
+def config_runs(config: str | list[str] = "recommended") -> list[str]:
+    """The confirmatory runs of a configuration: `recommended` (both gpt-oss runs), or a subset given as a list or a
+    comma-separated string of settings (only after §2.3's budget stop, a deviation)."""
+    if isinstance(config, str):
+        runs = CONFIGS[config] if config in CONFIGS else [r.strip() for r in config.split(",") if r.strip()]
+    else:
+        runs = list(config)
+    unknown = [r for r in runs if r not in ALL_RUNS]
+    if unknown or not runs:
+        raise ValueError(f"unknown or empty configuration {config!r}; the runs are {ALL_RUNS}")
+    return [r for r in ALL_RUNS if r in runs]
+
+
+def config_name(config: str | list[str]) -> str:
+    runs = config_runs(config)
+    return "recommended" if runs == ALL_RUNS else ",".join(runs)
+
+
+def runs_of(h: str, config: str | list[str] = "recommended") -> list[str]:
     """The runs that answer hypothesis h in the configuration (H3: the gpt-oss runs only)."""
-    runs = CONFIGS[config]
-    return [r for r in GPT_OSS if r in runs] if h == "H3" else list(runs)
+    runs = config_runs(config)
+    return [r for r in GPT_OSS if r in runs] if h == "H3" else runs
 
 
-def alpha_dis(h: str, config: str = "recommended") -> float:
-    """The contradiction level: Bonferroni over the eight hypotheses and over h's runs in the configuration."""
-    return ALPHA / (K * len(runs_of(h, config)))
+def alpha_dis(h: str, config: str | list[str] = "recommended") -> float:
+    """The contradiction level: Bonferroni over the eight hypotheses and over h's runs in the configuration (0.05/16
+    with both gpt-oss runs, H3 included)."""
+    n = len(runs_of(h, config))
+    return ALPHA / (K * n) if n else float("nan")
 
 
 # the recommended configuration's (kept for readers and for the default arguments)
@@ -207,23 +250,20 @@ def load_records(run_dir: Path) -> list[dict[str, Any]]:
 
 
 def run_deviations(setting: str, run_dir: Path, item_dir: Path = ITEMS, records: list[dict[str, Any]] | None = None) -> list[str]:
-    """What differs from the pre-registered run: model, condition (effort, sampling, max_tokens, system prompt),
-    provider routing, samples per item, item files (a frozen file missing, extra or hashed differently), status, and
-    scorer versions (more than one among the scored records)."""
-    from reasoning_heuristics.evals.models import condition, get_model
+    """What differs from the pre-registered run (EXPECTED): model, condition (effort, sampling, max_tokens, system
+    prompt), provider routing, samples per item, item files (a frozen file missing, extra or hashed differently),
+    status, and scorer versions (more than one among the scored records)."""
     man = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    model, label = EXPECTED[setting]
+    exp = EXPECTED[setting]
     out = []
-    if man.get("model_requested") != model:
-        out.append(f"model {man.get('model_requested')} (pre-registered {model})")
-    cfg = get_model(model)
-    want_cond = condition(cfg, "thinking", label.split("-", 1)[1], None, False).to_json()
-    got_cond = man.get("condition") or {}
+    if man.get("model_requested") != exp["model"]:
+        out.append(f"model {man.get('model_requested')} (pre-registered {exp['model']})")
+    want_cond, got_cond = exp["condition"], man.get("condition") or {}
     for k in sorted(set(want_cond) | set(got_cond)):
         if want_cond.get(k) != got_cond.get(k):
             out.append(f"condition {k}: {got_cond.get(k)!r} (pre-registered {want_cond.get(k)!r})")
-    if (man.get("provider_routing") or None) != (cfg.provider or None):
-        out.append(f"provider routing {man.get('provider_routing')} (pre-registered {cfg.provider})")
+    if (man.get("provider_routing") or None) != exp["provider_routing"]:
+        out.append(f"provider routing {man.get('provider_routing')} (pre-registered {exp['provider_routing']})")
     if man.get("samples_per_item") != SAMPLES:
         out.append(f"{man.get('samples_per_item')} samples per item (pre-registered {SAMPLES})")
     if man.get("status") != "complete":
@@ -398,20 +438,95 @@ def lattice_tails(dist: tuple[int, np.ndarray], x: float) -> tuple[float, float]
     return min(1.0, le), min(1.0, ge)
 
 
+SPLIT_GRID = 41  # splits of the null mean between clusters of one unit and of two (plus the even split)
+
+
+def _split_grid(target: float, m1: int, m2: int, lo: float, hi: float) -> tuple[np.ndarray, np.ndarray]:
+    """Per-unit class means (t1, t2) with m1 t1 + 2 m2 t2 = target (m1 + 2 m2), both strictly inside (lo, hi): every
+    way the null mean can be split between clusters of one unit and clusters of two, on a grid with the even split."""
+    w = m1 + 2 * m2
+    a, b = lo + 1e-6 * (hi - lo), hi - 1e-6 * (hi - lo)
+    lo2, hi2 = max(a, (target * w - m1 * b) / (2 * m2)), min(b, (target * w - m1 * a) / (2 * m2))
+    lo2, hi2 = min(lo2, target), max(hi2, target)  # the even split is always one (rounding aside)
+    t2 = np.unique(np.append(np.linspace(lo2, hi2, SPLIT_GRID), target))
+    return (target * w - 2 * m2 * t2) / m1, t2
+
+
+def _tilt_single(counts: Any, scores: Any, targets: np.ndarray) -> np.ndarray:
+    """`tilt` for one copy at many targets: (targets, categories). Closed form for the scores {1, 0, -1}."""
+    n, sc = np.asarray(counts, float) + PSEUDO, np.asarray(scores, float)
+    if sorted(sc.tolist()) == [-1.0, 0.0, 1.0]:
+        ip, i0, im = (int(np.flatnonzero(sc == v)[0]) for v in (1.0, 0.0, -1.0))
+        t = np.asarray(targets, float)
+        x = (t * n[i0] + np.sqrt((t * n[i0]) ** 2 + 4 * (1 - t) * (1 + t) * n[ip] * n[im])) / (2 * (1 - t) * n[ip])
+        out = np.zeros((len(t), 3))
+        out[:, ip], out[:, i0], out[:, im] = n[ip] * x, n[i0], n[im] / x
+        return out / out.sum(axis=1, keepdims=True)
+    return np.array([tilt([(counts, scores)], float(t))[0] for t in targets])
+
+
+def _sum_pmf(q: np.ndarray, m: int) -> np.ndarray:
+    """Unit PMFs (rows) on consecutive integers -> PMFs of the sum of m independent units (by FFT)."""
+    if m == 0:
+        return np.ones((q.shape[0], 1))
+    n = m * (q.shape[1] - 1) + 1
+    size = 1 << int(np.ceil(np.log2(n)))
+    return np.clip(np.fft.irfft(np.fft.rfft(q, size, axis=1) ** m, size, axis=1)[:, :n], 0.0, None)
+
+
+def _split_tails(copy: tuple[Any, Any], m1: int, m2: int, observed: float, target: float) -> tuple[float, float]:
+    """The model test with clusters of one unit (m1) and of two (m2): the largest tail probability over every split
+    of the null mean between the two kinds of cluster (a run's rate may differ with how many of a prompt's responses
+    count). One copy per unit."""
+    counts, scores = copy
+    sc = np.asarray(scores, int)
+    lo, hi = int(sc.min()), int(sc.max())
+    t1, t2 = _split_grid(target, m1, m2, float(lo), float(hi))
+    if len(sc) == 2 and sorted(sc.tolist()) == [0, 1]:  # one Bernoulli per unit: exact binomials
+        x2 = np.arange(m2 + 1)
+        pmf2 = binom.pmf(x2[None, :], m2, t2[:, None])
+        rest = observed - 2 * x2
+        le = (pmf2 * binom.cdf(np.floor(rest + 1e-9)[None, :], m1, t1[:, None])).sum(axis=1)
+        ge = (pmf2 * binom.sf(np.ceil(rest - 1e-9)[None, :] - 1, m1, t1[:, None])).sum(axis=1)
+        return float(min(1.0, le.max())), float(min(1.0, ge.max()))
+
+    def unit(P: np.ndarray) -> np.ndarray:
+        q = np.zeros((P.shape[0], hi - lo + 1))
+        for k, v in enumerate(sc):
+            q[:, v - lo] += P[:, k]
+        return q
+
+    T1, T2 = _sum_pmf(unit(_tilt_single(counts, scores, t1)), m1), _sum_pmf(unit(_tilt_single(counts, scores, t2)), m2)
+    n1 = T1.shape[1]
+    C1 = np.cumsum(T1, axis=1)  # P(T1 <= m1 lo + i)
+    R1 = np.cumsum(T1[:, ::-1], axis=1)[:, ::-1]  # P(T1 >= m1 lo + i)
+    rest = observed - 2 * (m2 * lo + np.arange(T2.shape[1])) - m1 * lo  # what T1 must be, for each value of T2
+    i_le, i_ge = np.floor(rest + 1e-9).astype(int), np.ceil(rest - 1e-9).astype(int)
+    le = (T2 * np.where(i_le < 0, 0.0, C1[:, np.clip(i_le, 0, n1 - 1)])).sum(axis=1)
+    ge = (T2 * np.where(i_ge > n1 - 1, 0.0, R1[:, np.clip(i_ge, 0, n1 - 1)])).sum(axis=1)
+    return float(min(1.0, le.max())), float(min(1.0, ge.max()))
+
+
 def model_tails(model: dict[str, Any], theta: float) -> tuple[float, float]:
     """The worst-case model test at a null value theta: (P(total <= observed), P(total >= observed)).
 
     model: copies [(counts, integer scores)] of one unit; sizes {k: clusters with k units}; observed (the run's total
-    in score units); scale (score units per unit of theta); range (the possible values of theta)."""
-    probs = tilt(model["copies"], theta * model["scale"])
-    return lattice_tails(cluster_total(unit_distribution(model["copies"], probs), model["sizes"]), model["observed"])
+    in score units); scale (score units per unit of theta); range (the possible values of theta). With clusters of one
+    and of two units, the null mean may be split between them in any way, and the least favourable split is taken."""
+    copies = model["copies"]
+    sizes = {int(k): int(m) for k, m in model["sizes"].items() if k > 0 and m > 0}
+    target = theta * model["scale"]
+    if len(copies) == 1 and set(sizes) == {1, 2}:
+        return _split_tails(copies[0], sizes[1], sizes[2], model["observed"], target)
+    probs = tilt(copies, target)
+    return lattice_tails(cluster_total(unit_distribution(copies, probs), sizes), model["observed"])
 
 
 def model_bound(model: dict[str, Any], alpha: float, upper: bool) -> float:
     """The model test's one-sided confidence bound at level alpha: the largest theta that its lower-tail test does not
     reject (upper bound), or the smallest that its upper-tail test does not reject (lower bound)."""
     lo, hi = model["range"]
-    a, b = lo + 1e-6 * (hi - lo), hi - 1e-6 * (hi - lo)
+    a, b = lo + 1e-5 * (hi - lo), hi - 1e-5 * (hi - lo)
     side = 0 if upper else 1
 
     def f(t: float) -> float:
@@ -1002,9 +1117,9 @@ def reaches_delta(h: str, res: dict[str, Any]) -> bool:
     return e is not None and math.isfinite(e) and e >= DELTA[h]
 
 
-def contradicts(h: str, res: dict[str, Any], config: str = "recommended") -> bool:
-    """The run shows the effect below delta: its contradiction test rejects at alpha_dis(h, config)."""
-    a = alpha_dis(h, config)
+def contradicts(h: str, res: dict[str, Any], config: str | list[str] = "recommended", alpha: float | None = None) -> bool:
+    """The run shows the effect below delta: its contradiction test rejects at alpha_dis(h, config) (or at alpha)."""
+    a = alpha_dis(h, config) if alpha is None else alpha
 
     def below(p: Any) -> bool:
         return p is not None and math.isfinite(p) and p <= a
@@ -1027,7 +1142,7 @@ def holm(pvals: dict[str, float], alpha: float = ALPHA) -> dict[str, dict[str, A
     return out
 
 
-def decide(results: dict[str, dict[str, dict[str, Any] | None]], config: str = "recommended") -> dict[str, dict[str, Any]]:
+def decide(results: dict[str, dict[str, dict[str, Any] | None]], config: str | list[str] = "recommended") -> dict[str, dict[str, Any]]:
     """results[h][setting] -> run-level result (None or absent: the run is missing). Each hypothesis's decision over the
     runs of the configuration."""
     pvals, info = {}, {}
@@ -1049,7 +1164,7 @@ def decide(results: dict[str, dict[str, dict[str, Any] | None]], config: str = "
         assert not (confirmed and disconfirmed), h
         out[h] = {"decision": "confirmed" if confirmed else "disconfirmed" if disconfirmed else "inconclusive",
                   "p_iut": pvals[h], "holm": hm[h], **i, "delta": DELTA[h], "theta0": THETA0[h],
-                  "alpha_dis": alpha_dis(h, config), "config": config}
+                  "alpha_dis": alpha_dis(h, config), "config": config_name(config)}
     return out
 
 
@@ -1061,23 +1176,85 @@ STATS: dict[str, Callable] = {"H1": stats_h1, "H2a": stats_h2a, "H2b": stats_h2b
                               "H5a": stats_h5a, "H5b": stats_h5b}
 
 
-def analyse(items: dict[str, dict[str, Any]], set_of: dict[str, str], runs: dict[str, list[dict[str, Any]] | None],
-            config: str = "recommended") -> dict[str, Any]:
+def run_statistics(per_set: dict[str, list[dict[str, Any]]], tables: dict[str, dict[str, Any]], recs: list[dict[str, Any]],
+                   hyps: list[str], alpha_of: Callable[[str], float]) -> dict[str, dict[str, Any]]:
+    """One run's statistics for the hypotheses hyps (alpha_of(h): the level of its reported upper bound)."""
+    idx = by_item_sample(recs)
+    out = {}
+    for h in hyps:
+        its = per_set[SETS_OF[h]]
+        f = FEATURES[h](its, idx, tables) if h == "H3" else FEATURES[h](its, idx)
+        kw = {} if h == "H2c" else {"alpha_for_bound": alpha_of(h)}
+        out[h] = STATS[h](f, **kw)
+    return out
+
+
+def item_sets(items: dict[str, dict[str, Any]], set_of: dict[str, str]) -> tuple[dict[str, Any], dict[str, Any]]:
     per_set = {name: cell_items(items, set_of, name) for name in set(SETS_OF.values())}
-    tables = {it["item_id"]: knapsack_table(it) for it in per_set["C_E2-KNAP"]}
+    return per_set, {it["item_id"]: knapsack_table(it) for it in per_set["C_E2-KNAP"]}
+
+
+def analyse(items: dict[str, dict[str, Any]], set_of: dict[str, str], runs: dict[str, list[dict[str, Any]] | None],
+            config: str | list[str] = "recommended") -> dict[str, Any]:
+    """The confirmatory analysis: every hypothesis in every run of the configuration, and the decisions."""
+    per_set, tables = item_sets(items, set_of)
     results: dict[str, dict[str, Any]] = {h: {} for h in HYPOTHESES}
     for setting, recs in runs.items():
-        if recs is None or setting not in CONFIGS[config]:
+        if recs is None or setting not in config_runs(config):
             continue
-        idx = by_item_sample(recs)
-        for h in HYPOTHESES:
-            if setting not in runs_of(h, config):
-                continue
-            its = per_set[SETS_OF[h]]
-            f = FEATURES[h](its, idx, tables) if h == "H3" else FEATURES[h](its, idx)
-            kw = {} if h == "H2c" else {"alpha_for_bound": alpha_dis(h, config)}
-            results[h][setting] = STATS[h](f, **kw)
-    return {"results": results, "decisions": decide(results, config), "config": config}
+        hyps = [h for h in HYPOTHESES if setting in runs_of(h, config)]
+        for h, r in run_statistics(per_set, tables, recs, hyps, lambda h: alpha_dis(h, config)).items():
+            results[h][setting] = r
+    return {"results": results, "decisions": decide(results, config), "config": config_name(config)}
+
+
+# --- the second-family replication (secondary; docs/preregistration/2026-12-02-rerun.md §3.10) -----------------------
+# Qwen3-14B with thinking, on the same frozen items (no knapsack), with the same statistics. Its own decisions use the
+# run-level rule with Holm over its seven hypotheses and contradictions at 0.05/7; "holds in both families" needs the
+# gpt-oss decision "confirmed" and Qwen3-14B's "supports" (an intersection-union test, no further correction). It is
+# reported separately and never changes a gpt-oss decision. Dropping the replication removes this block and nothing
+# else.
+
+
+def replication_decisions(rep: dict[str, dict[str, Any] | None], confirmatory: dict[str, dict[str, Any]] | None) -> dict[str, dict[str, Any]]:
+    pvals = {h: (rep[h]["p"] if rep.get(h) and rep[h].get("evaluable") and math.isfinite(rep[h].get("p", float("nan")))
+                 else 1.0) for h in REPLICATION_HYPOTHESES}
+    hm = holm(pvals)
+    out = {}
+    for h in REPLICATION_HYPOTHESES:
+        r = rep.get(h)
+        supports = bool(r and r.get("evaluable") and hm[h]["rejected"] and reaches_delta(h, r))
+        contra = bool(r and contradicts(h, r, alpha=ALPHA_REPLICATION))
+        assert not (supports and contra), h
+        gpt = (confirmatory or {}).get(h, {}).get("decision")
+        out[h] = {"decision": "supports" if supports else "contradicts" if contra else "inconclusive", "holm": hm[h],
+                  "alpha_dis": ALPHA_REPLICATION, "evaluable": bool(r and r.get("evaluable")), "gpt_oss_decision": gpt,
+                  "holds_in_both_families": gpt == "confirmed" and supports}
+    return out
+
+
+def analyse_replication(items: dict[str, dict[str, Any]], set_of: dict[str, str], recs: list[dict[str, Any]] | None,
+                        confirmatory: dict[str, dict[str, Any]] | None) -> dict[str, Any]:
+    per_set, tables = item_sets(items, set_of)
+    rep = run_statistics(per_set, tables, recs, REPLICATION_HYPOTHESES, lambda h: ALPHA_REPLICATION) if recs else {}
+    return {"results": rep, "decisions": replication_decisions(rep, confirmatory), "setting": REPLICATION[0]}
+
+
+def markdown_replication(rep: dict[str, Any], meta: dict[str, Any]) -> str:
+    L = ["# Pre-registered rerun (2026-12-02): the second-family replication (Qwen3-14B with thinking)", "",
+         "Secondary, and reported separately: it never changes a gpt-oss decision (docs/preregistration/2026-12-02-rerun.md "
+         "§3.10). Holm over its seven hypotheses; contradiction at 0.05/7.", ""]
+    if meta.get("deviations"):
+        L += ["## Deviations found by the script", ""] + [f"- {d}" for d in meta["deviations"]] + [""]
+    L += ["| Hypothesis | estimate | p | Holm threshold | p (contradiction) | evaluable | Qwen3-14B | gpt-oss | holds in both families |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for h in REPLICATION_HYPOTHESES:
+        d, r = rep["decisions"][h], rep["results"].get(h) or {}
+        est = (r.get("r_control"), r.get("contrast")) if h == "H5a" else r.get("estimate")
+        p_dis = (r.get("p_dis_control"), r.get("p_dis_contrast")) if h == "H5a" else r.get("p_dis")
+        L.append(f"| {h} | {fmt(est)} | {fmt(r.get('p'))} | {fmt(d['holm']['threshold'])} | {fmt(p_dis)} | {d['evaluable']} | "
+                 f"**{d['decision']}** | {d['gpt_oss_decision'] or '–'} | {'yes' if d['holds_in_both_families'] else 'no'} |")
+    return "\n".join(L) + "\n"
 
 
 def jsonable(x: Any) -> Any:
@@ -1155,17 +1332,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--runs-root", type=Path, default=REPO / "data" / "runs")
     ap.add_argument("--items", type=Path, default=ITEMS)
     ap.add_argument("--out", type=Path, default=OUT)
-    ap.add_argument("--runs", choices=sorted(CONFIGS), default="recommended",
-                    help="recommended (all four runs, the plan) or fallback (no Qwen3-14B; only after §2.3's budget stop, a deviation)")
+    ap.add_argument("--runs", default="recommended",
+                    help="recommended (both gpt-oss runs: the confirmatory analysis), replication (Qwen3-14B, the "
+                         "secondary replication, next to the gpt-oss decisions), or one gpt-oss setting (only after "
+                         "§2.3's budget stop; reported as a deviation)")
     a = ap.parse_args(argv)
+    replication = a.runs == "replication"
+    chosen = config_runs("recommended" if replication else a.runs)
     items, set_of, problems = load_items(a.items)
     dirs = find_runs(a.runs_root)
     deviations = list(problems)
-    if a.runs != "recommended":
-        deviations.append(f"configuration {a.runs} instead of recommended (only after the budget stop of §2.3)")
+    if chosen != ALL_RUNS:
+        deviations.append(f"configuration {config_name(chosen)} instead of recommended (allowed only after the budget stop "
+                          f"of §2.3); alpha_dis {alpha_dis('H1', chosen):.5f}")
+    wanted = chosen + (REPLICATION if replication else [])
     runs = {}
     for setting, d in dirs.items():
-        if setting not in CONFIGS[a.runs]:
+        if setting not in wanted:
             runs[setting] = None
             continue
         if d is None:
@@ -1175,9 +1358,15 @@ def main(argv: list[str] | None = None) -> int:
         recs = load_records(d)
         deviations += [f"{setting} ({d.name}): {x}" for x in run_deviations(setting, d, a.items, recs)]
         runs[setting] = recs
-    res = analyse(items, set_of, runs, a.runs)
-    meta = {"runs": {s: (d.name if d else None) for s, d in dirs.items()}, "deviations": deviations}
+    res = analyse(items, set_of, {s_: r for s_, r in runs.items() if s_ in chosen}, chosen)
+    meta = {"runs": {s_: (d.name if d else None) for s_, d in dirs.items() if s_ in wanted}, "deviations": deviations}
     a.out.mkdir(parents=True, exist_ok=True)
+    if replication:
+        rep = analyse_replication(items, set_of, runs.get(REPLICATION[0]), res["decisions"])
+        (a.out / "replication.json").write_text(json.dumps(jsonable({**meta, **rep}), indent=1) + "\n")
+        (a.out / "replication.md").write_text(markdown_replication(rep, meta))
+        print(markdown_replication(rep, meta))
+        return 0
     (a.out / "confirmatory.json").write_text(json.dumps(jsonable({**meta, **res}), indent=1) + "\n")
     (a.out / "confirmatory.md").write_text(markdown(res, meta))
     print(markdown(res, meta))

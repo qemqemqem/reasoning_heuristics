@@ -1,18 +1,24 @@
 """Calibration of the 2026-12-02 pre-registration's tests and bounds (analysis/prereg_confirmatory.py).
 
     python analysis/prereg_calibration.py --reps 200000 --rand-reps 20000 --slow-reps 50000 --workers 12
-        # writes analysis/out/prereg_2026_12_02/calibration.{json,md} (compy, 12 cores: about two hours)
+        # writes analysis/out/prereg_2026_12_02/calibration.{json,md} (compy, 12 cores: two to three hours)
 
 No API calls. Every number comes from the confirmatory script's own `stats_*` functions, run on synthetic data sets of
 the registered sizes (80 bases or sets, 300 items, two samples per item) drawn at the null boundary of each test:
 - for a test of "theta > theta0" (and for the other direction of H2c, H5a and H5b): data with theta = theta0;
 - for a contradiction ("theta < delta"): data with theta = delta.
 The share of data sets in which a test rejects at a level is its type I error there. A confidence bound is the
-inversion of its test, so its miscoverage at the boundary is the same share. Levels: 0.00625 (Holm's first step,
-0.05/8), 0.0031 (H3's contradiction level, 0.05/16) and 0.0016 (the four-run hypotheses' contradiction level, 0.05/32),
-with 0.05 and 0.025 (each side of the 95% interval) for reference. A rate passes when it is at most the level plus two
-Monte Carlo standard errors of a rate equal to the level, sqrt(level (1 - level) / data sets). Rates are among data
-sets that the decision rule would evaluate (all of them, except at the lowest match rates).
+inversion of its test, so its miscoverage at the boundary is the same share. Levels the decision rules use: 0.00625
+(Holm's first step over the eight hypotheses, 0.05/8), 0.0031 (the contradiction level with two gpt-oss runs, 0.05/16)
+and 0.0071 (the replication's Holm first step and contradiction level, 0.05/7); 0.05, 0.025 (each side of the 95%
+interval) and 0.0016 (0.05/32) are shown for reference. A rate passes when it is at most the level plus two Monte Carlo
+standard errors of a rate equal to the level, sqrt(level (1 - level) / data sets). Rates are among data sets that the
+decision rule would evaluate (all of them, except at the lowest match rates).
+
+H5a's two predictions are tested together (both must hold for H5a to be true), so each test's null boundary is taken
+inside H5a's null: r_C = 0.2 with r_S = 0.4 for the r_C tests, and D = 0 with r_C >= 0.2 for the contrast tests.
+Contrast scenarios with r_C < 0.2 are reported but are outside H5a's null: there prediction (i) already fails, so a
+contradiction from the contrast cannot wrongly disconfirm a true H5a, and the r_C test guards confirmation.
 
 Scenarios extend the independent review of PR #91 (its stat_sim.py): the second sample copies the first with
 probability rho in {0, 0.5, 0.9} (H1's chance test also 1), rates down to floors at 0 and up to 1, heterogeneous
@@ -49,8 +55,8 @@ def _load_confirmatory():
 
 
 C = _load_confirmatory()
-LEVELS = [0.05, 0.025, 0.00625, 0.0031, 0.0016]
-ACCEPT_LEVELS = [0.00625, 0.0031, 0.0016]
+LEVELS = {"0.05": 0.05, "0.025": 0.025, "0.0071": 0.05 / 7, "0.00625": 0.05 / 8, "0.0031": 0.05 / 16, "0.0016": 0.05 / 32}
+ACCEPT_LEVELS = ["0.0071", "0.00625", "0.0031"]
 B = 80  # bases or sets
 RAND_DRAWS = 1999
 
@@ -176,20 +182,25 @@ def gen_h2c(rng, m: float, rho: float, conc: float, mix: bool = False) -> dict:
     return {"M": M.reshape(-1, 3, 3), "ok": np.ones((B * 2, 3))}
 
 
-def gen_h4(rng, t_mean: float, conc: float, eff: float, rho: float, ok_rate: float = 0.9) -> dict:
-    t = np.minimum(beta_around(rng, t_mean, conc, B), 1 - eff - 0.02)  # keeps I's rate below 1
-    resp = {}
-    for fr, tt in (("I", t + eff), ("R", t)):
-        x0, x1 = pair(rng, tt, rho)
-        o0, o1 = pair(rng, np.full(B, ok_rate), rho)
-        resp[fr] = [(x0, o0), (x1, o1)]
-    n, pos, neg = np.zeros(B), np.zeros(B), np.zeros(B)
+def gen_h4(rng, t_mean: float, conc: float, eff: float, rho: float, ok_rate: float = 0.9, size_corr: bool = False) -> dict:
+    """Textbook answers under I+R at a Beta-distributed rate t per base, under I at t + eff; with size_corr the effect
+    is only in bases whose two pairs are both ok, at the size that keeps the ratio of sums at eff."""
+    oks = {fr: pair(rng, np.full(B, ok_rate), rho) for fr in ("I", "R")}
+    both = [oks["I"][s] & oks["R"][s] for s in range(2)]
+    n = both[0].astype(float) + both[1]
+    if size_corr:
+        pi2 = (ok_rate * (rho + (1 - rho) * ok_rate)) ** 2  # both pairs ok
+        pi1 = 2 * (ok_rate ** 2 - pi2)  # exactly one
+        eff_b = np.where(n == 2, eff * (pi1 + 2 * pi2) / (2 * pi2), 0.0)
+    else:
+        eff_b = np.full(B, eff)
+    t = np.minimum(beta_around(rng, t_mean, conc, B), 1 - eff_b - 0.02)  # keeps I's rate below 1
+    xi, xr = pair(rng, t + eff_b, rho), pair(rng, t, rho)
+    pos, neg = np.zeros(B), np.zeros(B)
     for s in range(2):
-        both = resp["I"][s][1] & resp["R"][s][1]
-        diff = resp["I"][s][0].astype(float) - resp["R"][s][0]
-        pos += (diff > 0) & both
-        neg += (diff < 0) & both
-        n += both
+        diff = xi[s].astype(float) - xr[s]
+        pos += (diff > 0) & both[s]
+        neg += (diff < 0) & both[s]
     return {"d": pos - neg, "n": n, "pos": pos, "neg": neg}
 
 
@@ -211,16 +222,23 @@ def gen_h5a(rng, r_s: float, r_c: float, rho: float, conc: float, ok_rate: float
 
 
 def gen_h5b(rng, k3s: float, k3c: float, delta: float, rho: float, cross: float, conc: float = 4.0,
-            missing: float = 0.05) -> dict:
+            missing: float = 0.05, size_corr: bool = False) -> dict:
     """Per set and graph (stuck, control): success with colours 1..3 and with as few colours as possible, Delta =
     delta in every graph; the two questions' responses correlated (cross), the second sample copying the first with
-    probability rho, and each pair incomplete with probability `missing`."""
+    probability rho, and each pair incomplete with probability `missing`. With size_corr the difference is only in
+    graphs with both pairs complete, at the size that keeps the ratio of sums at delta."""
     y, n = np.zeros(B), np.zeros(B)
     per_graph, pos, neg = [], 0, 0
     for k3 in (k3s, k3c):
+        comp = [rng.random(B) >= missing for _ in range(2)]
+        if size_corr:
+            pi2, pi1 = (1 - missing) ** 2, 2 * missing * (1 - missing)
+            d_b = np.where(comp[0] & comp[1], delta * (pi1 + 2 * pi2) / (2 * pi2), 0.0)
+        else:
+            d_b = np.full(B, delta)
         pk = beta_around(rng, k3, conc, B) if 0 < k3 < 1 else np.full(B, k3)
-        pk = np.clip(pk, max(0.0, delta), min(1.0, 1.0 + delta))  # both success rates stay in [0, 1]
-        pf = pk - delta
+        pk = np.clip(pk, np.maximum(0.0, d_b), np.minimum(1.0, 1.0 + d_b))  # both success rates stay in [0, 1]
+        pf = pk - d_b
         prev = None
         m = np.zeros(B)
         for s in range(2):
@@ -230,7 +248,7 @@ def gen_h5b(rng, k3s: float, k3c: float, delta: float, rho: float, cross: float,
                 keep = rng.random(B) < rho
                 uk, uf = np.where(keep, prev[0], uk), np.where(keep, prev[1], uf)
             prev = (uk, uf)
-            complete = rng.random(B) >= missing
+            complete = comp[s]
             diff = (uk < pk).astype(float) - (uf < pf)
             y += diff * complete
             n += complete
@@ -368,8 +386,8 @@ TEST_ORDER = [("H1 chance (vs random-order first fit)", "p", "evaluable"), H1C, 
 def scenarios() -> list[dict[str, Any]]:
     S: list[dict[str, Any]] = []
 
-    def add(gen, args, label, checks, kind="closed"):
-        S.append({"gen": gen, "args": args, "label": label, "checks": checks, "kind": kind})
+    def add(gen, args, label, checks, kind="closed", outside=False):
+        S.append({"gen": gen, "args": args, "label": label, "checks": checks, "kind": kind, "outside": outside})
 
     for rho in (0.0, 0.5, 1.0):
         add("h1_chance", {"rho": rho}, f"rho {rho}", [TEST_ORDER[0]])
@@ -409,21 +427,34 @@ def scenarios() -> list[dict[str, Any]]:
     for tm, conc in ((0.3, 5.0), (0.03, 20.0), (0.5, 5.0), (0.0, 1e9)):
         for rho in (0.0, 0.5, 0.9):
             add("h4", {"t_mean": tm, "conc": conc, "eff": 0.10, "rho": rho}, f"textbook rate under I+R {tm}, rho {rho}", [H4C])
+    for tm, conc in ((0.03, 20.0), (0.3, 5.0)):
+        for rho in (0.0, 0.5):
+            add("h4", {"t_mean": tm, "conc": conc, "eff": 0.10, "rho": rho, "ok_rate": 0.6, "size_corr": True},
+                f"textbook rate under I+R {tm}, ok rate 0.6, effect only where both pairs ok, rho {rho}", [H4C])
     for conc in (4.0, 50.0):
         for rho in (0.0, 0.5, 0.9):
-            add("h5a", {"r_s": 0.6, "r_c": 0.2, "rho": rho, "conc": conc}, f"spread {conc}, rho {rho}", [H5RC, H5RCC])
+            add("h5a", {"r_s": 0.4, "r_c": 0.2, "rho": rho, "conc": conc}, f"spread {conc}, rho {rho}", [H5RC, H5RCC])
     for rho in (0.0, 0.5, 0.9):
-        add("h5a", {"r_s": 0.6, "r_c": 0.2, "rho": rho, "conc": 4.0, "ok_rate": 0.6}, f"ok rate 0.6, rho {rho}", [H5RC, H5RCC])
-        add("h5a", {"r_s": 0.6, "r_c": 0.2, "rho": rho, "conc": 4.0, "ok_rate": 0.6, "size_corr": True},
+        add("h5a", {"r_s": 0.4, "r_c": 0.2, "rho": rho, "conc": 4.0, "ok_rate": 0.6}, f"ok rate 0.6, rho {rho}", [H5RC, H5RCC])
+        add("h5a", {"r_s": 0.4, "r_c": 0.2, "rho": rho, "conc": 4.0, "ok_rate": 0.6, "size_corr": True},
             f"ok rate 0.6, give-ups only where both answers ok, rho {rho}", [H5RC, H5RCC])
-    for rs, rc in ((0.8, 0.4), (0.4, 0.2), (0.98, 0.49), (0.1, 0.05), (1.0, 0.5), (0.02, 0.01)):
+    for rs, rc in ((0.4, 0.2), (0.6, 0.3), (0.8, 0.4), (0.98, 0.49), (1.0, 0.5)):
         for rho in (0.0, 0.5, 0.9):
             add("h5a", {"r_s": rs, "r_c": rc, "rho": rho, "conc": 4.0}, f"r_S {rs}, r_C {rc}, rho {rho}", [H5D, H5DC])
+    for rs, rc in ((0.1, 0.05), (0.02, 0.01)):  # outside H5a's null (r_C < 0.2): reported, not part of the acceptance
+        for rho in (0.0, 0.5, 0.9):
+            add("h5a", {"r_s": rs, "r_c": rc, "rho": rho, "conc": 4.0}, f"r_S {rs}, r_C {rc}, rho {rho} (outside H5a's null)",
+                [H5D, H5DC], outside=True)
     for k3s, k3c in ((0.0, 0.0), (0.15, 0.30), (0.30, 0.45), (0.80, 0.85), (0.9, 0.9)):
         for rho in (0.0, 0.5, 0.9):
             for cross in (0.0, 0.3):
                 add("h5b", {"k3s": k3s, "k3c": k3c, "delta": -0.10, "rho": rho, "cross": cross},
                     f"k=3 success {k3s}/{k3c}, rho {rho}, cross {cross}", [H5B, H5BC])
+    for k3s, k3c in ((0.0, 0.0), (0.30, 0.45)):
+        for rho in (0.0, 0.9):
+            add("h5b", {"k3s": k3s, "k3c": k3c, "delta": -0.10, "rho": rho, "cross": 0.3, "missing": 0.4, "size_corr": True},
+                f"k=3 success {k3s}/{k3c}, 40% of pairs incomplete, difference only where both pairs complete, rho {rho}",
+                [H5B, H5BC])
     return S
 
 
@@ -476,14 +507,14 @@ def run_one(sc: dict[str, Any], reps: int, seed: int, h3_pull: float) -> list[di
         a_ = np.array(ps[key])
         n = len(a_)
         row = {"test": test, "key": key, "label": sc["label"], "gen": sc["gen"], "args": sc["args"], "reps": reps, "used": n,
-               "evaluable_share": n / reps, "seconds": round(time.time() - t0, 1),
+               "evaluable_share": n / reps, "seconds": round(time.time() - t0, 1), "outside_null": sc.get("outside", False),
                "mean_estimate": float(np.mean(ests)) if ests else None, "rates": {}, "pass": True}
-        for a in LEVELS:
+        for name, a in LEVELS.items():
             rate = float((a_ <= a).mean()) if n else float("nan")
             lim = a + 2 * math.sqrt(a * (1 - a) / max(n, 1))
             ok = (not n) or rate <= lim
-            row["rates"][str(a)] = {"rate": rate, "limit": lim, "pass": ok}
-            if a in ACCEPT_LEVELS:
+            row["rates"][name] = {"rate": rate, "limit": lim, "pass": ok}
+            if name in ACCEPT_LEVELS:
                 row["pass"] = row["pass"] and ok
         rows.append(row)
     return rows
@@ -499,27 +530,33 @@ def markdown(rows: list[dict[str, Any]], meta: dict[str, Any]) -> str:
          "Generated by `analysis/prereg_calibration.py` (see its docstring for the design). Each row is one synthetic "
          "data-generating process at the null boundary of one test: the share of data sets in which the test rejects "
          "at each level (its type I error; for a confidence bound, which inverts the test, its miscoverage), and "
-         "whether every rate at 0.00625, 0.0031 and 0.0016 is at most the level plus two Monte Carlo standard errors. "
+         "whether every rate at the levels the decision rules use, 0.0071 (the replication's, 0.05/7), 0.00625 (Holm's "
+         "first step, 0.05/8) and 0.0031 (alpha_dis with two runs, 0.05/16), is at most the level plus two Monte Carlo "
+         "standard errors. "
          f"Data sets per scenario: {meta['reps']:,} (closed-form tests), {meta['rand_reps']:,} (randomisation tests, "
          f"{RAND_DRAWS:,} relabellings each), {meta['slow_reps']:,} (H3). H3's contradiction scenarios pull wrong "
          f"packings towards greedy ones with probability {meta['h3_pull']:.5f}, which makes the population excess "
-         f"0.05 ({meta['h3_excess']:.5f}); without a pull the excess is {meta['h3_excess0']:+.5f}.", ""]
+         f"0.05 ({meta['h3_excess']:.5f}); without a pull the excess is {meta['h3_excess0']:+.5f}. Rows marked "
+         "\"outside H5a's null\" (r_C < 0.2) are reported for completeness and are not part of the acceptance.", ""]
     tests = [t[0] for t in TEST_ORDER if any(r["test"] == t[0] for r in rows)]
-    L += ["## Summary", "", "| Test | scenarios | data sets each | worst rate at 0.00625 | at 0.0031 | at 0.0016 | all pass |",
-          "|---|---|---|---|---|---|---|"]
+    L += ["## Summary (scenarios inside each hypothesis's null)", "",
+          "| Test | scenarios | data sets each | worst rate at 0.0071 | at 0.00625 | at 0.0031 | at 0.0016 | all pass |",
+          "|---|---|---|---|---|---|---|---|"]
     for t in tests:
-        rr = [r for r in rows if r["test"] == t]
-        worst = {a: max(r["rates"][str(a)]["rate"] for r in rr if r["used"]) for a in ACCEPT_LEVELS}
+        rr = [r for r in rows if r["test"] == t and not r.get("outside_null")]
+        worst = {a: max(r["rates"][a]["rate"] for r in rr if r["used"]) for a in ("0.0071", "0.00625", "0.0031", "0.0016")}
         L.append(f"| {t} | {len(rr)} | {min(r['used'] for r in rr):,}–{max(r['used'] for r in rr):,} | "
-                 f"{worst[0.00625]:.5f} | {worst[0.0031]:.5f} | {worst[0.0016]:.5f} | {'yes' if all(r['pass'] for r in rr) else '**no**'} |")
+                 f"{worst['0.0071']:.5f} | {worst['0.00625']:.5f} | {worst['0.0031']:.5f} | {worst['0.0016']:.5f} | "
+                 f"{'yes' if all(r['pass'] for r in rr) else '**no**'} |")
     L += ["", "## Every scenario", "",
-          "| Test | Scenario | data sets used | mean estimate | at 0.05 | at 0.025 | at 0.00625 | at 0.0031 | at 0.0016 | pass |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| Test | Scenario | data sets used | mean estimate | " + " | ".join(f"at {a}" for a in LEVELS) + " | pass |",
+          "|---|---|---|---|" + "---|" * len(LEVELS) + "---|"]
     for t in tests:
         for r in (r for r in rows if r["test"] == t):
-            cells = " | ".join(f"{r['rates'][str(a)]['rate']:.5f}" for a in LEVELS)
+            cells = " | ".join(f"{r['rates'][a]['rate']:.5f}" for a in LEVELS)
             me = "–" if r["mean_estimate"] is None else f"{r['mean_estimate']:.4f}"
-            L.append(f"| {r['test']} | {r['label']} | {r['used']:,} | {me} | {cells} | {'yes' if r['pass'] else '**no**'} |")
+            verdict = ("yes" if r["pass"] else "no (outside the null)") if r.get("outside_null") else ("yes" if r["pass"] else "**no**")
+            L.append(f"| {r['test']} | {r['label']} | {r['used']:,} | {me} | {cells} | {verdict} |")
     return "\n".join(L) + "\n"
 
 
@@ -549,9 +586,10 @@ def main(argv: list[str] | None = None) -> int:
     name = "calibration" if not a.only else "calibration_" + "".join(ch for ch in a.only if ch.isalnum())
     (a.out / f"{name}.json").write_text(json.dumps(C.jsonable({"meta": meta, "rows": rows}), indent=1) + "\n")
     (a.out / f"{name}.md").write_text(markdown(rows, meta))
-    bad = [r for r in rows if not r["pass"]]
+    inside = [r for r in rows if not r.get("outside_null")]
+    bad = [r for r in inside if not r["pass"]]
     print(markdown(rows, meta))
-    print(f"{len(rows) - len(bad)} of {len(rows)} rows pass")
+    print(f"{len(inside) - len(bad)} of {len(inside)} rows inside the nulls pass ({len(rows) - len(inside)} rows outside H5a's null)")
     return 1 if bad else 0
 
 
