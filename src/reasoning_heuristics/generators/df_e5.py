@@ -137,8 +137,10 @@ def twin(rng, cl: list, lo: int, hi: int) -> tuple[list, tuple[int, int]] | None
     return None
 
 
-def good_cluster(rng, p) -> list:
-    lo, hi = p["cluster_size"]
+def good_cluster(rng, cluster_size: tuple[int, int] = (11, 16)) -> list:
+    """An MU 5-variable cluster with cluster_size[0]..cluster_size[1] clauses and no triple carrying
+    all 8 sign patterns (clauses as ((local variable 0-4, sign), ...))."""
+    lo, hi = cluster_size
     for _ in range(1000):
         k = mu_cluster(rng)
         if lo <= len(k) <= hi and not all_signs_of_a_triple(k):
@@ -146,13 +148,28 @@ def good_cluster(rng, p) -> list:
     raise RuntimeError("E5: no MU cluster of the requested size in 1000 draws")
 
 
-def build_pair(rng, p: dict[str, Any]) -> tuple[CNF, CNF, dict[str, Any]] | None:
-    """(UNSAT arm, SAT arm, info), or None when a twin cannot be found."""
-    lo, hi = p["twin_solutions"]
-    live = good_cluster(rng, p)
+def certificate_pair(rng, *, cluster_size: tuple[int, int] = (11, 16), n_fill: int = 7, m_fill: int = 25,
+                     twin_solutions: tuple[int, int] = (1, 3), n_decoys: int = 2) -> tuple[CNF, CNF, dict[str, Any]] | None:
+    """E5's core construction, importable by other generators (e.g. obstruction-certificate and
+    thrashing-ladder evals that reuse K_live and its bridges).
+
+    K_live: an MU 5-variable cluster (`good_cluster(rng, cluster_size)`); its SAT twin flips the
+    first literal (random order) that leaves twin_solutions[0]..[1] cluster solutions. `n_decoys`
+    decoy clusters: MU clusters one such flip from SAT. Fill: `n_fill` variables with `m_fill`
+    planted 2-hidden clauses (satisfied by sigma and its complement). Bridges: one clause per
+    cluster variable, (that variable with a random sign, a fill literal true under sigma, a fill
+    literal of random sign), so the fill's sigma satisfies every bridge. Variables are renamed
+    x1..xn at random; clause and literal order are random and shared by both arms.
+
+    Returns (UNSAT arm, SAT arm, info) or None when no twin exists; info gives n, K_live's clause
+    numbers ("K_live_clauses", 1-based), the decoys' clause numbers, each cluster's variables
+    ("cluster_vars": K1 = K_live, K2.. = decoys), the clusters in first-mention order, the fill
+    variables, and the number of the clause whose literal differs between the arms."""
+    lo, hi = twin_solutions
+    live = good_cluster(rng, cluster_size)
     decoys = []
-    for _ in range(2):
-        t = twin(rng, good_cluster(rng, p), lo, hi)
+    for _ in range(n_decoys):
+        t = twin(rng, good_cluster(rng, cluster_size), lo, hi)
         if t is None:
             return None
         decoys.append(t[0])
@@ -160,19 +177,22 @@ def build_pair(rng, p: dict[str, Any]) -> tuple[CNF, CNF, dict[str, Any]] | None
     if t is None:
         return None
     live_twin, (fi, fj) = t
-    nf = p["n_fill"]
-    groups = [[1 + 5 * g + i for i in range(5)] for g in range(3)]
-    fill = list(range(16, 16 + nf))
-    n = 15 + nf
+    k = 1 + n_decoys
+    groups = [[1 + 5 * g + i for i in range(5)] for g in range(k)]
+    fill = list(range(5 * k + 1, 5 * k + 1 + n_fill))
+    n = 5 * k + n_fill
     sigma = {f: bool(rng.integers(2)) for f in fill}
-    fillc = U.nae_clauses(rng, fill, p["m_fill"], sigma)
+    fillc = U.nae_clauses(rng, fill, m_fill, sigma)
     bridges = [U.bridge(rng, x if rng.integers(2) else -x, fill, sigma) for g in groups for x in g]
 
     def lits(cl, g):
         return [tuple(groups[g][v] if s else -groups[g][v] for v, s in c) for c in cl]
 
-    tagged = [("K1", c) for c in lits(live, 0)] + [("K2", c) for c in lits(decoys[0], 1)] + \
-             [("K3", c) for c in lits(decoys[1], 2)] + [("fill", c) for c in fillc] + [("bridge", c) for c in bridges]
+    tags = [f"K{g + 1}" for g in range(k)]
+    tagged = [("K1", c) for c in lits(live, 0)]
+    for g, d in enumerate(decoys, 1):
+        tagged += [(tags[g], c) for c in lits(d, g)]
+    tagged += [("fill", c) for c in fillc] + [("bridge", c) for c in bridges]
     order = [int(i) for i in rng.permutation(len(tagged))]
     perms = [[int(x) for x in rng.permutation(3)] for _ in tagged]
     mapping = U.rename(n, [], rng)
@@ -184,14 +204,20 @@ def build_pair(rng, p: dict[str, Any]) -> tuple[CNF, CNF, dict[str, Any]] | None
 
     unsat, sat = U.make_cnf(n, arm(live)), U.make_cnf(n, arm(live_twin))
     pos = {old: new for new, old in enumerate(order)}
-    clusters = {tag: sorted(pos[i] + 1 for i, (t_, _) in enumerate(tagged) if t_ == tag) for tag in ("K1", "K2", "K3")}
-    cvars = {f"K{g + 1}": sorted((f"x{mapping[x]}" for x in groups[g]), key=lambda s: int(s[1:])) for g in range(3)}
+    clusters = {tag: sorted(pos[i] + 1 for i, (t_, _) in enumerate(tagged) if t_ == tag) for tag in tags}
+    cvars = {tags[g]: sorted((f"x{mapping[x]}" for x in groups[g]), key=lambda s: int(s[1:])) for g in range(k)}
     mention = [unsat.var_names[v - 1] for v in unsat.mention_order()]
     by_mention = sorted(cvars.values(), key=lambda vs: min(mention.index(x) for x in vs))
-    info = {"n": n, "K_live_clauses": clusters["K1"], "decoy_clauses": [clusters["K2"], clusters["K3"]],
+    info = {"n": n, "K_live_clauses": clusters["K1"], "decoy_clauses": [clusters[t_] for t_ in tags[1:]],
             "cluster_vars": cvars, "clusters_by_mention": by_mention, "fill_vars": sorted(f"x{mapping[f]}" for f in fill),
             "flipped_clause": pos[fi] + 1}
     return unsat, sat, info
+
+
+def build_pair(rng, p: dict[str, Any]) -> tuple[CNF, CNF, dict[str, Any]] | None:
+    """(UNSAT arm, SAT arm, info) with the generator's parameters, or None when a twin cannot be found."""
+    return certificate_pair(rng, cluster_size=tuple(p["cluster_size"]), n_fill=p["n_fill"], m_fill=p["m_fill"],
+                            twin_solutions=tuple(p["twin_solutions"]))
 
 
 def walksat_L(cnf: CNF, runs: int, cap: int) -> dict[str, Any]:
