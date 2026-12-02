@@ -241,6 +241,54 @@ def cmd_fits(a: argparse.Namespace) -> int:
 
 
 # =============================================================================================
+# observed: where the repeated unmatched answers lie (data only, no fit)
+# =============================================================================================
+
+
+def observed_job(args: tuple) -> dict[str, Any]:
+    """The items whose two samples are the same unmatched wrong answer: how far that answer is from the nearest zoo
+    member, and whether it is within a slipping member's reach under KEQ-r (so that a slip shared by both samples
+    could produce it) or beyond every member's reach (only q, or a member the zoo lacks)."""
+    set_name, name, run_ids = args
+    um = UnitModel(P._unit(set_name, name), noise=NoiseModel.parse("KEQ-r"))
+    out = {}
+    for run_id in run_ids:
+        obs, _ = um.observations(responses(name, run_id))
+        T = um.tensors(obs)
+        s = T.slips
+        reach = ((T.A[:, s] + T.B0[:, s] + T.C[:, s].sum(2)) > 0).any(1)
+        row = {(ob.item, ob.response.sample): n for n, ob in enumerate(obs)}
+        reps = []
+        for (i, k), n in row.items():
+            if k != 0 or (i, 1) not in row or obs[row[(i, 1)]].key != obs[n].key:
+                continue
+            y = obs[n].key
+            if agreement.is_correct(um, i, y) or NE.answer_class(um, i, y) != "unmatched":
+                continue
+            reps.append(n)
+        near = P.nearest_distances(um, [obs[n] for n in reps])
+        out[run_id] = {"repeats": len(reps), "within_reach": int(reach[reps].sum()) if reps else 0,
+                       "reach": um.reach, "nearest": near["bins"]}
+    return {"unit": name, "runs": out}
+
+
+def cmd_observed(a: argparse.Namespace) -> int:
+    t0 = time.time()
+    targets = load(a.runs_root)
+    by_unit: dict[tuple[str, str], list[str]] = defaultdict(list)
+    for s, n, r in targets:
+        by_unit[(s, n)].append(r)
+    with mp.get_context("fork").Pool(a.workers) as pool:
+        res = pool.map(observed_job, [(s, n, rs) for (s, n), rs in by_unit.items()], chunksize=1)
+    doc = {"command": " ".join(sys.argv), "git": P.git_state(), "units": {r["unit"]: r["runs"] for r in res},
+           "seconds": round(time.time() - t0)}
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(P.to_jsonable(doc), indent=1, sort_keys=True) + "\n")
+    print(f"wrote {a.out} ({round(time.time() - t0)} s)")
+    return 0
+
+
+# =============================================================================================
 # tables (docs/PER_ITEM_LIKELIHOOD.md)
 # =============================================================================================
 
@@ -413,6 +461,23 @@ def table_recovery(paths: list[Path]) -> str:
               rows).replace("max |bias|", "max \\|bias\\|")
 
 
+def table_observed(path: Path) -> str:
+    """The repeated unmatched answers: within a slipping member's reach under KEQ-r, and the nearest member's distance."""
+    doc = json.loads(path.read_text())
+    bins = ("1", "2", "3", "4-6", ">6", "no member")
+    rows = []
+    for u in UNITS:
+        runs = doc["units"].get(u, {})
+        for r in sorted(runs, key=lambda r: NE.REPEAT_RUNS.index(r.replace("2026-11-19-repeat-", "2026-11-18-"))):
+            x = runs[r]
+            if not x["repeats"]:
+                continue
+            rows.append([SHORT[u], short_run(r), x["repeats"], f"{x['within_reach']} (reach {x['reach']})"]
+                        + [x["nearest"].get(b, 0) for b in bins])
+    return md(["Unit", "Run", "Repeated unmatched answers", "Within a slipping member's reach"]
+              + [f"Nearest member at {b}" if b != "no member" else "No member to compare" for b in bins], rows)
+
+
 def settings_line(docs: dict[str, Any]) -> str:
     s = docs["plain_doc"]["settings"]
     rec = [json.loads(p.read_text()) for p in RECOVERY if p.exists()]
@@ -435,7 +500,8 @@ def tables() -> dict[str, str]:
         docs[f"{k}_doc"] = d
     return {"settings": settings_line(docs), "alpha": table_alpha(docs), "recurrence": table_recurrence(docs),
             "weights": table_weights(docs, "plain"), "weights-templates": table_weights(docs, "templates"),
-            "ppc": table_ppc(docs), "recovery": table_recovery([p for p in RECOVERY if p.exists()])}
+            "ppc": table_ppc(docs), "recovery": table_recovery([p for p in RECOVERY if p.exists()]),
+            "observed": table_observed(OUT / "observed.json")}
 
 
 def splice(doc: str, tabs: dict[str, str]) -> str:
@@ -479,11 +545,15 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--workers", type=int, default=3)
     f.add_argument("--only", default=None, help="';'-separated substrings of 'unit run_id' to keep")
     f.add_argument("--out", type=Path, required=True)
+    o = sub.add_parser("observed", help="where the repeated unmatched answers lie (data only)")
+    o.add_argument("--runs-root", type=Path, default=REPO / "data" / "runs")
+    o.add_argument("--workers", type=int, default=3)
+    o.add_argument("--out", type=Path, default=OUT / "observed.json")
     t = sub.add_parser("tables")
     t.add_argument("--write-doc", action="store_true")
     t.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
-    return cmd_fits(a) if a.cmd == "fits" else cmd_tables(a)
+    return {"fits": cmd_fits, "observed": cmd_observed, "tables": cmd_tables}[a.cmd](a)
 
 
 if __name__ == "__main__":
