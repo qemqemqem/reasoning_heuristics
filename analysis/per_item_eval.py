@@ -318,11 +318,14 @@ def alpha_cell(fp: dict[str, Any]) -> str:
 
 
 def lam_cell(fp: dict[str, Any]) -> str:
+    """λ and its bootstrap interval; ‡ marks an estimate at a bound of α, where that interval can be too narrow (the
+    replicates start at the estimate's α; docs/PER_ITEM_LIKELIHOOD.md §2.2)."""
     info = fp["per_item"]
     if not info["identified"]:
         return "–"
     lo, hi = info["same_strategy_ci"]
-    return f"{info['same_strategy']:.2f} [{lo:.2f}, {hi:.2f}]"
+    mark = " ‡" if info["at_bound"] else ""
+    return f"{info['same_strategy']:.2f} [{lo:.2f}, {hi:.2f}]{mark}"
 
 
 def table_alpha(docs: dict[str, Any]) -> str:

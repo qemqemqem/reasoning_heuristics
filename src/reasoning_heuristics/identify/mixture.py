@@ -692,7 +692,11 @@ def loglik_at(T: Tensors, state: dict[str, Any]) -> float:
 def per_item_summary(T: Tensors, st: dict[str, np.ndarray], boot_log_alpha: np.ndarray | None,
                      fix_alpha: float | None) -> dict[str, Any]:
     """alpha with its bootstrap interval, on the log scale and as the share of two samples that share a strategy
-    draw, 1 / (1 + alpha); `at_bound` when the estimate is at a bound (the interval then runs on to the limit)."""
+    draw, 1 / (1 + alpha); `at_bound` when the estimate is at a bound (the interval then runs on to the limit).
+
+    The bootstrap replicates start at the point estimate's log alpha (`_fit_general`; only the point estimate tries
+    ALPHA_STARTS), so where the likelihood in alpha has more than one mode, or the estimate is at a bound, a replicate
+    can stay at its start and the interval understates alpha's uncertainty (docs/PER_ITEM_LIKELIHOOD.md §2.2)."""
     groups = sample_groups(T.item)
     by = {str(g.n): int(len(g.rows)) for g in groups}
     identified = any(g.n > 1 for g in groups)
