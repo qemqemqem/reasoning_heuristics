@@ -1077,7 +1077,7 @@
    "smoke": {
     "items": 14,
     "bases": 3,
-    "attempts": 26,
+    "attempts": 59,
     "coverage": {
      "designed_cells": 14,
      "covered": 14,
@@ -1098,7 +1098,7 @@
    "dev": {
     "items": 70,
     "bases": 15,
-    "attempts": 54,
+    "attempts": 61,
     "coverage": {
      "designed_cells": 14,
      "covered": 14,

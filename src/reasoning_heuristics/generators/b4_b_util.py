@@ -10,6 +10,7 @@ library's {"schedule": {exam: "Monday"}} and {"on": [...]} formats would need ne
 SAT rendering convention (the zoo's BICOND-SAT and ONLINE-CLAUSE read it from the clause shape):
 - (-x, y): "If the X switch is on, then the Y switch is on." (one negative, one positive literal)
 - (a, b, c), all positive: "At least one of the A, B and C switches is on."
+- (-x, -y): "The X and Y switches are not both on." (symmetric, so BICOND-SAT adds no converse)
 - (-x,): "The X switch is off."
 Literals are stored in wording order.
 """
@@ -158,6 +159,8 @@ def rule_text(cnf: CNF, clause: tuple[int, ...]) -> str:
         return f"The {names[0]} switch is off."
     if len(clause) == 2 and clause[0] < 0 < clause[1]:
         return f"If the {names[0]} switch is on, then the {names[1]} switch is on."
+    if len(clause) == 2 and clause[0] < 0 and clause[1] < 0:
+        return f"The {names[0]} and {names[1]} switches are not both on."
     if all(l > 0 for l in clause) and len(clause) >= 2:
         return f"At least one of the {_and_list(names)} switches is on."
     raise ValueError(f"clause {clause} has no rendering in the switch-panel convention")
@@ -201,6 +204,70 @@ def sat_channel(task, n_exact: int, n_bicond: int) -> Channel:
     return witness_channel("sat", sv, task, values=("UNSAT",), overlaps=overlaps)
 
 
+# --- Schaefer's tractable classes (E6c) --------------------------------------------------------------
+#
+# Schaefer (1978): satisfiability over a set of constraint types is decidable in polynomial time if
+# every constraint is 0-valid, or every one is 1-valid, Horn, dual-Horn, bijunctive (2-CNF) or
+# affine, and NP-complete otherwise. For a clause read as a relation over its own switches these
+# are syntactic (the tests check them against the closure properties that define the classes).
+
+SCHAEFER_CLASSES = {
+    "0-valid": lambda c: any(l < 0 for l in c),          # all switches off satisfies it
+    "1-valid": lambda c: any(l > 0 for l in c),          # all switches on satisfies it
+    "Horn": lambda c: sum(l > 0 for l in c) <= 1,
+    "dual-Horn": lambda c: sum(l < 0 for l in c) <= 1,
+    "2-CNF": lambda c: len(c) <= 2,
+    "affine": lambda c: len(c) == 1,                     # a clause of 2+ literals is not an affine relation
+}
+
+
+def schaefer_classes(clauses) -> list[str]:
+    """The tractable classes that contain every clause (all of them for no clauses)."""
+    return [name for name, ok in SCHAEFER_CLASSES.items() if all(ok(c) for c in clauses)]
+
+
+def propagated_groups(clauses) -> list[list[tuple[int, ...]]]:
+    """The clauses that unit propagation (to a fixpoint) leaves open, without their false literals,
+    in connected groups (clauses linked through shared switches), in clause order. Raises on a
+    propagation conflict."""
+    values: dict[int, bool] = {}
+    changed = True
+    while changed:
+        changed = False
+        for c in clauses:
+            if any(values.get(abs(l)) == (l > 0) for l in c):
+                continue
+            open_lits = [l for l in c if abs(l) not in values]
+            if not open_lits:
+                raise ValueError(f"unit propagation falsifies {c}")
+            if len(open_lits) == 1:
+                values[abs(open_lits[0])] = open_lits[0] > 0
+                changed = True
+    rest = [tuple(l for l in c if abs(l) not in values) for c in clauses
+            if not any(values.get(abs(l)) == (l > 0) for l in c)]
+    parent: dict[int, int] = {}
+
+    def root(x: int) -> int:
+        while parent.setdefault(x, x) != x:
+            x = parent[x]
+        return x
+
+    for c in rest:
+        for l in c[1:]:
+            parent[root(abs(l))] = root(abs(c[0]))
+    groups: dict[int, list[tuple[int, ...]]] = {}
+    for c in rest:
+        groups.setdefault(root(abs(c[0])), []).append(c)
+    return list(groups.values())
+
+
+def outside_tractable_classes(clauses) -> bool:
+    """The panel is in none of Schaefer's tractable classes, and after unit propagation some
+    connected group of the remaining rules still is in none (so no class's algorithm solves it
+    directly, even after propagation and splitting into independent parts)."""
+    return not schaefer_classes(clauses) and any(not schaefer_classes(g) for g in propagated_groups(clauses))
+
+
 # --- the validator path's design checks -------------------------------------------------------------
 #
 # These use validate.independent's own readers and CaDiCaL (no generator or zoo code), so the
@@ -234,3 +301,14 @@ def independent_closure(instance: dict[str, Any]) -> tuple[bool, int]:
             extra.append([-pos, -neg])
     clauses = stated + extra
     return I._solve(clauses, fixed), I._count_models(n, clauses, fixed)
+
+
+def independent_polytime_classes(instance: dict[str, Any]) -> dict[str, list]:
+    """Schaefer's tractable classes of the stated panel, and of each connected group of rules left
+    after unit propagation, on the clauses as validate.independent reads them from the raw instance."""
+    from reasoning_heuristics.validate import independent as I
+
+    _, _, stated, fixed = I._cnf(instance)
+    if fixed:
+        raise ValueError("a switch panel with fixed switches")
+    return {"panel": schaefer_classes(stated), "after_propagation": [schaefer_classes(g) for g in propagated_groups(stated)]}
