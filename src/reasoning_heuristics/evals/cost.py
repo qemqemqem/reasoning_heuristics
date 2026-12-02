@@ -47,11 +47,15 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     ("C", "E5", "ENT"): (3000, 5),
     # docs/verticals/B4_C4_restrict_online.md cost table (BE; direct)
     ("B4/C4", "E1", "ENT"): (1800, 15), ("B4/C4", "E2", "ENT"): (1400, 10),
+    # docs/verticals/I_cross_formalism.md §5 (BE; per eval, averaged over its encodings: E1 G/S 5,000 and C/L 12,000;
+    # E2 6,000 / 10,000 / 12,000; E3 10,000-12,000); direct: our assumption (12 answer lines or 12 true variables)
+    ("I", "E1", "COL"): (8500, 100), ("I", "E2", "COL"): (9300, 100), ("I", "E3", "COL"): (11000, 100),
 }
 SOURCES = {
     "A/H": "docs/verticals/A_H_baselines.md §7 (dev-batch rows, BE); direct sizes assumed from the JSON answer",
     "C": "docs/verticals/C_constructive.md cost table (BE and ND)",
     "B4/C4": "docs/verticals/B4_C4_restrict_online.md cost table (BE and direct)",
+    "I": "docs/verticals/I_cross_formalism.md §5 (BE, averaged over each eval's encodings); direct sizes assumed",
 }
 
 
