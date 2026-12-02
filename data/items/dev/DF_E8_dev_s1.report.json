@@ -1,0 +1,71 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E8",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "BASE",
+  "D/cut f=0.0",
+  "D/cut f=0.1",
+  "D/cut f=0.25",
+  "D/cut f=0.5",
+  "D/cut f=0.75",
+  "D/cut f=0.9",
+  "D/cut before first BT",
+  "D/cut after first BT",
+  "F/cut f=0.0",
+  "F/cut f=0.1",
+  "F/cut f=0.25",
+  "F/cut f=0.5",
+  "F/cut f=0.75",
+  "F/cut f=0.9",
+  "F/cut after first FULL",
+  "C/cut f=0.0",
+  "C/cut f=0.1",
+  "C/cut f=0.25",
+  "C/cut f=0.5",
+  "C/cut f=0.75",
+  "C/cut f=0.9",
+  "D/resume relevant edit",
+  "D/resume control edit",
+  "D/resume no edit",
+  "F/resume relevant edit",
+  "F/resume control edit",
+  "F/resume no edit",
+  "C/resume relevant edit",
+  "C/resume control edit",
+  "C/resume no edit"
+ ],
+ "generation": {
+  "attempts": 25,
+  "accepted": 5,
+  "rejections": {
+   "C trace: fewer than 3 assignments": 2,
+   "F trace: no WalkSAT run solves it in 3 to max flips": 2,
+   "F trace: the POLARITY candidate already satisfies the formula": 1,
+   "a reference trace is too long": 1,
+   "no edit point where following the edit changes the conclusion": 4,
+   "solutions outside 1..max": 10
+  },
+  "params": {
+   "n": 14,
+   "alpha": 4.26,
+   "max_solutions": 30,
+   "walk_p": 0.3,
+   "walk_max_flips": 60,
+   "max_trace_lines": 140,
+   "max_attempts": 2000
+  }
+ },
+ "path": "data/items/dev/DF_E8_dev_s1.jsonl",
+ "validation": {
+  "items": 155,
+  "sets": 5,
+  "items_passed": 155,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
