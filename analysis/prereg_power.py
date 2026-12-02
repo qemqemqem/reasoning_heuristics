@@ -473,7 +473,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--configs", nargs="+", default=list(CONFIGS))
     ap.add_argument("--scenarios", nargs="+", default=list(SCENARIOS))
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--merge", type=Path, nargs="+", help="combine the power.json files of runs split by --scenarios")
     a = ap.parse_args(argv)
+    if a.merge:
+        parts = [json.loads((d / "power.json").read_text()) for d in a.merge]
+        order = {(c, n): i for i, (c, n) in enumerate((c, n) for c in CONFIGS for n in SCENARIOS)}
+        res = sorted((r for p in parts for r in p["results"]), key=lambda r: order[(r["config"], r["scenario_name"])])
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "power.json").write_text(json.dumps({"pilot": parts[0]["pilot"], "results": res}, indent=1) + "\n")
+        (a.out / "power.md").write_text(markdown(res, parts[0]["pilot"]))
+        return 0
     pilot = load_pilot()
     summ = pilot_summary(pilot)
     all_res = []
