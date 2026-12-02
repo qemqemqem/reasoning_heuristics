@@ -9,23 +9,28 @@
      first draft (2026-11-18) changed claims 1, 2, 3, 5, 6 and 8; its corrections are folded in. Claim 7 and the
      effort paragraph of claim 5 were rewritten after that audit, when the last dev run (gpt-oss-20b at high effort)
      came in; their numbers are effort_paired in analysis/out/findings_checks.json.
+     The C E1 and reasoning-trace paragraphs of claims 1 and 5 (added 2026-12-01, exploratory) take their numbers from
+     analysis/out/order_source.json and analysis/out/trace_coding.json; docs/TRACES.md says how they were coded.
      After editing, rebuild the page: python analysis/results_page.py -->
 <p class="summary"><strong>In short.</strong>
 Some wrong answers are exactly what a simple greedy procedure gives. The clearest case is colouring: when a wrong
 colouring equals any member's, it is usually first fit in the listed vertex order, 40 to 99 times per run against
-about 1 expected from a random-order first fit. On knapsack, gpt-oss's wrong packings often equal a greedy rule's,
+about 1 expected from a random-order first fit. Where another eval separates the listed order from the order the
+answer is requested in, the answers follow the answer order, clearly only for gpt-oss-120b, and the reasoning traces
+take that order up before the answer is written. On knapsack, gpt-oss's wrong packings often equal a greedy rule's,
 but mostly because they are near-optimal; the part specific to greedy is modest. Qwen3 in the thinking condition is
 correct far more often than in the direct condition, and its wrong colourings are often first fit's. A mixture of
 heuristics run exactly, plus near misses, rarely reproduces the data: 4 of 24 fits pass every check, all near ceiling
 (79–97% correct), and that count depends on a check added after seeing the data. The models often call 3-colourable
-graphs impossible, but not where list-order greedy gets stuck. At high effort, gpt-oss rarely answers wrongly but
+graphs impossible, but not where list-order greedy gets stuck: gpt-oss-20b mostly without trying, the others after
+a search that gets stuck. At high effort, gpt-oss rarely answers wrongly but
 often runs out of tokens: of the 542 dev items gpt-oss-20b got wrong at low effort, 190 become correct, 347 hit the
 token cap and 4 stay wrong. Under a redefined connective, gpt-oss-120b at low effort mostly answers the textbook problem until
 the rule is restated. All of this is preliminary: dev items, one sample per item, nothing pre-registered.</p>
 <ol>
 
 <li>
-<p><strong>On C E2 colouring, a wrong colouring that equals any member's is usually first fit in the listed vertex order.</strong>
+<p><strong>On C E2 colouring, a wrong colouring that equals any member's is usually first fit in the listed vertex order. Where C E1 separates that order from the requested answer order, the answer order is the one followed, clearly only for gpt-oss-120b.</strong>
 FF-LIST takes the vertices in the order the prompt lists them and gives each the first colour that fits; on these
 items it is identical to greedy with repair in the same order. Of the wrong colourings that equal some member's,
 FF-LIST's account for:</p>
@@ -47,12 +52,43 @@ matches far less often:</p>
 <li>label order (FF-LABEL): 2 and 0 times;</li>
 <li>for gpt-oss, 0–2 times each.</li>
 </ul>
-<p>The listed order is also the order the answer must be written in, so this shows the answers follow the listed
-order. It does not show whether that comes from reading or from writing. In the direct condition, no Qwen3 colouring
-equals any member's: Qwen3-32B gives 1 proper colouring in 300, Qwen3-14B 66.</p>
-<p>Counts, without intervals; one sample per item. Chance level: the RO-FF distribution, matched to each item's graph
-(analysis/findings_checks.py); this unit has no within-cell permutation baseline, because no two items in a cell share
-vertex labels.
+<p>On C E2 the listed order is also the order the answer must be written in, so these items alone cannot say which
+of the two the answers follow. In the direct condition, no Qwen3 colouring equals any member's: Qwen3-32B gives 1
+proper colouring in 300, Qwen3-14B 66.</p>
+<p><strong>Which order (added 2026-12-01, exploratory).</strong> C E1 shows each of 20 graphs in six copies. On two of
+them the answer must be written in an order other than the listing: label order (c3) or a random order (c4). There,
+the colourings that equal first fit in the answer order (FF-OUT) and first fit in the listing order number:</p>
+<ul>
+<li>gpt-oss-120b at low effort: 14 against 0 of 80 answers (40 items, two samples each);</li>
+<li>Qwen3-14B in the thinking condition: 9 against 2 of 40;</li>
+<li>Qwen3-32B in the thinking condition: 4 against 3 of 40;</li>
+<li>gpt-oss-20b at low effort: 4 against 4 of 80.</li>
+</ul>
+<p>First fit in orders of the same graph that the prompt does not show matches none of these answers, and a
+random-order first fit would match FF-OUT 0.17 times for gpt-oss and 0.08 times for Qwen3. On c3 the answer order is
+also the label order. On c4 alone, gpt-oss-120b gives 7 FF-OUT colourings and none in the listing or label order;
+Qwen3 gives 3 against 2 (14B) and 1 against 3 (32B). So the answer order is clearly the one followed for
+gpt-oss-120b, weakly for Qwen3-14B, and the two cannot be separated for Qwen3-32B and gpt-oss-20b.</p>
+<p>The reasoning traces show that order being taken up while reasoning, before any answer is written. On c3 and c4,
+the trace's first colouring pass follows the answer order more often than the listing order in every run: 39
+against 3 of 80 traces for gpt-oss-120b, 22 against 9 of 79 for gpt-oss-20b, 11 against 3 of 39 for Qwen3-14B and 9
+against 4 of 40 for Qwen3-32B. "Follows" means a Kendall τ of at least 0.8 between the order in which the pass colours
+the vertices and the named order; a random order of 16 vertices almost never reaches it. Within the first pass, most
+colour choices are first fit: on C E2, 92% and 85% of assignments for gpt-oss-120b and gpt-oss-20b, and 73% and 66%
+for Qwen3-14B and Qwen3-32B, against 48–55% expected if each vertex got a random colour that fits. Of gpt-oss-120b's
+64 C E2 colourings that equal FF-LIST's, 42 come from a first pass that is in list order and all first fit (Qwen3-14B:
+50 of 99). gpt-oss at low effort mostly writes down its first pass. Qwen3 revises a lot, yet revising does not keep it
+from FF-LIST's colouring: 87 of Qwen3-14B's 99 such answers and 75 of Qwen3-32B's 80 come from traces that revise or
+restart.</p>
+<p>So "the listed vertex order" in this claim is better read as the order the answer is requested in, taken up
+while reasoning; on C E2 the two are the same. Limits: the C E1 cells are small (40 items, one or two samples per
+item); this analysis was chosen after seeing the data; C E1 and C E2 are different items; the trace codes come from a
+rule-based parser, checked by hand on 18 traces it was not tuned on (listing order 18 of 18, answer order 7 of 9, all
+first fit 13 of 17, where its errors undercount first fit); and a trace is the model's written reasoning, not its
+computation (docs/TRACES.md).</p>
+<p>Counts, without intervals; one sample per item on C E2, one or two on C E1. Chance level: the RO-FF distribution,
+matched to each item's graph (analysis/findings_checks.py, analysis/order_source.py); this unit has no within-cell
+permutation baseline, because no two items in a cell share vertex labels.
 <span class="strength c">(c) descriptive count</span></p>
 </li>
 
@@ -176,6 +212,16 @@ proper.</p>
 <p>So the give-ups do not track list-order dead ends. They are equally consistent with an edge-order greedy variant that
 gives up on 194 of the 200 graphs and with "always impossible"; the data cannot separate those two, which is why the
 unit is not fitted.</p>
+<p><strong>What the reasoning traces show (added 2026-12-01, exploratory).</strong> There are two routes to IMPOSSIBLE
+(950 IMPOSSIBLE traces, both samples for gpt-oss; docs/TRACES.md). gpt-oss-20b at low effort mostly answers without
+trying: in 182 of its 304 IMPOSSIBLE traces on stuck graphs and 48 of 75 on controls, its first pass colours fewer
+than three vertices, and the median trace is about 400 characters long. gpt-oss-120b and Qwen3 mostly colour, repair
+locally, get stuck and give up: an LLM coder reads a stuck search in 201 of 263 and 47 of 55 gpt-oss-120b traces, and
+in 98 of 101 (Qwen3-14B) and 107 of 109 (Qwen3-32B) on stuck graphs. It found a claimed obstruction, such as a K4, in
+14 of the 950 traces, and a counting argument in 4. The attempts are rarely list-order first fit: 34 of gpt-oss-120b's
+202 attempts on stuck graphs have a first pass that is all first fit, and 0 of 47 on controls. So they seldom reach
+FF-LIST's own dead end (its stuck vertex is blocked in 35 of the 202 first passes), which would explain why stuck
+graphs and controls differ so little. The coder agreed with hand codes on the reason in 28 of 30 traces.</p>
 <p>gpt-oss-20b at low effort likewise answers UNSAT on satisfiable formulas: 53 of 110 on C E1 3-SAT (pc20), and 68 of
 119 on C E5 3-SAT (pc40). The C E5 cases are again flat across cells: 23 of 40 on controls, 26 of 40 on dead-end
 formulas and 19 of 39 on their permutations.</p>
