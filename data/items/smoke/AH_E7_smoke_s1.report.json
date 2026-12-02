@@ -1,0 +1,39 @@
+{
+ "vertical": "A/H",
+ "eval_id": "E7",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "SAT/R0",
+  "SAT/R1",
+  "SAT/R2",
+  "SAT/R3",
+  "SAT/echo",
+  "COL/R0",
+  "COL/R1",
+  "COL/R2",
+  "COL/R3",
+  "COL/echo",
+  "ENT/R0",
+  "ENT/R1",
+  "ENT/R2",
+  "ENT/R3",
+  "ENT/echo"
+ ],
+ "generation": {
+  "attempts": 6,
+  "accepted": 6,
+  "rejections": {}
+ },
+ "path": "data/items/smoke/AH_E7_smoke_s1.jsonl",
+ "validation": {
+  "items": 15,
+  "sets": 6,
+  "items_passed": 15,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

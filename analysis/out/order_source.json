@@ -1,0 +1,3919 @@
+{
+ "by_setting": {
+  "Qwen3-14B direct": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.1,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c2": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c3": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.09,
+      "REV": 0.1
+     }
+    },
+    "c4": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.07,
+      "REV": 0.1
+     }
+    },
+    "c5": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 40,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 0,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 40,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.1,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.0,
+      "REV": 0.1
+     }
+    },
+    "c6": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.11,
+      "LIST": 0.11,
+      "OUT": 0.11,
+      "REV": 0.18
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.1,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c2": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c3": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.09,
+      "REV": 0.1
+     }
+    },
+    "c4": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.07,
+      "REV": 0.1
+     }
+    },
+    "c5": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 40,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 0,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 40,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.1,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.0,
+      "REV": 0.1
+     }
+    },
+    "c6": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.11,
+      "LIST": 0.11,
+      "OUT": 0.11,
+      "REV": 0.18
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 120,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 80,
+     "LIST": 80,
+     "OUT": 80,
+     "REV": 80
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 80,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.19,
+     "LIST": 0.2,
+     "OUT": 0.17,
+     "REV": 0.2
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 120,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 80,
+     "LIST": 80,
+     "OUT": 80,
+     "REV": 80
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 80,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.19,
+     "LIST": 0.2,
+     "OUT": 0.17,
+     "REV": 0.2
+    }
+   },
+   "runs": [
+    "2026-11-18-pc20-qwen3-14b-direct",
+    "2026-11-19-repeat-pc20-qwen3-14b-direct"
+   ]
+  },
+  "Qwen3-14B thinking": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 18,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 8,
+      "LIST": 8,
+      "OUT": 8,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c2": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 6,
+      "OUT": 6,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c3": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 17,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 6,
+      "LIST": 0,
+      "OUT": 6,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c4": {
+     "control_eligible": 20,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 16,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 2,
+      "OUT": 3,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.04,
+      "REV": 0.05
+     }
+    },
+    "c5": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 20,
+     "eligible": {
+      "EMITTED": 20,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 0,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 20,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 2,
+      "LABEL": 0,
+      "LIST": 2,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.05,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.0,
+      "REV": 0.05
+     }
+    },
+    "c6": {
+     "control_eligible": 40,
+     "control_expected": 0.5,
+     "control_matches": 1.0,
+     "correct": 20,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 9,
+      "OUT": 9,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.06,
+      "OUT": 0.06,
+      "REV": 0.09
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 2,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 2
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 2,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 2,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c2": {
+     "control_eligible": 2,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 1
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 1,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c3": {
+     "control_eligible": 6,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 3,
+      "LIST": 3,
+      "OUT": 3,
+      "REV": 3
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 0,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 3,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.01,
+      "REV": 0.01
+     }
+    },
+    "c4": {
+     "control_eligible": 4,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 4,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.01,
+      "REV": 0.01
+     }
+    },
+    "c5": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c6": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 60,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 33,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 40,
+     "LIST": 40,
+     "OUT": 40,
+     "REV": 40
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 6,
+     "LIST": 2,
+     "OUT": 9,
+     "REV": 0
+    },
+    "responses": 40,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.09,
+     "LIST": 0.1,
+     "OUT": 0.08,
+     "REV": 0.1
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 10,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 7,
+     "LIST": 7,
+     "OUT": 7,
+     "REV": 7
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 1,
+     "LIST": 0,
+     "OUT": 2,
+     "REV": 0
+    },
+    "responses": 7,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.01,
+     "LIST": 0.03,
+     "OUT": 0.01,
+     "REV": 0.02
+    }
+   },
+   "runs": [
+    "2026-11-18-pc20-qwen3-14b-thinking-high"
+   ]
+  },
+  "Qwen3-32B direct": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 1,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.1,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c2": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c3": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.09,
+      "REV": 0.1
+     }
+    },
+    "c4": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.07,
+      "REV": 0.1
+     }
+    },
+    "c5": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 40,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 0,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 3,
+      "LIST": 37,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.1,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.0,
+      "REV": 0.1
+     }
+    },
+    "c6": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.11,
+      "LIST": 0.11,
+      "OUT": 0.11,
+      "REV": 0.18
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 39,
+      "LIST": 39,
+      "OUT": 39,
+      "REV": 39
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 39,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.1,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c2": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c3": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.09,
+      "REV": 0.1
+     }
+    },
+    "c4": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.07,
+      "REV": 0.1
+     }
+    },
+    "c5": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 40,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 0,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 3,
+      "LIST": 37,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.1,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.0,
+      "REV": 0.1
+     }
+    },
+    "c6": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.11,
+      "LIST": 0.11,
+      "OUT": 0.11,
+      "REV": 0.18
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 120,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 80,
+     "LIST": 80,
+     "OUT": 80,
+     "REV": 80
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 80,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.19,
+     "LIST": 0.2,
+     "OUT": 0.17,
+     "REV": 0.2
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 120,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 80,
+     "LIST": 80,
+     "OUT": 80,
+     "REV": 80
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 80,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.19,
+     "LIST": 0.2,
+     "OUT": 0.17,
+     "REV": 0.2
+    }
+   },
+   "runs": [
+    "2026-11-18-pc20-qwen3-32b-direct",
+    "2026-11-19-repeat-pc20-qwen3-32b-direct"
+   ]
+  },
+  "Qwen3-32B thinking": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 5,
+      "LIST": 5,
+      "OUT": 5,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c2": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 18,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 8,
+      "OUT": 8,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c3": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 3,
+      "LIST": 0,
+      "OUT": 3,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c4": {
+     "control_eligible": 20,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 3,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.04,
+      "REV": 0.05
+     }
+    },
+    "c5": {
+     "control_eligible": 38,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 19,
+      "LABEL": 19,
+      "LIST": 19,
+      "OUT": 0,
+      "REV": 19
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 16,
+      "incomplete": 0,
+      "other": 3
+     },
+     "matches": {
+      "EMITTED": 2,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 19,
+     "ro_ff_expected": {
+      "EMITTED": 0.05,
+      "LABEL": 0.04,
+      "LIST": 0.05,
+      "OUT": 0.0,
+      "REV": 0.05
+     }
+    },
+    "c6": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.06,
+      "OUT": 0.06,
+      "REV": 0.09
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 1
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 1,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c2": {
+     "control_eligible": 4,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 2,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 2
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 2,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.01,
+      "OUT": 0.01,
+      "REV": 0.01
+     }
+    },
+    "c3": {
+     "control_eligible": 2,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 1
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 0,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 1,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.01,
+      "OUT": 0.0,
+      "REV": 0.01
+     }
+    },
+    "c4": {
+     "control_eligible": 1,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 1
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 1,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.01,
+      "REV": 0.0
+     }
+    },
+    "c5": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c6": {
+     "control_eligible": 2,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 1,
+      "LIST": 1,
+      "OUT": 1,
+      "REV": 1
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 1,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.01
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 60,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 38,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 40,
+     "LIST": 40,
+     "OUT": 40,
+     "REV": 40
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 3,
+     "LIST": 3,
+     "OUT": 4,
+     "REV": 0
+    },
+    "responses": 40,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.09,
+     "LIST": 0.1,
+     "OUT": 0.08,
+     "REV": 0.1
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 3,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 2,
+     "LIST": 2,
+     "OUT": 2,
+     "REV": 2
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 1,
+     "LIST": 0,
+     "OUT": 2,
+     "REV": 0
+    },
+    "responses": 2,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.0,
+     "LIST": 0.01,
+     "OUT": 0.01,
+     "REV": 0.01
+    }
+   },
+   "runs": [
+    "2026-11-18-pc20-qwen3-32b-thinking-high"
+   ]
+  },
+  "gpt-oss-120b high (dev)": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 4,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 4,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.02,
+      "LIST": 0.02,
+      "OUT": 0.02,
+      "REV": 0.02
+     }
+    },
+    "c2": {
+     "control_eligible": 10,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 5,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 5,
+      "LIST": 5,
+      "OUT": 5,
+      "REV": 5
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 5,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.02,
+      "REV": 0.02
+     }
+    },
+    "c3": {
+     "control_eligible": 10,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 5,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 5,
+      "LIST": 5,
+      "OUT": 5,
+      "REV": 5
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 5,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.01,
+      "REV": 0.02
+     }
+    },
+    "c4": {
+     "control_eligible": 4,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 4,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 4,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.01,
+      "REV": 0.02
+     }
+    },
+    "c5": {
+     "control_eligible": 10,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 5,
+     "eligible": {
+      "EMITTED": 5,
+      "LABEL": 5,
+      "LIST": 5,
+      "OUT": 0,
+      "REV": 5
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 5,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 5,
+     "ro_ff_expected": {
+      "EMITTED": 0.02,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.0,
+      "REV": 0.02
+     }
+    },
+    "c6": {
+     "control_eligible": 10,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 5,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 5,
+      "LIST": 5,
+      "OUT": 5,
+      "REV": 5
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 5,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.01,
+      "OUT": 0.01,
+      "REV": 0.02
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c2": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c3": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c4": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c5": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c6": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 14,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 9,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 9,
+     "LIST": 9,
+     "OUT": 9,
+     "REV": 9
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 9,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.02,
+     "LIST": 0.04,
+     "OUT": 0.01,
+     "REV": 0.04
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 0,
+    "control_expected": null,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 0,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.0,
+     "LIST": 0.0,
+     "OUT": 0.0,
+     "REV": 0.0
+    }
+   },
+   "runs": [
+    "2026-11-18-dev-gpt-oss-120b-thinking-high"
+   ]
+  },
+  "gpt-oss-120b low": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 7,
+      "LIST": 7,
+      "OUT": 7,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.1,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c2": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 20,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 13,
+      "OUT": 13,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c3": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 25,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 7,
+      "LIST": 0,
+      "OUT": 7,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.09,
+      "REV": 0.1
+     }
+    },
+    "c4": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 22,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 7,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.07,
+      "REV": 0.1
+     }
+    },
+    "c5": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 24,
+     "eligible": {
+      "EMITTED": 40,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 0,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 37,
+      "incomplete": 0,
+      "other": 3
+     },
+     "matches": {
+      "EMITTED": 6,
+      "LABEL": 0,
+      "LIST": 4,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.1,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.0,
+      "REV": 0.1
+     }
+    },
+    "c6": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 25,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 6,
+      "OUT": 6,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.11,
+      "LIST": 0.11,
+      "OUT": 0.11,
+      "REV": 0.18
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 21,
+      "LIST": 21,
+      "OUT": 21,
+      "REV": 21
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 2,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 21,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.04,
+      "LIST": 0.04,
+      "OUT": 0.04,
+      "REV": 0.06
+     }
+    },
+    "c2": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 7,
+      "OUT": 7,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.04,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.04
+     }
+    },
+    "c3": {
+     "control_eligible": 30,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 15,
+      "LIST": 15,
+      "OUT": 15,
+      "REV": 15
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 5,
+      "LIST": 0,
+      "OUT": 5,
+      "REV": 0
+     },
+     "responses": 15,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.02,
+      "LIST": 0.03,
+      "OUT": 0.02,
+      "REV": 0.04
+     }
+    },
+    "c4": {
+     "control_eligible": 18,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 18,
+      "LIST": 18,
+      "OUT": 18,
+      "REV": 18
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 4,
+      "REV": 0
+     },
+     "responses": 18,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.04,
+      "LIST": 0.04,
+      "OUT": 0.04,
+      "REV": 0.03
+     }
+    },
+    "c5": {
+     "control_eligible": 32,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 16,
+      "LABEL": 16,
+      "LIST": 16,
+      "OUT": 0,
+      "REV": 16
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 16,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 16,
+     "ro_ff_expected": {
+      "EMITTED": 0.02,
+      "LABEL": 0.04,
+      "LIST": 0.02,
+      "OUT": 0.0,
+      "REV": 0.04
+     }
+    },
+    "c6": {
+     "control_eligible": 30,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 15,
+      "LIST": 15,
+      "OUT": 15,
+      "REV": 15
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 15,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.04,
+      "LIST": 0.04,
+      "OUT": 0.04,
+      "REV": 0.1
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 120,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 47,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 80,
+     "LIST": 80,
+     "OUT": 80,
+     "REV": 80
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 7,
+     "LIST": 0,
+     "OUT": 14,
+     "REV": 0
+    },
+    "responses": 80,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.19,
+     "LIST": 0.2,
+     "OUT": 0.17,
+     "REV": 0.2
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 48,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 33,
+     "LIST": 33,
+     "OUT": 33,
+     "REV": 33
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 5,
+     "LIST": 0,
+     "OUT": 9,
+     "REV": 0
+    },
+    "responses": 33,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.07,
+     "LIST": 0.06,
+     "OUT": 0.07,
+     "REV": 0.07
+    }
+   },
+   "runs": [
+    "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+    "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low"
+   ]
+  },
+  "gpt-oss-20b high (dev)": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 4,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 4,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.02,
+      "LIST": 0.02,
+      "OUT": 0.02,
+      "REV": 0.02
+     }
+    },
+    "c2": {
+     "control_eligible": 6,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 3,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 3,
+      "LIST": 3,
+      "OUT": 3,
+      "REV": 3
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 3,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.02,
+      "OUT": 0.02,
+      "REV": 0.02
+     }
+    },
+    "c3": {
+     "control_eligible": 8,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 4,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 4,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.01,
+      "REV": 0.02
+     }
+    },
+    "c4": {
+     "control_eligible": 3,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 3,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 3,
+      "LIST": 3,
+      "OUT": 3,
+      "REV": 3
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 3,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.02,
+      "OUT": 0.0,
+      "REV": 0.02
+     }
+    },
+    "c5": {
+     "control_eligible": 8,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 4,
+     "eligible": {
+      "EMITTED": 4,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 0,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 4,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.02,
+      "LABEL": 0.01,
+      "LIST": 0.02,
+      "OUT": 0.0,
+      "REV": 0.02
+     }
+    },
+    "c6": {
+     "control_eligible": 8,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 4,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 4,
+      "LIST": 4,
+      "OUT": 4,
+      "REV": 4
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 4,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.01,
+      "LIST": 0.01,
+      "OUT": 0.01,
+      "REV": 0.02
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c2": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c3": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c4": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c5": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    },
+    "c6": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 0,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.0,
+      "LIST": 0.0,
+      "OUT": 0.0,
+      "REV": 0.0
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 11,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 7,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 7,
+     "LIST": 7,
+     "OUT": 7,
+     "REV": 7
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 7,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.01,
+     "LIST": 0.04,
+     "OUT": 0.01,
+     "REV": 0.04
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 0,
+    "control_expected": null,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 0,
+     "OUT": 0,
+     "REV": 0
+    },
+    "responses": 0,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.0,
+     "LIST": 0.0,
+     "OUT": 0.0,
+     "REV": 0.0
+    }
+   },
+   "runs": [
+    "2026-11-18-dev-gpt-oss-20b-thinking-high"
+   ]
+  },
+  "gpt-oss-20b low": {
+   "by_cell": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 20,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 39,
+      "LIST": 39,
+      "OUT": 39,
+      "REV": 39
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 7,
+      "LIST": 7,
+      "OUT": 7,
+      "REV": 0
+     },
+     "responses": 39,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.1,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c2": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 18,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 6,
+      "OUT": 6,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.1,
+      "REV": 0.1
+     }
+    },
+    "c3": {
+     "control_eligible": 80,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 21,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 2,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.09,
+      "REV": 0.1
+     }
+    },
+    "c4": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 25,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 40,
+      "LIST": 40,
+      "OUT": 40,
+      "REV": 40
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 40,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.07,
+      "REV": 0.1
+     }
+    },
+    "c5": {
+     "control_eligible": 78,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 27,
+     "eligible": {
+      "EMITTED": 39,
+      "LABEL": 39,
+      "LIST": 39,
+      "OUT": 0,
+      "REV": 39
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 34,
+      "incomplete": 0,
+      "other": 5
+     },
+     "matches": {
+      "EMITTED": 4,
+      "LABEL": 0,
+      "LIST": 4,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 39,
+     "ro_ff_expected": {
+      "EMITTED": 0.1,
+      "LABEL": 0.09,
+      "LIST": 0.1,
+      "OUT": 0.0,
+      "REV": 0.1
+     }
+    },
+    "c6": {
+     "control_eligible": 78,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 19,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 39,
+      "LIST": 39,
+      "OUT": 39,
+      "REV": 39
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 6,
+      "OUT": 6,
+      "REV": 0
+     },
+     "responses": 39,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.11,
+      "LIST": 0.11,
+      "OUT": 0.11,
+      "REV": 0.18
+     }
+    }
+   },
+   "by_cell_wrong": {
+    "c1": {
+     "control_eligible": 0,
+     "control_expected": null,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 19,
+      "LIST": 19,
+      "OUT": 19,
+      "REV": 19
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 2,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 19,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.04
+     }
+    },
+    "c2": {
+     "control_eligible": 44,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 22,
+      "LIST": 22,
+      "OUT": 22,
+      "REV": 22
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 22,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.05,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.05
+     }
+    },
+    "c3": {
+     "control_eligible": 38,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 19,
+      "LIST": 19,
+      "OUT": 19,
+      "REV": 19
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 1,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 19,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.03,
+      "LIST": 0.04,
+      "OUT": 0.03,
+      "REV": 0.06
+     }
+    },
+    "c4": {
+     "control_eligible": 15,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 15,
+      "LIST": 15,
+      "OUT": 15,
+      "REV": 15
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 0,
+      "OUT": 1,
+      "REV": 0
+     },
+     "responses": 15,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.04,
+      "LIST": 0.05,
+      "OUT": 0.02,
+      "REV": 0.04
+     }
+    },
+    "c5": {
+     "control_eligible": 24,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 12,
+      "LABEL": 12,
+      "LIST": 12,
+      "OUT": 0,
+      "REV": 12
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 11,
+      "incomplete": 0,
+      "other": 1
+     },
+     "matches": {
+      "EMITTED": 1,
+      "LABEL": 0,
+      "LIST": 1,
+      "OUT": 0,
+      "REV": 0
+     },
+     "responses": 12,
+     "ro_ff_expected": {
+      "EMITTED": 0.03,
+      "LABEL": 0.03,
+      "LIST": 0.03,
+      "OUT": 0.0,
+      "REV": 0.03
+     }
+    },
+    "c6": {
+     "control_eligible": 40,
+     "control_expected": 0.0,
+     "control_matches": 0.0,
+     "correct": 0,
+     "eligible": {
+      "EMITTED": 0,
+      "LABEL": 20,
+      "LIST": 20,
+      "OUT": 20,
+      "REV": 20
+     },
+     "emitted_equals": {
+      "LABEL": 0,
+      "LIST": 0,
+      "incomplete": 0,
+      "other": 0
+     },
+     "matches": {
+      "EMITTED": 0,
+      "LABEL": 0,
+      "LIST": 2,
+      "OUT": 2,
+      "REV": 0
+     },
+     "responses": 20,
+     "ro_ff_expected": {
+      "EMITTED": 0.0,
+      "LABEL": 0.07,
+      "LIST": 0.05,
+      "OUT": 0.05,
+      "REV": 0.07
+     }
+    }
+   },
+   "c3_c4": {
+    "control_eligible": 120,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 46,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 80,
+     "LIST": 80,
+     "OUT": 80,
+     "REV": 80
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 2,
+     "LIST": 4,
+     "OUT": 4,
+     "REV": 0
+    },
+    "responses": 80,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.19,
+     "LIST": 0.2,
+     "OUT": 0.17,
+     "REV": 0.2
+    }
+   },
+   "c3_c4_wrong": {
+    "control_eligible": 53,
+    "control_expected": 0.0,
+    "control_matches": 0.0,
+    "correct": 0,
+    "eligible": {
+     "EMITTED": 0,
+     "LABEL": 34,
+     "LIST": 34,
+     "OUT": 34,
+     "REV": 34
+    },
+    "emitted_equals": {
+     "LABEL": 0,
+     "LIST": 0,
+     "incomplete": 0,
+     "other": 0
+    },
+    "matches": {
+     "EMITTED": 0,
+     "LABEL": 0,
+     "LIST": 1,
+     "OUT": 1,
+     "REV": 0
+    },
+    "responses": 34,
+    "ro_ff_expected": {
+     "EMITTED": 0.0,
+     "LABEL": 0.07,
+     "LIST": 0.09,
+     "OUT": 0.06,
+     "REV": 0.1
+    }
+   },
+   "runs": [
+    "2026-11-18-pc20-gpt-oss-20b-thinking-low",
+    "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low"
+   ]
+  }
+ },
+ "description": "C E1 colouring answers against first fit in each order; see analysis/order_source.py",
+ "settings": {
+  "Qwen3-14B direct": [
+   "2026-11-18-pc20-qwen3-14b-direct",
+   "2026-11-19-repeat-pc20-qwen3-14b-direct"
+  ],
+  "Qwen3-14B thinking": [
+   "2026-11-18-pc20-qwen3-14b-thinking-high"
+  ],
+  "Qwen3-32B direct": [
+   "2026-11-18-pc20-qwen3-32b-direct",
+   "2026-11-19-repeat-pc20-qwen3-32b-direct"
+  ],
+  "Qwen3-32B thinking": [
+   "2026-11-18-pc20-qwen3-32b-thinking-high"
+  ],
+  "gpt-oss-120b high (dev)": [
+   "2026-11-18-dev-gpt-oss-120b-thinking-high"
+  ],
+  "gpt-oss-120b low": [
+   "2026-11-18-pc20-gpt-oss-120b-thinking-low",
+   "2026-11-19-repeat-pc20-gpt-oss-120b-thinking-low"
+  ],
+  "gpt-oss-20b high (dev)": [
+   "2026-11-18-dev-gpt-oss-20b-thinking-high"
+  ],
+  "gpt-oss-20b low": [
+   "2026-11-18-pc20-gpt-oss-20b-thinking-low",
+   "2026-11-19-repeat-pc20-gpt-oss-20b-thinking-low"
+  ]
+ }
+}

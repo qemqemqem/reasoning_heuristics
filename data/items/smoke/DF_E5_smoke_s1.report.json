@@ -1,0 +1,39 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E5",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "L-easy/UNSAT",
+  "L-easy/SAT",
+  "L-hard/UNSAT",
+  "L-hard/SAT"
+ ],
+ "generation": {
+  "attempts": 3,
+  "accepted": 2,
+  "rejections": {
+   "L in the middle tercile": 1
+  },
+  "L": {
+   "L-easy": [
+    24.0
+   ],
+   "L-hard": [
+    39.0
+   ]
+  },
+  "a_core_valid": 0
+ },
+ "path": "data/items/smoke/DF_E5_smoke_s1.jsonl",
+ "validation": {
+  "items": 4,
+  "sets": 2,
+  "items_passed": 4,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

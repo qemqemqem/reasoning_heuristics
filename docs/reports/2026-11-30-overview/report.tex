@@ -499,18 +499,86 @@ recur too: they come from procedures the heuristic list does not yet contain.}
 \label{fig:recur}
 \end{figure}
 
-\subsection{Preliminary observations}
+% =====================================================================================
+\section{Preliminary results}
+\label{sec:results}
 
-These come from development and pilot items, mostly with one sample per item, and nothing has been pre-registered.
-\begin{itemize}
-  \item In colouring, wrong answers that match any heuristic mostly match greedy colouring in the listed order.
-  \item Accuracy rises steadily with the thinking budget in all four models. Telling gpt-oss-20b its budget changes
-    nothing.
-  \item A mixture of heuristics, near misses and noise passes every check against the data in 11 of 24 fits under
-    the noise model adopted on 19 November, and in 5 under the pre-registered one.
-  \item At high effort, gpt-oss rarely answers wrongly, but it often runs out of tokens. So for the strongest
-    settings, the evidence about heuristics will come from forced answers at a budget.
-\end{itemize}
+\keypoint{%
+\textbf{Preliminary.} Development and pilot items, one sample per item (a second only in the cheap settings),
+analyses chosen after seeing the data, nothing pre-registered. The full account, with worked examples, chance levels and
+the theory, is in the companion document \emph{What the first evidence says about how language models reason}
+(\href{https://qemqemqem.github.io/reasoning_heuristics/reports/2026-12-02-heuristics-evidence/report.pdf}{PDF};
+\texttt{docs/reports/2026-12-02-heuristics-evidence/}).}
+
+The project's question is how transformer language models reason when a problem is too hard to solve exactly. Four
+models in two families give one strong answer and several weaker ones, ranked here by how sure we are.
+
+\begin{enumerate}
+  \item \textbf{Strong: first fit in the listed order (colouring).} Take the vertices in the order the prompt lists
+    them, give each the first colour that fits, never go back. On C E2 colouring, of the wrong colourings that equal any
+    listed heuristic's, this one accounts for 64 of 64 (gpt-oss-120b, low effort), 40 of 41 (gpt-oss-20b, low effort),
+    99 of 111 (Qwen3-14B, thinking) and 80 of 100 (Qwen3-32B, thinking). Against a chance level of about one item per
+    run (first fit in a random order), the model matches it 40 to 99 times; largest-first (degree order) and DSATUR
+    (an adaptive order) match far less often (Figure~\ref{fig:ffchance}). The fingerprint appears in both families with
+    similar mixture weights (0.35--0.39 for gpt-oss, 0.37--0.46 for Qwen3; read as nearness, since most of these fits fail
+    some checks against their data), which supports reading it as a property of transformer LLMs on this task rather than
+    of one model's training data; across the families the settings differ too, and only two families have been run.
+    With thinking off, Qwen3's colourings match no heuristic and are mostly invalid.
+
+    \emph{Which order (exploratory).} On C E2 the listed order is also the order the answer must be written in. On C
+    E1, where the answer is requested in another order (copies c3 and c4), the answers equal to first fit in the answer
+    order and in the listing order number 14 against 0 of 80 for gpt-oss-120b, 9 against 2 of 40 for Qwen3-14B, 4
+    against 3 of 40 for Qwen3-32B and 4 against 4 of 80 for gpt-oss-20b (random-order first fit would give 0.17 or
+    0.08). The reasoning traces' first colouring pass, written before the answer, follows the answer order more often
+    than the listing in every model (39 against 3 of 80 traces for gpt-oss-120b), and most of its choices are first
+    fit (66--92\% of assignments, against 48--55\% for a random colour that fits). So the order is the one the answer is requested in, clearly for
+    gpt-oss-120b, and it is taken up while reasoning. Small cells, one or two samples, analysis chosen after seeing the
+    data.
+  \item \textbf{Moderate: greedy knapsack packings, beyond near-optimality.} At low effort, 50 of gpt-oss-120b's 88
+    and 57 of gpt-oss-20b's 142 wrong packings equal a greedy rule's, against 33 and 46 expected from near-optimal answers alone.
+  \item \textbf{Moderate, one run: the textbook answer under a redefined rule.} Told that ``either A or B'' means
+    neither, gpt-oss-120b at low effort answers the usual problem on 16 of 20 items; a restatement just before the
+    question moves 13 answers away from it and none towards it ($p = 0.0002$).
+  \item \textbf{A phenomenon without a mechanism: giving up on solvable problems.} Models often call 3-colourable graphs
+    impossible, and do so on control graphs where list-order greedy succeeds too (49--93\% in the reasoning runs), so
+    most give-ups are not list-order greedy dead ends. With more effort, gpt-oss-20b colours the graphs it had called impossible
+    wherever it finishes. The reasoning traces show two routes (exploratory): gpt-oss-20b at low effort mostly answers
+    without trying (182 of 304 IMPOSSIBLE traces on stuck graphs), while gpt-oss-120b and Qwen3 mostly give up after a
+    search that got stuck; a claimed obstruction such as a K4 appears in 14 of 950 traces.
+  \item \textbf{Not identified: SAT.} Wrong SAT assignments mostly equal no listed heuristic's answer.
+  \item \textbf{More thinking.} At high effort gpt-oss rarely answers wrongly but often runs out of tokens: of the 542
+    dev items gpt-oss-20b got wrong at low effort, 190 become correct, 347 run out of tokens and 4 stay wrong. In all
+    four models, accuracy rises steadily with the thinking budget when the answer is forced at a budget
+    (Figure~\ref{fig:models}).
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\linewidth]{../2026-12-02-heuristics-evidence/figures/ff_chance.pdf}
+\caption{How often a model's wrong colouring equals each greedy heuristic's wrong colouring, on the C E2 colouring
+items where both are wrong. The black tick is the chance level: the count expected from first fit in a random order.
+From the companion document.}
+\label{fig:ffchance}
+\end{figure}
+
+\textbf{What the theory says.} The theory notes and eval designs were written before any data. They agree with the data
+on \emph{which} greedy: LLMs follow the given order, and a first-fit step only looks back at already-coloured
+neighbours, a cheap local step for a transformer, while DSATUR needs a global choice at every step. They split on
+\emph{where} it shows up. The greedy vertical's modal prediction for reasoning models, a greedy pass in the listed
+order then a local repair, matches: on these items the repair removes no colour, so it gives first fit's colouring.
+The theory notes expected reasoning to fix a greedy first draft on graphs this small (one named greedy-shaped thinking
+errors below the budget line as a result that would embarrass it), and expected greedy answers with thinking off;
+neither holds on C E2 colouring. Four candidate explanations remain: commitment in the order the answer is written, computational
+simplicity, the way greedy colouring is taught, and stopping at the first valid answer because checking that it is the
+best is expensive. The C E1 items, which change the listing order and the requested answer order independently, and
+the reasoning traces now bear on them (exploratory). They fit commitment in a broad form, the model organising its
+work in the order it will write the answer, but not in its literal form, since the first-fit pass is done in the
+reasoning before the answer is written. They weaken ``the listed order is the taught algorithm's input'', at least for
+gpt-oss-120b. Simplicity and satisficing are not separated yet.
+
+\textbf{The fits.} A mixture of heuristics, near misses and noise passes every check against the data in 11 of 24
+fits under the noise model adopted on 19 November (10 with the slip rate below its cap), and in 5 under the
+pre-registered one (4 with the slip rate below its cap).
 
 % =====================================================================================
 \section{What comes next}
@@ -549,6 +617,8 @@ These come from development and pilot items, mostly with one sample per item, an
   \item[Model setting] A model, its reasoning mode (direct, thinking at low or high effort) and its token budget.
   \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 91 are coded.
   \item[Family] A group of heuristics that work the same way, e.g.\ C1 greedy, D truncated search.
+  \item[Class] The research tradition a heuristic comes from, e.g.\ simple baselines, graph theory, operations research.
+    Families are by mechanism, classes by origin (Appendix~\ref{app:families}).
   \item[Mixture fit] The estimate, per eval unit and model setting, of the share of answers each heuristic explains.
     Answers a few positions from a heuristic's answer count as its slips, and the rest is an unexplained share.
   \item[Noise model] How slips and unexplained answers are modelled. The pre-registered model (M0) and the one
@@ -623,27 +693,73 @@ I cross-formalism & E1 & Witness fingerprints across four formalisms & \\
 \end{longtable}}
 
 \section{Heuristic families}
+\label{app:families}
 
-{\small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}r@{}}
+Each family is also given a \textbf{class}: the research tradition its procedures come from. The classes are by
+origin and the families by mechanism, so one family can span several classes; the class column gives the number of
+coded members in each. The assignments are in \texttt{docs/heuristic\_classes.csv}, with the reasoning in
+\texttt{docs/HEURISTIC\_TAXONOMY.md}.
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.65cm}r@{}}
 \toprule
-\textbf{Family} & \textbf{Idea} & \textbf{Examples} & \textbf{Coded}\\\midrule
-A1 default answer & answer a constant & always ``satisfiable'', always ``impossible'' & 6\\
-A2 surface cue & decide from a surface feature & density, length, position & 10\\
-A3 textbook transfer & solve the familiar version, not the one asked & textbook transfer & 4\\
-B1 propagation & follow forced consequences a few steps & unit propagation, $k$ rounds & 3\\
-B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, ETR & 13\\
-C0 one-shot scoring & set each variable from a statistic & polarity & 4\\
-C1 greedy & build the answer piece by piece, never revise & first fit in list order, ratio packing & 17\\
-C2 adaptive greedy & greedy, choosing the order as it goes & DSATUR, unit clause & 6\\
-C3 random-order greedy & greedy in a random order & random-order first fit & 2\\
-C4 online, bounded state & keep only a few possibilities in mind & online state ($k$) & 2\\
-D truncated search & systematic search, cut off, then a default & DPLL with budget $b$ & 3\\
-E, F local methods & message passing, local repair & local propagation, min-conflicts & 2\\
-H guess or sample & guess, or check a few cases & random, sample $m$ & 7\\
-Nuisance & execution and reading errors, so that they are not credited to heuristics & noisy exact, perception noise & 7\\
-Null & reference answers & exact & 5\\\bottomrule
+\textbf{Family} & \textbf{Idea} & \textbf{Examples} & \textbf{Class (coded members)} & \textbf{Coded}\\\midrule
+A1 default answer & answer a constant & always ``satisfiable'', always ``impossible'' & Simple & 6\\
+A2 surface cue & decide from a surface feature & density, length, position & Simple & 10\\
+A3 textbook transfer & solve the familiar version, not the one asked & textbook transfer & LLM-specific & 4\\
+B1 propagation & follow forced consequences a few steps & unit propagation, $k$ rounds & Logic/SAT 2, LLM-specific 1 &
+3\\
+B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, ETR & Psychology 12,
+LLM-specific 1 & 13\\
+C0 one-shot scoring & set each variable from a statistic & polarity & Logic/SAT & 4\\
+C1 greedy & build the answer piece by piece, never revise & first fit in list order, ratio packing & Operations
+research 10, Logic/SAT 3, Graph theory 2, Local search 1, Simple 1 & 17\\
+C2 adaptive greedy & greedy, choosing the order as it goes & DSATUR, unit clause & Logic/SAT 3, Operations research 2,
+Graph theory 1 & 6\\
+C3 random-order greedy & greedy in a random order & random-order first fit & Graph theory 1, Logic/SAT 1 & 2\\
+C4 online, bounded state & keep only a few possibilities in mind & online state ($k$) & Psychology 1, Graph theory 1 &
+2\\
+D truncated search & systematic search, cut off, then a default & DPLL with budget $b$ & Logic/SAT & 3\\
+E message passing & neighbours exchange messages for a few rounds, then decide & belief propagation (designed), local
+colouring rounds & Graph theory 1; Message passing designed, not coded & 1\\
+F local search & improve a complete candidate by small moves & WalkSAT & Local search & 1\\
+H guess or sample & guess, or check a few cases & random, sample $m$ & Simple & 7\\
+Nuisance & execution and reading errors, so that they are not credited to heuristics & noisy exact, perception noise &
+\emph{Noise model} (not a heuristic) & 7\\
+Null & reference answers & exact & \emph{Reference} (exact) & 5\\\bottomrule
 \end{tabularx}}
+
+\medskip
+\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 79 coded heuristics
+(91 members, less 7 noise models and 5 exact references):
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}r@{}}
+\toprule
+\textbf{Class} & \textbf{What it covers} & \textbf{Home problems} & \textbf{Coded}\\\midrule
+Simple baselines & answer without solving: a constant, a random answer, a surface statistic, a few guesses checked &
+any decision problem & 24\\
+LLM-specific & answer from what the model has seen, or from where text sits in the prompt & famous problem forms; long
+prompts & 6\\
+Logic/SAT & propagation, branching scores, backtracking search over clauses and constraints & SAT, entailment,
+constraint satisfaction & 16\\
+Graph theory & vertex orderings, colour classes, cliques, distributed and online graph algorithms & colouring, clique,
+independent set & 6\\
+Operations research & optimise an objective: ratio greedy, bounds, branch and bound, dynamic programming & knapsack,
+TSP, scheduling & 12\\
+Local search & hold a complete candidate and improve it by small moves & MAX-SAT, colouring, TSP & 2\\
+Message passing & each variable updates a belief from its neighbours' messages, then decides & random SAT near the
+threshold & 0\\
+Psychology of reasoning & procedures proposed to explain human deduction: partial models, matching, interpretive
+readings & entailment, syllogisms & 13\\\bottomrule
+\end{tabularx}}
+
+\medskip
+\texttt{docs/HEURISTIC\_TAXONOMY.md} also gives each member's origin and reviews which sophisticated families the zoo
+lacks. It recommends adding, in priority order: branch and bound and one-item swap search on knapsack; obstruction
+certificates for ``impossible'' (a clique too big for the palette, an odd cycle); non-chronological backtracking and
+nogood learning (backjumping and clause learning); self-seeded generate-and-test, where thinking starts from the fast
+answer and repairs it; and instance recall, answering a famous instance from memory.
 
 \section{Models, settings and runs}
 
@@ -714,7 +830,8 @@ python docs/reports/2026-11-30-overview/make_figures.py
 cd docs/reports/2026-11-30-overview && tectonic report.tex
 \end{verbatim}
 The figures are drawn from committed analysis outputs only: \texttt{analysis/out/prelim\_2026\_11\_18.json},
-\texttt{budget\_sweep.json} and \texttt{repeat\_samples.json}. The diagrams are drawn in TikZ in
-\texttt{report.tex}.
+\texttt{budget\_sweep.json} and \texttt{repeat\_samples.json}. The figure in Section~\ref{sec:results} is the companion
+document's, drawn by \texttt{docs/reports/2026-12-02-heuristics-evidence/make\_figures.py}. The diagrams are drawn in
+TikZ in \texttt{report.tex}.
 
 \end{document}

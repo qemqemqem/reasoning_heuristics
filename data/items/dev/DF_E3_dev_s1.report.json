@@ -1,0 +1,49 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E3",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "n=24/k*=2/high",
+  "n=24/k*=2/low",
+  "n=24/k*=3/high",
+  "n=24/k*=3/low",
+  "n=36/k*=2/high",
+  "n=36/k*=2/low",
+  "n=36/k*=3/high",
+  "n=36/k*=3/low",
+  "n=36/k*=4/high",
+  "n=36/k*=4/low"
+ ],
+ "generation": {
+  "attempts": 150,
+  "accepted": 25,
+  "rejections": {
+   "UNSAT or more than max_solutions solutions": 63,
+   "k* = 2: bin full or not designed": 6,
+   "k* = 3: bin full or not designed": 56
+  },
+  "accepted_kstar": {
+   "n=24": {
+    "2": 5,
+    "3": 5
+   },
+   "n=36": {
+    "3": 5,
+    "2": 5,
+    "4": 5
+   }
+  }
+ },
+ "path": "data/items/dev/DF_E3_dev_s1.jsonl",
+ "validation": {
+  "items": 50,
+  "sets": 25,
+  "items_passed": 50,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

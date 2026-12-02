@@ -1,0 +1,68 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E1",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "size/n=8/UNSAT",
+  "size/n=8/SAT",
+  "size/n=10/UNSAT",
+  "size/n=10/SAT",
+  "size/n=12/UNSAT",
+  "size/n=12/SAT",
+  "size/n=15/UNSAT",
+  "size/n=15/SAT",
+  "size/n=18/UNSAT",
+  "size/n=18/SAT",
+  "size/n=22/UNSAT",
+  "size/n=22/SAT",
+  "size/n=26/UNSAT",
+  "size/n=26/SAT",
+  "size/n=30/UNSAT",
+  "size/n=30/SAT",
+  "size/n=36/UNSAT",
+  "size/n=36/SAT",
+  "size/n=42/UNSAT",
+  "size/n=42/SAT",
+  "size/n=50/UNSAT",
+  "size/n=50/SAT",
+  "size/n=60/UNSAT",
+  "size/n=60/SAT",
+  "size/n=72/UNSAT",
+  "size/n=72/SAT",
+  "density/α=3",
+  "density/α=3.5",
+  "density/α=3.9",
+  "density/α=4.26",
+  "density/α=4.6",
+  "density/α=5.2",
+  "density/α=6"
+ ],
+ "generation": {
+  "attempts": 105,
+  "accepted": 100,
+  "rejections": {
+   "no single flip gives a SAT twin with 1-4 solutions": 5
+  },
+  "sat_share_by_density": {
+   "3": 5,
+   "3.5": 5,
+   "3.9": 4,
+   "4.26": 4,
+   "4.6": 4,
+   "5.2": 1,
+   "6": 0
+  }
+ },
+ "path": "data/items/dev/DF_E1_dev_s1.jsonl",
+ "validation": {
+  "items": 165,
+  "sets": 100,
+  "items_passed": 165,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -16,6 +16,7 @@ in the English marks issue). Conditionals use rendering R1 `{B}^{A}` or R2 `{A B
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import Any
 
 from pyetr import View
@@ -61,11 +62,13 @@ def view_text(f: F.Formula, rendering: str) -> str:
     if op == "or":
         return "{" + ",".join(_state(cat_lits(d)) for d in f[1]) + "}"
     if op == "if":
-        a, b = cat_lits(f[1]), cat_lits(f[2])
+        a = cat_lits(f[1])
+        # A disjunctive consequent ("E only if A or B", B4/C4 E5's closure) gives one state per disjunct.
+        heads = [cat_lits(d) for d in f[2][1]] if f[2][0] == "or" else [cat_lits(f[2])]
         if rendering == "R1":
-            return "{" + _state(b) + "}^{" + _state(a) + "}"
+            return "{" + ",".join(_state(b) for b in heads) + "}^{" + _state(a) + "}"
         if rendering == "R2":
-            return "{" + _state(a + b) + "}^{" + _state(a) + "}"
+            return "{" + ",".join(_state(a + b) for b in heads) + "}^{" + _state(a) + "}"
         raise ValueError(rendering)
     if op == "iff":
         a, b = cat_lits(f[1]), cat_lits(f[2])
@@ -122,6 +125,32 @@ def _one_pass_yn(vs: list[View], target: View) -> bool:
     return out == target
 
 
+_CALLED = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?=\()")  # a predicate or constant name in view text
+
+
+def _canonical_names(texts: tuple[str, ...]) -> tuple[str, ...]:
+    """Rename predicates and constants bijectively, in order of first appearance across the texts."""
+    names: dict[str, str] = {}
+    return tuple(_CALLED.sub(lambda m: names.setdefault(m.group(0), f"n{len(names)}"), t) for t in texts)
+
+
+def yn_verdict(procedure: str, premises: tuple[str, ...], probe: str) -> bool:
+    """A yes/no verdict from view texts: "default" = default_procedure_does_it_follow, "1p" = one
+    pass. Memoised on the problem up to renaming, so isomorphic items (B4/C4 E3's chains in every
+    frame) run PyETR once; the verdicts do not depend on names."""
+    return _yn_cached(procedure, _canonical_names(premises + (probe,)))
+
+
+@lru_cache(maxsize=4096)
+def _yn_cached(procedure: str, texts: tuple[str, ...]) -> bool:
+    vs, target = [View.from_str(t) for t in texts[:-1]], View.from_str(texts[-1])
+    if procedure == "default":
+        return bool(default_procedure_does_it_follow(vs, target))
+    if procedure == "1p":
+        return bool(_one_pass_yn(vs, target))
+    raise ValueError(procedure)
+
+
 def _one_pass_dip(vs: list[View]) -> View:
     g = basic_step(vs)
     for i, v in enumerate(vs):
@@ -143,12 +172,11 @@ def _mc_from_view(task: EntailmentTask, out: View) -> tuple[str, str]:
 def etr_default(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
     """The default PyETR procedure for the task's format (dif for YN, dip for MC)."""
     rendering = params.get("rendering", "R1")
-    vs = views(task, rendering)
     if task.fmt == "YN":
-        ok = default_procedure_does_it_follow(vs, View.from_str(view_text(task.probe, rendering)))
+        ok = yn_verdict("default", tuple(view_text(p, rendering) for p in task.premises), view_text(task.probe, rendering))
         return Prediction("YES" if ok else "NO", {"procedure": "default_procedure_does_it_follow", "rendering": rendering})
     if task.fmt == "MC":
-        letter, text = _mc_from_view(task, default_inference_procedure(vs))
+        letter, text = _mc_from_view(task, default_inference_procedure(views(task, rendering)))
         return Prediction(letter, {"procedure": "default_inference_procedure", "output": text, "rendering": rendering})
     raise ValueError(task.fmt)
 
@@ -156,11 +184,10 @@ def etr_default(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
 @member("ETR-1p", "B4/C4", D, "premise-by-premise processing in a single pass; no second pass")
 def etr_one_pass(task: EntailmentTask, params: dict[str, Any]) -> Prediction:
     rendering = params.get("rendering", "R1")
-    vs = views(task, rendering)
     if task.fmt == "YN":
-        ok = _one_pass_yn(vs, View.from_str(view_text(task.probe, rendering)))
+        ok = yn_verdict("1p", tuple(view_text(p, rendering) for p in task.premises), view_text(task.probe, rendering))
         return Prediction("YES" if ok else "NO", {"procedure": "one pass", "rendering": rendering})
     if task.fmt == "MC":
-        letter, text = _mc_from_view(task, _one_pass_dip(vs))
+        letter, text = _mc_from_view(task, _one_pass_dip(views(task, rendering)))
         return Prediction(letter, {"procedure": "one pass", "output": text, "rendering": rendering})
     raise ValueError(task.fmt)

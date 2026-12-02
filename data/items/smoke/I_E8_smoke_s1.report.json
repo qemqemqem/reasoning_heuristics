@@ -1,0 +1,36 @@
+{
+ "vertical": "I",
+ "eval_id": "E8",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "M·L-DNF",
+  "M·L-CNF",
+  "M·C",
+  "N·L-DNF",
+  "N·L-CNF",
+  "N·C",
+  "U·L-DNF",
+  "U·L-CNF",
+  "U·C",
+  "V·L-DNF",
+  "V·L-CNF",
+  "V·C"
+ ],
+ "generation": {
+  "attempts": 1,
+  "accepted": 1,
+  "rejections": {}
+ },
+ "path": "data/items/smoke/I_E8_smoke_s1.jsonl",
+ "validation": {
+  "items": 12,
+  "sets": 4,
+  "items_passed": 12,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

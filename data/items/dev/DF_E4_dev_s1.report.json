@@ -1,0 +1,68 @@
+{
+ "vertical": "D/F",
+ "eval_id": "E4",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "SAT/d2/t1/TRAP",
+  "SAT/d2/t1/CONTROL",
+  "SAT/d2/t2/TRAP",
+  "SAT/d2/t2/CONTROL",
+  "SAT/d4/t1/TRAP",
+  "SAT/d4/t1/CONTROL",
+  "SAT/d4/t2/TRAP",
+  "SAT/d4/t2/CONTROL"
+ ],
+ "generation": {
+  "attempts": 117,
+  "accepted": 20,
+  "rejections": {
+   "d=2 t=1: (ii) C-UC[MENTION,MAJ] fails the control arm": 2,
+   "d=2 t=1: (ii) C-UC[MENTION,TRUE] fails the control arm": 6,
+   "d=2 t=1: (ii) C-UC[MOMS,MAJ] fails the control arm": 1,
+   "d=2 t=1: (ii) C-UC[MOMS,TRUE] fails the control arm": 1,
+   "d=2 t=1: (ii) POLARITY solves the control arm": 1,
+   "d=2 t=2: (ii) C-UC[MENTION,MAJ] fails the control arm": 2,
+   "d=2 t=2: (ii) C-UC[MENTION,TRUE] fails the control arm": 44,
+   "d=2 t=2: (ii) C-UC[MOMS,TRUE] fails the control arm": 5,
+   "d=2 t=2: (ii) POLARITY solves the control arm": 2,
+   "d=4 t=1: (ii) C-UC[MENTION,MAJ] fails the control arm": 2,
+   "d=4 t=1: (ii) C-UC[MENTION,TRUE] fails the control arm": 10,
+   "d=4 t=1: (ii) C-UC[MOMS,MAJ] fails the control arm": 1,
+   "d=4 t=1: (ii) C-UC[MOMS,TRUE] fails the control arm": 1,
+   "d=4 t=2: (ii) C-UC[MENTION,MAJ] fails the control arm": 2,
+   "d=4 t=2: (ii) C-UC[MENTION,TRUE] fails the control arm": 14,
+   "d=4 t=2: (ii) C-UC[MOMS,MAJ] fails the control arm": 1,
+   "d=4 t=2: (ii) C-UC[MOMS,TRUE] fails the control arm": 2
+  },
+  "per_design": {
+   "d2/t1": {
+    "tried": 16,
+    "accepted": 5
+   },
+   "d2/t2": {
+    "tried": 58,
+    "accepted": 5
+   },
+   "d4/t1": {
+    "tried": 19,
+    "accepted": 5
+   },
+   "d4/t2": {
+    "tried": 24,
+    "accepted": 5
+   }
+  }
+ },
+ "path": "data/items/dev/DF_E4_dev_s1.jsonl",
+ "validation": {
+  "items": 40,
+  "sets": 20,
+  "items_passed": 40,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

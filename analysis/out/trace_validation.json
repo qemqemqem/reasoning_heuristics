@@ -1,0 +1,206 @@
+{
+ "description": "hand codes against automatic codes; see analysis/validation/check.py",
+ "llm_coder": {
+  "reason": "28/30",
+  "reason_confusion_hand_to_llm": {
+   "guess -> counting_claim": 1,
+   "guess -> guess": 9,
+   "structural_claim -> stuck_search": 1,
+   "stuck_search -> stuck_search": 19
+  },
+  "states_impossible": "15/30"
+ },
+ "parser_dev_after_fixes": {
+  "agree_of": {
+   "all_first_fit": "29/32",
+   "answer_reached_in_trace": "26/29",
+   "follows_list": "31/32",
+   "follows_out": "9/10",
+   "give_up_category": "7/7",
+   "revision_or_restart": "28/29",
+   "sequence_tau_ge_0.8": "29/32"
+  },
+  "disagreements": [
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 4,
+    "parser": null
+   },
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 11,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 17,
+    "parser": false
+   },
+   {
+    "code": "revision_or_restart",
+    "hand": false,
+    "index": 19,
+    "parser": true
+   },
+   {
+    "code": "follows_list",
+    "hand": true,
+    "index": 20,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 20,
+    "parser": false
+   },
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 22,
+    "parser": null
+   },
+   {
+    "code": "sequence_tau_ge_0.8",
+    "hand": true,
+    "index": 23,
+    "parser": false
+   },
+   {
+    "code": "follows_out",
+    "hand": true,
+    "index": 23,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 23,
+    "parser": false
+   },
+   {
+    "code": "sequence_tau_ge_0.8",
+    "hand": true,
+    "index": 27,
+    "parser": false
+   },
+   {
+    "code": "sequence_tau_ge_0.8",
+    "hand": true,
+    "index": 33,
+    "parser": false
+   }
+  ]
+ },
+ "parser_fresh": {
+  "agree_of": {
+   "all_first_fit": "13/17",
+   "answer_reached_in_trace": "12/17",
+   "follows_list": "18/18",
+   "follows_out": "7/9",
+   "revision_or_restart": "14/16",
+   "sequence_tau_ge_0.8": "15/18"
+  },
+  "disagreements": [
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 0,
+    "parser": null
+   },
+   {
+    "code": "revision_or_restart",
+    "hand": false,
+    "index": 2,
+    "parser": true
+   },
+   {
+    "code": "sequence_tau_ge_0.8",
+    "hand": true,
+    "index": 4,
+    "parser": false
+   },
+   {
+    "code": "follows_out",
+    "hand": false,
+    "index": 4,
+    "parser": true
+   },
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 4,
+    "parser": null
+   },
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 8,
+    "parser": null
+   },
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 12,
+    "parser": null
+   },
+   {
+    "code": "sequence_tau_ge_0.8",
+    "hand": true,
+    "index": 13,
+    "parser": false
+   },
+   {
+    "code": "follows_out",
+    "hand": true,
+    "index": 13,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 13,
+    "parser": false
+   },
+   {
+    "code": "revision_or_restart",
+    "hand": false,
+    "index": 13,
+    "parser": true
+   },
+   {
+    "code": "answer_reached_in_trace",
+    "hand": true,
+    "index": 13,
+    "parser": null
+   },
+   {
+    "code": "sequence_tau_ge_0.8",
+    "hand": true,
+    "index": 14,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 14,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 16,
+    "parser": false
+   },
+   {
+    "code": "all_first_fit",
+    "hand": true,
+    "index": 17,
+    "parser": false
+   }
+  ]
+ }
+}

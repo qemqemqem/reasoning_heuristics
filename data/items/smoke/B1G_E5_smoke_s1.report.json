@@ -1,0 +1,48 @@
+{
+ "vertical": "B1/G",
+ "eval_id": "E5",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "COL2/NC/CLU",
+  "COL2/NC/INT",
+  "COL2/SC/CLU",
+  "COL2/SC/INT",
+  "COL2/BD/CLU",
+  "COL2/BD/INT",
+  "COL3/NC/CLU",
+  "COL3/NC/INT",
+  "COL3/SC/CLU",
+  "COL3/SC/INT",
+  "COL3/BD/CLU",
+  "COL3/BD/INT",
+  "SAT/NC/CLU",
+  "SAT/NC/INT",
+  "SAT/SC/CLU",
+  "SAT/SC/INT",
+  "SAT/BD/CLU",
+  "SAT/BD/INT",
+  "ENT/NOHEADER",
+  "ENT/SPLIT",
+  "ENT/FACT",
+  "ENT/JOINED"
+ ],
+ "generation": {
+  "attempts": 7,
+  "accepted": 4,
+  "rejections": {
+   "set invariant failed: SC/CLU: FIRST-FIT-cap / GREEDY-cap predicts IC-GRAPH's answe": 3
+  }
+ },
+ "path": "data/items/smoke/B1G_E5_smoke_s1.jsonl",
+ "validation": {
+  "items": 22,
+  "sets": 4,
+  "items_passed": 22,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

@@ -1,0 +1,272 @@
+[
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-c00da18e71-COL_STUCK_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-0ecc0ad6bb-COL_STUCK_vA_eB",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-cabfd5ce1f-COL_STUCK_vB_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-c8ed7290ac-COL_STUCK_vB_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-39624622bd-COL_STUCK_vA_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-9f33e89788-COL_STUCK_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-b962b70bd7-COL_STUCK_vA_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-91e9a386ea-COL_STUCK_vA_eB",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-91e9a386ea-COL_STUCK_vA_eA",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-2982e168ab-COL_STUCK_vA_eA",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-18-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-d7a03b5171-COL_STUCK_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-20b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-20b-thinking-low",
+"item_id": "C-E5-ce8a789b13-COL_STUCK_vB_eB",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-4caac01863-COL_STUCK_vA_eB",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-18-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-ae33489378-COL_STUCK_vA_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-ae33489378-COL_STUCK_vB_eA",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-9043fef73d-COL_CONTROL_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "CONTROL",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-18-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-d9ea4cc24a-COL_STUCK_vB_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-d7a03b5171-COL_STUCK_vA_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-dc1201fc38-COL_STUCK_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-2ab244d772-COL_CONTROL_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "CONTROL",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-1a6957c103-COL_STUCK_vB_eA",
+"sample": 1,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "gpt-oss-120b low",
+"run": "2026-11-19-repeat-pc40-gpt-oss-120b-thinking-low",
+"item_id": "C-E5-91e9a386ea-COL_STUCK_vB_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc40-qwen3-14b-thinking-high",
+"item_id": "C-E5-b88393ec3b-COL_STUCK_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc40-qwen3-14b-thinking-high",
+"item_id": "C-E5-ee972b8003-COL_STUCK_vA_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc40-qwen3-14b-thinking-high",
+"item_id": "C-E5-a17e24a01f-COL_STUCK_vB_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-14B thinking",
+"run": "2026-11-18-pc40-qwen3-14b-thinking-high",
+"item_id": "C-E5-ee972b8003-COL_STUCK_vA_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-32B thinking",
+"run": "2026-11-18-pc40-qwen3-32b-thinking-high",
+"item_id": "C-E5-bb70d478e1-COL_STUCK_vA_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-32B thinking",
+"run": "2026-11-18-pc40-qwen3-32b-thinking-high",
+"item_id": "C-E5-9f33e89788-COL_STUCK_vB_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-32B thinking",
+"run": "2026-11-18-pc40-qwen3-32b-thinking-high",
+"item_id": "C-E5-9043fef73d-COL_STUCK_vB_eA",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+},
+{
+"setting": "Qwen3-32B thinking",
+"run": "2026-11-18-pc40-qwen3-32b-thinking-high",
+"item_id": "C-E5-1a6957c103-COL_STUCK_vB_eB",
+"sample": 0,
+"unit": "C E5",
+"cell": "STUCK",
+"answer": "IMPOSSIBLE"
+}
+]

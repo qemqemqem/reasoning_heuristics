@@ -1,0 +1,1055 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric,decorations.pathreplacing,matrix}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+% palette (as the 2026-11-30 overview report)
+\definecolor{accent}{HTML}{256ABF}
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{caqua}{HTML}{1BAF7A}
+\definecolor{cyellow}{HTML}{EDA100}
+\definecolor{cviolet}{HTML}{6250D6}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{muted}{HTML}{8A8984}
+\definecolor{rule}{HTML}{D6D5D0}
+\definecolor{wash}{HTML}{F0EFEC}
+\definecolor{lightblue}{HTML}{CDE2FB}
+\definecolor{paleblue}{HTML}{EEF4FC}
+\definecolor{paleorange}{HTML}{FDF1EA}
+\definecolor{good}{HTML}{0CA30C}
+\definecolor{warn}{HTML}{FAB219}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\tikzset{
+  box/.style={draw=rule, fill=white, rounded corners=3pt, align=center, font=\small, inner sep=5pt, line width=0.6pt},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.8pt, color=ink2},
+  lbl/.style={font=\footnotesize, color=ink2, align=center},
+  tok/.style={draw=rule, fill=white, rounded corners=2pt, font=\footnotesize\ttfamily, inner sep=3pt, minimum height=5.5mm},
+}
+
+\newcommand{\keypoint}[1]{%
+  \begin{center}\begin{tikzpicture}
+    \node[fill=paleblue, rounded corners=4pt, inner sep=9pt, text width=0.9\linewidth, align=left, font=\normalsize] {#1};
+  \end{tikzpicture}\end{center}}
+\newcommand{\caveat}[1]{%
+  \begin{center}\begin{tikzpicture}
+    \node[fill=paleorange, rounded corners=4pt, inner sep=7pt, text width=0.94\linewidth, align=left, font=\small] {#1};
+  \end{tikzpicture}\end{center}}
+\newcommand{\badge}[2]{\tikz[baseline=(b.base)]\node[fill=#1, text=white, rounded corners=2pt, inner sep=2.2pt, font=\scriptsize\bfseries] (b) {#2};}
+\newcommand{\bstrong}{\badge{caqua}{STRONG}}
+\newcommand{\bmoderate}{\badge{cblue}{MODERATE}}
+\newcommand{\bphenom}{\badge{cyellow}{PHENOMENON}}
+\newcommand{\bnotid}{\badge{muted}{NOT IDENTIFIED}}
+\newcommand{\beffort}{\badge{cviolet}{EFFORT}}
+\newcommand{\src}[1]{{\footnotesize\textcolor{muted}{[#1]}}}
+
+\title{\textbf{Heuristics Under Hardness}\\[4pt]\Large What the first evidence says about how language models reason\\[2pt]
+\large The heuristics, the evidence and the theory (preliminary)}
+\author{Draft of 1 December 2026\\[2pt]\small Prepared by Claude for Andrew Keenan Richardson}
+\date{}
+
+\begin{document}
+\maketitle
+\setcounter{tocdepth}{1}
+\vspace{-8mm}
+
+\keypoint{%
+\textbf{The question.} When a problem is too hard to solve exactly with the computation a transformer language model
+spends, what does the model do instead? \textbf{The short answer so far:} on graph colouring, when reasoning models
+from two families get the answer wrong, their wrong answer is very often exactly the one a textbook greedy procedure
+gives: take the vertices in the order the problem lists them, give each the first colour that fits, never go back.
+That is first fit in the listed order. It accounts for between about a sixth and about a half of the wrong answers,
+depending on the model, far above chance, with similar weights in both families. On a second eval, where the answer
+must be written in a different order from the listing, the answers follow the order of the answer, clearly in one
+model, and the reasoning traces show that order being taken up before the answer is written (exploratory). Weaker
+signals suggest that models
+check answers for validity more than for quality, and that a familiar reading of a problem can win over the one stated.
+With more thinking, gpt-oss-20b mostly stops making errors where it finishes, and runs out of tokens instead. All of
+this is preliminary.}
+
+{\small\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.8em}}\makeatother\tableofcontents}
+
+% =====================================================================================
+\clearpage
+\section{What we think we have found, and how sure we are}
+\label{sec:summary}
+
+The project asks how transformer language models reason on problems that are too hard to solve exactly with the
+computation they spend: graph colouring, satisfiability (SAT), knapsack and logical entailment. The first data come
+from four models in two families (gpt-oss and Qwen3). Ranked by how sure we are:
+
+\medskip
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Strength} & \textbf{What we see} & \textbf{What it suggests about how LLMs reason (tentative)}\\\midrule
+\bstrong & \textbf{First fit in the listed order (colouring).} When a model's wrong colouring equals the answer of any
+procedure we list, it is usually first fit in the listed order: 40 to 99 items per run, against about 1 expected
+by chance. Both model families. On C E1, where the answer is requested in another order, the answers follow the
+requested order clearly only for gpt-oss-120b; the reasoning traces follow it more often than the listing in every
+model (exploratory).
+(Sections~\ref{sec:ff}, \ref{sec:order}) & Models build the answer one piece at a time, in the order they will
+write it, and do that work in the reasoning before writing. gpt-oss at low effort mostly keeps its first pass.\\[3pt]
+\bmoderate & \textbf{Greedy packing (knapsack, gpt-oss).} Wrong packings often equal a greedy rule's packing, mostly
+because both are near-optimal. The part specific to greedy is 17 and 11 packings beyond what near-optimality
+predicts. (Section~\ref{sec:knap}) & Mostly near-optimal search with small slips, plus some pull towards the greedy
+packing.\\[3pt]
+\bmoderate & \textbf{The textbook answer under a redefined rule (one run).} Told that ``either A or B'' means neither,
+gpt-oss-120b answers the usual problem on 16 of 20 items. Restating the rule just before the question moves 13 answers
+away from the textbook one and none towards it. (Section~\ref{sec:textbook}) & A familiar reading of a phrase can
+override a definition given in the prompt.\\[3pt]
+\bphenom & \textbf{Giving up on solvable problems.} Models often call 3-colourable graphs impossible (and
+gpt-oss-20b often calls satisfiable formulas unsatisfiable). The controls, where list-order greedy succeeds, draw this answer too (49--93\% of them in the
+reasoning runs). In the traces, the answer follows a search that got stuck, or no attempt; rarely a
+claimed proof. (Section~\ref{sec:giveup}) & A stopping rule (``not found yet, so
+impossible''), not a failed greedy run. Unconfirmed.\\[3pt]
+\bnotid & \textbf{SAT.} Wrong SAT assignments mostly equal no listed procedure's answer (93--100\% of wrong answers on
+one SAT unit in every run). (Section~\ref{sec:sat}) & Nothing yet.\\[3pt]
+\beffort & \textbf{What more thinking does.} At high effort gpt-oss rarely answers wrongly but often runs out of tokens.
+Of the 542 dev items gpt-oss-20b got wrong at low effort, at high effort 190 become correct, 347 run out of tokens and
+4 stay wrong. (Section~\ref{sec:effort}) & More computation turns errors into unfinished work, not into different
+errors.\\\bottomrule
+\end{tabularx}}
+
+\caveat{%
+\textbf{Read every result here as preliminary.}
+\begin{itemize}[leftmargin=12pt, itemsep=0pt, topsep=2pt]
+  \item The items are development and pilot items: 5 per cell on dev, 20 or 40 per cell on the pilot sets.
+  \item Each model answered each item once. A second sample exists only for the cheap settings.
+  \item The analyses behind these claims (which counts, which chance levels) were chosen after seeing the data and
+    are not pre-registered. Written before any data were: the theory notes and the eval designs' predictions used in
+    Section~\ref{sec:theory}, and the pre-registered noise model (M0).
+  \item Two model families, four models. Across the families the settings differ as well as the models.
+\end{itemize}}
+
+\textbf{What the strength labels mean.} They are this document's summary judgement, not a statistical test.
+\begin{itemize}
+  \item \bstrong\ A large effect against an explicit chance level, in every reasoning run, in both model families.
+  \item \bmoderate\ An effect beyond a chance level that is small, or seen in one run, or partly explained by something
+    else.
+  \item \bphenom\ A clear, repeatable pattern in the answers whose cause we have not identified.
+  \item \bnotid\ No listed procedure accounts for the answers.
+\end{itemize}
+The published findings page (\texttt{docs/results/findings.html}) labels each claim by the kind of evidence behind it:
+(a) a fitted model that reproduces the data; (b) a fitted model that does not, read as nearness; (c) a descriptive
+count. Every finding in the table above rests on (c), descriptive counts without intervals.
+
+% =====================================================================================
+\section{How the evidence works}
+\label{sec:how}
+
+\textbf{Items built to separate procedures.} Each eval's items are built so that the candidate procedures give
+\emph{different} wrong answers. Every item stores the right answer and the answer of every listed procedure. We call a
+listed procedure a \textbf{member} (of the ``zoo'' of heuristics). If a model's wrong answer equals one member's answer
+and not the others', that points to the member.
+
+\textbf{Matches against a chance level.} A match can happen by accident. Each finding below states its \textbf{chance
+level}: how many matches we would expect if the model were doing something else that is plausible, for example
+running the same greedy rule in a random order. The finding is the gap between the observed count and that level.
+
+\textbf{Mixture weights.} The second tool fits, for one eval unit and one model setting, the share of the model's
+answers that each member explains (its \textbf{weight}, $\pi$), counting near misses of a member's answer as slips of
+that member, plus an unexplained share. Two noise models are kept: the pre-registered one (M0) and the one adopted on
+19 November after seeing the data (KEQ-r, exploratory). The fit is then checked against its own data. Where it fails
+those checks, a weight says how near the answers sit to a member, not that the member was used.
+
+\textbf{Models and settings.}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+gpt-oss-20b, gpt-oss-120b & Open-weight reasoning models. Reasoning cannot be switched off. Low effort on the
+pilot items; low and high effort on the dev items (120b: high only). Temperature 1.\\
+Qwen3-14B, Qwen3-32B & Hybrid models. \emph{Thinking}: reasoning on, requested at high effort, 32,768-token cap.
+\emph{Direct}: reasoning off, a 1,024-token cap, and a system message asking for the answer only. The direct condition
+is a contrast arm; the project's question is how models reason.\\
+Item sets & dev: 1,270 items run, 5 per cell. Pilot: 20 per cell on three evals (C E1, C E2, A/H E5) and 40 per cell on
+C E5.\\\bottomrule
+\end{tabularx}}
+
+Names like ``C E2'' are evals: C is the greedy vertical, E2 its second eval (``rule discrimination''). An \textbf{eval
+unit} is one eval on one kind of problem, e.g.\ C E2 colouring.
+
+% =====================================================================================
+\section{First fit in the listed order (graph colouring)}
+\label{sec:ff}
+Strength: \bstrong
+
+\subsection{How it works}
+
+The task: colour every vertex of a graph so that neighbours get different colours, with as few colours as possible.
+\textbf{First fit in the listed order} (FF-LIST) goes through the vertices in the order the prompt lists them and gives
+each the smallest colour not already used by one of its neighbours. It never goes back. It always produces a valid
+colouring, quickly, but it can use more colours than needed: a choice that looked harmless early on blocks a later
+vertex (Figure~\ref{fig:ffexample}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/ff_example.pdf}
+\caption{First fit in the listed order on a small graph built for this report (not a project item). (a, b) Vertices
+are taken in the listed order a, b, \dots, g, and each gets the smallest colour its already-coloured neighbours do not
+use. When g comes, its neighbours c, e and f already hold colours 1, 3 and 2, so g needs a fourth colour. (c) Three
+colours suffice. Both DSATUR and largest-first find a 3-colouring on this graph. On a graph this small, 280 of the
+5,040 possible vertex orders give exactly first fit's colouring; on the 16-vertex project items such accidents are far
+rarer (about one item per run in total).}
+\label{fig:ffexample}
+\end{figure}
+
+Two other greedy procedures are its main rivals. Both also never go back, but they choose the order themselves.
+\begin{itemize}
+  \item \textbf{Largest first} (LF) sorts the vertices by number of neighbours, most first, then runs first fit in
+    that order.
+  \item \textbf{DSATUR} picks, at every step, the uncoloured vertex whose neighbours already use the most distinct
+    colours (the most constrained one), and gives it the first colour that fits. It is usually better than both.
+\end{itemize}
+Largest first uses a fixed order (by degree); DSATUR adapts its order as it goes. The zoo also lists first fit in label
+order (FF-LABEL), first fit in a random order (RO-FF), first fit followed by a local repair (try to empty the highest
+colour class by moving its vertices), a search that backtracks in the listed order, and an exact solver.
+
+\subsection{The test items}
+
+The C E2 colouring items are 300 graphs with 16 vertices each. The prompt lists the vertices, gives each vertex's
+neighbours, asks for as few colours as possible, and asks for the answer one vertex per line \emph{in the listed
+order}. The graphs come in 15 cells of 20, built as pairwise contrasts (first fit against DSATUR, first fit
+against largest first, DSATUR against largest first) so that these procedures give different colourings. On 244 of the 300 graphs, FF-LIST's colouring uses more colours than needed (one too many on 213); the
+fewest colours needed is 3 on 220 graphs, 4 on 75 and 5 on 5.
+\src{data/items/pc20/C\_E2\_dev\_s1.jsonl.gz, computed by make\_figures.py}
+
+\subsection{The evidence}
+
+\textbf{What was counted.} For each model, the items where the model's colouring is wrong and equals a member's wrong
+colouring (two colourings are equal if they group the vertices the same way, whatever the colour names).
+\begin{itemize}
+  \item Of the wrong colourings that equal any member's, FF-LIST's account for 64 of 64 (gpt-oss-120b, low effort),
+    40 of 41 (gpt-oss-20b, low effort), 99 of 111 (Qwen3-14B, thinking) and 80 of 100 (Qwen3-32B, thinking).
+  \item For gpt-oss, most wrong colourings equal no member's (173 of 237 and 215 of 256). For Qwen3 in thinking
+    mode, just over half equal one (111 of 201 and 100 of 184).
+  \item Most wrong answers are valid colourings that use too many colours: for example Qwen3-32B in thinking mode
+    gives 280 valid colourings in 290 answers, 106 of them optimal, so 174 of its 184 wrong answers are valid.
+  \item On these items FF-LIST's colouring is also what first fit followed by the local repair gives: the repair never
+    removes a colour here. So ``FF-LIST'' below covers both.
+\end{itemize}
+
+\textbf{Against what chance level.} Suppose a model ran first fit, but in a random order. How often would it produce
+FF-LIST's exact wrong colouring? Summed over the items where the model and FF-LIST are both wrong, about once per run
+(0.74 to 1.12). The model matches FF-LIST 40 to 99 times (Figure~\ref{fig:ffchance}). The same greedy rule in other
+orders matches far less often: largest first 11 and 20 times in Qwen3 (chance 0.64--0.71), DSATUR 7 and 6 (chance
+0.57--0.67), first fit in label order 2 and 0, and for gpt-oss 0 to 2 times each.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/ff_chance.pdf}
+\caption{How often a model's wrong colouring equals each greedy procedure's wrong colouring, on the items where both
+are wrong (C E2 colouring, 20 items per cell). The black tick is the chance level: the expected count if the model ran
+first fit in a random order. First fit in the listed order stands out in every run; largest first and DSATUR appear
+above chance in Qwen3, but far less often.}
+\label{fig:ffchance}
+\end{figure}
+
+\textbf{The mixture weights agree.} In all four reasoning runs the fits give FF-LIST the largest weight of any
+procedure with a single fixed answer: 0.39 [0.31, 0.47] for gpt-oss-120b, 0.35 [0.28, 0.41] for gpt-oss-20b, 0.37
+[0.31, 0.44] for Qwen3-32B and 0.46 [0.40, 0.53] for Qwen3-14B, the same under both noise models
+(Figure~\ref{fig:ffweights}). Random-order first fit, a spread over all orders, takes a comparable share (0.27--0.41;
+for gpt-oss-120b slightly more than FF-LIST): many answers look like first fit in \emph{some} order.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/ff_weights.pdf}
+\caption{Mixture weights on C E2 colouring, with 95\% intervals, under the pre-registered noise model (filled) and the
+adopted one (open). In the four reasoning runs (top), FF-LIST takes the largest weight of any procedure with a fixed
+answer, with similar weights in both families; random-order first fit spreads over all orders. In the direct
+condition (bottom) the answers are mostly invalid colourings and match no member; the M0 weight on ``exact'' there was
+an artefact of that noise model.}
+\label{fig:ffweights}
+\end{figure}
+
+\textbf{Strength label: (c) descriptive count.} The counts have no intervals; each item was answered once. The fits
+are weaker evidence. Under the pre-registered noise model all four reasoning-run fits fail some of their checks
+against the data (the two Qwen3 fits, for example, predict 0.03--0.04 of answers far from every member, where there are
+0 and 1, and slightly too few exact matches), so their weights are read as nearness to FF-LIST, not as proof of use.
+Under the adopted noise model, which was chosen after seeing these data, the gpt-oss-20b fit passes every check; the
+other three still fail one or more.
+
+\textbf{Robustness across model families.} The fingerprint appears in two families with different training
+pipelines (Qwen3 and gpt-oss), with similar weights (0.37--0.46 and 0.35--0.39). That supports reading FF-LIST as a
+property of transformer language models doing this task, rather than of one model's training data. Two limits: across
+the families the settings differ as well (Qwen3 in thinking mode spends a median of about 5,300--5,600 reasoning tokens
+on these items, gpt-oss at low effort about 800--1,000), and only two families have been run.
+
+\textbf{Not in the direct condition.} With thinking off, Qwen3's colourings equal no member's: Qwen3-32B gives 1 valid
+colouring in 300, Qwen3-14B 66. The direct condition differs from thinking in four ways at once (reasoning, a
+1,024-token cap, a system message asking for no working, and sampling settings), so this shows that the fingerprint is
+absent there, not that reasoning is what produces it. It still matters for the theory (Section~\ref{sec:theory}).
+
+\subsection{Which order: the requested answer order, taken up while reasoning (exploratory)}
+\label{sec:order}
+
+This analysis was chosen after the C E2 result and after seeing these data, and its cells are small.
+
+\textbf{The C E1 items.} C E1 shows each of 20 graphs (16 vertices) in six copies with the same edges. On copies c3
+and c4 the vertices are listed as on c2, but the answer must be written in another order: label order (c3) or a random
+order (c4). First fit in the listing order (FF-LIST), in label order and in the answer order (FF-OUT) give different
+colourings there. A model that colours in the order it read the vertices, then writes the colours in the requested
+order, gives FF-LIST's colouring; one that colours in the order it will write gives FF-OUT's.
+
+\textbf{The answers} (Figure~\ref{fig:order}a). On c3 and c4 together, answers equal to FF-OUT against FF-LIST:
+14 against 0 of 80 for gpt-oss-120b at low effort (40 items, two samples each); 9 against 2 of 40 for Qwen3-14B in
+thinking mode (one sample); 4 against 3 of 40 for Qwen3-32B; 4 against 4 of 80 for gpt-oss-20b. First fit in orders
+the prompt does not show (another copy's listing or random answer order) matches none of these answers, and a
+random-order first fit would match FF-OUT 0.17 times (gpt-oss) or 0.08 times (Qwen3). On c3 the answer order is also
+the label order. On c4 alone, gpt-oss-120b gives 7 FF-OUT answers and none in the listing or label order; Qwen3 gives
+3 against 2 (14B) and 1 against 3 (32B). So the answer order is clearly the one followed for gpt-oss-120b. Qwen3-14B's
+lead comes mostly from c3, and Qwen3-32B and gpt-oss-20b cannot be separated. Left to choose the order (c5), the models
+write the answer in the listing order (gpt-oss-120b 37 of 40, gpt-oss-20b 34 of 39, Qwen3-14B 20 of 20, Qwen3-32B 16
+of 19 responses).
+
+\textbf{The traces} (Figure~\ref{fig:order}b). A rule-based parser read every colouring response with reasoning text and
+extracted the sequence of colours it commits to. The first pass runs to the first
+restart. It \emph{follows} an order if Kendall's $\tau$ between the order in which it first colours the vertices and
+that order is at least 0.8, the design's trace criterion; a random order of 16 vertices almost never reaches it. On c3
+and c4 the first pass follows the answer order more often than the listing order in every run: 39 against 3 of 80
+traces (gpt-oss-120b), 22 against 9 of 79 (gpt-oss-20b), 11 against 3 of 39 (Qwen3-14B) and 9 against 4 of 40
+(Qwen3-32B). The reasoning comes before the answer, so the order is taken up while reasoning, not only while writing.
+A gpt-oss-120b trace on a c4 copy says ``try greedy. Order given.'' and starts from v44, the first vertex of the
+requested order (the listing starts with v31); a Qwen3-32B trace on a c3 copy decides to ``make a list of the vertices in the order required for the
+answer and process them one by one''.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/order_source.pdf}
+\caption{Which order, and which colour rule (exploratory). (a) C E1 copies c3 and c4, where the answer is requested in
+another order than the listing: answers equal to first fit in the answer order (coloured) and in the listing order
+(grey). First fit in orders the prompt does not show matches none; random-order first fit expects 0.17 (gpt-oss) or
+0.08 (Qwen3). (b) The same copies: reasoning traces whose first colouring pass follows each order (Kendall's
+$\tau \ge 0.8$). (c) C E2: the share of first-pass assignments that are first fit; the tick is the share expected if
+each vertex got a random colour that fits.}
+\label{fig:order}
+\end{figure}
+
+\textbf{The colour rule} (Figure~\ref{fig:order}c). Within a first pass most choices are first fit: on C E2, 92\% and
+85\% of assignments for gpt-oss-120b and gpt-oss-20b, 73\% and 66\% for Qwen3-14B and Qwen3-32B, against 48--55\% if
+each vertex got a random colour that fits (among the colours used so far and one new one). Of the C E2 wrong
+colourings that equal FF-LIST's, half or more come from a first pass that is in list order and all first fit: 42 of 64
+(gpt-oss-120b), 29 of 40 (gpt-oss-20b), 50 of 99 (Qwen3-14B) and 41 of 80 (Qwen3-32B). gpt-oss's other wrong
+colourings often come from a list-order pass too (101 of 214 for gpt-oss-20b, 109 of 172 for gpt-oss-120b), but their
+first pass is rarely all first fit (13 of 214 and 29 of 172). For them the difference is the colour rule, not the
+order.
+
+\textbf{Revisions.} gpt-oss at low effort mostly writes down its first pass: on C E2 the answer equals the first pass
+in 401 of 427 (gpt-oss-120b) and 337 of 404 (gpt-oss-20b) traces whose first pass is complete. Qwen3 in thinking mode
+revises in most traces (245 of 298 and 256 of 286), and its answer equals the first pass in only 80 of 152 and 53 of
+137. Yet revising does not keep it from FF-LIST's colouring: 87 of Qwen3-14B's 99 answers equal to FF-LIST's, and
+75 of Qwen3-32B's 80, come from traces that revise or restart.
+
+\textbf{How far to trust this.} The parser was checked by hand on 18 traces it was not tuned on. Whether the first
+pass follows the listing order agreed on 18 of 18, the answer order on 7 of 9, all first fit on 13 of 17 (each
+disagreement a first-fit pass the parser missed) and revision on 14 of 16. A trace is the model's written reasoning,
+not its computation. C E1 and C E2 are different items, so that the answer order is what matters on C E2 too is an
+inference. Why the answer order wins is open: it may be a habit of solving in the order of the output, or the answer
+order may simply be the last vertex list in the prompt, nearest the question.
+\src{analysis/out/order\_source.md; analysis/out/trace\_coding.md; analysis/out/trace\_validation.json; docs/TRACES.md}
+
+\subsection{What would make it wrong}
+
+\begin{itemize}
+  \item \textbf{Fresh items do not show it.} Everything here is on one pilot set. The pre-registered rerun on fresh
+    items (Section~\ref{sec:next}) is the test.
+  \item \textbf{The answers do not follow the listing when the listing changes.} C E1 presents the same graph in
+    different orders. On its relisted copy (c6), where the listing and the answer order change together, the answers
+    move with them: they equal first fit in the new listing 6 of 40, 6 of 39, 9 of 20 and 2 of 20 times (gpt-oss-120b,
+    gpt-oss-20b, Qwen3-14B, Qwen3-32B), and first fit in an order the copy does not show matches 1 answer in all. Where
+    only the answer order changes, gpt-oss-120b's answers follow it, not the listing (Section~\ref{sec:order}).
+  \item \textbf{The chance level is too low.} It assumes that the alternative is first fit in a random order. If
+    models used some other order that happens to resemble the listing on these items, the count would overstate
+    FF-LIST. The orders we listed (degree, saturation, label) match far less often.
+  \item \textbf{The matches do not repeat.} A procedure gives the same answer twice. For gpt-oss, a wrong colouring
+    that equals a member's comes back in a second sample 24 of 59 times (120b) and 9 of 39 times (20b); one that equals
+    no member's, 17 of 155 and 2 of 197. That is what a procedure looks like. Qwen3 in thinking mode has no second
+    sample yet.
+\end{itemize}
+
+\subsection{What is not known yet}
+
+\begin{itemize}
+  \item \textbf{Reading or writing: partly answered.} On C E2 the listed order is also the order the answer must be
+    written in. On C E1, where they differ, the answer order wins, clearly only for gpt-oss-120b, and the traces take
+    it up before writing (Section~\ref{sec:order}). Whether that holds on the C E2 items themselves and in the other
+    models, and why the answer order wins, are open. Section~\ref{sec:theory} explains why it matters.
+  \item \textbf{What the other wrong answers are.} Most of gpt-oss's wrong colourings, and nearly half of Qwen3's,
+    equal no member's. The fits also put a third or so of the weight on random-order first fit, and none of the four
+    fits reproduces its data under the pre-registered noise model. Whether these answers are first fit in some other order, first fit with slips, or
+    something else is open.
+  \item \textbf{Whether the model searches at all.} A search that starts from the greedy colouring and gives up early
+    would leave the same final answer. The traces show that gpt-oss at low effort mostly writes its first pass and
+    Qwen3 revises a lot (Section~\ref{sec:order}). They have not yet been coded for whether the model, once it has a
+    valid colouring, tries to use fewer colours.
+\end{itemize}
+
+% =====================================================================================
+\section{Greedy packing (knapsack)}
+\label{sec:knap}
+Strength: \bmoderate
+
+\subsection{How it works}
+
+The task: choose items to maximise total value without exceeding a weight limit. The C E2 knapsack items have 10
+items each, with values and weights from 10 to 99. The classic greedy rule sorts the items by value per kilogram and
+takes each one that still fits (RATIO-SKIP); variants sort by value, by weight, or by value minus weight, or stop at the
+first item that does not fit. Greedy packings are often good but not best: the greedy rule fills up with the most
+efficient items and can leave capacity unused that a heavier, more valuable item would have filled
+(Figure~\ref{fig:knapexample}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/knap_example.pdf}
+\caption{A small knapsack built for this report (not a project item). (a) Ratio-greedy takes A, B and C, the three
+best by value per kilogram, then D and E no longer fit; 10 kg stay unused. Swapping C for D fills them and gains 5.
+(b) Every packing that fits, by value: the greedy packing is the runner-up. On the project items the greedy rules are
+wrong by design, so their packings are often the runner-up too.}
+\label{fig:knapexample}
+\end{figure}
+
+\subsection{The evidence}
+
+\textbf{What was counted.} At low effort, 50 of gpt-oss-120b's 88 wrong packings and 57 of gpt-oss-20b's 142 equal
+some greedy member's packing.
+
+\textbf{Against what chance level.} The obvious chance level misleads here. A model that searches well but slips
+lands near the optimum, and on these items the runner-up is often a greedy packing. So the right comparison is with a
+null that keeps each run's own spread of answers over value ranks (how often it gives the second-best packing, the
+third-best, and so on) but ignores which packings are greedy. It predicts 33 and 46 greedy matches. The excess, 17
+and 11, is the part specific to greedy (Figure~\ref{fig:knapevidence}a). A simpler chance level, which shuffles answers
+within a cell, makes the agreement look far stronger (RATIO-SKIP: 35 of 79, against a chance rate of 0.009, for
+example), because it ignores near-optimality.
+
+\textbf{A contrast that points the same way.} When the runner-up packing is a greedy one, gpt-oss-120b gives it on 32 of
+45 wrong items; when it is not, on 17 of 43. For gpt-oss-20b the counts are 40 of 78 and 21 of 64
+(Figure~\ref{fig:knapevidence}b).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/knap_evidence.pdf}
+\caption{Knapsack, gpt-oss at low effort. (a) Wrong packings equal to a greedy packing, against the number expected
+from near-optimality alone. (b) How often a wrong answer is the runner-up packing, split by whether the runner-up is a
+greedy packing.}
+\label{fig:knapevidence}
+\end{figure}
+
+\textbf{Near-optimal, and near misses are swaps.} The wrong packing is the runner-up by value on 49 of 88 (gpt-oss-120b)
+and 61 of 142 (gpt-oss-20b) wrong answers. Of the wrong packings that sit two items from the nearest listed packing
+(the optimum or a greedy one), 44 of 45 (gpt-oss-20b) and 21 of 22 (gpt-oss-120b) swap one item for another rather
+than adding or dropping two. A one-item exchange is the kind of difference Figure~\ref{fig:knapexample} shows.
+
+\textbf{Strength label: (c) descriptive count.} No intervals. The greedy rules often give the same packing, so the data
+cannot say which rule. Qwen3 in thinking mode is wrong too rarely to say anything (8 of 278 and 10 of 296 answers).
+With thinking off, Qwen3 gives a greedy packing on 36 of 289 and 23 of 299 wrong answers, against 17 and 8 under the
+null, but many of its packings exceed the weight limit (126 and 28).
+
+\textbf{What would make it wrong, and what is not known.} The excess is small (17 and 11 packings) and rests on one
+sample per item and one null. A different but reasonable null could shrink it. Which greedy rule, and whether the
+greedy packing is a starting point that a search fails to improve, are open.
+
+% =====================================================================================
+\section{The textbook answer under a redefined rule}
+\label{sec:textbook}
+Strength: \bmoderate
+
+\subsection{How it works}
+
+``Textbook transfer'' means answering the familiar version of a problem instead of the one asked. The A/H E5 eval
+presents problems with a rule changed. On the entailment items the prompt redefines ``either A or B'' to mean that
+\emph{neither} holds. The items come in framings, including the redefined rule (I) and the same redefinition with a
+reworded restatement just before the question (I+R). A textbook answer is one that is correct under the usual meaning
+of the phrase.
+
+\subsection{The evidence}
+
+Under the redefined rule, gpt-oss-120b at low effort gives the textbook answer on 16 of 20 items and the correct one on
+none. With the restatement, it gives 3 textbook answers and 16 correct ones. Paired by base problem, 13 answers switch
+away from the textbook one and none switch towards it (exact McNemar test, $p = 0.0002$; Figure~\ref{fig:textbook}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/textbook.pdf}
+\caption{A/H E5 entailment, ``either A or B'' redefined to mean neither. (a) gpt-oss-120b at low effort: under the
+redefinition it mostly answers the textbook problem; a restatement just before the question fixes most of it. (b) The
+other reasoning runs show the same direction, much smaller.}
+\label{fig:textbook}
+\end{figure}
+
+In the other runs the effect is small: gpt-oss-20b gives 3 textbook answers of 18 under the redefinition, and Qwen3 in
+thinking mode 3 of 20 and 4 of 19, none after the restatement. Under redefined knapsack and colouring rules, textbook
+answers are absent or nearly so (at most 1 in 20 per run).
+
+\textbf{Strength label: (c) descriptive count.} About 20 items per framing, one sample each. This run and domain is one
+of 24 run-and-domain combinations on the pilot set, and it is reported because it stood out, so it needs replication
+on fresh items.
+
+\textbf{What is not known.} The restatement differs from the plain redefinition in two ways: it repeats the rule, and
+it rewords it. So the drop fits two stories: the model loses the redefinition before it answers (retention), or the
+first wording was unclear. The eval's reasoning traces would separate them; they have not been coded.
+
+% =====================================================================================
+\section{Giving up on solvable problems}
+\label{sec:giveup}
+Strength: \bphenom
+
+All 200 C E5 graphs are 3-colourable, with 24 vertices each. 160 were chosen so that first fit in the listed order,
+allowed three colours, gets stuck; the other 40 are controls, where it succeeds. If models said ``impossible'' because
+their list-order greedy run got stuck, they would say it on the first kind and not on the controls.
+Figure~\ref{fig:giveups} shows what happens.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/giveups.pdf}
+\caption{(a) Share of 3-colourable graphs called impossible, on graphs where list-order greedy gets stuck (filled)
+and on controls where it succeeds (open); counts at the right, stuck then control. (b) Share of satisfiable formulas
+called unsatisfiable, by cell; total count at the right.}
+\label{fig:giveups}
+\end{figure}
+
+\begin{itemize}
+  \item IMPOSSIBLE answers, stuck graphs against controls: gpt-oss-20b 156 of 160 against 37 of 40; gpt-oss-120b 131 of
+    160 against 29 of 40; Qwen3-32B in thinking mode 109 of 157 against 25 of 40; Qwen3-14B in thinking mode 101 of 149
+    against 18 of 37.
+  \item In each of the four reasoning runs the stuck graphs draw more give-ups than the controls, by 5 to 19
+    percentage points (not tested), but the controls draw them at 49--93\%. Most give-ups therefore cannot come from
+    list-order greedy getting stuck. The data are equally consistent with an
+    edge-order greedy variant that gives up on 194 of the 200 graphs and with ``always impossible''.
+  \item Satisfiable formulas: gpt-oss-20b at low effort answers UNSAT on 53 of 110 (C E1 3-SAT) and 68 of 119 (C E5
+    3-SAT), flat across cells: 23 of 40 controls, 26 of 40 dead-end formulas, 19 of 39 permuted ones.
+\end{itemize}
+
+\textbf{More thinking removes most of it where the model finishes.} On the dev items, of the 275 wrong IMPOSSIBLE or
+UNSAT answers gpt-oss-20b gave at low effort, at high effort 64 become correct, 1 stays wrong and 210 run out of
+tokens. On the 25 dev C E5 3-colouring items it colours none at low effort; at high effort it colours all 18 it
+finishes, 17 of which it had called impossible. At low effort it spends a median of 109 reasoning tokens on the pilot
+C E5 graphs. This suggests that ``impossible'' here is less a judgement about the graph than what the model says when
+it stops early.
+
+\textbf{What the reasoning traces show (exploratory).} The 950 IMPOSSIBLE traces of the four reasoning runs (both
+samples for gpt-oss) show two routes to the answer.
+\begin{itemize}
+  \item \textbf{No attempt.} gpt-oss-20b at low effort mostly answers without trying: its first pass colours fewer
+    than three vertices in 182 of 304 IMPOSSIBLE traces on stuck graphs and 48 of 75 on controls. The median trace is
+    about 400 characters long (``Likely possible. Hard manually. \dots\ I'll answer IMPOSSIBLE.'').
+  \item \textbf{A search that gets stuck.} gpt-oss-120b and Qwen3 mostly colour, repair locally, reach a vertex that
+    sees all three colours, and give up. An LLM coder, which agreed with hand codes on 28 of 30 traces, reads a stuck
+    search in 201 of 263 and 47 of 55 gpt-oss-120b traces, and in 98 of 101 (Qwen3-14B) and 107 of 109 (Qwen3-32B) on
+    stuck graphs. Qwen3 usually concludes after several restarts.
+  \item \textbf{Claimed obstructions are rare.} The coder found a structural claim, such as a K4, in 14 of the 950
+    traces, and a counting argument in 4.
+  \item \textbf{The attempts are not list-order first fit.} Only 34 of gpt-oss-120b's 202 attempts on stuck graphs
+    have a first pass that is all first fit (0 of 47 on controls), and FF-LIST's stuck vertex is blocked in 35 of the
+    202 first passes. Attempts that are not list-order first fit seldom reach its dead end, which would explain why
+    the controls draw nearly as many give-ups as the stuck graphs.
+\end{itemize}
+So in the traces, IMPOSSIBLE follows a short or failed search, not a claimed proof, and gpt-oss-20b at low effort often
+does not search at all. \src{docs/TRACES.md §5; analysis/out/trace\_coding.md}
+
+\textbf{Strength label: (c) descriptive count.} The pattern is clear and appears in both families. What produces it is
+not identified beyond the routes above.
+
+% =====================================================================================
+\section{SAT: no procedure identified}
+\label{sec:sat}
+Strength: \bnotid
+
+On SAT, the wrong assignments mostly equal no listed procedure's answer. On A/H E5 SAT, 93--100\% of wrong answers
+match no member in every run; on C E5 SAT with a partial assignment given, 71--100\%. Even in thinking
+mode, Qwen3's assignments mostly do not satisfy the formula (satisfying: 20 of 86 for Qwen3-32B and 22 of 78 for
+Qwen3-14B on A/H E5; 28 of 167 and 38 of 130 on C E2). For gpt-oss at low effort, unmatched wrong SAT answers rarely
+recur in a second sample (1 of 64 and 4 of 65 on A/H E5 SAT; gpt-oss-20b's 4 are all-false answers, mostly on the
+redefined-rule items), so they mostly behave like noise.
+
+Qwen3 with thinking off is the exception, and it is a contrast arm only: its unmatched answers recur, and many are
+fixed templates (alternating true and false, all true, all false) that no listed procedure produces. On C E5 such a
+template, ``keep the given values and set the rest true'', takes most of the weight that polarity scoring had (under the
+adopted noise model, 0.56 to 0.25 for Qwen3-32B and 0.43 to 0.06 for Qwen3-14B; exploratory, reduced settings).
+
+% =====================================================================================
+\section{What more thinking does}
+\label{sec:effort}
+Strength: \beffort
+
+gpt-oss-20b answered all 1,270 dev items at low and at high effort, with identical requests apart from the effort
+setting, so its answers pair by item (32,768-token cap, one sample each).
+\begin{itemize}
+  \item At high effort, 462 of 1,270 responses ran out of tokens. Of the other 808, 799 are correct, 7 wrong and 2
+    unparseable. gpt-oss-120b at high effort: 284 truncated, and 969 of the other 986 correct.
+  \item Of the 542 items gpt-oss-20b got wrong at low effort, at high effort it gets 190 right, runs out of tokens on
+    347 and gets 4 wrong; 1 is unparseable (Figure~\ref{fig:effort}).
+  \item Low effort's greedy-looking constructions mostly become truncations: of 59 wrong full answers that equal a
+    listed procedure's, 11 become correct, 47 run out of tokens and 1 stays wrong.
+  \item Counting a truncated response as not correct, high effort is right on 799 of the 1,270 items and low effort on
+    716 (exact McNemar $p = 3\times10^{-6}$). The net gain hides losses: on C E2 knapsack, 6 against 34 of 75.
+  \item Telling the model its budget made no detectable difference: on 320 dev items, 198 responses truncated with the
+    notice and 197 without.
+  \item Across both families, more reasoning helps where it can be measured without truncation: when the reasoning is
+    cut at a budget and the answer forced, on 115 dev items, the share correct rises steadily with the budget in all
+    four models, from 0.31--0.38 at 1,024 tokens to 0.65--0.76 at 16,384.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/effort.pdf}
+\caption{What happens at high effort to the items gpt-oss-20b got wrong at low effort (dev items). Almost nothing
+becomes a different wrong answer: items are either solved or left unfinished.}
+\label{fig:effort}
+\end{figure}
+
+Where it finishes, gpt-oss-20b with more thinking almost never trades one wrong answer for another (gpt-oss-120b has
+no low-effort dev run to pair with). But whether enough
+reasoning would turn the unfinished items into correct answers cannot be told at this cap, and the items it finishes
+are the easier ones (low effort was wrong on 24\% of the 798 items both runs answered, and on 76\% of the 458 that high
+effort left unfinished). Truncations concentrate on a few units; on C E3's uninstructed colouring gadgets they hit 143
+(gpt-oss-120b) and 174 (gpt-oss-20b) of 180 responses, where the design expected about 10\%. For the strongest
+settings, heuristics will have to be read from answers forced at a token budget.
+
+% =====================================================================================
+\section{Why might transformers do this? The theory}
+\label{sec:theory}
+
+\subsection{Three lenses, written before the data}
+
+Three theory notes score every family of heuristics from $-2$ to $+2$, each through one lens. They were written on 13
+November, corrected on 17 November before any model output was analysed, and frozen at the git tag
+\texttt{priors-frozen-2026-11-17}. A prior that the data then match is worth more than a story told afterwards; a
+prior the data contradict is worth reporting as such.
+
+\begin{itemize}
+  \item \textbf{T1, expressivity: what can a transformer compute cheaply?} Each generated token gets a fixed amount
+    of computation (one pass through the model's layers). A procedure is cheap if each step is shallow and the steps fit in the
+    token budget. Writing out steps turns the output into a scratchpad: one sequential step per token.
+  \item \textbf{T2, simplicity: what would training select?} It writes procedures as RASP-L programs (a language for
+    what a transformer can learn to compute in one step) and asks which are short and accurate. Simplicity bias
+    favours short programs; accuracy on training-size problems favours better ones.
+  \item \textbf{T3, precedent: what do LLMs already do?} From the literature, and from how pretraining and
+    reinforcement learning on verified answers (RLVR) shape models.
+\end{itemize}
+These lenses are about transformers and LLMs as a class, not about one model, which is why they bear on the general
+question.
+
+\subsection{What the theory said about greedy colouring, and how it fared}
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\textbf{Before the data} & \textbf{The data}\\\midrule\endhead
+LLMs follow the given order; random order is unlikely (T3: random-order greedy scored $-1$). The C vertical predicted
+that, at best effort, list order would carry the largest order weight (R2). &
+\textbf{Consistent, with a correction.} FF-LIST far exceeds label order, degree order, saturation order and the
+random-order chance level. But on C E1, where the answer is requested in another order, the order followed is the
+answer order, not the listing: clearly for gpt-oss-120b (14 against 0 of 80 answers), weakly or not at all for the
+others (Section~\ref{sec:order}). For gpt-oss-120b at low effort that is in the direction of the C vertical's
+P4 (the answer order gains weight at low effort and without reasoning), though there is no best-effort run to
+compare it with. Qwen3 in thinking mode, the nearest these runs come to best effort, leans against R2 (9
+against 2) or cannot separate the orders (4 against 3); these are exploratory counts, not the weights R2 names.\\[3pt]
+A first-fit step is local and cheap: about 3 layers and 4--30 tokens, against about 4--5 layers and 10--40 tokens for a
+step that must choose among all remaining vertices, like DSATUR's (T1). The C vertical's step sketches: 7 primitives
+and 3 layers for first fit written in answer order, 14 and 4 for DSATUR, 10 and 4 for largest first. &
+\textbf{Consistent} with FF-LIST over DSATUR and largest first, though T1 rates both cheap when reasoning.\\[3pt]
+\emph{C vertical}, modal prediction for reasoning models: ``a greedy first pass in listing order, then verification,
+then local repair''. &
+\textbf{Consistent.} On these items the local repair removes no colour, so this composite gives FF-LIST's colouring.\\[3pt]
+\emph{T2, T3 and the combined verdict}: in thinking mode greedy is ``the first candidate inside search'', and on
+problems this small the search should fix it, so final answers should be mostly correct (T3 P4; theory README
+prediction 2: thinking below the budget line is ``truncated exact search plus noise, not C1''). T2 expected training to
+favour DSATUR or repair, which are more accurate (0.998 and 0.968 against first fit's 0.82 on small graphs), if their
+estimated program lengths hold; it listed ``TH errors below n\textsuperscript{*} are greedy-shaped (C1) on items where
+D is exact within budget'' as a result that would embarrass its account. The C vertical expected weight to move
+towards DSATUR and search with thinking. &
+\textbf{Not borne out on C E2 colouring.} Qwen3 in thinking mode is right on only 106 of 290 and 98 of 299. FF-LIST
+accounts for 80 of its 184 and 99 of its 201 wrong answers (and for 80 of 100 and 99 of 111 of those that match any
+member). DSATUR's weight is at most 0.04, search in the listed order at most 0.12: about the same as or slightly more than
+with thinking off, so the C vertical's relative shift is there, but small. On its face this is T2's embarrassing result, if graphs this
+size are below the budget line (T1 thought so). Final answers are mostly correct on C E1 colouring (113 of 119 and 110
+of 120).\\[3pt]
+Colouring graphs of up to 40 vertices sits below the 32k-token budget line for a well-ordered search, so errors there
+are ``not compute-forced if the model orders well (noise, or a chosen shortcut)'' (T1). &
+\textbf{Consistent with ``a chosen shortcut''.} Qwen3 spends a median of about 5,300--5,600 reasoning tokens on these
+items, far below the cap, and returns FF-LIST's colouring on 80 of 290 and 99 of 299 answers. (T1 warned that its
+random graphs may be easier than filtered items.)\\[3pt]
+Written-out direct answers, with thinking off, should be greedy. T1 rates greedy written in processing order as cheap
+(``the output is the chain of thought'') and predicts high greedy weight there at every size (P13); T3 expects greedy
+as the default for direct structured answers. &
+\textbf{Not borne out.} Qwen3's direct colourings match no member and are mostly invalid (1 valid in 300 for 32B, 66
+for 14B). The direct condition differs in more than reasoning (cap, instructions, sampling). T2 did predict that a
+terse greedy step is hard without restating the neighbours (no short program for it was found) and would show lookup
+errors; that detailed signature is untested.\\\bottomrule
+\end{longtable}}
+
+\medskip
+So the priors agree with the data on \emph{which} greedy (the given order, a local step) but split on \emph{where} it
+shows up. The C vertical's modal prediction, a greedy pass in the listed order then a local repair, matches the final
+answers on these items. T2's and T3's expectation that reasoning would repair greedy answers on problems this small
+does not, and the shared expectation that direct answers would be greedy failed too.
+
+\subsection{Four explanations for first fit in the listed order}
+
+These are candidate explanations, not findings. They are not exclusive.
+
+\textbf{(a) Commitment in the order of writing.} A transformer writes its output one token at a time and cannot
+revise what it has written. If it picks each vertex's colour at the moment it writes that vertex, choosing the smallest
+colour not used by the neighbours already written, the result \emph{is} first fit in the order of writing. ``Greedy''
+would then be a property of producing text, not a strategy. In C E2 the answer is requested in the listed order, so
+writing order and listing order coincide. The C vertical pre-registered this reading as a possible outcome
+(``answer-writing, not reasoning''); as pre-registered it also expects more greedy answers without thinking, which the
+direct condition does not show. When the model reasons first, the writing can happen in its reasoning: the
+gpt-oss trace in Figure~\ref{fig:trace} colours the vertices one by one, in the listed order, before it writes the
+answer.
+
+\emph{What C E1 and the traces say about (a)} (Section~\ref{sec:order}). In its literal form, with each colour chosen at the
+moment the answer is written, (a) does not fit: the first-fit pass happens in the reasoning, before the answer, and
+gpt-oss-120b's answer is usually a colouring its trace already reached (417 of 433 C E2 traces that reach one). In a
+broader form, where the model organises its work in the order it will write the answer, it fits: on C E1 the first
+passes follow the requested answer order more often than the listing in every model, and gpt-oss-120b's answers do
+too.
+
+\textbf{(b) Computational simplicity.} A first-fit step needs only a look back at the current vertex's
+already-coloured neighbours: a local operation that attention does well. Largest first needs a sort first; DSATUR needs
+a comparison across every uncoloured vertex at every step, and both work in an order that differs from the requested
+answer order, so they cannot be written as they go (Figure~\ref{fig:steps}). T1 predicts that such global steps slip
+more often (P12). The C vertical's step sketches count 7 primitives and 3 layers for first fit written in answer order,
+against 14 and 4 for DSATUR. T2 found a 53-primitive, 3-layer program for a first-fit step that restates each
+neighbour's colour before choosing, and estimated about 90 for DSATUR. But T2 also argued that training would prefer
+the more accurate DSATUR, so simplicity alone did not predict first fit in thinking mode.
+
+\emph{What the traces say about (b).} The first-fit colour rule dominates first passes (66--92\% of assignments, against 48--55\%
+for a random colour that fits), and the traces restate neighbours' colours as they go, as T2 P7 expects (not coded
+step by step). Otherwise (b) is untouched: it allows any fixed order and does not say which.
+
+\textbf{(c) Training data.} Greedy colouring as usually taught takes the vertices in a given order: the order is the
+algorithm's input. Pretraining supplies taught procedures (T3). The illustration in Figure~\ref{fig:trace} is a
+gpt-oss low-effort trace that names the strategy: ``try greedy \dots\ Enumerate order already given. Start v91: assign
+1.'' One trace is an illustration, not evidence.
+
+\emph{What C E1 says about (c).} If the listed order were the algorithm's input, the answers on C E1's c3 and c4 copies would
+be first fit in the listing order. gpt-oss-120b gives none of those in 80 answers (14 in the answer order), and its
+first passes follow the listing in 3 of 80 traces. So (c) in this form is weakened, at least for gpt-oss-120b. A taught
+procedure could still supply the colour rule, with the order taken from the answer format.
+
+\textbf{(d) Bounded computation and satisficing.} First fit always gives a valid colouring with no search. Checking
+validity is easy (look at each edge); checking that no colouring with fewer colours exists is hard in general (it is a
+coNP-complete question). A model that checks what is cheap to check stops at the first valid colouring. The errors fit
+this: they are mostly valid colourings with too many colours (174 of Qwen3-32B's 184 wrong thinking answers are
+valid). A cheap local repair, which the C vertical's modal prediction includes, changes nothing on these items. This
+is the reading closest to T3's picture of reasoning models: they search unsystematically and stop at a self-chosen
+point.
+
+\emph{What the traces say about (d).} Not yet tested: the traces have not been coded for whether the model, once it has a valid
+colouring, tries fewer colours. Qwen3 revises in most traces, yet most of its FF-LIST answers come from traces that
+revise or restart (87 of 99 for Qwen3-14B, 75 of 80 for Qwen3-32B), so revising does not take it off first fit's
+colouring; whether the revisions aim at validity or at fewer colours is not coded.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[box, text width=0.92\linewidth, align=left, font=\footnotesize, fill=wash] (t) {%
+  \textbf{gpt-oss-20b, low effort, one C E2 item (reasoning, verbatim, abridged):}\\[2pt]
+  \texttt{Need 4-color maybe? try greedy. We'll attempt min colors. [\dots] Enumerate order already given. [\dots]
+  Start v91: assign 1. v73 adjacent v91, v99, v41. Only v91 colored -> cannot 1, assign 2. v26 adjacent
+  v99,v11,v96,v13,v66,v90,v95 none colored -> assign 1. v99 adjacent v91(1),v73(2),v26(1),v96, v13. So cannot 1 or2?
+  1 used,2 used. Can use 3. assign 3.}\\[3pt]
+  The answer uses 4 colours where 3 suffice, and equals FF-LIST's (and, on this item, largest first's). 543 reasoning
+  tokens. Note the format: each step restates the vertex's neighbours and their colours, then decides, as T2 predicted
+  for traces (``copy, then evaluate''; T2 P7). \src{data/runs/2026-11-18-pc20-gpt-oss-20b-thinking-low, item
+  C-E2-63a03f0c05-COL\_FF-vs-DSATUR\_BASE}};
+\end{tikzpicture}
+\caption{One reasoning trace, as an illustration of explanations (a)--(c). Section~\ref{sec:order} codes the traces
+systematically.}
+\label{fig:trace}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % FF row
+  \node[lbl, anchor=west, align=left, font=\footnotesize] at (-0.1,4.1) {\textbf{first fit, listed order:} the
+  answer can be written as you go};
+  \foreach \v/\c/\i in {a/1/0,b/1/1,c/1/2,d/2/3,e/3/4,f/2/5} {
+    \node[tok] (ff\v) at (0.55+1.12*\i,2.6) {\v: \c};
+  }
+  \node[tok, draw=corange, line width=1pt, fill=paleorange] (ffg) at (0.55+1.12*6,2.6) {g: ?};
+  \draw[arr, color=corange] (ffg.north) to[bend right=24] (ffc.north);
+  \draw[arr, color=corange] (ffg.north) to[bend right=34] (ffe.north);
+  \draw[arr, color=corange] (ffg.north) to[bend right=50] (fff.north);
+  \node[lbl, anchor=west, text width=5.3cm, align=left] at (8.1,2.6) {g looks back only at its neighbours' lines (c,
+  e, f) and takes the first colour they do not use: a local step};
+  % DSATUR row
+  \node[lbl, anchor=west, align=left, font=\footnotesize] at (-0.1,1.0) {\textbf{DSATUR:} works in its own order};
+  \foreach \v/\i in {e/0,g/1,f/2,c/3,a/4,d/5,b/6} {
+    \node[tok, fill=wash] (ds\v) at (0.55+1.12*\i,0.2) {\v};
+  }
+  \foreach \a/\b in {e/g,g/f,f/c,c/a,a/d,d/b} \draw[arr, line width=0.6pt] (ds\a) -- (ds\b);
+  \node[lbl, anchor=west, text width=5.3cm, align=left] at (8.1,0.2) {before each choice it compares every uncoloured
+  vertex (a global step); its order differs from the answer's (a, b, c, \dots), so the colouring must be finished in
+  the reasoning, then rewritten};
+\end{tikzpicture}
+\caption{What one step must look at, on the graph of Figure~\ref{fig:ffexample}. First fit in the listed order can be
+executed while the answer is written: each line needs only the earlier lines of the vertex's neighbours. DSATUR (and
+largest first, which works in the order e, f, g, a, c, d, b) needs a global choice or sort, and an order different from
+the answer's.}
+\label{fig:steps}
+\end{figure}
+
+\subsection{What would separate them}
+
+The explanations make different predictions about tests we have designed (Figure~\ref{fig:separate}). Two of them can
+be run on data we already have: \textbf{C E1}, which presents the same graph with the listing order, the vertex labels
+and the requested answer order changed independently; and the \textbf{reasoning traces}, which show in what order the
+model actually coloured the vertices. Both have now been analysed (Section~\ref{sec:order}; exploratory, chosen
+after seeing the data, with small cells), and the table marks what they show. In short, they support (a) in a broad
+form, the model organising its work in the order it will write the answer, but not in its literal form, since the work
+is done in the reasoning before the answer is written. They weaken (c), at least for gpt-oss-120b. They leave (b) and
+(d) untouched, apart from showing the first-fit colour rule in most first-pass assignments and Qwen3 often ending on
+first fit's colouring after revising.
+
+\begin{figure}[h]
+\centering
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}*{4}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Test} & \textbf{(a) commitment} & \textbf{(b) simplicity} & \textbf{(c) training data} & \textbf{(d)
+satisficing}\\\midrule
+C E1: answer requested in a different order from the listing \emph{(observed: the answer order, clearly for
+gpt-oss-120b, 14 against 0 of 80; weakly or not at all for the others)} & follows the order the colours are
+\emph{written} in: \textbf{seen} for gpt-oss-120b & some fixed order; no adaptive order: \textbf{consistent} & follows
+the \emph{listed} order: \textbf{not seen} for gpt-oss-120b & no prediction about order\\[2pt]
+Traces: how vertices are coloured \emph{(observed: one at a time, mostly first fit, in the answer order on C E1, in the
+reasoning before the answer; gpt-oss low mostly keeps its first pass, Qwen3 revises)} & one at a time, in writing
+order, no revision: \textbf{order seen, but before writing}; Qwen3 revises & each step restates neighbours' colours,
+then decides (T2 P7): \textbf{consistent} (not coded per step) & in the listed order, often named ``greedy'':
+\textbf{not seen} on C E1 (3 of 80 for gpt-oss-120b) & stops at the first valid colouring: \textbf{partly} (gpt-oss
+low mostly keeps its first pass; Qwen3 revises)\\[2pt]
+Traces: after a valid colouring, does it try fewer colours? \emph{(not coded yet)} & -- & -- & -- & \textbf{no}, or
+only a cheap local repair (that is the explanation)\\[2pt]
+The number of colours is given (``use 3'') instead of ``as few as possible'' & no change & no change & no change &
+fewer greedy answers: the failure is now visible\\[2pt]
+Direct answers, no thinking \emph{(already observed: no greedy answers, mostly invalid; but the condition differs in
+more than reasoning)} & greedy expected: \textbf{not seen} & hard without restating the neighbours:
+\textbf{consistent} & a greedy attempt, perhaps with errors & --\\\bottomrule
+\end{tabularx}}
+\caption{What each explanation predicts, and what is observed so far. ``--'': no prediction. The C E1 and trace rows
+are exploratory (Section~\ref{sec:order}). The direct-condition row is already observed. It
+suggests that writing the answer token by token is not enough by itself to produce first fit, and that the model needs
+room to look up and restate the neighbours' colours; because the direct condition also changes the token cap, the
+instructions and the sampling, that is a suggestion, not a test.}
+\label{fig:separate}
+\end{figure}
+
+C E5 already bears on (d). There the number of colours is given (three), so a stuck greedy run is visible, and
+the models do not respond to it in the way (d) needs: they give up on the control graphs too, where greedy succeeds
+(Section~\ref{sec:giveup}). So if satisficing explains C E2, the stopping rule is not ``run first fit, then
+check''.
+
+\subsection{The other findings, briefly}
+
+\textbf{Greedy packing.} The theory does not separate the readings here. T1 rates ratio-greedy as cheap when
+reasoning (its stop-at-the-first-misfit version is even a single-pass computation: a ranking and a running sum), and
+judged exact dynamic programming within budget only while the number of reachable totals stays below about 300 per
+step. T3 notes that greedy beats chain-of-thought on knapsack in non-thinking models. The data show near-optimal
+answers (the runner-up on 49 of 88 and 61 of 142 wrong packings), and near misses that are one-item exchanges of a
+listed packing, which is what a search that stops an exchange short would leave; the small greedy excess fits a search
+that starts from, or is pulled towards, the greedy packing. In thinking mode Qwen3 is almost
+always right (286 of 296, 270 of 278), as T3 expected for small problems.
+
+\textbf{The textbook answer.} T3 scored textbook transfer as well supported (+2 direct, +1 thinking) and predicted it
+on redefined knapsack and colouring rules with thinking off (P13: falsified if it is about zero there). \textbf{That
+prediction failed}: textbook answers are absent or nearly so on those rules in every run. The effect appeared instead on
+a redefined everyday phrase, and mostly in one model. T3 gives a reason that domain might differ: pretraining
+teaches everyday readings of connectives, and reinforcement learning rewards literal readings only where the rewarded
+tasks use them (for Qwen3, mostly mathematics and code; gpt-oss's training data are not disclosed). Applied to these
+data, that is an explanation fitted after the fact.
+
+\textbf{Giving up.} T3 predicted false ``impossible'' answers from reasoning models above the budget line: search,
+stop at a self-chosen effort, then answer with a default; ``no model found yet'' reads naturally as ``UNSAT'' or
+``impossible'' (T3 §3.2, P1). Whether 24-vertex graphs are above the line is unclear (T1 put them below it for a
+well-ordered search, near it for backtracking in the listed order). The C vertical's dead-end items were built to test
+one mechanism, list-order greedy getting stuck (expected mainly without thinking; it also named search running out of
+budget as another source). As the main source of these give-ups, list-order greedy getting stuck is not supported (the
+controls). The effort contrast fits T3's version: with more budget, gpt-oss-20b solves the
+graphs it called impossible, wherever it finishes. So do the traces: IMPOSSIBLE follows a search that got stuck, or no
+search at all, and rarely a claimed proof (Section~\ref{sec:giveup}).
+
+\textbf{More thinking.} T3 expected reinforcement learning on mostly solvable problems to reward search and checking,
+so finished answers below the budget line should be right; that holds for gpt-oss at high effort (969 of 986 and 799
+of 808 finished answers correct). But on some units the models spend far more tokens than the design assumed (C E3's
+uninstructed colouring gadgets truncated on 143 and 174 of 180 responses, against about 10\% expected), so for these
+models the budget runs out sooner than planned.
+
+\subsection{What this suggests about how transformer LLMs reason}
+
+Tentatively, and each with the strength of the evidence under it:
+\begin{enumerate}
+  \item \textbf{They build answers piece by piece, apparently in the order they will write them, and do it in the
+    reasoning.}
+    The colouring evidence that wrong answers follow the listed order on C E2, where it is also the answer order, is
+    strong. Where C E1 pulls the two apart, the answers follow the requested answer order, clearly for gpt-oss-120b
+    and weakly or not at all for the others, and in every model the reasoning traces' first colouring pass follows
+    the answer order more often than the listing, before any answer is written (exploratory, small cells, chosen after
+    seeing the data). Within that pass most choices are first fit. gpt-oss at low effort mostly writes down its first
+    pass; Qwen3 revises, but often still ends on first fit's colouring. So the order seems to come from the output
+    format, while the work happens in the reasoning: the model organises its reasoning in the order it will write the
+    answer. Why the answer order wins (habit, or the answer list being nearest the question) is open. It matches T1's
+    expressivity picture: steps that look back locally at what is already written are the cheap ones.
+  \item \textbf{They check validity more than quality.} Wrong colourings are mostly valid but use too many colours
+    (Qwen3-32B in thinking mode: 174 of 184 wrong answers valid), and wrong packings are near-optimal (moderate). Verifying that an
+    answer is the best one is the expensive part.
+  \item \textbf{A stated rule competes with a familiar reading, and can lose} (moderate, one run).
+  \item \textbf{When they stop early, they may answer with a default.} The ``impossible'' and ``unsatisfiable''
+    answers do not come mainly from a list-order greedy dead end, and more effort removes them where the model
+    finishes. The traces show IMPOSSIBLE after a search that got stuck (gpt-oss-120b, Qwen3) or with no attempt
+    (gpt-oss-20b at low effort), rarely after a claimed proof (exploratory). A stopping rule fits; what sets it is not
+    identified.
+  \item \textbf{More computation removes errors rather than changing them}, where the model finishes (gpt-oss-20b,
+    the one model with paired runs; accuracy also rises with a forced budget in all four models). At this cap the model
+    often does not finish.
+\end{enumerate}
+Point 1 is also where the priors split: the C vertical expected a greedy pass in the listed order followed by a local
+repair, which matches; T2 and T3 expected reasoning to repair greedy first drafts on problems this small, and on C E2
+colouring it did not.
+
+% =====================================================================================
+\section{What comes next}
+\label{sec:next}
+
+Andrew approved the first four steps on 1 December 2026, with the budget raised to \$60, which leaves about \$30 for
+them.
+\begin{enumerate}
+  \item \textbf{C E1 and the reasoning traces,} for first fit: reading order or writing order, and does the model ever
+    try fewer colours. Done for the order (Section~\ref{sec:order}): the requested answer order, taken up while
+    reasoning, clearly for gpt-oss-120b. Whether the model tries fewer colours after a valid colouring is not coded
+    yet.
+  \item \textbf{The per-item likelihood.} Models keep one procedure per item more often than a mixture that redraws
+    it for every response allows. A likelihood over two samples of the same item would use that directly.
+  \item \textbf{Targeted items} for the open questions: answer order against listing order, ``use 3 colours'' against
+    ``as few as possible'' on the same graphs, and dead ends.
+  \item \textbf{A pre-registered rerun on fresh items, with two samples per item.} This is what turns the counts above
+    into tests.
+  \item \textbf{Generators for all 50 evals} (10 have items so far), so that the findings can be checked across
+    problems and framings.
+\end{enumerate}
+
+% =====================================================================================
+\appendix
+\clearpage
+\section{Glossary}
+
+\begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
+  \item[Member] A listed procedure (heuristic) whose answer is computed and stored for every item. 91 are coded.
+  \item[Family] A group of members that work the same way: C1 greedy in a fixed order, C2 greedy in an adaptive order
+    (DSATUR), C3 greedy in a random order, D truncated search, A3 textbook transfer, and so on.
+  \item[FF-LIST, FF-LABEL, LF, DSATUR, RO-FF] First fit in the listed order; first fit in label order; largest first;
+    DSATUR (most constrained vertex next); first fit in a random order (stored as a distribution over orders).
+  \item[Eval, eval unit] An eval is a designed experiment (e.g.\ C E2, ``rule discrimination''). An eval unit is one
+    eval on one kind of problem (C E2 colouring). Fits are per unit.
+  \item[Cell] One controlled variant of an eval's items, e.g.\ graphs where greedy gets stuck, or their controls.
+  \item[Setting] A model with its reasoning mode: thinking, direct (thinking off), low or high effort.
+  \item[dev, pc20, pc40] Item sets: development (5 per cell), pilot with 20 per cell, pilot with 40 per cell.
+  \item[Chance level] The count expected if the model did something else plausible, stated per finding.
+  \item[Mixture weight ($\pi$)] The share of a model's answers on one unit that a fit gives to a member.
+  \item[Slip, $\varepsilon$] A slip is a near miss of a member's answer (a few positions changed); $\varepsilon$ is the
+    rate of slips. Its cap is 0.5 under M0 and 1 under KEQ-r. A fit with $\varepsilon$ at its cap is read as nearness
+    to the members, not use; under KEQ-r it says no answer is a member's exact output.
+  \item[q] The unexplained share: answers the fit gives to no member.
+  \item[M0, KEQ-r] The pre-registered noise model, and the one adopted on 19 November after seeing the data (estimated
+    slip shape, slip rate up to 1, structured q). Fits under KEQ-r on these runs are exploratory.
+  \item[Strength labels] This document's \bstrong, \bmoderate, \bphenom, \bnotid\ (Section~\ref{sec:summary}); the findings
+    page's (a), (b), (c).
+  \item[McNemar test] A test for paired yes/no outcomes that uses only the pairs that differ.
+  \item[Budget line] The problem size past which exact solving no longer fits a model's token budget.
+  \item[RASP-L] A programming language for what a transformer can compute per step; T2 uses program length as a
+    measure of simplicity.
+\end{description}
+
+\section{Where each number comes from}
+
+Paths are relative to the repository root. ``findings'' is \texttt{docs/results/findings.html}; ``checks'' is
+\texttt{analysis/out/findings\_checks.json}; ``prelim'' is \texttt{analysis/out/prelim\_2026\_11\_18.json}.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{9.4cm}@{}}
+\toprule
+\textbf{Numbers} & \textbf{Source}\\\midrule\endhead
+FF-LIST share of member-matching wrong colourings (64/64, 40/41, 99/111, 80/100); unmatched 173/237, 215/256; matched
+111/201, 100/184 & findings claim 1; prelim \texttt{descriptive.<run>.C\_E2/colouring} (\texttt{wrong},
+\texttt{wrong\_member\_match})\\
+Both-wrong matches and chance (99/199 \dots; 0.74--1.12; LF, DSATUR, FF-LABEL) & checks
+\texttt{colouring\_ro\_ff\_chance}\\
+Valid and correct colourings (280 valid, 106 correct of 290, so 174 of 184 wrong answers valid; direct 1 and 66
+valid); FF-LIST's share of all wrong answers (80/184, 99/201; a sixth to a half: 40/256 to 99/201); median reasoning
+tokens; SAT satisfying assignments by model & prelim \texttt{descriptive} (\texttt{valid}, \texttt{correct},
+\texttt{ok}, \texttt{wrong}, \texttt{median\_reasoning\_tokens}); checks \texttt{colouring\_ro\_ff\_chance}\\
+FF-LIST identical to first fit with repair on these items & findings claim 1; prelim \texttt{fits} label
+``FF-LIST = GREEDY+REPAIR-LIST''\\
+Fit checks for the four colouring fits under M0 and KEQ-r & \texttt{docs/NOISE\_MODEL.md} §4.2\\
+FF-LIST weights and intervals; RO-FF 0.27--0.41; DSATUR $\le$ 0.04, search $\le$ 0.12 & prelim
+\texttt{fits.C\_E2/colouring} (M0); \texttt{analysis/out/noise\_model/fits\_KEQ.json} (KEQ = KEQ-r on colouring);
+\texttt{docs/NOISE\_MODEL.md} §4.4\\
+Qwen3 thinking colouring fits fail checks (0.03--0.04 beyond reach; 0.66 vs 0.71, 0.65 vs 0.70); gpt-oss-20b passes
+under KEQ-r & findings claim 4; \texttt{docs/NOISE\_MODEL.md} §4.2\\
+244 of 300 graphs where FF-LIST is wrong; chromatic numbers; 16 vertices & \texttt{data/items/pc20/C\_E2\_dev\_s1.jsonl.gz}
+via \texttt{make\_figures.py}\\
+Recurrence of colourings (24/59, 9/39; 17/155, 2/197); SAT (1/64, 4/65) & \texttt{analysis/out/repeat\_samples.md}\\
+Knapsack counts (50/88, 57/142; null 33, 46; runner-up contrast; swaps 44/45, 21/22; RATIO-SKIP 35/79 vs 0.009; Qwen3
+counts) & findings claim 2; checks \texttt{knapsack\_near\_optimality}\\
+Qwen3 thinking knapsack (286/296, 270/278); C E1 colouring (113/119, 110/120); C E2 colouring (106/290, 98/299) &
+findings claim 3\\
+Textbook counts (16/20, 3 and 16; 13 vs 0, $p = 0.0002$; other runs) & findings claim 6; prelim
+\texttt{descriptive.<run>.AH\_E5/ENT.by\_framing}; checks \texttt{textbook\_paired}\\
+Give-ups (156/160 \dots; 53/110, 68/119; 23/40, 26/40, 19/39; 194 of 200; 49--93\% on controls; 5--19 points,
+computed from these counts); median 109 tokens & findings claim 5; checks \texttt{impossible\_by\_cell}; prelim
+\texttt{descriptive} (C E5 colouring)\\
+Give-ups at high effort (275: 64, 1, 210; 18 of 25; 17) & findings claim 5; checks \texttt{effort\_paired.dev}\\
+C E1 answers against first fit in each order (14 vs 0 of 80 \dots; c4 alone; control 0; RO-FF 0.17, 0.08; c5 answer
+order; c6) & \texttt{analysis/out/order\_source.json} (\texttt{by\_setting.<setting>.c3\_c4}, \texttt{by\_cell});
+\texttt{order\_source.md}\\
+Trace codes: first pass follows each order on C E1 (39 vs 3 of 80 \dots), first fit in first passes (92\%, 85\%, 73\%,
+66\%; 48--55\%), FF-LIST decomposition (42 of 64 \dots; 101 of 214, 13 \dots), revisions and final answers (401 of
+427, 417 of 433 \dots), give-up routes (182 of 304 \dots; 14 and 4 claims; 34 and 35 of 202) & \texttt{analysis/out/trace\_coding.json}
+and \texttt{trace\_coding.md}; \texttt{docs/TRACES.md}\\
+Parser and LLM-coder validation (18 of 18, 7 of 9, 13 of 17, 14 of 16; 28 of 30) & \texttt{analysis/out/trace\_validation.json}\\
+SAT unmatched 93--100\% and 71--100\%; validity 20/86 \dots & \texttt{docs/NOISE\_MODEL.md} §2.2; findings claim 3\\
+Templates (C E5 POLARITY 0.56 $\to$ 0.25, 0.43 $\to$ 0.06) & \texttt{docs/TEMPLATES.md} §3.2; findings claim 3\\
+Effort (462/1,270; 799, 7, 2; 284, 969/986; 542: 190, 347, 4, 1; 59: 11, 47, 1; 799 vs 716, $p = 3\times10^{-6}$;
+6 vs 34; 24\% and 76\%; 143 and 174 of 180) & findings claim 7; checks \texttt{effort\_paired.dev.ALL}\\
+Budget notice (198 vs 197) & \texttt{analysis/out/budget\_notice.md}\\
+Forced answers at a budget (115 items; 0.31--0.38 at 1k, 0.65--0.76 at 16k) & \texttt{analysis/out/budget\_sweep.json}
+(\texttt{groups[].rows}, unit ``all units'')\\
+About 10\% truncation expected on C E3's uninstructed gadgets; budget and approvals of 2026-12-01 &
+\texttt{docs/STATUS.md}, Open decisions\\
+Theory scores, quotes and predictions & \texttt{docs/theory/README.md} §1, §4; \texttt{T1\_expressivity.md} §0,
+§1, §2.3, §4; \texttt{T2\_rasp\_learnability.md} §1, §3.2, §5.2, §6; \texttt{T3\_llm\_precedent.md} §1, §2 C,
+§3.2--3.3, §4\\
+C vertical predictions and step sketches & \texttt{docs/verticals/C\_constructive.md} §1.3, §1.5, §1.6 (R1--R2),
+E1, E2, E5, §6\\
+Worked examples (280 of 5,040 orders; the knapsack) & computed in \texttt{make\_figures.py}\\
+\bottomrule
+\end{longtable}}
+
+\section{Reproducing this report}
+
+From the repository root:
+\begin{verbatim}
+python docs/reports/2026-12-02-heuristics-evidence/make_figures.py
+cd docs/reports/2026-12-02-heuristics-evidence && tectonic report.tex
+\end{verbatim}
+The script reads committed analysis outputs and item files only, and prints every number it computes. The two
+diagrams of the theory section are drawn in TikZ here.
+
+\end{document}

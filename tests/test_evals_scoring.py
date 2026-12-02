@@ -15,8 +15,9 @@ from reasoning_heuristics.heuristics.answers import answer_key
 from reasoning_heuristics.heuristics.tasks import load_task
 from reasoning_heuristics.problems.coloring import graph as G
 
-FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "ans_col", "ans_sat", "ans_knap",
-           "ans_single_colour", "ans_yn", "ans_letter"]
+FORMATS = ["json_sat", "json_col", "json_ent_yn", "json_ent_open", "json_knap", "json_ent_mc", "json_tour", "ans_col",
+           "ans_sat", "ans_knap", "ans_single_colour", "ans_yn", "ans_letter", "ans_true_atoms", "ans_true_vars",
+           "ans_switches_on", "ans_group_picks", "ans_tfu", "json_sat_core", "json_violated"]
 
 
 def score_text(item, content, **kw):
@@ -36,6 +37,19 @@ def independent_class_key(item, answer):
         return "same" if answer[item["params"]["target"]] == answer[item["params"]["reference_vertex"]] else "different"
     if ch == "target-colour":
         return str(answer[item["params"]["target"]]) if isinstance(answer, dict) else None
+    if ch == "violations":  # B1/G E4-E5: the violated constraints, read off the raw instance
+        inst = item["instance"]
+        if isinstance(answer, str):
+            if answer in ("POSSIBLE", "SAT"):
+                return "proper" if item["extra"]["channel_spec"]["feasible"] else None
+            return answer
+        if inst["kind"] == "coloring_task":
+            bad = [f"{u}-{v}" for u, v in inst["graph"]["edges"] if answer[u] == answer[v]]
+        else:
+            names = inst["cnf"]["var_names"]
+            bad = [f"C{i + 1}" for i, c in enumerate(inst["cnf"]["clauses"])
+                   if not any(answer[names[abs(l) - 1]] == (l > 0) for l in c)]
+        return "violates " + ", ".join(bad) if bad else "proper"
     return answer_key(load_task(item["instance"]).domain, answer)
 
 

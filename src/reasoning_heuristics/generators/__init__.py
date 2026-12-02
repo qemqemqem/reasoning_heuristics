@@ -17,27 +17,62 @@ REGISTRY: dict[tuple[str, str], str] = {
     # A/H baselines
     ("A/H", "E1"): "reasoning_heuristics.generators.ah_e1",
     ("A/H", "E2"): "reasoning_heuristics.generators.ah_e2",
+    ("A/H", "E3"): "reasoning_heuristics.generators.ah_e3",
+    ("A/H", "E4"): "reasoning_heuristics.generators.ah_e4",
     ("A/H", "E5"): "reasoning_heuristics.generators.ah_e5",
+    ("A/H", "E6"): "reasoning_heuristics.generators.ah_e6",
+    ("A/H", "E7"): "reasoning_heuristics.generators.ah_e7",
     ("A/H", "E8"): "reasoning_heuristics.generators.ah_e8",
+    ("A/H", "E9"): "reasoning_heuristics.generators.ah_e9",
+    ("A/H", "E10"): "reasoning_heuristics.generators.ah_e10",
 
     # C constructive
     ("C", "E1"): "reasoning_heuristics.generators.c_e1",
     ("C", "E2"): "reasoning_heuristics.generators.c_e2",
     ("C", "E3"): "reasoning_heuristics.generators.c_e3",
+    ("C", "E4"): "reasoning_heuristics.generators.c_e4",
     ("C", "E5"): "reasoning_heuristics.generators.c_e5",
+    ("C", "E6"): "reasoning_heuristics.generators.c_e6",
 
     # B4/C4 restrict and online
     ("B4/C4", "E1"): "reasoning_heuristics.generators.b4_e1",
     ("B4/C4", "E2"): "reasoning_heuristics.generators.b4_e2",
+    ("B4/C4", "E3"): "reasoning_heuristics.generators.b4_e3",
+    ("B4/C4", "E4"): "reasoning_heuristics.generators.b4_e4",
+    ("B4/C4", "E5"): "reasoning_heuristics.generators.b4_e5",
+    ("B4/C4", "E6"): "reasoning_heuristics.generators.b4_e6",
+    ("B4/C4", "E7"): "reasoning_heuristics.generators.b4_e7",
 
     # B1/G relax and decompose
+    ("B1/G", "E1"): "reasoning_heuristics.generators.b1_e1",
+    ("B1/G", "E2"): "reasoning_heuristics.generators.b1_e2",
+    ("B1/G", "E3"): "reasoning_heuristics.generators.b1_e3",
+    ("B1/G", "E4"): "reasoning_heuristics.generators.b1_e4",
+    ("B1/G", "E5"): "reasoning_heuristics.generators.b1_e5",
+    ("B1/G", "E6"): "reasoning_heuristics.generators.b1_e6",
 
     # D/F search
+    ("D/F", "E1"): "reasoning_heuristics.generators.df_e1",
+    ("D/F", "E2"): "reasoning_heuristics.generators.df_e2",
+    ("D/F", "E3"): "reasoning_heuristics.generators.df_e3",
+    ("D/F", "E4"): "reasoning_heuristics.generators.df_e4",
+    ("D/F", "E5"): "reasoning_heuristics.generators.df_e5",
+    ("D/F", "E6"): "reasoning_heuristics.generators.df_e6",
+    ("D/F", "E7"): "reasoning_heuristics.generators.df_e7",
+    ("D/F", "E8"): "reasoning_heuristics.generators.df_e8",
     ("D/F", "E9"): "reasoning_heuristics.generators.df_e9",
 
     # E message passing
 
     # I cross-formalism
+    ("I", "E1"): "reasoning_heuristics.generators.i_e1",
+    ("I", "E2"): "reasoning_heuristics.generators.i_e2",
+    ("I", "E3"): "reasoning_heuristics.generators.i_e3",
+    ("I", "E4"): "reasoning_heuristics.generators.i_e4",
+    ("I", "E5"): "reasoning_heuristics.generators.i_e5",
+    ("I", "E6"): "reasoning_heuristics.generators.i_e6",
+    ("I", "E7"): "reasoning_heuristics.generators.i_e7",
+    ("I", "E8"): "reasoning_heuristics.generators.i_e8",
 
 }
 

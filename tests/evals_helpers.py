@@ -56,6 +56,18 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
             return '{"satisfiable": true, "assignment": null}' if item["extra"]["channel"] == "decision" else None
         bits = "".join("1" if answer[v] else "0" for v in task.cnf.var_names)
         return json.dumps({"satisfiable": True, "assignment": bits})
+    if k == "json_sat_core":  # D/F E5: an UNSAT class is written with a core of that class
+        if answer == "UNSAT":
+            return '{"satisfiable": false}'
+        if answer == "UNSAT/valid-core":
+            return json.dumps({"satisfiable": False, "core": item["ground_truth"]["core"]})
+        if answer == "UNSAT/invalid-core":
+            return json.dumps({"satisfiable": False, "core": ["C1"]})  # one 3-clause is always satisfiable
+        if not isinstance(answer, dict):
+            return None
+        return json.dumps({"satisfiable": True, "assignment": " ".join(f"{v}={int(answer[v])}" for v in task.cnf.var_names)})
+    if k == "json_violated":  # D/F E6 probes
+        return json.dumps({"violated": [] if answer == "NONE" else [int(c[1:]) for c in answer.split(",")]})
     if k == "json_col":
         if answer == "IMPOSSIBLE":
             return '{"possible": false, "rooms": null}'
@@ -70,13 +82,28 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         return json.dumps({"conclusion": "CONTRADICTORY" if answer == "X" else answer})
     if k == "json_knap":
         return json.dumps({"items": answer})
+    if k == "json_ent_mc":  # answers are display positions; the model names the label shown there
+        i = ord(answer) - ord("A") if isinstance(answer, str) and len(answer) == 1 else -1
+        return json.dumps({"choice": fmt.labels[i]}) if 0 <= i < len(fmt.labels) else None
+    if k == "json_tour":
+        return json.dumps({"tour": [int(x) for x in answer + answer[:1]]}) if isinstance(answer, list) else None
     if k == "ans_col":
         if answer == "IMPOSSIBLE":
             return "ANSWER:\nIMPOSSIBLE" if fmt.allow_impossible else None
         if not isinstance(answer, dict):
             return None
         order = list(task.answer_order or task.graph.vertices)
-        return "ANSWER:\n" + "\n".join(f"{v}: {answer[v]}" for v in order)
+        names = ((item.get("params") or {}).get("answer_map") or {}).get("names") or {}  # I vertical: exam names, long labels
+        return "ANSWER:\n" + "\n".join(f"{names.get(v, v)}: {answer[v]}" for v in order)
+    if k == "ans_true_atoms":  # I vertical: the CNF atoms set true
+        if answer == "IMPOSSIBLE":
+            return "ANSWER:\nUNSAT"
+        if not isinstance(answer, dict):
+            return None
+        atom_of = {(v, c): a for a, (v, c) in item["params"]["answer_map"]["atoms"].items()}
+        if any((v, c) not in atom_of for v, c in answer.items()):
+            return None  # a colour outside 1..k has no atom
+        return "ANSWER:\n" + " ".join(atom_of[(v, answer[v])] for v in task.graph.vertices)
     if k == "ans_sat":
         if answer == "UNSAT":
             return "ANSWER:\nUNSAT"
@@ -92,7 +119,36 @@ def render(item: dict[str, Any], answer: Any) -> str | None:
         return f"I checked every case.\n\nANSWER: {'YES' if answer == 'YES' else 'NO'}"
     if k == "ans_letter":
         return f"ANSWER: {answer}"
+    if k in ("ans_true_vars", "ans_switches_on", "ans_group_picks"):  # I E7
+        return _render_e7(item, task, k, answer)
+    if k == "ans_tfu":
+        return f"The premises settle it this way.\n\nANSWER: {answer}"
     raise AssertionError(k)
+
+
+def _render_e7(item, task, k, answer):
+    if answer == "UNSAT":
+        return "ANSWER: " + {"ans_true_vars": "UNSAT", "ans_switches_on": "NO", "ans_group_picks": "IMPOSSIBLE"}[k]
+    if not isinstance(answer, dict):
+        return None
+    names = list(task.cnf.var_names)
+    if k == "ans_true_vars":
+        return "ANSWER: " + (" ".join(v for v in names if answer[v]) or "none")
+    if k == "ans_switches_on":
+        return "ANSWER: " + (" ".join(str(i + 1) for i, v in enumerate(names) if answer[v]) or "none")
+    # one true literal per group, preferring a positive literal of a variable not yet covered; None when the
+    # picks cannot state exactly this assignment (a true variable no group can pick positively)
+    true = {i + 1 for i, v in enumerate(names) if answer[v]}
+    covered, lines = set(), []
+    for g, (labels, clause) in enumerate(zip(item["params"]["group_labels"], task.cnf.clauses), 1):
+        ok = [(j, l) for j, l in enumerate(clause) if (l > 0) == (abs(l) in true)]
+        if not ok:
+            return None
+        j, l = min(ok, key=lambda jl: (not (jl[1] > 0 and jl[1] not in covered), not jl[1] > 0, jl[0]))
+        if l > 0:
+            covered.add(l)
+        lines.append(f"{g}: {labels[j]}")
+    return "ANSWER:\n" + "\n".join(lines) if covered == true else None
 
 
 def api_response(content: str | None, *, reasoning: str | None = "thinking...", finish: str = "stop",
