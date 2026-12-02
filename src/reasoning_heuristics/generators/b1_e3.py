@@ -2,8 +2,9 @@
 
 Skeleton: a chain of depth d (a fact a0, links a(i-1) -> a(i), a(d) = q) in N = 96 premises with the
 doc's quota (20 facts, 40 one-antecedent rules, 36 AND-rules). The critical premise pi* is the middle
-link. Distractors are dead: facts on atoms used nowhere else, and rules whose first antecedent is a
-"sink" (never a fact, never derivable); q's second mention is a dead rule with a private sink.
+link. Distractors are dead: facts whose atoms head no rule (they appear elsewhere only as the second
+antecedent of a dead AND-rule), and rules whose first antecedent is a "sink" (never a fact, never
+derivable); q's second mention is a dead rule with a private sink.
 Polarity: a skeleton's determined items have g = TRUE or FALSE, alternating across the skeletons of
 each sub-design and between sub-designs (as E1). A FALSE skeleton's last link ends "then not q", and
 q's dead mention (and, in P, that link's dead twin) carries the same negation. With one catch

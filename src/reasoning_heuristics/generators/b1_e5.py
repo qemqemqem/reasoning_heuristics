@@ -28,7 +28,7 @@ Arms and cells (a set is one part pair, or one entailment premise sequence):
   question library's E5 prompt). One premise sequence of N = 96 premises (`ent_premises`): a depth-8
   chain (`ent_depth`) fact a0 -> a1 -> ... -> a8 = q in proof order at sorted random positions,
   among dead distractors built as in E3 (E3's quota: 20 facts, 40 one-antecedent rules, 36 AND-rules;
-  facts on atoms used nowhere else, rules whose first antecedent is a sink that is never a fact nor
+  facts whose atoms head no rule, rules whose first antecedent is a sink that is never a fact nor
   derivable, and q's second mention, a dead rule with a private sink). It is rendered with a
   "Part 1: / Part 2:" header pair at four places: SPLIT (Part 2 starts at the chain's second rule,
   so a derived literal must cross), FACT (Part 2 starts at the first rule: only the given fact
@@ -428,10 +428,10 @@ def ent_specs(sections: list[int], n: int) -> list:
 
 def ent_skeleton(rng: np.random.Generator, split: str, n: int, d: int, polarity: bool) -> tuple[list, list, str]:
     """(cone, distractors, q): the chain a0 -> a1 -> ... -> a(d) = q (FALSE polarity: the last link ends
-    "then not q") and the dead distractors that fill the quota, built as in B1/G E3: facts on atoms used
-    nowhere else, rules whose first antecedent is a sink (never a fact, never derivable) with sink heads,
-    and q's second mention, a dead rule with a private sink and the cone head's polarity. No premise
-    repeats."""
+    "then not q") and the dead distractors that fill the quota, built as in B1/G E3: facts whose atoms head
+    no rule (they appear elsewhere only as the second antecedent of a dead AND-rule), rules whose first
+    antecedent is a sink (never a fact, never derivable) with sink heads, and q's second mention, a dead
+    rule with a private sink and the cone head's polarity. No premise repeats."""
     left = ent_quota(n, d)
     pool = A.AtomPool(rng, split)
     chain = [pool.take() for _ in range(d + 1)]
