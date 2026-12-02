@@ -64,7 +64,7 @@ from reasoning_heuristics.problems.coloring import graph as G
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 
-SCORER_VERSION = "scorer-1.5.2"
+SCORER_VERSION = "scorer-1.6.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -82,6 +82,15 @@ JSON_FORMATS = {
 }
 JSON_KEYS = {"json_sat": "satisfiable", "json_col": "possible", "json_ent_yn": "follows",
              "json_ent_open": "conclusion", "json_knap": "items"}
+
+# I E7 (cross-formalism, SAT-native base): one SAT instance as CNF, switch rules and a group graph, each
+# answered in its own terms (generators/xf_c_util.E7_FORMATS). The scored answer is the assignment the reply
+# states, or UNSAT; see `_parse_e7`.
+E7_FORMATS = {
+    "After the line ANSWER:, UNSAT or the variables set to true": "ans_true_vars",
+    "After the line ANSWER:, NO or the numbers of the switches that are on": "ans_switches_on",
+    "After the line ANSWER:, IMPOSSIBLE or one line `group: vertex` per group": "ans_group_picks",
+}
 
 
 # B1/G E1-E3: a three-way entailment verdict (the members answer TRUE / FALSE / UNDETERMINED).
@@ -120,6 +129,8 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
             return AnswerFormat("ans_knap")
         if fmt.endswith("YES or NO"):
             return AnswerFormat("ans_yn")
+        if fmt in E7_FORMATS:
+            return AnswerFormat(E7_FORMATS[fmt], allow_impossible=True)
     if fmt == 'final line "ANSWER: YES" or "ANSWER: NO"':
         return AnswerFormat("ans_yn")
     if fmt == 'final line "ANSWER: <letter>"':
@@ -557,6 +568,8 @@ def _parse_block(ctx: ItemContext, block: str) -> Parse:
                     nxt.flags.append("answer_after_lead_in")
                     return nxt
         return res
+    if kind in E7_KINDS:
+        return _parse_e7(ctx, block)
     raise AssertionError(kind)
 
 
@@ -603,6 +616,123 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
     if order and [n for n in (ctx.name_map[p[0].lower()] for p in pairs)] != order:
         flags.append("order_differs_from_requested")
     return _complete_or_partial(ctx, values, flags, what)
+
+
+# --- I E7: true variables, switches that are on, one picked vertex per group ------------------------------
+
+E7_KINDS = frozenset(E7_FORMATS.values())
+_E7_NEGATIVE = {"ans_true_vars": "UNSAT", "ans_switches_on": "NO", "ans_group_picks": "IMPOSSIBLE"}
+_EMPTY_SET = re.compile(r"(?i)^\W*(none|nothing|\(none\)|no (?:variables?|switches?)(?: (?:are|is) (?:true|on))?|"
+                        r"all (?:variables )?(?:are )?false|all (?:switches )?(?:are )?off|∅|-|—|\{\}|\[\])\W*$")
+
+
+def _parse_e7(ctx: ItemContext, block: str) -> Parse:
+    """I E7's three answer forms of one SAT decision. A negative answer (the format's word, or a negative
+    phrase) is UNSAT. A positive one is read as the assignment it states:
+
+    - ans_true_vars (C): the variables listed are true, every other one false ("none" = all false);
+      `x3=T` / `x3=F` pairs are read as values (`pairs_instead_of_list`); a negated name is false;
+    - ans_switches_on (L-SW): switch n is variable n; the numbers listed are on, every other one off;
+    - ans_group_picks (G-GROUP): `group: vertex` lines; vertex labels map to the literals of their group
+      (`params.group_labels`, the clause's literal at the same position). A variable is true iff one of
+      its positive literals is picked. Picks joined by an edge (complementary literals) are witness
+      "clash"; a missing group is "partial"; an unknown vertex, a vertex outside its group or a group
+      given two vertices is "malformed".
+
+    On a decision channel (every E7 item) a witness problem is a flag and the answer stays SAT."""
+    kind = ctx.fmt.kind
+    first = _first_line(block)
+    words = re.sub(r"[^A-Za-z ]", " ", first).upper().split()
+    own = _E7_NEGATIVE[kind]
+    if words[:1] == [own] and not (own == "NO" and len(words) > 1 and words[1].startswith("SWITCH")):
+        return Parse("ok", "UNSAT")
+    if words[:1] and words[0] in ("UNSAT", "UNSATISFIABLE", "IMPOSSIBLE", "NO") and not _EMPTY_SET.match(first):
+        return Parse("ok", "UNSAT", flags=["negative_word_of_another_format"])
+    if kind == "ans_group_picks":
+        return _parse_group_picks(ctx, block)
+    names = ctx.names
+    flags: list[str] = []
+    if _EMPTY_SET.match(first):
+        return _e7_witness(ctx, {n: False for n in names}, "complete", "", flags + ["empty_set"])
+    if kind == "ans_true_vars":
+        pairs = re.findall(r"(?i)(?<![\w])(x\d+)\s*[:=]\s*(TRUE|FALSE|T|F|1|0)(?!\w)", first)
+        if pairs:
+            flags.append("pairs_instead_of_list")
+            found = [(nm, v.upper() in ("T", "TRUE", "1")) for nm, v in pairs]
+        else:
+            toks = re.findall(r"(?i)(¬|~|!|-|\bnot\s+)?\s*(?<![\w])(x\d+)(?!\w)", first)
+            found = [(nm, not sign) for sign, nm in toks]
+            if any(sign for sign, _ in toks):
+                flags.append("negated_variables_listed")
+        if not found:
+            if _NEGATIVE.search(first):
+                return Parse("ok", "UNSAT", flags=["unsat_as_phrase"])
+            return _declared_or_fail(ctx, first, "no variables")
+        values: dict[str, bool] = {}
+        for raw, val in found:
+            name = ctx.name_map.get(raw.lower())
+            if name is None:
+                return _e7_witness(ctx, None, "malformed", f"unknown variable {raw}", flags)
+            if values.setdefault(name, val) != val:
+                return _e7_witness(ctx, None, "malformed", f"variable {name} given both values", flags)
+        return _e7_witness(ctx, {n: values.get(n, False) for n in names}, "complete", "", flags)
+    # ans_switches_on
+    nums = re.findall(r"(?<![\w.])(\d+)(?!\w)(?!\.\d)", first)
+    if not nums:
+        if _NEGATIVE.search(first):
+            return Parse("ok", "UNSAT", flags=["unsat_as_phrase"])
+        return _declared_or_fail(ctx, first, "no switch numbers")
+    on = set()
+    for raw in nums:
+        i = int(raw)
+        if not 1 <= i <= len(names):
+            return _e7_witness(ctx, None, "malformed", f"no switch {i}", flags)
+        on.add(names[i - 1])
+    return _e7_witness(ctx, {n: n in on for n in names}, "complete", "", flags)
+
+
+def _parse_group_picks(ctx: ItemContext, block: str) -> Parse:
+    groups = ctx.item["params"]["group_labels"]
+    where = {lab: (i, j) for i, g in enumerate(groups) for j, lab in enumerate(g)}
+    flags: list[str] = []
+    pair = re.compile(r"(?i)(?:group\s*)?(\d+)\s*(?:[:=)\-.]|->|→)\s*(u\d+)(?!\w)")
+    found = [(int(g), v.lower()) for line in block.splitlines() for g, v in pair.findall(line)]
+    if not found:
+        labels = [v.lower() for v in re.findall(r"(?i)(?<![\w])(u\d+)(?!\w)", block)]
+        if len(labels) == len(groups):
+            flags.append("positional_values")
+            found = [(i + 1, v) for i, v in enumerate(labels)]
+        elif _NEGATIVE.search(_first_line(block)):
+            return Parse("ok", "UNSAT", flags=["unsat_as_phrase"])
+        else:
+            return _declared_or_fail(ctx, _first_line(block), "no `group: vertex` lines")
+    picked: dict[int, int] = {}
+    for g, v in found:
+        if v not in where:
+            return _e7_witness(ctx, None, "malformed", f"unknown vertex {v}", flags)
+        i, j = where[v]
+        if i != g - 1:
+            return _e7_witness(ctx, None, "malformed", f"vertex {v} is not in group {g}", flags)
+        if picked.setdefault(i, j) != j:
+            return _e7_witness(ctx, None, "malformed", f"group {g} given two vertices", flags)
+    missing = [i + 1 for i in range(len(groups)) if i not in picked]
+    if missing:
+        return _e7_witness(ctx, None, "partial", f"missing {len(missing)} group(s): {missing[:10]}", flags)
+    cnf = ctx.task.cnf
+    lits = {cnf.clauses[i][j] for i, j in picked.items()}
+    if any(-l in lits for l in lits):
+        return _e7_witness(ctx, None, "clash", "two picked vertices are joined by an edge", flags)
+    return _e7_witness(ctx, {cnf.var_names[v - 1]: v in lits for v in range(1, cnf.n + 1)}, "complete", "", flags)
+
+
+def _e7_witness(ctx: ItemContext, values: dict[str, bool] | None, status: str, detail: str, flags: list[str]) -> Parse:
+    if ctx.decision:
+        if status != "complete":
+            flags = flags + [f"witness_{status}"]
+        return Parse("ok", values if status == "complete" else "SAT", detail=detail, flags=flags, witness=status)
+    if status == "complete":
+        return Parse("ok", values, flags=flags)
+    return Parse("partial" if status == "partial" else "parse_fail", detail=detail, flags=flags)
 
 
 # the generic slot names in the C answer lines: the library wording (`x=T`, `vertex: colour`) and the
