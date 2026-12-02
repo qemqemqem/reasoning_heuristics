@@ -1,4 +1,4 @@
-"""Command-line entry point for the Stage 1 generators.
+"""Command-line entry point for the item generators (every registered eval, all seven verticals).
 
     python -m reasoning_heuristics.generate --vertical C --eval E1 --tier dev --seed 1
     python -m reasoning_heuristics.generate --vertical B4 --eval E1 --tier smoke --seed 1 --set n_frames=2
@@ -66,7 +66,9 @@ def generate_and_validate(vertical: str, eval_id: str, tier: str, seed: int, per
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--vertical", required=True, help="A/H, C or B4/C4 (aliases AH, B4)")
+    ap.add_argument("--vertical", required=True,
+                    help="A/H, C, B4/C4, B1/G, D/F, E or I, in any case (aliases include AH, B4, B1, DF: "
+                         "generators.ALIASES)")
     ap.add_argument("--eval", required=True, dest="eval_id")
     ap.add_argument("--tier", required=True, choices=sorted(TIERS))
     ap.add_argument("--seed", type=int, default=1)

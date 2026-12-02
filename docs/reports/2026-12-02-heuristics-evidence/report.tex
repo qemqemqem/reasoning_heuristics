@@ -941,8 +941,9 @@ them.
     ``as few as possible'' on the same graphs, and dead ends.
   \item \textbf{A pre-registered rerun on fresh items, with two samples per item.} This is what turns the counts above
     into tests.
-  \item \textbf{Generators for all 50 evals} (10 have items so far), so that the findings can be checked across
-    problems and framings.
+  \item \textbf{Generators for all 50 evals}, so that the findings can be checked across problems and framings.
+    Done on 2 December: all 52 evals (the original 50, and two that the taxonomy review proposed) have items. None
+    of the 42 new evals has been run.
 \end{enumerate}
 
 % =====================================================================================
@@ -951,7 +952,8 @@ them.
 \section{Glossary}
 
 \begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
-  \item[Member] A listed procedure (heuristic) whose answer is computed and stored for every item. 91 are coded.
+  \item[Member] A listed procedure (heuristic) whose answer is computed and stored for every item. 263 are coded;
+    one procedure can have several entries, one per domain, answer format or generator branch.
   \item[Family] A group of members that work the same way: C1 greedy in a fixed order, C2 greedy in an adaptive order
     (DSATUR), C3 greedy in a random order, D truncated search, A3 textbook transfer, and so on.
   \item[FF-LIST, FF-LABEL, LF, DSATUR, RO-FF] First fit in the listed order; first fit in label order; largest first;
