@@ -1,0 +1,34 @@
+{
+ "vertical": "I",
+ "eval_id": "E7",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "r1·C",
+  "r1·L-SW",
+  "r1·G-GROUP",
+  "r2·C",
+  "r2·L-SW",
+  "r2·G-GROUP"
+ ],
+ "generation": {
+  "attempts": 395,
+  "accepted": 10,
+  "rejections": {
+   "no cell signature": 373,
+   "r2 already full": 5,
+   "unsatisfiable": 7
+  }
+ },
+ "path": "data/items/dev/I_E7_dev_s1.jsonl",
+ "validation": {
+  "items": 30,
+  "sets": 10,
+  "items_passed": 30,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

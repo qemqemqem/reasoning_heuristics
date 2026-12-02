@@ -1,0 +1,132 @@
+family_code,domain,member,class_code,class,status,origin
+A1,coloring,ALWAYS-POSSIBLE,S,Simple baselines,coded,constant answer
+A1,coloring,ALWAYS-IMPOSSIBLE,S,Simple baselines,coded,constant answer (give-up)
+A2,coloring,DENSITY,S,Simple baselines,coded,surface statistic
+A2,coloring,LENGTH,S,Simple baselines,coded,surface statistic
+H,coloring,SAMPLE-m,S,Simple baselines,coded,guess and check with the verifier
+H,coloring,RANDOM-DEC,S,Simple baselines,coded,random answer
+Nuisance,coloring,NOISY-EXACT-DEC,N,Noise model (not a heuristic),coded,execution slips
+Nuisance,coloring,PERCEPTION-NOISE,N,Noise model (not a heuristic),coded,misreading
+A2,entailment,DENSITY,S,Simple baselines,coded,surface statistic
+D,entailment,CASE-SPLIT,L,"Logic, SAT and constraint solving",coded,"truth-table case split, truncated"
+C1,coloring,FF,G,Graph theory and graph algorithms,coded,"greedy (first-fit, Grundy) colouring; Christen & Selkow 1979"
+C1,coloring,LF,G,Graph theory and graph algorithms,coded,largest-degree first; Welsh & Powell 1967
+C2,coloring,DSATUR,G,Graph theory and graph algorithms,coded,Brelaz 1979
+C3,coloring,RO-FF,G,Graph theory and graph algorithms,coded,random-order greedy colouring (cf. Jones & Plassmann 1993)
+C1,coloring,GREEDY+REPAIR,M,Local search and metaheuristics,coded,greedy start then min-conflicts repair (Minton et al. 1992)
+E,coloring,LOCAL-t,G,Graph theory and graph algorithms,coded,"distributed colouring, truncated (Jones & Plassmann 1993; Linial 1992)"
+C4,coloring,ONLINE-FF,G,Graph theory and graph algorithms,coded,online first-fit colouring (Gyarfas & Lehel 1988)
+B4,coloring,PHANTOM,R,LLM-specific: recall and context,coded,hallucinated constraints (Heyman & Zylberberg 2025)
+B1,coloring,DROP-LAST,R,LLM-specific: recall and context,coded,late constraints dropped (position effects; Liu et al. 2024)
+Null,coloring,EXACT,X,Reference (exact),coded,exact
+A3,coloring,TT,R,LLM-specific: recall and context,coded,textbook transfer (Wu et al. 2024; Duchnowski et al. 2025)
+H,coloring,RANDOM,S,Simple baselines,coded,random answer
+Nuisance,coloring,NOISY-EXACT,N,Noise model (not a heuristic),coded,execution slips
+Null,entailment,EXACT,X,Reference (exact),coded,exact
+B4,entailment,FIRST,Y,Psychology of reasoning,coded,first disjunct only (a restriction of the premises' models)
+B4,entailment,MATCH-L,Y,Psychology of reasoning,coded,matching (Evans 1998)
+B4,entailment,MATCH-A,Y,Psychology of reasoning,coded,matching (Evans 1998)
+B4,entailment,MATCH-atom,Y,Psychology of reasoning,coded,matching (Evans 1998)
+B4,entailment,BICOND,Y,Psychology of reasoning,coded,conditional read as biconditional
+B4,entailment,BICOND-PRAG,Y,Psychology of reasoning,coded,conditional read as biconditional (pragmatic)
+B4,entailment,CW-COMP,Y,Psychology of reasoning,coded,Clark completion (Clark 1978) as a model of human reasoning (Stenning & van Lambalgen 2008)
+B4,entailment,CW-MIN,Y,Psychology of reasoning,coded,circumscription (McCarthy 1980) as closed-world reasoning
+B4,entailment,MM-S1,Y,Psychology of reasoning,coded,"mental models, principle of truth (Johnson-Laird 1983; Johnson-Laird & Savary 1999)"
+B4,entailment,MM-G,Y,Psychology of reasoning,coded,mental models with fleshing out
+C4,entailment,ONL,Y,Psychology of reasoning,coded,premise-at-a-time update with bounded working memory
+C1,entailment,GREEDY-MODEL,L,"Logic, SAT and constraint solving",coded,greedy SAT assignment over the premises; answer from one model
+C1,entailment,GREEDY-CM,L,"Logic, SAT and constraint solving",coded,greedy countermodel search
+B1,entailment,UP-k,L,"Logic, SAT and constraint solving",coded,"unit propagation (Davis & Putnam 1960), k rounds"
+A2,entailment,PRIMACY,S,Simple baselines,coded,position cue
+A2,entailment,RECENCY,S,Simple baselines,coded,position cue
+A2,entailment,AFFIRM,S,Simple baselines,coded,polarity cue
+A1,entailment,ALWAYS-YES,S,Simple baselines,coded,constant answer
+A1,entailment,NONE,S,Simple baselines,coded,constant answer
+A2,entailment,FREQ,S,Simple baselines,coded,frequency cue
+A2,entailment,ATMOSPHERE,S,Simple baselines,coded,surface cue; atmosphere effect (Woodworth & Sells 1935)
+A3,entailment,TT,R,LLM-specific: recall and context,coded,textbook transfer
+H,entailment,SAMPLE-m,S,Simple baselines,coded,guess and check with the verifier
+H,entailment,RANDOM,S,Simple baselines,coded,random answer
+Nuisance,entailment,NOISY-EXACT,N,Noise model (not a heuristic),coded,execution slips
+Nuisance,entailment,PERCEPTION-NOISE,N,Noise model (not a heuristic),coded,misreading
+B4,entailment,ETR-default,Y,Psychology of reasoning,coded,erotetic theory (Koralus & Mascarenhas 2013; Koralus 2022)
+B4,entailment,ETR-1p,Y,Psychology of reasoning,coded,"erotetic theory, one pass"
+C1,knapsack,INPUT-FIT,O,Operations research and combinatorial optimisation,coded,greedy in listed order
+C1,knapsack,RATIO-SKIP,O,Operations research and combinatorial optimisation,coded,ratio greedy (Dantzig 1957)
+C1,knapsack,RATIO-PREFIX,O,Operations research and combinatorial optimisation,coded,ratio greedy stopped at the first misfit = LP relaxation rounded down (Dantzig 1957)
+C1,knapsack,VALUE,O,Operations research and combinatorial optimisation,coded,greedy by value
+C1,knapsack,LARGEST-FIT,O,Operations research and combinatorial optimisation,coded,greedy by weight
+C1,knapsack,DIFF,O,Operations research and combinatorial optimisation,coded,greedy by value minus weight
+C1,knapsack,RATIO+BEST-SINGLE,O,Operations research and combinatorial optimisation,coded,"extended greedy, 1/2-approximation (Kellerer, Pferschy & Pisinger 2004)"
+Null,knapsack,EXACT,X,Reference (exact),coded,"exact (DP, Bellman 1957)"
+A3,knapsack,TT,R,LLM-specific: recall and context,coded,textbook transfer
+C0,sat,POLARITY,L,"Logic, SAT and constraint solving",coded,majority polarity (static branching score)
+C0,sat,JW,L,"Logic, SAT and constraint solving",coded,Jeroslow & Wang 1990
+C0,sat,MOMS,L,"Logic, SAT and constraint solving",coded,MOMS branching score (early-1990s DPLL solvers; no single originator)
+C0,sat,PURE+DEFAULT,L,"Logic, SAT and constraint solving",coded,pure-literal rule (Davis & Putnam 1960) plus a default
+C1,sat,GREEDY,L,"Logic, SAT and constraint solving",coded,greedy MAX-SAT style assignment (cf. Johnson 1974)
+C3,sat,RO-GREEDY,L,"Logic, SAT and constraint solving",coded,greedy in random order
+C2,sat,UC,L,"Logic, SAT and constraint solving",coded,unit clause (Chao & Franco 1986)
+C2,sat,GUC,L,"Logic, SAT and constraint solving",coded,generalised unit clause (Chao & Franco 1990)
+C2,sat,SC,L,"Logic, SAT and constraint solving",coded,short clause (analysed by Frieze & Suen 1996)
+B1,sat,UP-k,L,"Logic, SAT and constraint solving",coded,"unit propagation, k rounds"
+A1,sat,ALWAYS-SAT,S,Simple baselines,coded,constant answer
+A1,sat,ALWAYS-UNSAT,S,Simple baselines,coded,constant answer (give-up)
+A2,sat,DENSITY,S,Simple baselines,coded,surface statistic
+A2,sat,LENGTH,S,Simple baselines,coded,surface statistic
+H,sat,RANDOM,S,Simple baselines,coded,random answer
+H,sat,SAMPLE-m,S,Simple baselines,coded,guess and check with the verifier
+F,sat,WALK,M,Local search and metaheuristics,coded,"WalkSAT (Selman, Kautz & Cohen 1994)"
+Nuisance,sat,NOISY-EXACT,N,Noise model (not a heuristic),coded,execution slips
+Nuisance,sat,PERCEPTION-NOISE,N,Noise model (not a heuristic),coded,misreading
+Null,sat,EXACT,X,Reference (exact),coded,exact
+A3,sat,TT,R,LLM-specific: recall and context,coded,textbook transfer
+D,sat,SEARCH,L,"Logic, SAT and constraint solving",coded,"DPLL (Davis, Logemann & Loveland 1962), truncated"
+D,coloring,SEARCH,L,"Logic, SAT and constraint solving",coded,backtracking with forward checking (Golomb & Baumert 1965; Haralick & Elliott 1980)
+C1,tsp,NN-FIRST,O,Operations research and combinatorial optimisation,coded,"nearest neighbour (analysed by Rosenkrantz, Stearns & Lewis 1977)"
+C1,tsp,NN-LABEL0,O,Operations research and combinatorial optimisation,coded,nearest neighbour
+C1,tsp,NN-BEST,O,Operations research and combinatorial optimisation,coded,nearest neighbour from every start
+C1,tsp,INPUT-ORDER,S,Simple baselines,coded,listed order; ignores distances
+C2,tsp,GREEDY-EDGE,O,Operations research and combinatorial optimisation,coded,greedy edge matching for TSP
+C2,tsp,FARTHEST-INSERTION,O,Operations research and combinatorial optimisation,coded,"insertion heuristic (Rosenkrantz, Stearns & Lewis 1977)"
+Null,tsp,EXACT,X,Reference (exact),coded,exact (Held & Karp 1962 DP)
+A1,sat,ALL-TRUE,S,Simple baselines,"template (exploratory, not in the registry)",template: all variables true
+A1,sat,ALL-FALSE,S,Simple baselines,"template (exploratory, not in the registry)",template: all variables false
+A1,sat,ALT-TF,S,Simple baselines,"template (exploratory, not in the registry)",template: alternating
+A1,sat,ALT-FT,S,Simple baselines,"template (exploratory, not in the registry)",template: alternating
+A1,sat,POLARITY-NO-STATE,L,"Logic, SAT and constraint solving","template (exploratory, not in the registry)",template: majority polarity ignoring given values
+A1,coloring,CYCLE,S,Simple baselines,"template (exploratory, not in the registry)",template: colours in rotation
+A1,knapsack,INPUT-PREFIX,O,Operations research and combinatorial optimisation,"template (exploratory, not in the registry)","template: listed order, stop at first misfit"
+A1,*,ECHO,S,Simple baselines,"designed in docs/verticals, not coded",copy a premise or seed
+A2,entailment,LABEL-A,S,Simple baselines,"designed in docs/verticals, not coded",option-label prior
+A2,*,LENGTH-PRIOR,S,Simple baselines,"designed in docs/verticals, not coded",surface statistic
+A2,sat,A-CORE,S,Simple baselines,"designed in docs/verticals, not coded",densest cluster named as the core
+H,*,RANDOM-B,S,Simple baselines,"designed in docs/verticals, not coded",probability matching
+B1,entailment,RES-w,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded",width-bounded resolution (Ben-Sasson & Wigderson 2001)
+B1,entailment,PREMISE-SUBSET,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded","premise selection, then exact inference"
+B1,sat,2SAT-CORE,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded","2-SAT relaxation (Aspvall, Plass & Tarjan 1979)"
+B1,sat,FLP-1,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded",failed-literal probing (look-ahead SAT solvers)
+B1,coloring/sat,DROP-CONSTRAINT,R,LLM-specific: recall and context,"designed in docs/verticals, not coded",systematic dropped constraints
+B1,tsp,MST-TOUR,O,Operations research and combinatorial optimisation,"designed in docs/verticals, not coded","MST doubling, 2-approximation (folklore; Williamson & Shmoys 2011)"
+G,knapsack,DP-EXACT,O,Operations research and combinatorial optimisation,"designed in docs/verticals, not coded",dynamic programming (Bellman 1957)
+G,knapsack,DP-ROUND,O,Operations research and combinatorial optimisation,"designed in docs/verticals, not coded","scaled DP, as in the FPTAS (Ibarra & Kim 1975)"
+G,*,IGNORE-CROSSLINKS,O,Operations research and combinatorial optimisation,"designed in docs/verticals, not coded","decompose, drop the links between parts"
+B4,coloring/sat,ADD-CONSTRAINT,R,LLM-specific: recall and context,"designed in docs/verticals, not coded",phantom constraints between co-mentioned entities
+B4,sat,BICOND-SAT,Y,Psychology of reasoning,"designed in docs/verticals, not coded",converse added to 'if' constraints
+D,sat/coloring,DPLL-b,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded","DPLL / backtracking, truncated at b nodes; CBJ as a secondary variant"
+D,sat/coloring,BEAM-w,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded",beam search (Lowerre 1976)
+D,sat/coloring,BACKDOOR-k,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded","backdoor branching (Williams, Gomes & Selman 2003)"
+D,sat,NOISY-DPLL,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded",DPLL-b with slips
+E,sat/coloring/entailment,BP-t,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",belief propagation (Pearl 1988)
+E,sat/coloring,WP-t,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",warning propagation (Mezard & Montanari 2009)
+E,sat,SP-t,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded","survey propagation (Mezard, Parisi & Zecchina 2002; Braunstein, Mezard & Zecchina 2005)"
+E,sat/coloring,BP-DEC,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",BP-guided decimation
+E,sat,SP-DEC,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",SP-guided decimation
+E,sat,BP-t-CAUSAL,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",prefix BP (transformer-specific variant)
+E,sat,LOCAL-EXACT-r,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",exact on the radius-r ball (envelope)
+E,sat,E-in-D,P,Message passing (statistical physics and probabilistic inference),"designed in docs/verticals, not coded",DPLL with BP value ordering
+E,sat,EQ-CONTRACT+POL,L,"Logic, SAT and constraint solving","designed in docs/verticals, not coded",equivalence reasoning then polarity
+F,sat/coloring,MIN-CONFLICTS,M,Local search and metaheuristics,"designed in docs/verticals, not coded",Minton et al. 1992
+F,sat/coloring,WALK-k,M,Local search and metaheuristics,"designed in docs/verticals, not coded","WalkSAT (Selman, Kautz & Cohen 1994)"
+F,sat,SA,M,Local search and metaheuristics,"designed in docs/verticals, not coded","simulated annealing (Kirkpatrick, Gelatt & Vecchi 1983)"
+F,tsp,2OPT-k,M,Local search and metaheuristics,"designed in docs/verticals, not coded",2-opt (Croes 1958)

@@ -1,0 +1,28 @@
+family_code,family_name,class_code,class,coded,members
+A1,default answer,S,Simple baselines,6,"ALWAYS-SAT, ALWAYS-UNSAT, ALWAYS-POSSIBLE, ALWAYS-IMPOSSIBLE, ALWAYS-YES, NONE"
+A2,surface cue,S,Simple baselines,10,"DENSITY (3 domains), LENGTH (2), PRIMACY, RECENCY, AFFIRM, FREQ, ATMOSPHERE"
+A3,textbook transfer,R,LLM-specific: recall and context,4,TT (4 domains)
+B1,propagation,L,"Logic, SAT and constraint solving",2,UP-k (SAT and entailment)
+B1,propagation,R,LLM-specific: recall and context,1,DROP-LAST (colouring)
+B4,restriction,Y,Psychology of reasoning,12,"FIRST, MATCH-L, MATCH-A, MATCH-atom, BICOND, BICOND-PRAG, CW-COMP, CW-MIN, MM-S1, MM-G, ETR-default, ETR-1p"
+B4,restriction,R,LLM-specific: recall and context,1,PHANTOM (colouring)
+C0,one-shot scoring,L,"Logic, SAT and constraint solving",4,"POLARITY, JW, MOMS, PURE+DEFAULT"
+C1,greedy,O,Operations research and combinatorial optimisation,10,"INPUT-FIT, RATIO-SKIP, RATIO-PREFIX, VALUE, LARGEST-FIT, DIFF, RATIO+BEST-SINGLE (knapsack); NN-FIRST, NN-LABEL0, NN-BEST (TSP)"
+C1,greedy,L,"Logic, SAT and constraint solving",3,"GREEDY (SAT), GREEDY-MODEL, GREEDY-CM (entailment)"
+C1,greedy,G,Graph theory and graph algorithms,2,"FF, LF (colouring)"
+C1,greedy,M,Local search and metaheuristics,1,GREEDY+REPAIR (colouring)
+C1,greedy,S,Simple baselines,1,INPUT-ORDER (TSP)
+C2,adaptive greedy,L,"Logic, SAT and constraint solving",3,"UC, GUC, SC (SAT)"
+C2,adaptive greedy,O,Operations research and combinatorial optimisation,2,"GREEDY-EDGE, FARTHEST-INSERTION (TSP)"
+C2,adaptive greedy,G,Graph theory and graph algorithms,1,DSATUR (colouring)
+C3,random-order greedy,G,Graph theory and graph algorithms,1,RO-FF (colouring)
+C3,random-order greedy,L,"Logic, SAT and constraint solving",1,RO-GREEDY (SAT)
+C4,"online, bounded state",Y,Psychology of reasoning,1,ONL (entailment)
+C4,"online, bounded state",G,Graph theory and graph algorithms,1,ONLINE-FF (colouring)
+D,truncated search,L,"Logic, SAT and constraint solving",3,"SEARCH (SAT: DPLL), SEARCH (colouring: backtracking with forward checking), CASE-SPLIT (entailment)"
+E,message passing,P,Message passing (statistical physics and probabilistic inference),0,"BP-t, WP-t, SP-t, BP-DEC, SP-DEC (designed in the E vertical, not coded)"
+E,message passing,G,Graph theory and graph algorithms,1,LOCAL-t (colouring)
+F,local search,M,Local search and metaheuristics,1,WALK (SAT)
+H,guess or sample,S,Simple baselines,7,"RANDOM (3 domains), RANDOM-DEC, SAMPLE-m (3 domains)"
+Nuisance,execution and reading errors,N,Noise model (not a heuristic),7,"NOISY-EXACT (3 domains), NOISY-EXACT-DEC, PERCEPTION-NOISE (3 domains)"
+Null,reference answers,X,Reference (exact),5,EXACT (5 domains)

@@ -20,8 +20,10 @@ only to check dev-vs-test leakage; it is not committed.
 | D/F E1 | 33 | 165 | 100 (105) | 33/33 | 5–5 | 100% | 100% | none |
 | D/F E2 | 8 | 40 | 40 (276) | 8/8 | 5–5 | 100% | 100% | none |
 | D/F E3 | 10 | 50 | 25 (150) | 10/10 | 5–5 | 100% | 100% | none |
+| I E7 | 6 | 30 | 10 (395) | 6/6 | 5–5 | 100% | 100% | none |
+| I E8 | 12 | 60 | 5 (5) | 12/12 | 5–5 | 100% | 100% | none |
 
-**Totals:** 317 smoke items and 1585 dev items across 13 evals.
+**Totals:** 335 smoke items and 1675 dev items across 15 evals.
 
 ## Items that failed validation
 
