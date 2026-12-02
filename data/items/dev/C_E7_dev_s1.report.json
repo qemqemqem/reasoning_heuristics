@@ -1,0 +1,40 @@
+{
+ "vertical": "C",
+ "eval_id": "E7",
+ "tier": "dev",
+ "seed": 1,
+ "per_cell": 5,
+ "params": {},
+ "cells": [
+  "GAP/s1-LIST",
+  "GAP/s2-ANS-DSATUR",
+  "GAP/s3-ANS-LF",
+  "GAP/s4-ANS-RAND",
+  "GAP/s5-RELIST-DSATUR",
+  "GAP/s6-ANS-DSATUR-FIRST",
+  "BOTH-OPT/s1-LIST",
+  "BOTH-OPT/s2-ANS-DSATUR",
+  "BOTH-OPT/s3-ANS-LF",
+  "BOTH-OPT/s4-ANS-RAND",
+  "BOTH-OPT/s5-RELIST-DSATUR",
+  "BOTH-OPT/s6-ANS-DSATUR-FIRST"
+ ],
+ "generation": {
+  "attempts": 31,
+  "accepted": 10,
+  "rejections": {
+   "first fit in the five orders not pairwise distinct": 10,
+   "stratum BOTH-OPT full or not built": 6,
+   "too few optimal partitions": 5
+  }
+ },
+ "path": "data/items/dev/C_E7_dev_s1.jsonl",
+ "validation": {
+  "items": 60,
+  "sets": 10,
+  "items_passed": 60,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}

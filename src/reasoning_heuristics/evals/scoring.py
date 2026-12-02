@@ -17,7 +17,11 @@ Pipeline for one response
    for the `ANSWER:` formats, the last JSON object carrying the format's key for the JSON formats.
    Code fences, markdown emphasis, whitespace and case are tolerated; missing or unknown vertices
    / variables / items are not: a witness with missing elements is `partial`, unknown or
-   conflicting elements are `parse_fail`. Nothing is ever filled in.
+   conflicting elements are `parse_fail`. Nothing is filled in that the reply does not state.
+   **Generous reading** (scorer-1.14.0, `generous_parse`): a finished reply the strict parse leaves
+   a parse failure is read again with labels as wrappers rather than anchors (ANSWER_LABELS, or no
+   label), and with a few more spellings. A reading is taken only when it is unambiguous, and it
+   carries a flag from GENEROUS_FLAGS. Whatever the strict parse reads stands.
 4. **Categories** (exactly one per response): ok, parse_fail, refusal, declared_impossible,
    partial, truncated (plus `api_error` for a call that never returned a response).
    `declared_impossible` is a give-up ("cannot be determined", "too complex", "unknown",
@@ -68,7 +72,7 @@ from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.sat import cnf as S
 from reasoning_heuristics.problems.tsp.tsp import canonical_tour
 
-SCORER_VERSION = "scorer-1.13.0"
+SCORER_VERSION = "scorer-1.14.0"
 # The changelog is in docs/RUNNER.md ("Scorer versions"). 1.5.0 is main's scorer-1.1.0 (outcome classes from
 # extra.channel_spec, sets_matched) plus the parsing changes made on the smoke-runs branch, whose own labels
 # 1.1.0-1.4.1 were never used on main; 1.5.0 is the first label above both lines.
@@ -407,6 +411,29 @@ def loose_objects(text: str) -> list[tuple[int, int, dict[str, Any]]]:
     return out
 
 
+_SMART_QUOTES = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'"})
+
+
+def repaired_objects(text: str) -> list[tuple[int, int, dict[str, Any]]]:
+    """scorer-1.14.0, generous reads only: objects that parse once typographic quotes are made straight, escaped quotes
+    (`{\\"follows\\": true}`, JSON written as a string) unescaped and bare keys quoted (`{follows: true}`). The text
+    keeps its length, so offsets stay those of the reply."""
+    fixed = text.translate(_SMART_QUOTES).replace('\\"', ' "')
+    out = []
+    for start, end, _ in [(m.start(), m.end(), None) for m in _LOOSE_OBJ.finditer(fixed)]:
+        src = re.sub(r"([{,]\s*)([A-Za-z_][\w-]*)(\s*):", r'\1"\2"\3:', fixed[start:end])
+        for parse_one in (json.loads, lambda s: ast.literal_eval(
+                re.sub(r"\btrue\b", "True", re.sub(r"\bfalse\b", "False", re.sub(r"\bnull\b", "None", s))))):
+            try:
+                val = parse_one(src)
+            except (ValueError, SyntaxError, MemoryError, RecursionError):
+                continue
+            if isinstance(val, dict):
+                out.append((start, end, val))
+                break
+    return out
+
+
 def _norm_key(k: Any) -> str:
     return re.sub(r"[\s_-]", "", str(k)).lower()
 
@@ -511,6 +538,19 @@ class ItemContext:
         return out
 
     @cached_property
+    def terse_vocabulary(self) -> dict[str, str]:
+        """scorer-1.14.0, generous reads only: a fact without its article and copula ("heater not on", "Sensor
+        active") -> canonical literal. A terse form that two literals share is left out."""
+        found: dict[str, set[str]] = {}
+        for a in F.atoms_of(self.task.premises):
+            for pol in (True, False):
+                canon = F.render_lit(a, pol)
+                terse = re.sub(r"^the ", "", _fact_norm(canon))
+                terse = re.sub(r" (?:is|are) ", " ", terse, count=1)
+                found.setdefault(terse, set()).add(canon)
+        return {t: next(iter(c)) for t, c in found.items() if len(c) == 1 and t not in self.open_vocabulary}
+
+    @cached_property
     def letters(self) -> list[str]:
         return [chr(ord("A") + i) for i in range(len(self.task.options) + 1)]
 
@@ -592,8 +632,20 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
     Any other text means no answer block. Flagged `no_answer_marker`."""
     block = clean_block(text)
     lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
-    if not lines:
+    if not lines or not _pure_answer(ctx, lines):
         return None
+    res = _parse_block(ctx, block)
+    res.flags.append("no_answer_marker")
+    res.answer_start, res.n_blocks = 0, 1
+    return res
+
+
+def _pure_answer(ctx: ItemContext, lines: list[str], generous: bool = False) -> bool:
+    """Whether these (cleaned, non-empty) lines are nothing but an answer in the item's format. `generous`
+    (scorer-1.14.0, `_generous_answer` only) also takes `v1 -> 2` / `v1 → 2` pairs, "UNSATISFIABLE" on the SAT format,
+    "A, C and E" on knapsack and "The colour of v90 is 3" on the single-colour format; it needs two values on a
+    positional line, so that a lone number (a colour count written above a colouring) is not an answer, and an option's
+    own capital letter, so that a math letter on its own line is not one."""
     kind = ctx.fmt.kind
     one = lines[0].rstrip(".")
     if kind == "ans_yn":
@@ -602,32 +654,39 @@ def _bare_answer(ctx: ItemContext, text: str) -> Parse | None:
         pure = len(lines) == 1 and (re.fullmatch(r"(?i)true|false|undetermined", one) or _TFU_OPEN.fullmatch(one)
                                     or _TFU_LEAD_IN_LINE.fullmatch(one))
     elif kind == "ans_letter":
-        pure = len(lines) == 1 and re.fullmatch(r"\(?[A-Za-z]\)?", one)
+        # generous: an option's own capital letter only, so that a math letter on its own line ("W") is prose
+        pure = len(lines) == 1 and (re.fullmatch(rf"\(?[{''.join(ctx.letters)}]\)?", one) if generous
+                                    else re.fullmatch(r"\(?[A-Za-z]\)?", one))
     elif kind == "ans_single_colour":
-        pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:{re.escape(ctx.fmt.target)}\s*[:=]\s*)?-?\d+", one)
+        target = re.escape(ctx.fmt.target)
+        pure = len(lines) == 1 and (re.fullmatch(rf"(?i)(?:{target}\s*[:=]\s*)?-?\d+", one) or (generous and re.fullmatch(
+            rf"(?i)(?:the\s+)?colou?r\s+(?:of|for|assigned\s+to)\s+(?:vertex\s+)?{target}\s*(?:is|=|:)\s*(?:colou?r\s+)?-?\d+",
+            one)))  # generous: "The colour of v90 is 3"
     elif kind == "ans_single_value":
         pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:{re.escape(ctx.fmt.target)}\s*[:=]\s*)?(?:true|false|t|f)", one)
     elif kind == "ans_knap":
-        pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:none|(?:(?:{ctx.name_pattern})(?:\s*[,;]\s*|\s+|$))+)", one)
+        sep = r"(?:\s*[,;]\s*(?:(?:and|&)\s+)?|\s+(?:(?:and|&)\s+)?|$)" if generous else r"(?:\s*[,;]\s*|\s+|$)"
+        pure = len(lines) == 1 and re.fullmatch(rf"(?i)(?:none|(?:(?:{ctx.name_pattern}){sep})+)", one)
     elif kind in ("ans_col", "ans_sat"):
         word, ph, value = (("IMPOSSIBLE", PLACEHOLDER["vertex"], r"-?\d+") if kind == "ans_col"
                            else ("UNSAT", PLACEHOLDER["variable"], r"(?:TRUE|FALSE|T|F|1|0)"))
         vw, nw = _value_word_rx(ctx.fmt), _name_word_rx(ctx.fmt)
-        pure = (len(lines) == 1 and one.upper() == word) or all(
-            re.fullmatch(rf"(?i)(?:(?:{ctx.name_pattern}){nw}\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", ln) for ln in lines) or all(
-            re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$))+", ln.rstrip(".")) for ln in lines) or (
+        if generous:
+            # the value must be one (no `\S+?`, whose ways to split a long line that fails at its end are exponential); a
+            # positional line needs two values, so that a lone number ("4", a colour count) is not an answer
+            pairs = rf"(?i)(?:(?:{ctx.name_pattern}){nw}\s*(?:[:=]|->|→)\s*{vw}{value}(?!\w)(?:\.(?!\d))?(?:\s*[,;]\s*|\s+|$))+"
+            many, words = r"{2,}", ((word, "UNSATISFIABLE") if kind == "ans_sat" else (word,))
+        else:
+            pairs, many, words = rf"(?i)(?:(?:{ctx.name_pattern}){nw}\s*[:=]\s*{vw}\S+?\s*[,;]?\s*)+", "+", (word,)
+        pure = (len(lines) == 1 and one.upper() in words) or all(re.fullmatch(pairs, ln) for ln in lines) or all(
+            re.fullmatch(rf"(?i)(?:(?:{ph}\s*[:=]\s*)?{value}(?:\s*[,;]\s*|\s+|$)){many}", ln.rstrip(".")) for ln in lines) or (
             ctx.fmt.grouped and all(_group_heading_rx(ctx.fmt).match(ln) for ln in lines))  # "Slot 1: Botany, Latin"
     elif kind == "ans_true_atoms":
         pure = (len(lines) == 1 and one.upper() in ("UNSAT", "IMPOSSIBLE")) or all(
             re.fullmatch(_atoms_line_rx(ctx), ln) for ln in lines)
     else:
         pure = False
-    if not pure:
-        return None
-    res = _parse_block(ctx, block)
-    res.flags.append("no_answer_marker")
-    res.answer_start, res.n_blocks = 0, 1
-    return res
+    return bool(pure)
 
 
 def _giveup_phrase(ctx: ItemContext, text: str) -> re.Match | None:
@@ -730,6 +789,12 @@ def _name_word_rx(fmt: AnswerFormat) -> str:
     return rf"(?:\s+{fmt.name_word})?" if fmt.name_word else ""
 
 
+def _pair_rx(ctx: ItemContext, value_rx: str, name_suffix: str = "") -> re.Pattern:
+    """One `name: value` pair ("x3=T", "v12: 2", "v12 -> 2", "Botany is in slot 2")."""
+    return re.compile(rf"(?<![\w])({ctx.name_pattern}){name_suffix}\s*(?:[:=]|->|→|is|gets)\s*({value_rx})(?!\w)(?!\.\d)",
+                      re.I)
+
+
 def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_word: str, what: str,
                  name_suffix: str = "") -> Parse:
     first = _first_line(block)
@@ -738,8 +803,7 @@ def _parse_pairs(ctx: ItemContext, block: str, value_rx: str, convert, negative_
         if ctx.fmt.allow_impossible:
             return Parse("ok", negative_word)
         return Parse("declared_impossible", detail=first[:200])
-    pair = re.compile(rf"(?<![\w])({ctx.name_pattern}){name_suffix}\s*(?:[:=]|->|→|is|gets)\s*({value_rx})(?!\w)(?!\.\d)",
-                      re.I)
+    pair = _pair_rx(ctx, value_rx, name_suffix)
     pairs: list[tuple[str, str]] = []
     extra_lines = 0
     for line in block.splitlines():
@@ -1143,7 +1207,10 @@ def _items_answer(ctx: ItemContext, names: list[str], flags: list[str] | None = 
     return Parse("ok", sorted(set(chosen)), flags=flags)
 
 
-def _parse_json(ctx: ItemContext, text: str) -> Parse | None:
+def _parse_json(ctx: ItemContext, text: str, generous: bool = False) -> Parse | None:
+    """The last JSON object carrying the format's key. `generous` (scorer-1.14.0, only for a reply the strict read left
+    a parse failure): an object that parses only after repair (`repaired_json`), and on ent_open the generous fact
+    readings (`_interpret_json`); objects that disagree are then left unread instead of the last one winning."""
     key = JSON_KEYS[ctx.fmt.kind]
     objs = [o for o in json_objects(text) if _get(o[2], key)[1]]
     flags: list[str] = []
@@ -1151,21 +1218,28 @@ def _parse_json(ctx: ItemContext, text: str) -> Parse | None:
         objs = [o for o in loose_objects(text) if _get(o[2], key)[1]]
         if objs:
             flags.append("loose_json")
+    if not objs and generous:
+        objs = [o for o in repaired_objects(text) if _get(o[2], key)[1]]
+        if objs:
+            flags.append("repaired_json")
     if not objs:
         return None
     start, end, obj = objs[-1]
     tail = re.sub(r"[`~\s]", "", text[end:])
     if tail:
         flags.append("text_after_answer")
-    res = _interpret_json(ctx, obj, flags)
+    disagree = len({json.dumps(o[2], sort_keys=True, default=str) for o in objs}) > 1
+    if generous and disagree:
+        return Parse("parse_fail", detail="answer objects disagree", flags=flags)
+    res = _interpret_json(ctx, obj, flags, generous)
     res.answer_start = start
     res.n_blocks = len(objs)
-    if len({json.dumps(o[2], sort_keys=True, default=str) for o in objs}) > 1:
+    if disagree:
         res.flags.append("answer_blocks_disagree")
     return res
 
 
-def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> Parse:
+def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str], generous: bool = False) -> Parse:
     kind = ctx.fmt.kind
     key = JSON_KEYS[kind]
     value, _, _ = _get(obj, key)
@@ -1189,7 +1263,7 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
             if kind == "json_sat_core":
                 return _core_answer(ctx, obj, flags)
             return Parse("ok", negative, flags=flags)
-        values, status, detail = (_sat_witness if sat else _col_witness)(ctx, witness, flags)
+        values, status, detail = _sat_witness(ctx, witness, flags, generous) if sat else _col_witness(ctx, witness, flags)
         if ctx.decision:
             if status != "complete":
                 flags.append(f"witness_{status}")
@@ -1211,9 +1285,15 @@ def _interpret_json(ctx: ItemContext, obj: dict[str, Any], flags: list[str]) -> 
         if not value:
             flags.append("empty_list_as_nothing")
             return Parse("ok", "NOTHING", flags=flags)
+        if generous and len(value) == 1 and _fact_norm(str(value[0])) in ("nothing", "none", "nothing follows"):
+            return Parse("ok", "NOTHING", flags=flags + ["nothing_in_list"])  # {"conclusion": ["NOTHING"]}
         facts, unknown = [], []
         for v in value:
             canon = ctx.open_vocabulary.get(_fact_norm(str(v)))
+            if canon is None and generous:  # "Heater not on" for "the heater is not on" (`terse_fact`)
+                canon = ctx.terse_vocabulary.get(_fact_norm(str(v)))
+                if canon is not None and "terse_fact" not in flags:
+                    flags.append("terse_fact")
             (unknown if canon is None else facts).append(str(v) if canon is None else canon)
         if unknown:
             return Parse("parse_fail", detail=f"unrecognised fact(s): {unknown[:5]}", flags=flags)
@@ -1325,7 +1405,7 @@ def _violated_answer(ctx: ItemContext, value: Any, flags: list[str]) -> Parse:
     return Parse("ok", ",".join(f"C{i + 1}" for i in sorted(set(ids))), flags=flags)
 
 
-def _sat_witness(ctx: ItemContext, a: Any, flags: list[str]) -> tuple[dict[str, bool] | None, str, str]:
+def _sat_witness(ctx: ItemContext, a: Any, flags: list[str], generous: bool = False) -> tuple[dict[str, bool] | None, str, str]:
     names = ctx.names
     if a is None or a == "":
         return None, "missing", "no assignment"
@@ -1343,6 +1423,11 @@ def _sat_witness(ctx: ItemContext, a: Any, flags: list[str]) -> tuple[dict[str, 
         if pairs:
             flags.append("assignment_as_pairs")
             return _named_values(ctx, [(n, v.upper() in ("1", "T", "TRUE")) for n, v in pairs])
+        if generous and _literal_rx(ctx).fullmatch(a.strip().strip("[]{}()").strip()):  # "x1 ¬x2 x3" (scorer-1.14.0)
+            values, status, detail = _literal_values(ctx, a)
+            if status == "complete":
+                flags.append("literal_list")
+                return values, status, detail
         return None, "malformed", f"assignment {a[:60]!r} is not a digit string"
     if isinstance(a, dict):
         flags.append("assignment_as_object")
@@ -1393,6 +1478,300 @@ def _named_values(ctx: ItemContext, pairs: list[tuple[str, Any]]) -> tuple[dict[
     if missing:
         return None, "partial", f"missing {len(missing)}: {', '.join(missing[:10])}"
     return {n: out[n] for n in ctx.names}, "complete", ""
+
+
+# --- scorer-1.14.0: generous reads ------------------------------------------------------------------------------------
+#
+# The strict parse above runs first, and whatever it reads stands. A finished reply that it leaves a parse failure (no
+# answer block, or a block that does not parse), and that is not a refusal, is read again here; so is a partial C SAT
+# assignment that ends "all other variables =F". A reading is taken only when it is unambiguous, and every reading
+# taken here carries at least one flag of GENEROUS_FLAGS, so an analysis can be rerun strictly by treating the records
+# that carry one as their 1.13.0 category (parse_fail, or partial for `default_for_rest`). Only the visible content is
+# read, never the reasoning channel: a trace holds many trial answers.
+
+# Words a model may write before its answer instead of the prompt's "ANSWER:", in any case, with or without a colon,
+# "is" or a dash, with markdown, after "the", "my" or "final", on its own line or before the answer ("### Step 4: Final
+# Answer", "**Solution:**", "The selected items are:", "ANSWER - SAT"). The one list: extend it here.
+ANSWER_LABELS = ("answer", "solution", "result", "output", "assignment", "colouring", "coloring", "packing",
+                 "selection", "selected items", "chosen items", "choice", "verdict", "conclusion")
+GENEROUS_FLAGS = ("answer_before_marker", "label_variant", "no_answer_label", "answer_later_in_block",
+                  "verdict_beside_answer", "answer_repeated", "table_rows", "html_tags", "angle_brackets", "trailing_remark",
+                  "literal_list", "default_for_rest", "terse_fact", "nothing_in_list", "repaired_json")
+
+_LABEL_WORDS = "|".join(w.replace(" ", r"\s+") for w in sorted(ANSWER_LABELS, key=len, reverse=True))
+_LABEL = rf"(?:(?:the|my|our)\s+)?(?:final\s+)?(?:{_LABEL_WORDS})(?![\w])"
+_LABEL_END = r"[ \t*_`]*(?:(?:is|are)(?![\w])[ \t*_`]*)?(?:[:：=]+|->|→|[-–—]+(?=\s|$))?[ \t*_`]*"
+_LABEL_HEAD = re.compile(rf"(?i)^[^\w\n]*{_LABEL}{_LABEL_END}")  # a label opening the line, after any symbols
+# a label later in the line needs "is", a colon, "=", an arrow or a dash after it, or the line's end
+_LABEL_INLINE = re.compile(rf"(?i)(?<![\w]){_LABEL}[ \t*_`]*(?:(?:(?:is|are)(?![\w])[ \t*_`]*)(?:[:：]+[ \t*_`]*)?|[:：=]+[ \t*_`]*|(?:->|→|[-–—]+)\s+|$)")
+_HTML_TAG = re.compile(r"(?i)</?(?:p|br|b|i|u|em|strong|code|pre|span|div|sup|sub)\b[^<>]*>")
+_TABLE_RULE = re.compile(r"^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?$")
+_TABLE_ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|?$")  # | v12 | 2 |  ->  v12: 2
+_VERDICT_POS = re.compile(r"(?i)(?:the\s+(?:formula|instance|problem|graph|cnf)\s+is\s+)?(?:sat|satisfiable|possible"
+                          r"|colou?rable|(?:\d+|three|two)-colou?rable|feasible|solvable)")
+_VERDICT_NEG = re.compile(r"(?i)(?:the\s+(?:formula|instance|problem|graph|cnf)\s+is\s+)?(?:unsat|unsatisfiable|impossible"
+                          r"|infeasible|unsolvable|uncolou?rable|not\s+(?:sat|satisfiable|possible|(?:\d+-)?colou?rable"
+                          r"|feasible|solvable)|no\s+(?:valid\s+)?(?:solution|assignment|colou?ring))")
+_DEFAULT_REST = re.compile(r"(?i)(?<![\w])(?:all\s+(?:the\s+)?(?:other|remaining|rest(?:\s+of\s+the)?)\s+(?:variables?|vars?)?"
+                           r"|all\s+others|the\s+rest|every\s+other\s+variable)\s*(?:are\s+|is\s+|=\s*|:\s*|set\s+to\s+)"
+                           r"(TRUE|FALSE|T|F|1|0)(?![\w])")
+_WITNESS_KINDS = ("ans_col", "ans_sat", "ans_true_atoms")
+_MERGED_KINDS = ("ans_col", "ans_sat", "ans_true_atoms", "ans_knap")  # an answer may span consecutive lines
+_LAST_LINE_KINDS = ("ans_yn", "ans_tfu", "ans_letter", "ans_single_colour", "ans_single_value")
+
+
+@dataclass
+class _Row:
+    start: int  # offset of the line in the text
+    rest: str  # the line with its label and markdown removed
+    label: str | None  # "standard" (a marker the strict parse takes), "variant" or None
+    kind: str  # blank | answer | verdict+ | verdict- | prose
+    flags: tuple[str, ...] = ()
+
+
+def _split_label(line: str) -> tuple[str, str | None]:
+    """The text after an answer label (a label opening the line, else a later one), and the label's kind: "standard"
+    when every label removed is one the strict parse takes there (`_MARK_LINE`, `_MARK_HEAD`, `_MARK_INLINE`)."""
+    label = None
+    for _ in range(3):  # "**Final Answer:** The selected items are: A, C"
+        head = _LABEL_HEAD.match(line)
+        m = head or _LABEL_INLINE.search(line)
+        if not m or m.end() == 0:
+            break
+        std = bool((head and (_MARK_LINE.match(line) or _MARK_HEAD.match(line))) or _MARK_INLINE.search(m.group(0)))
+        label = "standard" if std and label in (None, "standard") else "variant"
+        line = line[m.end():]
+    return line, label
+
+
+def _literal_rx(ctx: ItemContext) -> re.Pattern:
+    """A line of literals and nothing else ("x1, ¬x2, x3", "x1 -x2 x3", "not x2"), with at least one negated."""
+    lit = rf"(?:[¬~!-]\s*|not\s+)?(?:{ctx.name_pattern})"
+    return re.compile(rf"(?i)(?=.*(?:[¬~!-]\s*|\bnot\s+)(?:{ctx.name_pattern}))(?:{lit}(?:\s*[,;]\s*|\s+|$))+")
+
+
+def _literal_values(ctx: ItemContext, text: str) -> tuple[dict[str, bool] | None, str, str]:
+    """An assignment written as literals, every variable once (`literal_list`): (values, "complete", "") or None with a
+    reason ("partial" when variables are missing: a list of literals may leave out the ones it means as false)."""
+    values: dict[str, bool] = {}
+    for sign, raw in re.findall(rf"(?i)([¬~!-]\s*|\bnot\s+)?(?<![\w])({ctx.name_pattern})(?![\w])", text):
+        name = ctx.name_map.get(raw.lower())
+        if name is None:
+            return None, "malformed", f"unknown variable {raw}"
+        if values.setdefault(name, not sign) != (not sign):
+            return None, "malformed", f"variable {name} given both values"
+    missing = [n for n in ctx.names if n not in values]
+    if missing:
+        return None, "partial", f"missing {len(missing)} variable(s)"
+    return {n: values[n] for n in ctx.names}, "complete", ""
+
+
+def _generous_rows(ctx: ItemContext, text: str) -> list[_Row]:
+    rows, pos = [], 0
+    for raw in text.splitlines(keepends=True):
+        start, pos = pos, pos + len(raw)
+        # zero-width characters ("D​") go; a LaTeX subscript in a name is the name ("v_{17}" is v17)
+        s = re.sub(r"\b([A-Za-z]+)_\{?(\d+)\}?", r"\1\2", re.sub(r"[​‌‍⁠﻿]", "", raw)).strip()
+        flags: list[str] = []
+        if re.fullmatch(r"(`{3,}|~{3,})[\w+-]*", s) or _TABLE_RULE.fullmatch(s):
+            rows.append(_Row(start, "", None, "blank"))
+            continue
+        if _HTML_TAG.search(s):
+            s, flags = _HTML_TAG.sub("", s).strip(), flags + ["html_tags"]
+        if (ctx.names and any(len(n) > 1 for n in ctx.surface_names)  # not knapsack's letters ("<b>")
+                and re.search(rf"(?i)<(?:{ctx.name_pattern})>", s)):  # "<s62>=F": the names in the prompt's brackets
+            s, flags = re.sub(rf"(?i)<({ctx.name_pattern})>", r"\1", s), flags + ["angle_brackets"]
+        if ctx.fmt.kind == "ans_sat":  # B1/G's placeholder, read positionally as the strict parse reads `<variable>=T`
+            s = re.sub(r"(?i)<switch>", "<variable>", s)
+        rest, label = _split_label(re.sub(r"^(?:\d+[.)])\s+", "", s))  # "2. Solution: ..."
+        rest = rest.replace("**", "").replace("__", "").replace("`", "").strip()
+        rest = re.sub(r"^(?:[-*•>]|\d+[.)]|#+)\s+", "", rest).strip()
+        table = _TABLE_ROW.fullmatch(rest)
+        if table:
+            rest, flags = f"{table.group(1)}: {table.group(2)}", flags + ["table_rows"]
+        remark = re.fullmatch(r"(.*?\S)\s*\(([^()]*)\)\s*\.?", rest) if ctx.fmt.kind in _MERGED_KINDS else None
+        if (remark and not _pure_answer(ctx, [rest], generous=True) and _pure_answer(ctx, [remark.group(1)], generous=True)
+                and not _names_an_element(ctx, remark.group(2))):  # "B,C,G,H,I (243 kg, 273 value)"
+            rest, flags = remark.group(1), flags + ["trailing_remark"]
+        if not rest:
+            kind = "blank"
+        elif _pure_answer(ctx, [rest], generous=True):
+            kind = "answer"
+        elif ctx.fmt.kind == "ans_sat" and _literal_rx(ctx).fullmatch(rest.rstrip(".")):
+            kind, flags = "answer", flags + ["literal_list"]
+        elif ctx.fmt.kind in _WITNESS_KINDS and _VERDICT_POS.fullmatch(rest.rstrip(".!")):
+            kind = "verdict+"
+        elif ctx.fmt.kind in _WITNESS_KINDS and _VERDICT_NEG.fullmatch(rest.rstrip(".!")):
+            kind = "verdict-"
+        else:
+            kind = "prose"
+        rows.append(_Row(start, rest, label, kind, tuple(flags) if kind == "answer" else ()))
+    return rows
+
+
+def _names_an_element(ctx: ItemContext, text: str) -> bool:
+    """Whether a remark names a vertex, variable, atom or item of the instance (a knapsack's letters as capitals)."""
+    if ctx.fmt.kind == "ans_true_atoms":
+        return bool(re.search(r"\d", text)) if _numeric_atoms(ctx) else bool(
+            re.search(rf"(?i)(?<![\w.])(?:{_atom_scheme(ctx)})(?![\w])", text))
+    if all(len(n) == 1 for n in ctx.surface_names):
+        return any(t.lower() in ctx.name_map for t in re.findall(r"(?<![A-Za-z])([A-Z])(?![A-Za-z])", text))
+    return bool(re.search(rf"(?i)(?<![\w])(?:{ctx.name_pattern})(?![\w])", text))
+
+
+def _generous_answer(ctx: ItemContext, text: str) -> Parse | None:
+    """The one answer an `ANSWER:`-format reply states, wherever it stands and whatever label it carries, or None.
+
+    The content is read line by line. A label (ANSWER_LABELS; also the prompt's own "ANSWER:") is a wrapper, not an
+    anchor: it is removed with markdown, bullets, fences, HTML tags and table bars. A line that is then nothing but an
+    answer in the item's format (the strict no-marker test, `_pure_answer`) is an answer line; consecutive answer lines
+    form one block where the format spans lines (colourings, assignments, atoms, knapsack letters). Every block is parsed
+    as an answer block, and the reply is read only when
+      - every block parses, and all of them give the same answer (identical repeats are allowed, `answer_repeated`);
+      - on the SAT and colouring formats, no line is a verdict that contradicts the answer ("UNSAT" beside an
+        assignment; "SAT" beside UNSAT), and after an assignment or colouring no line says there is no solution; a
+        verdict that agrees ("SAT" after an assignment) is allowed (`verdict_beside_answer`);
+      - on the one-word formats (YES / NO, TRUE / FALSE / UNDETERMINED, a letter, one colour, one value) the answer is
+        the reply's last line of text.
+    Flags say where the answer stood: before the last label line (`answer_before_marker`: "x1=1 ... x18=0" then
+    "ANSWER: SAT"), after a label the strict parse does not take (`label_variant`), or with no label anywhere
+    (`no_answer_label`). I E7's three forms have no line test and are not read here."""
+    kind = ctx.fmt.kind
+    if kind in E7_KINDS:
+        return None
+    rows = _generous_rows(ctx, text)
+    blocks: list[list[int]] = []
+    for i, r in enumerate(rows):
+        if r.kind != "answer":
+            continue
+        if kind in _MERGED_KINDS and blocks and blocks[-1][-1] == i - 1:
+            blocks[-1].append(i)
+        else:
+            blocks.append([i])
+    if not blocks:
+        return None
+    parsed: list[Parse] = []
+    for b in blocks:
+        lines = [rows[i].rest for i in b]
+        literal = ["literal_list" in rows[i].flags for i in b]
+        if any(literal):
+            if not all(literal):
+                return None  # literals run together with lines of another form
+            values, status, detail = _literal_values(ctx, "\n".join(lines))
+            res = Parse("ok", values) if status == "complete" else Parse("parse_fail", detail=detail)
+        elif kind in ("ans_col", "ans_sat") and not _pure_answer(ctx, lines, generous=True):
+            return None  # lines of two forms run together ("x1=T" lines and bare values)
+        else:
+            res = _parse_block(ctx, ", ".join(lines) if kind == "ans_knap" else "\n".join(lines))
+        if res.status != "ok":
+            return None  # a malformed, partial or give-up block beside any other: ambiguous
+        parsed.append(res)
+    if len({json.dumps(p.answer, sort_keys=True, default=str) for p in parsed}) > 1:
+        return None
+    final, last = parsed[-1], blocks[-1]
+    after = [r for r in rows[last[-1] + 1:] if r.kind != "blank"]
+    negative = final.answer in ("UNSAT", "IMPOSSIBLE")
+    flags = list(final.flags)
+    if kind in _LAST_LINE_KINDS and after:
+        return None
+    before = next((r for r in reversed(rows[:last[0]]) if r.kind != "blank" or r.label), None)
+    if kind in ("ans_yn", "ans_tfu") and before is not None and before.rest.rstrip("*_ ").endswith("?") and not before.label:
+        return None  # "Is there a counterexample?" then "Yes": the word may answer that question, not the item's
+    if kind in _WITNESS_KINDS:
+        if any(r.kind == ("verdict+" if negative else "verdict-") for r in rows):
+            return None
+        if any(r.kind in ("verdict+", "verdict-") for r in rows):
+            flags.append("verdict_beside_answer")
+    if not negative and any(_reopens(ctx, r.rest, final.answer) for r in after if r.kind == "prose"):
+        return None
+    first = rows[last[0]]
+    # label lines: the prompt's marker however it is followed, a variant label alone or before an answer or verdict (not
+    # "... check the answer: it satisfies C1", which is prose)
+    labels = [i for i, r in enumerate(rows) if r.label == "standard" or (r.label and r.kind != "prose")]
+    if labels and labels[-1] > last[-1]:
+        flags.append("answer_before_marker")
+    elif not labels:
+        flags.append("no_answer_label")
+    elif rows[labels[-1]].label == "variant":  # the nearest label above the answer, or on its lines
+        flags.append("label_variant")
+    elif labels[-1] < last[0]:  # in the final marker's block, past the line the strict parse reads
+        flags.append("answer_later_in_block")
+    if len(parsed) > 1:
+        flags.append("answer_repeated")
+    for i in (j for b in blocks for j in b):
+        flags += [f for f in rows[i].flags if f not in flags]
+    if not set(flags) & set(GENEROUS_FLAGS):
+        return None  # nothing here that the strict parse did not already try
+    return Parse("ok", final.answer, flags=flags, answer_start=first.start, n_blocks=len(parsed), witness=final.witness)
+
+
+def _reopens(ctx: ItemContext, line: str, answer: Any) -> bool:
+    """Whether a line of prose after a positive answer reopens it: it says there is no solution, or it gives a value of
+    its own ("x2=T would also work" when the answer has x2=F, "v3: 2"; an unknown name; on knapsack an item the answer
+    leaves out; on the atoms formats any atom). Such a reply is left unread."""
+    kind = ctx.fmt.kind
+    if kind in _WITNESS_KINDS and _NEGATIVE.search(line):
+        return True
+    if kind in ("ans_col", "ans_sat"):
+        if kind == "ans_col":
+            pairs = _pair_rx(ctx, rf"{_value_word_rx(ctx.fmt)}-?\d+", _name_word_rx(ctx.fmt)).findall(line)
+            convert = lambda v: int(re.search(r"-?\d+$", v).group(0))  # noqa: E731
+        else:
+            pairs = _pair_rx(ctx, r"(?:TRUE|FALSE|T|F|1|0)").findall(line)
+            convert = lambda v: v.upper() in ("T", "TRUE", "1")  # noqa: E731
+        for raw, val in pairs:
+            name = ctx.name_map.get(raw.lower())
+            if name is None or not isinstance(answer, dict) or answer.get(name) != convert(val):
+                return True
+        return False
+    if kind == "ans_true_atoms":
+        return bool(re.search(rf"(?i)(?<![\w.])(?:{_atom_scheme(ctx)})(?![\w])", line)) if not _numeric_atoms(ctx) else bool(
+            re.search(r"(?<![\w.])-?\d+(?:\s+-?\d+)+", line))
+    if kind == "ans_knap":
+        names = re.findall(r"(?<![A-Za-z])([A-Z])(?![A-Za-z])", line) if all(len(n) == 1 for n in ctx.names) else \
+            re.findall(rf"(?<![\w])({ctx.name_pattern})(?![\w])", line, flags=re.I)
+        return any(ctx.name_map.get(n.lower()) not in answer for n in names if ctx.name_map.get(n.lower()))
+    return False
+
+
+def _default_for_rest(ctx: ItemContext, text: str, strict: Parse) -> Parse | None:
+    """A C SAT assignment that names some variables and gives the rest one value ("x20=T, x34=T, all other variables
+    =F"; seen live, gpt-oss on C E1), which the strict parse leaves partial: complete, when the final answer block holds
+    one such clause, or several that agree, and its pairs name only known variables, none twice with two values.
+    Flagged `default_for_rest`."""
+    marks, _ = answer_markers(text)
+    if not marks:
+        return None
+    block = clean_block(text[marks[-1][1]:])
+    defaults = {v.upper() in ("T", "TRUE", "1") for v in _DEFAULT_REST.findall(block)}
+    if len(defaults) != 1:
+        return None
+    default = defaults.pop()
+    values: dict[str, bool] = {}
+    for raw, val in _pair_rx(ctx, r"(?:TRUE|FALSE|T|F|1|0)").findall(_DEFAULT_REST.sub(" ", block)):
+        name, b = ctx.name_map.get(raw.lower()), val.upper() in ("T", "TRUE", "1")
+        if name is None or values.setdefault(name, b) != b:
+            return None
+    if not values:
+        return None
+    flags = [f for f in strict.flags if f != "missing_only_fixed"] + ["default_for_rest"]
+    return Parse("ok", {n: values.get(n, default) for n in ctx.names}, flags=flags, answer_start=strict.answer_start,
+                 n_blocks=strict.n_blocks)
+
+
+def generous_parse(ctx: ItemContext, text: str, strict: Parse | None) -> Parse | None:
+    """A second reading of a reply the strict parse left unread (`strict` is its result: None when it found no answer
+    block). None keeps the strict result."""
+    if ctx.fmt.kind.startswith("json_"):
+        if strict is None or strict.status == "parse_fail":
+            res = _parse_json(ctx, text, generous=True)
+            return res if res is not None and res.status == "ok" else None
+        return None
+    if strict is not None and strict.status == "partial":
+        return _default_for_rest(ctx, text, strict) if ctx.fmt.kind == "ans_sat" else None
+    if strict is None or strict.status == "parse_fail":
+        return _generous_answer(ctx, text)
+    return None
 
 
 # --- validity and correctness ---------------------------------------------------------------------
@@ -1514,7 +1893,7 @@ def score_response(item: dict[str, Any], view: ResponseView, ctx: ItemContext | 
         category = "api_error"
         detail = view.error
     else:
-        result = parse(ctx, text)
+        strict = result = parse(ctx, text)
         if result is None:
             tail = text[-600:]
             if not text.strip():
@@ -1529,6 +1908,13 @@ def score_response(item: dict[str, Any], view: ResponseView, ctx: ItemContext | 
                 result = Parse("parse_fail", detail="no answer block")
                 if ctx.fmt.kind == "ans_tfu" and _TFU_OPEN.search(tail):
                     result.flags.append("undetermined_without_answer_line")
+        # scorer-1.14.0: a finished reply the strict parse leaves a parse failure (or a partial C SAT assignment) is read
+        # again, generously; the strict reading of every other reply stands
+        if (not truncated and text.strip() and not (view.finish_reason == "content_filter" or view.refusal)
+                and ((result.status == "parse_fail" and not _REFUSAL.search(text)) or result.status == "partial")):
+            generous = generous_parse(ctx, text, strict)
+            if generous is not None:
+                result = generous
         category, detail = result.status, result.detail
         if truncated:
             category = "truncated"

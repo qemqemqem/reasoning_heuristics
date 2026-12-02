@@ -31,9 +31,9 @@
     "answered": 659,
     "answered_pct": 99.8,
     "forced": 660,
-    "parsed": 633,
-    "parsed_pct": 95.9,
-    "parsed_pct_without_provider_empty": 95.9,
+    "parsed": 641,
+    "parsed_pct": 97.1,
+    "parsed_pct_without_provider_empty": 97.1,
     "provider_empty": 0,
     "renewed_reasoning": 0,
     "still_writing": 1
@@ -92,16 +92,16 @@
    },
    "done": {
     "forced": 138,
-    "natural_ok": 136,
-    "parsed": 136,
+    "natural_ok": 138,
+    "parsed": 138,
     "renewed_reasoning": 0,
-    "repeat_pairs_both_ok": 67,
-    "repeat_pct": 94.0,
-    "repeat_same_answer": 63,
-    "same_answer": 127,
-    "same_answer_pct": 93.4,
-    "same_correctness": 132,
-    "same_correctness_pct": 97.1
+    "repeat_pairs_both_ok": 69,
+    "repeat_pct": 94.2,
+    "repeat_same_answer": 65,
+    "same_answer": 131,
+    "same_answer_pct": 94.9,
+    "same_correctness": 136,
+    "same_correctness_pct": 98.6
    }
   }
  },
@@ -110,7 +110,7 @@
   "cut/2026-11-18-budget-dev-gpt-oss-20b-thinking-high": {
    "answered": 198,
    "forced": 198,
-   "parsed": 194,
+   "parsed": 196,
    "provider_empty": 0,
    "renewed_reasoning": 0,
    "still_writing": 0
@@ -126,7 +126,7 @@
   "cut/2026-11-18-dev-gpt-oss-20b-thinking-high": {
    "answered": 461,
    "forced": 462,
-   "parsed": 439,
+   "parsed": 445,
    "provider_empty": 0,
    "renewed_reasoning": 0,
    "still_writing": 1
@@ -220,16 +220,16 @@
   },
   "done/2026-11-18-dev-qwen3-32b-thinking-high": {
    "forced": 138,
-   "natural_ok": 136,
-   "parsed": 136,
+   "natural_ok": 138,
+   "parsed": 138,
    "renewed_reasoning": 0,
-   "repeat_pairs_both_ok": 67,
-   "repeat_pct": 94.0,
-   "repeat_same_answer": 63,
-   "same_answer": 127,
-   "same_answer_pct": 93.4,
-   "same_correctness": 132,
-   "same_correctness_pct": 97.1
+   "repeat_pairs_both_ok": 69,
+   "repeat_pct": 94.2,
+   "repeat_same_answer": 65,
+   "same_answer": 131,
+   "same_answer_pct": 94.9,
+   "same_correctness": 136,
+   "same_correctness_pct": 98.6
   }
  }
 }

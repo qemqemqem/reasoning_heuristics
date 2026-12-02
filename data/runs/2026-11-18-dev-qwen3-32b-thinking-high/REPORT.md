@@ -8,7 +8,7 @@ Descriptive summary, written by `python -m reasoning_heuristics.evals.score`. No
 - **Items:** 1270 (data/items/dev/AH_E1_dev_s1.jsonl.gz, data/items/dev/AH_E2_dev_s1.jsonl.gz, data/items/dev/AH_E5_dev_s1.jsonl.gz, data/items/dev/AH_E8_dev_s1.jsonl.gz, data/items/dev/B4C4_E1_dev_s1.jsonl.gz, data/items/dev/B4C4_E2_dev_s1.jsonl.gz, data/items/dev/C_E1_dev_s1.jsonl.gz, data/items/dev/C_E2_dev_s1.jsonl.gz, data/items/dev/C_E3_dev_s1.jsonl.gz, data/items/dev/C_E5_dev_s1.jsonl.gz); skipped {'excluded_eval': 60, 'unsupported': 0, 'not_included': 0}.
 - **Status:** complete; 1270 responses, 0 failed calls, 100 from cache.
 - **Spend:** $2.2600 API-reported over 2 invocation(s) (last cap $5.86; dry-run estimate $2.18, worst case $9.38).
-- **Code:** git `12095bc719ce00f4d3ff50c8e7f73dc16c37054a`; scorer `scorer-1.5.1` at `34f2a739e3b2b71721f4ec75aa792469f382b395`.
+- **Code:** git `12095bc719ce00f4d3ff50c8e7f73dc16c37054a`; scorer `scorer-1.14.0` at `45fa3232b04120c97230f732e158f0168ae5cdb8`.
 
 ## Response categories
 
@@ -19,13 +19,13 @@ Correct is among `ok` responses only; the other categories are never counted as 
 | A/H | E1 | 70 | 65 | 0 | 0 | 0 | 5 | 50/65 (77%) |
 | A/H | E2 | 120 | 107 | 0 | 0 | 0 | 13 | 77/107 (72%) |
 | A/H | E5 | 85 | 83 | 0 | 0 | 1 | 1 | 61/83 (73%) |
-| B4/C4 | E1 | 140 | 138 | 2 | 0 | 0 | 0 | 138/138 (100%) |
+| B4/C4 | E1 | 140 | 140 | 0 | 0 | 0 | 0 | 140/140 (100%) |
 | B4/C4 | E2 | 240 | 240 | 0 | 0 | 0 | 0 | 240/240 (100%) |
 | C | E1 | 60 | 60 | 0 | 0 | 0 | 0 | 42/60 (70%) |
-| C | E2 | 200 | 194 | 4 | 0 | 0 | 2 | 105/194 (54%) |
-| C | E3 | 270 | 260 | 5 | 1 | 0 | 4 | 207/260 (80%) |
-| C | E5 | 85 | 82 | 2 | 0 | 0 | 1 | 50/82 (61%) |
-| **All** | | **1270** | **1229** | **13** | **1** | **1** | **26** | **970/1229 (79%)** |
+| C | E2 | 200 | 198 | 0 | 0 | 0 | 2 | 107/198 (54%) |
+| C | E3 | 270 | 265 | 0 | 1 | 0 | 4 | 210/265 (79%) |
+| C | E5 | 85 | 83 | 1 | 0 | 0 | 1 | 51/83 (61%) |
+| **All** | | **1270** | **1241** | **1** | **1** | **1** | **26** | **978/1241 (79%)** |
 
 ## Tokens per response
 
@@ -60,7 +60,7 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 
 ## Visible text before the answer
 
-`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 151, max 15,449; 468 responses (37%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
+`pre_answer_tokens` (proxy tokens of visible content before the final answer block): median 0, mean 150, max 15,449; 466 responses (37%) have more than 20. In the direct condition these are responses that worked in the visible output and may need flagging or exclusion.
 
 ## Parse flags
 
@@ -71,31 +71,24 @@ API-reported. Completion tokens include reasoning tokens. Truncated responses co
 | `positional_values` | 16 |
 | `witness_malformed` | 7 |
 | `extra_text_in_block` | 7 |
+| `no_answer_label` | 7 |
+| `label_variant` | 4 |
 | `fenced_answer_no_marker` | 4 |
 | `witness_missing` | 3 |
 | `answer_blocks_disagree` | 2 |
+| `answer_repeated` | 2 |
+| `trailing_remark` | 2 |
 | `witness_partial` | 1 |
 | `order_differs_from_requested` | 1 |
+| `answer_before_marker` | 1 |
 
 ## Responses that are not ok (first 25, for checking the scorer)
 
 | Item | Category | Detail |
 |---|---|---|
 | `AH-E5-7044bcf4a8-COL-COL_I+R` | partial | missing 1: Gil |
-| `B4C4-E1-df3d3da2eb-M-M2·CD·MC` | parse_fail | no answer block |
-| `B4C4-E1-4c7763ff06-V-V1·CD·MC` | parse_fail | no answer block |
-| `C-E2-4d97257e50-COL_DSATUR-vs-LF_BASE` | parse_fail | no answer block |
-| `C-E2-d390a4f3b2-COL_DSATUR-vs-LF_D(DSATUR_LF)` | parse_fail | no answer block |
-| `C-E2-1ea790987a-KNAP_RATIO-vs-VALUE_G-ONLY` | parse_fail | no answer block |
-| `C-E2-f45cf49a26-KNAP_RATIO-vs-DIFF_D(RATIO_DIFF)` | parse_fail | no answer block |
-| `C-E3-a27fc7978c-d=2_CRITICAL_I` | parse_fail | no answer block |
-| `C-E3-337e67cdbd-d=2_PLACEBO_U-REV` | parse_fail | no answer block |
 | `C-E3-8edbf52414-d=3_CRITICAL_I` | declared_impossible | no answer block; neither |
-| `C-E3-9a0cd44b4d-d=3_BASE_I` | parse_fail | no answer block |
-| `C-E3-9a0cd44b4d-d=3_PLACEBO_U-LIST` | parse_fail | no `vertex: value` pairs: 'All vertices have been successfully colored with one of three colors such that no two adjacent vertices share the |
-| `C-E3-0d95f6520b-d=8_BASE_U-REV` | parse_fail | no answer block |
 | `C-E5-5d2f33a016-STATE_SAT_s2` | parse_fail | no answer block |
-| `C-E5-3d0c055cdd-ENT_FAIL_ORDER-A` | parse_fail | no answer block |
 
 ## Truncation by cell (censored, SCOPE §6 rule 2)
 

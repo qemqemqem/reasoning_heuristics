@@ -6,7 +6,7 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 
 | Unit | Budget | Items | Within budget | Forced | Answered | Parsed | Correct | Accuracy | No room | Missing | Natural correct |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| all units | k1024 | 115 | 13 | 102 | 102 | 100 | 44 | 0.383 | 0 | 0 | 87 |
+| all units | k1024 | 115 | 13 | 102 | 102 | 101 | 44 | 0.383 | 0 | 0 | 87 |
 | all units | k2048 | 115 | 17 | 98 | 98 | 97 | 51 | 0.444 | 0 | 0 | 87 |
 | all units | k4096 | 115 | 33 | 82 | 82 | 80 | 60 | 0.522 | 0 | 0 | 87 |
 | all units | k8192 | 115 | 39 | 76 | 76 | 75 | 67 | 0.583 | 0 | 0 | 87 |
@@ -46,7 +46,7 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 | A/H E5 COL | k4096 | 5 | 0 | 5 | 5 | 4 | 2 | 0.400 | 0 | 0 | 5 |
 | A/H E5 COL | k8192 | 5 | 2 | 3 | 3 | 3 | 3 | 0.600 | 0 | 0 | 5 |
 | A/H E5 COL | k16384 | 5 | 4 | 1 | 1 | 1 | 4 | 0.800 | 0 | 0 | 5 |
-| A/H E5 ENT | k1024 | 5 | 0 | 5 | 5 | 4 | 1 | 0.200 | 0 | 0 | 5 |
+| A/H E5 ENT | k1024 | 5 | 0 | 5 | 5 | 5 | 1 | 0.200 | 0 | 0 | 5 |
 | A/H E5 ENT | k2048 | 5 | 0 | 5 | 5 | 5 | 3 | 0.600 | 0 | 0 | 5 |
 | A/H E5 ENT | k4096 | 5 | 4 | 1 | 1 | 1 | 4 | 0.800 | 0 | 0 | 5 |
 | A/H E5 ENT | k8192 | 5 | 4 | 1 | 1 | 1 | 4 | 0.800 | 0 | 0 | 5 |
@@ -131,11 +131,11 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 
 | Unit | Budget | Items | Within budget | Forced | Answered | Parsed | Correct | Accuracy | No room | Missing | Natural correct |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| all units | k1024 | 115 | 7 | 108 | 104 | 94 | 36 | 0.313 | 0 | 0 | 70 |
-| all units | k2048 | 115 | 14 | 101 | 99 | 93 | 42 | 0.365 | 0 | 0 | 70 |
-| all units | k4096 | 115 | 22 | 93 | 92 | 86 | 49 | 0.426 | 0 | 0 | 70 |
-| all units | k8192 | 115 | 32 | 83 | 83 | 81 | 58 | 0.504 | 0 | 0 | 70 |
-| all units | k16384 | 115 | 48 | 67 | 66 | 62 | 75 | 0.652 | 0 | 0 | 70 |
+| all units | k1024 | 115 | 7 | 108 | 104 | 95 | 36 | 0.313 | 0 | 0 | 70 |
+| all units | k2048 | 115 | 14 | 101 | 99 | 94 | 43 | 0.374 | 0 | 0 | 70 |
+| all units | k4096 | 115 | 22 | 93 | 92 | 89 | 50 | 0.435 | 0 | 0 | 70 |
+| all units | k8192 | 115 | 32 | 83 | 83 | 82 | 58 | 0.504 | 0 | 0 | 70 |
+| all units | k16384 | 115 | 48 | 67 | 66 | 63 | 75 | 0.652 | 0 | 0 | 70 |
 | A/H E1 COL | k1024 | 5 | 0 | 5 | 5 | 5 | 1 | 0.200 | 0 | 0 | 1 |
 | A/H E1 COL | k2048 | 5 | 0 | 5 | 5 | 5 | 4 | 0.800 | 0 | 0 | 1 |
 | A/H E1 COL | k4096 | 5 | 0 | 5 | 5 | 5 | 2 | 0.400 | 0 | 0 | 1 |
@@ -172,7 +172,7 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 | A/H E5 COL | k8192 | 5 | 2 | 3 | 3 | 2 | 2 | 0.400 | 0 | 0 | 4 |
 | A/H E5 COL | k16384 | 5 | 2 | 3 | 3 | 2 | 3 | 0.600 | 0 | 0 | 4 |
 | A/H E5 ENT | k1024 | 5 | 0 | 5 | 5 | 3 | 0 | 0.000 | 0 | 0 | 5 |
-| A/H E5 ENT | k2048 | 5 | 0 | 5 | 5 | 3 | 0 | 0.000 | 0 | 0 | 5 |
+| A/H E5 ENT | k2048 | 5 | 0 | 5 | 5 | 4 | 1 | 0.200 | 0 | 0 | 5 |
 | A/H E5 ENT | k4096 | 5 | 0 | 5 | 5 | 4 | 4 | 0.800 | 0 | 0 | 5 |
 | A/H E5 ENT | k8192 | 5 | 2 | 3 | 3 | 3 | 5 | 1.000 | 0 | 0 | 5 |
 | A/H E5 ENT | k16384 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
@@ -210,20 +210,20 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 | C E2 3-SAT | k2048 | 5 | 0 | 5 | 4 | 4 | 1 | 0.200 | 0 | 0 | 1 |
 | C E2 3-SAT | k4096 | 5 | 0 | 5 | 5 | 5 | 1 | 0.200 | 0 | 0 | 1 |
 | C E2 3-SAT | k8192 | 5 | 0 | 5 | 5 | 5 | 1 | 0.200 | 0 | 0 | 1 |
-| C E2 3-SAT | k16384 | 5 | 0 | 5 | 5 | 4 | 0 | 0.000 | 0 | 0 | 1 |
+| C E2 3-SAT | k16384 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 1 |
 | C E2 colouring | k1024 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 4 |
 | C E2 colouring | k2048 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 4 |
 | C E2 colouring | k4096 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 4 |
 | C E2 colouring | k8192 | 5 | 0 | 5 | 5 | 5 | 2 | 0.400 | 0 | 0 | 4 |
 | C E2 colouring | k16384 | 5 | 4 | 1 | 1 | 1 | 4 | 0.800 | 0 | 0 | 4 |
-| C E2 knapsack | k1024 | 5 | 0 | 5 | 5 | 4 | 1 | 0.200 | 0 | 0 | 0 |
+| C E2 knapsack | k1024 | 5 | 0 | 5 | 5 | 5 | 1 | 0.200 | 0 | 0 | 0 |
 | C E2 knapsack | k2048 | 5 | 0 | 5 | 5 | 5 | 2 | 0.400 | 0 | 0 | 0 |
-| C E2 knapsack | k4096 | 5 | 0 | 5 | 4 | 3 | 0 | 0.000 | 0 | 0 | 0 |
-| C E2 knapsack | k8192 | 5 | 0 | 5 | 5 | 4 | 0 | 0.000 | 0 | 0 | 0 |
+| C E2 knapsack | k4096 | 5 | 0 | 5 | 4 | 4 | 1 | 0.200 | 0 | 0 | 0 |
+| C E2 knapsack | k8192 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 0 |
 | C E2 knapsack | k16384 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 0 |
 | C E3 colouring (gadget) | k1024 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 1 |
 | C E3 colouring (gadget) | k2048 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 1 |
-| C E3 colouring (gadget) | k4096 | 5 | 0 | 5 | 5 | 3 | 0 | 0.000 | 0 | 0 | 1 |
+| C E3 colouring (gadget) | k4096 | 5 | 0 | 5 | 5 | 5 | 0 | 0.000 | 0 | 0 | 1 |
 | C E3 colouring (gadget) | k8192 | 5 | 0 | 5 | 5 | 5 | 1 | 0.200 | 0 | 0 | 1 |
 | C E3 colouring (gadget) | k16384 | 5 | 1 | 4 | 4 | 3 | 1 | 0.200 | 0 | 0 | 1 |
 | C E5 3-SAT | k1024 | 5 | 0 | 5 | 5 | 4 | 0 | 0.000 | 0 | 0 | 0 |
@@ -381,11 +381,11 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 
 | Unit | Budget | Items | Within budget | Forced | Answered | Parsed | Correct | Accuracy | No room | Missing | Natural correct |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| all units | k1024 | 115 | 14 | 101 | 99 | 98 | 42 | 0.365 | 0 | 0 | 82 |
-| all units | k2048 | 115 | 25 | 90 | 89 | 89 | 50 | 0.435 | 0 | 0 | 82 |
-| all units | k4096 | 115 | 32 | 83 | 81 | 81 | 61 | 0.530 | 0 | 0 | 82 |
-| all units | k8192 | 115 | 45 | 70 | 69 | 68 | 72 | 0.626 | 0 | 0 | 82 |
-| all units | k16384 | 115 | 84 | 31 | 31 | 31 | 81 | 0.704 | 0 | 0 | 82 |
+| all units | k1024 | 115 | 14 | 101 | 99 | 99 | 42 | 0.365 | 0 | 0 | 83 |
+| all units | k2048 | 115 | 25 | 90 | 89 | 89 | 51 | 0.444 | 0 | 0 | 83 |
+| all units | k4096 | 115 | 32 | 83 | 81 | 81 | 62 | 0.539 | 0 | 0 | 83 |
+| all units | k8192 | 115 | 45 | 70 | 69 | 68 | 73 | 0.635 | 0 | 0 | 83 |
+| all units | k16384 | 115 | 84 | 31 | 31 | 31 | 82 | 0.713 | 0 | 0 | 83 |
 | A/H E1 COL | k1024 | 5 | 0 | 5 | 5 | 5 | 3 | 0.600 | 0 | 0 | 4 |
 | A/H E1 COL | k2048 | 5 | 0 | 5 | 5 | 5 | 3 | 0.600 | 0 | 0 | 4 |
 | A/H E1 COL | k4096 | 5 | 0 | 5 | 5 | 5 | 2 | 0.400 | 0 | 0 | 4 |
@@ -421,7 +421,7 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 | A/H E5 COL | k4096 | 5 | 0 | 5 | 5 | 5 | 3 | 0.600 | 0 | 0 | 3 |
 | A/H E5 COL | k8192 | 5 | 3 | 2 | 2 | 2 | 3 | 0.600 | 0 | 0 | 3 |
 | A/H E5 COL | k16384 | 5 | 5 | 0 | 0 | 0 | 3 | 0.600 | 0 | 0 | 3 |
-| A/H E5 ENT | k1024 | 5 | 0 | 5 | 5 | 4 | 3 | 0.600 | 0 | 0 | 5 |
+| A/H E5 ENT | k1024 | 5 | 0 | 5 | 5 | 5 | 3 | 0.600 | 0 | 0 | 5 |
 | A/H E5 ENT | k2048 | 5 | 2 | 3 | 3 | 3 | 5 | 1.000 | 0 | 0 | 5 |
 | A/H E5 ENT | k4096 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
 | A/H E5 ENT | k8192 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
@@ -496,8 +496,8 @@ Written by `analysis/budget_sweep.py` from the committed budget-forcing passes (
 | C E5 colouring (k=3, partial colouring given) | k4096 | 5 | 2 | 3 | 3 | 3 | 5 | 1.000 | 0 | 0 | 5 |
 | C E5 colouring (k=3, partial colouring given) | k8192 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
 | C E5 colouring (k=3, partial colouring given) | k16384 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
-| C E5 propositional entailment | k1024 | 5 | 3 | 2 | 2 | 2 | 5 | 1.000 | 0 | 0 | 4 |
-| C E5 propositional entailment | k2048 | 5 | 5 | 0 | 0 | 0 | 4 | 0.800 | 0 | 0 | 4 |
-| C E5 propositional entailment | k4096 | 5 | 5 | 0 | 0 | 0 | 4 | 0.800 | 0 | 0 | 4 |
-| C E5 propositional entailment | k8192 | 5 | 5 | 0 | 0 | 0 | 4 | 0.800 | 0 | 0 | 4 |
-| C E5 propositional entailment | k16384 | 5 | 5 | 0 | 0 | 0 | 4 | 0.800 | 0 | 0 | 4 |
+| C E5 propositional entailment | k1024 | 5 | 3 | 2 | 2 | 2 | 5 | 1.000 | 0 | 0 | 5 |
+| C E5 propositional entailment | k2048 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
+| C E5 propositional entailment | k4096 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
+| C E5 propositional entailment | k8192 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
+| C E5 propositional entailment | k16384 | 5 | 5 | 0 | 0 | 0 | 5 | 1.000 | 0 | 0 | 5 |
