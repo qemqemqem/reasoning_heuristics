@@ -19,6 +19,11 @@ for step in "$@"; do
       --units 'C_E2/colouring;C_E2/knapsack;AH_E5/SAT' $REC --out $OUT/recovery_pc20_KEQ-r.json ;;
     recovery-pc40) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc40 --label pc40 \
       --units 'C_E5/3-SAT (partial assignment given)' $REC --out $OUT/recovery_pc40_KEQ-r.json ;;
+    # the same pc20 run split by cost: A/H E5 SAT (100 items) is light, colouring and knapsack (300 items each) heavy
+    recovery-pc20-light) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
+      --label pc20 --units 'AH_E5/SAT' $REC --out $OUT/recovery_pc20_ah_KEQ-r.json ;;
+    recovery-pc20-heavy) nice -n 10 python -m reasoning_heuristics.identify.recovery per-item --items data/items/pc20 \
+      --label pc20 --units 'C_E2/colouring;C_E2/knapsack' $REC --out $OUT/recovery_pc20_c_KEQ-r.json ;;
     *) echo "unknown step $step"; exit 2 ;;
   esac
   echo "=== $(date +%T) done $step (exit $?)"

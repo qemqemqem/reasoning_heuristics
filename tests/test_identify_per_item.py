@@ -381,3 +381,13 @@ def test_point_estimate_keeps_the_best_alpha_start(knapsack_unit):
     best = em(T).loglik[0]
     for u in ALPHA_STARTS + (-6.0, 2.0):
         assert best >= em_general(T, init={"log_alpha": np.array([u])}).loglik[0] - 1e-6
+
+
+def test_per_item_doc_tables_match_the_committed_results():
+    """docs/PER_ITEM_LIKELIHOOD.md's tables are what analysis/per_item_eval.py makes from analysis/out/per_item/."""
+    import subprocess
+    import sys
+
+    r = subprocess.run([sys.executable, str(ROOT / "analysis" / "per_item_eval.py"), "tables", "--check"],
+                       capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr
