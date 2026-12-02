@@ -19,6 +19,12 @@ rate, a free kernel over the tensors' cells, and the strata q's probabilities an
 mass as further M-steps (all closed form). The default model never reaches it, so its results are
 unchanged.
 
+**Per-item strategies** (docs/PER_ITEM_LIKELIHOOD.md): when the tensors carry `per_item`
+(`UnitModel(per_item=True)`), an item's repeated samples share a strategy distribution
+theta ~ Dirichlet(alpha pi(x)) instead of being independent draws; `_PerItemStepper` sums the
+Polya urn exactly over the set partitions of each item's samples and estimates log alpha by one
+more M-step. One sample per item is the current likelihood; alpha -> infinity is independent draws.
+
 **Feature-dependent weights** (family I, strategy selection): `fit_softmax` fits
 pi_h(x) = softmax_h(beta_h . phi(x)) over the available members and q (q is the reference, beta_0 = 0),
 with a small ridge on beta, by L-BFGS on the marginal likelihood; the constant model is the special
