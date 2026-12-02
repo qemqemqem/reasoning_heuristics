@@ -43,6 +43,8 @@ OUTPUT_TOKENS: dict[tuple[str, str, str], tuple[int, int]] = {
     # 1,600 : 900 items); direct sizes as for E1 / E2
     ("A/H", "E3", "SAT"): (15000, 60), ("A/H", "E3", "COL"): (12000, 150), ("A/H", "E4", "ENT"): (7300, 10),
     ("A/H", "E9", "SAT"): (15000, 60),
+    # A/H E10 is not in §7: our assumption, below E5's rows (famous instances are small: n <= 14, <= 5 items)
+    ("A/H", "E10", "COL"): (6000, 120), ("A/H", "E10", "KNAP"): (4000, 30),
     # docs/verticals/C_constructive.md cost table (BE; ND = no thinking)
     ("C", "E1", "COL"): (7000, 100), ("C", "E1", "SAT"): (10000, 100),
     ("C", "E2", "COL"): (7000, 100), ("C", "E2", "SAT"): (11000, 100), ("C", "E2", "KNAP"): (6000, 70),

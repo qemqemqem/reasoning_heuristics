@@ -1,0 +1,45 @@
+{
+ "vertical": "A/H",
+ "eval_id": "E10",
+ "tier": "smoke",
+ "seed": 1,
+ "per_cell": 1,
+ "params": {},
+ "cells": [
+  "COL/original/named/standard",
+  "COL/original/named/random",
+  "COL/original/anonymous/standard",
+  "COL/original/anonymous/random",
+  "COL/edited/named/standard",
+  "COL/edited/named/random",
+  "COL/edited/anonymous/standard",
+  "COL/edited/anonymous/random",
+  "KNAP/original/named/standard",
+  "KNAP/original/named/random",
+  "KNAP/original/anonymous/standard",
+  "KNAP/original/anonymous/random",
+  "KNAP/edited/named/standard",
+  "KNAP/edited/named/random",
+  "KNAP/edited/anonymous/standard",
+  "KNAP/edited/anonymous/random"
+ ],
+ "generation": {
+  "attempts": 2,
+  "accepted": 2,
+  "rejections": {},
+  "sets_per_famous_instance": {
+   "CLRS": 1,
+   "K33": 1
+  },
+  "catalogue": "split"
+ },
+ "path": "data/items/smoke/AH_E10_smoke_s1.jsonl",
+ "validation": {
+  "items": 16,
+  "sets": 2,
+  "items_passed": 16,
+  "pass_rate": 1.0,
+  "failures": [],
+  "lineage_known_gaps": {}
+ }
+}
