@@ -51,7 +51,7 @@ Members (E §1.3; the round indexing is the doc's):
   preference questions) or the exact answer, the coin when the misread frees the target (readout
   "answer", for backbone questions), averaged over `runs` seeded single misreads (one literal
   occurrence, uniform, has its sign flipped); a misread that makes the formula unsatisfiable
-  sends its run to other.
+  leaves no value to read and gives the coin (the value channel has no "other" answer for it).
 - `RANDOM` (coin), `ALWAYS-TRUE` (A1), `PRIMACY` / `RECENCY` (A2: the sign of the target's
   first / last mention in the printed clauses).
 
@@ -884,14 +884,11 @@ def _misread_dist(cnf: CNF, v: int, runs: int, readout: str, seed: int) -> tuple
         c[k] = -c[k]
         misread = cnf.with_clauses([*cnf.clauses[:i], tuple(c), *cnf.clauses[i + 1:]])
         p = exact_marginal(misread, v) if readout == "marginal" else exact_answer_p(misread, v)
-        if p is None:
+        if p is None:  # the misread formula has no solution, so no value to read: the coin
             unsat += 1
-        else:
-            pt += p
-    dist = {"True": pt / runs, "False": (runs - unsat - pt) / runs}
-    if unsat:
-        dist["_other"] = unsat / runs
-    return tuple(dist.items()), int(unsat)
+            p = 0.5
+        pt += p
+    return (("True", pt / runs), ("False", (runs - pt) / runs)), int(unsat)
 
 
 @member("RANDOM/value", "H", SAT, "uninformative trace; answer unrelated to any designed factor", deterministic=False)
