@@ -107,7 +107,7 @@ TFU_WORDS = ("TRUE", "FALSE", "UNDETERMINED")
 
 
 class UnsupportedItem(ValueError):
-    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7 and C E6 specs)."""
+    """An item the runner cannot send as a plain prompt (A/H E8, B4/C4 E7, C E6 and E E6 specs)."""
 
 
 @dataclass(frozen=True)
@@ -128,6 +128,9 @@ def answer_format(item: dict[str, Any]) -> AnswerFormat:
     m = ENT_MC_FORMAT.fullmatch(fmt)
     if m:
         return AnswerFormat("json_ent_mc", labels=m.group(1))
+    if fmt.startswith("sat_json (forced prefix"):
+        raise UnsupportedItem(f"{item['item_id']}: an E E6 forced-prefix spec; it needs a runner that prefills the answer "
+                              "with params.forced_prefix")
     if fmt.startswith("sat_json (forced"):
         raise UnsupportedItem(f"{item['item_id']}: an E8 spec; it needs the model's earlier response (ah_e8.materialise)")
     if fmt.endswith("(E7 continuation spec)"):
