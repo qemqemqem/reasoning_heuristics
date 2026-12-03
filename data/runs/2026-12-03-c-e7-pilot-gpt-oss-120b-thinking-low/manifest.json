@@ -1,0 +1,135 @@
+{
+  "run_id": "2026-12-03-c-e7-pilot-gpt-oss-120b-thinking-low",
+  "status": "complete",
+  "started_at": "2026-12-03T05:09:35Z",
+  "model_requested": "openai/gpt-oss-120b",
+  "condition": {
+    "name": "thinking",
+    "label": "thinking-low",
+    "effort": "low",
+    "max_tokens": 32768,
+    "system_prompt": null,
+    "reasoning": {
+      "effort": "low"
+    },
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 1.0
+    },
+    "prompt_suffix": ""
+  },
+  "provider_routing": {
+    "order": [
+      "deepinfra/bf16"
+    ],
+    "allow_fallbacks": false,
+    "require_parameters": true,
+    "quantizations": [
+      "bf16"
+    ]
+  },
+  "price": {
+    "prompt": 0.037,
+    "completion": 0.17,
+    "source": "--price"
+  },
+  "model_notes": "Reasoning cannot be turned off. Pinned to DeepInfra bf16 (it has no flex tier). DekaLLM bf16, the pin until 2026-12-02, was removed from OpenRouter that day (HTTP 404 'no endpoints found'; absent from the endpoints listing). Replaced by the cheapest endpoint with the same weights and precision. The 2026-12-02 smoke run probed it: no failed calls, reasoning tokens reported on every response, effort low honoured (median 323 reasoning tokens, as in the pilot), and DeepInfra passes raw prompts through (force.py). At the 2026-11-17 probe DeepInfra bf16 was degraded (status -5) and Crusoe bf16 answered at $0.25/M.",
+  "samples_per_item": 2,
+  "seed_base": null,
+  "items": {
+    "files": {
+      "data/items/c-e7-pilot/C_E7_dev_s1.jsonl.gz": "670353f99f2df912cbf9225862ec000506ca608e332ca2dfde369c1d7a3111ef"
+    },
+    "n_items": 480,
+    "skipped": {
+      "excluded_eval": 0,
+      "unsupported": 0,
+      "not_included": 0
+    },
+    "exclude_eval": [],
+    "include_eval": [],
+    "limit": null
+  },
+  "estimate": {
+    "cost_usd": 1.1616,
+    "worst_case_usd": 5.367,
+    "output_tokens": 6720000,
+    "prompt_tokens_proxy": 519264
+  },
+  "cap_usd": 0.32,
+  "cap_requested_usd": 0.32,
+  "budget_tag": "c-e7-pilot",
+  "budget_usd": 3.25,
+  "budget_spent_before_usd": 0.0,
+  "git": {
+    "sha": "f5fc5b732b8aaa34921c098cbf45b140458255d0",
+    "dirty": false,
+    "branch": "c-e7-pilot-runs"
+  },
+  "versions": {
+    "python": "3.12.12",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "reasoning_heuristics": "0.1.0",
+    "scorer": "scorer-1.14.0",
+    "tokenizer_proxy": "regex-digit-split-v1",
+    "python-sat": "1.9.dev23",
+    "pyetr": "1.0.0",
+    "numpy": "2.5.5",
+    "networkx": "3.7",
+    "jsonschema": "4.26.0"
+  },
+  "client": {
+    "timeout_s": 1800.0,
+    "max_attempts": 6,
+    "concurrency": 8
+  },
+  "notes": "",
+  "resumed_from": 0,
+  "key_usage": {
+    "before": {
+      "usage": 114.469887805,
+      "usage_daily": 1.155970913,
+      "limit": null,
+      "limit_remaining": null
+    },
+    "after": {
+      "usage": 117.540320989,
+      "usage_daily": 4.226404097,
+      "limit": null,
+      "limit_remaining": null
+    },
+    "delta_usd": 3.070433,
+    "note": "the key's own usage counter (GET /key); other users of the key move it too"
+  },
+  "stop_reason": null,
+  "finished_at": "2026-12-03T06:27:18Z",
+  "wall_s": 4662.5,
+  "models_returned": [
+    "openai/gpt-oss-120b"
+  ],
+  "system_fingerprints": [],
+  "providers_served": {
+    "DeepInfra": 960
+  },
+  "responses": 960,
+  "failed_calls": 0,
+  "cache_hits": 0,
+  "spend": {
+    "cap_usd": 0.32,
+    "spent_usd": 0.186519,
+    "calls": 960,
+    "refused_reservations": 0,
+    "calls_without_reported_cost": 0,
+    "failed_attempt_cost_usd": 0.0,
+    "failed_attempts_charged": 0,
+    "safety_factor": 1.25,
+    "price": {
+      "prompt": 0.037,
+      "completion": 0.17,
+      "source": "--price"
+    }
+  },
+  "charged_usd": 0.186519,
+  "charged_usd_all_invocations": 0.186519,
+  "api_reported_cost_usd_all_responses": 0.186519
+}
