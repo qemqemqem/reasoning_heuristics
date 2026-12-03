@@ -1,0 +1,214 @@
+{
+  "run_id": "2026-12-03-prereg-gpt-oss-120b-thinking-low",
+  "status": "complete",
+  "started_at": "2026-12-03T05:04:28Z",
+  "model_requested": "openai/gpt-oss-120b",
+  "condition": {
+    "name": "thinking",
+    "label": "thinking-low",
+    "effort": "low",
+    "max_tokens": 32768,
+    "system_prompt": null,
+    "reasoning": {
+      "effort": "low"
+    },
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 1.0
+    },
+    "prompt_suffix": ""
+  },
+  "provider_routing": {
+    "order": [
+      "deepinfra/bf16"
+    ],
+    "allow_fallbacks": false,
+    "require_parameters": true,
+    "quantizations": [
+      "bf16"
+    ]
+  },
+  "price": {
+    "prompt": 0.037,
+    "completion": 0.17,
+    "source": "OpenRouter endpoint listing, 2026-12-02; probed by the smoke run data/runs/2026-12-02-smoke-new-gpt-oss-*-thinking-low-deepinfra"
+  },
+  "model_notes": "Reasoning cannot be turned off. Pinned to DeepInfra bf16 (it has no flex tier). DekaLLM bf16, the pin until 2026-12-02, was removed from OpenRouter that day (HTTP 404 'no endpoints found'; absent from the endpoints listing). Replaced by the cheapest endpoint with the same weights and precision. The 2026-12-02 smoke run probed it: no failed calls, reasoning tokens reported on every response, effort low honoured (median 323 reasoning tokens, as in the pilot), and DeepInfra passes raw prompts through (force.py). At the 2026-11-17 probe DeepInfra bf16 was degraded (status -5) and Crusoe bf16 answered at $0.25/M.",
+  "samples_per_item": 2,
+  "seed_base": null,
+  "items": {
+    "files": {
+      "data/items/prereg-2026-12-02/C_E2-COL_dev_s20261202.jsonl.gz": "933a5a1ecc27f68675ae9aeab74a5221d31098da126f3c2055a9dd5547211472",
+      "data/items/prereg-2026-12-02/C_E1-COL_dev_s20261202.jsonl.gz": "ba918cc5322cfa9c632cc0072822a23507dd1e77fc0ee9f858405644624f206f",
+      "data/items/prereg-2026-12-02/I_E6-L_dev_s20261202.jsonl.gz": "17b9fe0dab9a9eb8e92a83f9264131e9c1d2a5ef6484bbb6e39175c67e7f6b39",
+      "data/items/prereg-2026-12-02/AH_E5-ENT_dev_s20261202.jsonl.gz": "b8b6174a2830a69b78d47a570da91708f8e7d5b2f41fd2917896eb39dd3ad1e1",
+      "data/items/prereg-2026-12-02/C_E5-COL_dev_s20261202.jsonl.gz": "abe7dbec1a230485ea521777117cd602cd9b5340e9aca396e08cc1e133c4030b",
+      "data/items/prereg-2026-12-02/C_E2-KNAP_dev_s20261202.jsonl.gz": "1613ab4ab05c8efa00328a3d860ce3f3eb7c4bdad6631aef58a5c42df4fb596a"
+    },
+    "n_items": 1780,
+    "skipped": {
+      "excluded_eval": 0,
+      "unsupported": 0,
+      "not_included": 0
+    },
+    "exclude_eval": [],
+    "include_eval": [],
+    "limit": null
+  },
+  "estimate": {
+    "cost_usd": 4.7049,
+    "worst_case_usd": 19.9053,
+    "output_tokens": 27240000,
+    "prompt_tokens_proxy": 2001824
+  },
+  "cap_usd": 2.02,
+  "cap_requested_usd": 2.02,
+  "budget_tag": "prereg-2026-12-02",
+  "budget_usd": 10.0,
+  "budget_spent_before_usd": 1.151682,
+  "git": {
+    "sha": "4db57fcec0123b2ca772189f8b144084b959d0d6",
+    "dirty": false,
+    "branch": "prereg-runs-2026-12-02"
+  },
+  "versions": {
+    "python": "3.12.12",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "reasoning_heuristics": "0.1.0",
+    "scorer": "scorer-1.14.0",
+    "tokenizer_proxy": "regex-digit-split-v1",
+    "python-sat": "1.9.dev23",
+    "pyetr": "1.0.0",
+    "numpy": "2.5.5",
+    "networkx": "3.7",
+    "jsonschema": "4.26.0"
+  },
+  "client": {
+    "timeout_s": 1800.0,
+    "max_attempts": 6,
+    "concurrency": 4
+  },
+  "notes": "",
+  "resumed_from": 3536,
+  "previous_invocations": [
+    {
+      "started_at": "2026-12-03T02:07:02Z",
+      "finished_at": "2026-12-03T05:04:01Z",
+      "status": "incomplete",
+      "stop_reason": null,
+      "git": {
+        "sha": "4db57fcec0123b2ca772189f8b144084b959d0d6",
+        "dirty": false,
+        "branch": "prereg-runs-2026-12-02"
+      },
+      "versions": {
+        "python": "3.12.12",
+        "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+        "reasoning_heuristics": "0.1.0",
+        "scorer": "scorer-1.14.0",
+        "tokenizer_proxy": "regex-digit-split-v1",
+        "python-sat": "1.9.dev23",
+        "pyetr": "1.0.0",
+        "numpy": "2.5.5",
+        "networkx": "3.7",
+        "jsonschema": "4.26.0"
+      },
+      "cap_usd": 2.02,
+      "charged_usd": 0.688015,
+      "spend": {
+        "cap_usd": 2.02,
+        "spent_usd": 0.688015,
+        "calls": 3536,
+        "refused_reservations": 0,
+        "calls_without_reported_cost": 0,
+        "failed_attempt_cost_usd": 0.0,
+        "failed_attempts_charged": 0,
+        "safety_factor": 1.25,
+        "price": {
+          "prompt": 0.037,
+          "completion": 0.17,
+          "source": "OpenRouter endpoint listing, 2026-12-02; probed by the smoke run data/runs/2026-12-02-smoke-new-gpt-oss-*-thinking-low-deepinfra"
+        }
+      },
+      "responses": 3536,
+      "failed_calls": 24,
+      "resumed_from": 0,
+      "providers_served": {
+        "DeepInfra": 3536
+      },
+      "models_returned": [
+        "openai/gpt-oss-120b"
+      ],
+      "key_usage": {
+        "before": {
+          "usage": 113.324311153,
+          "usage_daily": 0.010394261,
+          "limit": null,
+          "limit_remaining": null
+        },
+        "after": {
+          "usage": 114.461952168,
+          "usage_daily": 1.148035276,
+          "limit": null,
+          "limit_remaining": null
+        },
+        "delta_usd": 1.137641,
+        "note": "the key's own usage counter (GET /key); other users of the key move it too"
+      },
+      "wall_s": 10618.8,
+      "client": {
+        "timeout_s": 1800.0,
+        "max_attempts": 6,
+        "concurrency": 16
+      },
+      "notes": ""
+    }
+  ],
+  "key_usage": {
+    "before": {
+      "usage": 114.465194528,
+      "usage_daily": 1.151277636,
+      "limit": null,
+      "limit_remaining": null
+    },
+    "after": {
+      "usage": 114.468517578,
+      "usage_daily": 1.154600686,
+      "limit": null,
+      "limit_remaining": null
+    },
+    "delta_usd": 0.003323,
+    "note": "the key's own usage counter (GET /key); other users of the key move it too"
+  },
+  "stop_reason": null,
+  "finished_at": "2026-12-03T05:07:56Z",
+  "wall_s": 207.2,
+  "models_returned": [
+    "openai/gpt-oss-120b"
+  ],
+  "system_fingerprints": [],
+  "providers_served": {
+    "DeepInfra": 3560
+  },
+  "responses": 3560,
+  "failed_calls": 0,
+  "cache_hits": 0,
+  "spend": {
+    "cap_usd": 2.02,
+    "spent_usd": 0.00429,
+    "calls": 24,
+    "refused_reservations": 0,
+    "calls_without_reported_cost": 0,
+    "failed_attempt_cost_usd": 0.0,
+    "failed_attempts_charged": 0,
+    "safety_factor": 1.25,
+    "price": {
+      "prompt": 0.037,
+      "completion": 0.17,
+      "source": "OpenRouter endpoint listing, 2026-12-02; probed by the smoke run data/runs/2026-12-02-smoke-new-gpt-oss-*-thinking-low-deepinfra"
+    }
+  },
+  "charged_usd": 0.00429,
+  "charged_usd_all_invocations": 0.692305,
+  "api_reported_cost_usd_all_responses": 0.692305
+}
