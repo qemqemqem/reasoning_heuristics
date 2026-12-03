@@ -144,3 +144,14 @@ def test_permutation_pvalues():
     p_up, _ = SO.perm_pvalues(np.array([[1.0, -1.0]]), rng, 20000)
     assert 0.47 < p_up < 0.53
     assert all(np.isnan(SO.perm_pvalues(np.zeros((0, 2)), rng, 10)))
+
+
+def test_a_run_with_no_records_for_these_items_fails_loudly(tmp_path, items):
+    """A run directory that answered other items (or none) is a wrong path, not an empty setting: build stops."""
+    d = tmp_path / "other"
+    d.mkdir()
+    with gzip.open(d / "scored.jsonl.gz", "wt", encoding="utf-8") as fh:
+        fh.write(json.dumps({"item_id": "C-E2-not-a-c-e7-item", "sample": 0, "category": "ok", "parsed": None,
+                             "correct": None, "flags": []}) + "\n")
+    with pytest.raises(SystemExit, match="no scored records"):
+        SO.build(DEV, {"wrong": d}, traces=False, draws=10)

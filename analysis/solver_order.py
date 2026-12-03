@@ -5,7 +5,7 @@
 
 Reads the C E7 item file (default: the pilot set, data/items/c-e7-pilot/C_E7_dev_s1.jsonl.gz) and the scored runs
 (data/runs/<run>/scored.jsonl.gz, and raw.jsonl.gz for the traces). No API calls. By default each setting's run is
-found by its pattern under data/runs (`RUNS`); a setting with no run is skipped, and two runs matching one pattern are
+found by its pattern under data/runs (`RUNS`); a setting with no run is left out with a note on stderr, and two runs matching one pattern are
 refused. The design is in src/reasoning_heuristics/generators/c_e7.py and docs/verticals/C_constructive.md (E7).
 
 Every base graph has six copies, all the same labelled graph: s1 the control (answer in the listing order pi_L), s2 the
@@ -317,8 +317,9 @@ def build(item_path: Path, runs: dict[str, Path], traces: bool = True, draws: in
                            "by_setting": {}}
     for setting, run_dir in runs.items():
         recs = load_run(run_dir, items, traces)
-        if not recs:
-            continue
+        if not recs:  # fail loudly: a run that answered other items (or none) is a wrong path, not an empty setting
+            raise SystemExit(f"{setting}: run {run_dir} has no scored records for the items in {item_path}; "
+                             "check the run directory and --items")
         res["by_setting"][setting] = {"run": run_dir.name, **analyse(items, recs, draws)}
     return res
 
@@ -378,6 +379,8 @@ def main(argv: list[str] | None = None) -> int:
         runs = {k: Path(v) for k, _, v in (r.partition("=") for r in a.run)}
     else:
         runs = {s: d for s, pat in RUNS.items() if (d := find_run(pat, a.runs_root)) is not None}
+        for s in sorted(set(RUNS) - set(runs)):  # a setting not run yet is reported, not silently left out
+            print(f"note: no C E7 run found for {s} (pattern {RUNS[s]!r}); it is not in this report", file=sys.stderr)
     if not runs:
         print(f"no C E7 runs found under {a.runs_root} (patterns {sorted(RUNS.values())}); nothing written", file=sys.stderr)
         return 2
