@@ -1,0 +1,268 @@
+{
+ "runs": {
+  "gpt-oss-20b low": "2026-12-03-prereg-gpt-oss-20b-thinking-low",
+  "gpt-oss-120b low": "2026-12-03-prereg-gpt-oss-120b-thinking-low",
+  "Qwen3-14B thinking": "2026-12-03-prereg-qwen3-14b-thinking-high"
+ },
+ "deviations": [],
+ "results": {
+  "H1": {
+   "estimate": 0.481081,
+   "p": 0.0,
+   "p_dis": 1.0,
+   "ci95": [
+    0.411728,
+    0.550943
+   ],
+   "ucb_dis": 0.567911,
+   "p_dis_parts": {
+    "score": 1.0,
+    "model": 1.0
+   },
+   "n_wrong": 370,
+   "matches": 178,
+   "items_with_a_match": 134,
+   "chance_expected_items": 1.275231,
+   "chance_expected_matches": 1.275231,
+   "evaluable": true
+  },
+  "H2a": {
+   "estimate": 0.584375,
+   "p": 5e-05,
+   "p_dis": 1.0,
+   "ci95": [
+    0.459541,
+    0.716956
+   ],
+   "ucb_dis": 0.750573,
+   "p_dis_parts": {
+    "score": 1.0,
+    "model": 1.0
+   },
+   "bases": 80,
+   "ok_colouring_share": 1.0,
+   "ok_colouring_share_by_copy": {
+    "c2": 1.0,
+    "c3": 1.0,
+    "c4": 1.0
+   },
+   "first_fit_matches": 150,
+   "components": {
+    "listing_fp_on_c2": 0.35625,
+    "listing_fp_on_c3_c4": 0.028125,
+    "answer_fp_on_own_copy": 0.25625,
+    "answer_fp_on_c2": 0.0
+   },
+   "evaluable": true
+  },
+  "H2b": {
+   "estimate": 0.05625,
+   "p": 0.050697,
+   "p_dis": 0.182541,
+   "ci95": [
+    -0.033943,
+    0.153512
+   ],
+   "ucb_dis": 0.179844,
+   "p_dis_parts": {
+    "score": 0.070448,
+    "model": 0.182541
+   },
+   "bases": 80,
+   "ok_colouring_share": 0.940625,
+   "ok_colouring_share_by_copy": {
+    "L-XORD": 0.95625,
+    "L-XORD-OUT": 0.925
+   },
+   "first_fit_matches": 27,
+   "components": {
+    "pi_L_fp_on_L-XORD": 0.025,
+    "pi_L_fp_on_L-XORD-OUT": 0.025,
+    "pi_prime_fp_on_L-XORD-OUT": 0.0875,
+    "pi_prime_fp_on_L-XORD": 0.03125
+   },
+   "evaluable": true
+  },
+  "H2c": {
+   "estimate": 0.901099,
+   "p": 5e-05,
+   "p_dis": 1.0,
+   "answer_order_matches": 82,
+   "listing_order_matches": 9,
+   "ci95": [
+    null,
+    null
+   ],
+   "ucb_dis": null,
+   "evaluable": true
+  },
+  "H4": {
+   "estimate": 0.230769,
+   "p": 5e-05,
+   "p_dis": 0.999943,
+   "ci95": [
+    0.128049,
+    0.348413
+   ],
+   "ucb_dis": 0.376709,
+   "p_dis_parts": {
+    "score": 0.999595,
+    "model": 0.999943
+   },
+   "pairs": 143,
+   "evaluable": true
+  },
+  "H5a": {
+   "r_stuck": 0.735849,
+   "r_control": 0.474359,
+   "ratio": 0.644642,
+   "contrast": 0.103125,
+   "ok_stuck": 159,
+   "ok_control": 156,
+   "sets": 80,
+   "sets_with_both": 80,
+   "p_control": 0.0,
+   "p_contrast": 0.042337,
+   "p_dis_control": 1.0,
+   "p_dis_contrast": 0.985397,
+   "r_control_ci95": [
+    0.360936,
+    0.589547
+   ],
+   "r_control_ucb_dis": 0.616088,
+   "contrast_ci95": [
+    -0.013733,
+    0.223108
+   ],
+   "contrast_ucb_dis": 0.252786,
+   "p": 0.042337,
+   "estimate": [
+    0.474359,
+    0.103125
+   ],
+   "evaluable": true,
+   "evaluable_control_only": true
+  },
+  "H5b": {
+   "estimate": 0.096774,
+   "p": 7.8e-05,
+   "p_dis": 0.999999,
+   "ci95": [
+    -0.006823,
+    0.199558
+   ],
+   "ucb_dis": 0.224205,
+   "p_dis_parts": {
+    "score": 0.999999,
+    "model": 0.999955
+   },
+   "p_parts": {
+    "score": 1e-06,
+    "model": 7.8e-05
+   },
+   "pairs": 310,
+   "incomplete_rate_k3": 0.015625,
+   "incomplete_rate_fewest": 0.015625,
+   "truncation_balanced": true,
+   "k3_correct_stuck": 0.237179,
+   "fewest_optimal_stuck": 0.089744,
+   "k3_correct_control": 0.493506,
+   "fewest_optimal_control": 0.448052,
+   "evaluable": true
+  }
+ },
+ "decisions": {
+  "H1": {
+   "decision": "supports",
+   "holm": {
+    "p": 0.0,
+    "rank": 1,
+    "threshold": 0.007143,
+    "rejected": true
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "confirmed",
+   "holds_in_both_families": true
+  },
+  "H2a": {
+   "decision": "supports",
+   "holm": {
+    "p": 5e-05,
+    "rank": 2,
+    "threshold": 0.008333,
+    "rejected": true
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "confirmed",
+   "holds_in_both_families": true
+  },
+  "H2b": {
+   "decision": "inconclusive",
+   "holm": {
+    "p": 0.050697,
+    "rank": 7,
+    "threshold": 0.05,
+    "rejected": false
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "inconclusive",
+   "holds_in_both_families": false
+  },
+  "H2c": {
+   "decision": "supports",
+   "holm": {
+    "p": 5e-05,
+    "rank": 3,
+    "threshold": 0.01,
+    "rejected": true
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "confirmed",
+   "holds_in_both_families": true
+  },
+  "H4": {
+   "decision": "supports",
+   "holm": {
+    "p": 5e-05,
+    "rank": 4,
+    "threshold": 0.0125,
+    "rejected": true
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "confirmed",
+   "holds_in_both_families": true
+  },
+  "H5a": {
+   "decision": "inconclusive",
+   "holm": {
+    "p": 0.042337,
+    "rank": 6,
+    "threshold": 0.025,
+    "rejected": false
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "confirmed",
+   "holds_in_both_families": false
+  },
+  "H5b": {
+   "decision": "supports",
+   "holm": {
+    "p": 7.8e-05,
+    "rank": 5,
+    "threshold": 0.016667,
+    "rejected": true
+   },
+   "alpha_dis": 0.007143,
+   "evaluable": true,
+   "gpt_oss_decision": "confirmed",
+   "holds_in_both_families": true
+  }
+ },
+ "setting": "Qwen3-14B thinking"
+}

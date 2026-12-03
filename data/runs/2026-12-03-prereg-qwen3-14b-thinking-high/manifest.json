@@ -1,0 +1,140 @@
+{
+  "run_id": "2026-12-03-prereg-qwen3-14b-thinking-high",
+  "status": "complete",
+  "started_at": "2026-12-03T05:08:32Z",
+  "model_requested": "qwen/qwen3-14b",
+  "condition": {
+    "name": "thinking",
+    "label": "thinking-high",
+    "effort": "high",
+    "max_tokens": 32768,
+    "system_prompt": null,
+    "reasoning": {
+      "effort": "high"
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20
+    },
+    "prompt_suffix": ""
+  },
+  "provider_routing": {
+    "order": [
+      "deepinfra/fp8/flex"
+    ],
+    "allow_fallbacks": false,
+    "require_parameters": true,
+    "quantizations": [
+      "fp8"
+    ]
+  },
+  "price": {
+    "prompt": 0.096,
+    "completion": 0.192,
+    "source": "OpenRouter endpoint listing, 2026-11-17 (data/runs/probes/2026-11-17)"
+  },
+  "model_notes": "Hybrid thinking checkpoint. No bf16 endpoint exists on OpenRouter (DeepInfra fp8 tiers and NextBit int4), so fp8 is pinned. deepinfra/fp8 (standard tier) caps completions at 16,384, so the flex tier is pinned. reasoning {enabled: false} is honoured (0 reasoning tokens); /no_think leaves an empty think block.",
+  "samples_per_item": 2,
+  "seed_base": null,
+  "items": {
+    "files": {
+      "data/items/prereg-2026-12-02/C_E2-COL_dev_s20261202.jsonl.gz": "933a5a1ecc27f68675ae9aeab74a5221d31098da126f3c2055a9dd5547211472",
+      "data/items/prereg-2026-12-02/C_E1-COL_dev_s20261202.jsonl.gz": "ba918cc5322cfa9c632cc0072822a23507dd1e77fc0ee9f858405644624f206f",
+      "data/items/prereg-2026-12-02/I_E6-L_dev_s20261202.jsonl.gz": "17b9fe0dab9a9eb8e92a83f9264131e9c1d2a5ef6484bbb6e39175c67e7f6b39",
+      "data/items/prereg-2026-12-02/AH_E5-ENT_dev_s20261202.jsonl.gz": "b8b6174a2830a69b78d47a570da91708f8e7d5b2f41fd2917896eb39dd3ad1e1",
+      "data/items/prereg-2026-12-02/C_E5-COL_dev_s20261202.jsonl.gz": "abe7dbec1a230485ea521777117cd602cd9b5340e9aca396e08cc1e133c4030b"
+    },
+    "n_items": 1180,
+    "skipped": {
+      "excluded_eval": 0,
+      "unsupported": 0,
+      "not_included": 0
+    },
+    "exclude_eval": [],
+    "include_eval": [],
+    "limit": null
+  },
+  "estimate": {
+    "cost_usd": 4.0222,
+    "worst_case_usd": 15.0224,
+    "output_tokens": 20040000,
+    "prompt_tokens_proxy": 1818224
+  },
+  "cap_usd": 8.19,
+  "cap_requested_usd": 8.19,
+  "budget_tag": "prereg-2026-12-02",
+  "budget_usd": 10.0,
+  "budget_spent_before_usd": 1.155972,
+  "git": {
+    "sha": "4db57fcec0123b2ca772189f8b144084b959d0d6",
+    "dirty": false,
+    "branch": "prereg-runs-2026-12-02"
+  },
+  "versions": {
+    "python": "3.12.12",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "reasoning_heuristics": "0.1.0",
+    "scorer": "scorer-1.14.0",
+    "tokenizer_proxy": "regex-digit-split-v1",
+    "python-sat": "1.9.dev23",
+    "pyetr": "1.0.0",
+    "numpy": "2.5.5",
+    "networkx": "3.7",
+    "jsonschema": "4.26.0"
+  },
+  "client": {
+    "timeout_s": 1800.0,
+    "max_attempts": 6,
+    "concurrency": 64
+  },
+  "notes": "",
+  "resumed_from": 0,
+  "key_usage": {
+    "before": {
+      "usage": 114.469328412,
+      "usage_daily": 1.15541152,
+      "limit": null,
+      "limit_remaining": null
+    },
+    "after": {
+      "usage": 119.527748063,
+      "usage_daily": 6.213831171,
+      "limit": null,
+      "limit_remaining": null
+    },
+    "delta_usd": 5.05842,
+    "note": "the key's own usage counter (GET /key); other users of the key move it too"
+  },
+  "stop_reason": null,
+  "finished_at": "2026-12-03T07:52:06Z",
+  "wall_s": 9813.0,
+  "models_returned": [
+    "qwen/qwen3-14b"
+  ],
+  "system_fingerprints": [],
+  "providers_served": {
+    "DeepInfra": 2360
+  },
+  "responses": 2360,
+  "failed_calls": 0,
+  "cache_hits": 0,
+  "spend": {
+    "cap_usd": 8.19,
+    "spent_usd": 4.722667,
+    "calls": 2360,
+    "refused_reservations": 0,
+    "calls_without_reported_cost": 0,
+    "failed_attempt_cost_usd": 0.0,
+    "failed_attempts_charged": 0,
+    "safety_factor": 1.25,
+    "price": {
+      "prompt": 0.096,
+      "completion": 0.192,
+      "source": "OpenRouter endpoint listing, 2026-11-17 (data/runs/probes/2026-11-17)"
+    }
+  },
+  "charged_usd": 4.722667,
+  "charged_usd_all_invocations": 4.722667,
+  "api_reported_cost_usd_all_responses": 4.722667
+}

@@ -107,3 +107,4 @@ One row per live run or probe batch. Costs are API-reported (`usage.cost`, summe
 | 2026-12-03 | 2026-12-03-prereg-gpt-oss-20b-thinking-low | openai/gpt-oss-20b | thinking-low | 1780 | 0.450158 | prereg-2026-12-02 | status=complete |
 | 2026-12-03 | 2026-12-03-prereg-gpt-oss-120b-thinking-low | openai/gpt-oss-120b | thinking-low | 1775 | 0.688015 | prereg-2026-12-02 | status=incomplete |
 | 2026-12-03 | 2026-12-03-prereg-gpt-oss-120b-thinking-low | openai/gpt-oss-120b | thinking-low | -1756 | 0.004290 | prereg-2026-12-02 | status=complete |
+| 2026-12-03 | 2026-12-03-prereg-qwen3-14b-thinking-high | qwen/qwen3-14b | thinking-high | 1180 | 4.722667 | prereg-2026-12-02 | status=complete |
