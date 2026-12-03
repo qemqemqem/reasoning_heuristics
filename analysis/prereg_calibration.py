@@ -15,6 +15,10 @@ interval) and 0.0016 (0.05/32) are shown for reference. A rate passes when it is
 standard errors of a rate equal to the level, sqrt(level (1 - level) / data sets). Rates are among data sets that the
 decision rule would evaluate (all of them, except at the lowest match rates).
 
+Since the first full table, H3's contradiction is tested at 0.0016, half its Bonferroni level, because it ran over
+0.0031 with tied samples (0.0037 at rho 0.5). Its acceptance is its rate at 0.0016 (0.0020) against the 0.0031 that
+the familywise bound allots it; the table keeps judging every row at 0.0071, 0.00625 and 0.0031, so it shows why.
+
 H5a's two predictions are tested together (both must hold for H5a to be true), so each test's null boundary is taken
 inside H5a's null: r_C = 0.2 with r_S = 0.4 for the r_C tests, and D = 0 with r_C >= 0.2 for the contrast tests.
 Contrast scenarios with r_C < 0.2 are reported but are outside H5a's null: there prediction (i) already fails, so a

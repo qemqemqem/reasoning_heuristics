@@ -22,7 +22,8 @@ Eight confirmatory hypotheses, each predicted in both gpt-oss runs, each tested 
   contradicts it; otherwise INCONCLUSIVE. The two exclude each other (`decide` asserts it).
 
 Holm runs over the eight hypothesis-level p-values at familywise ALPHA = 0.05. A contradiction needs the level
-alpha_dis(h) = ALPHA / (8 x the number of runs of h in the configuration), Bonferroni over hypotheses and runs: 0.05/16.
+alpha_dis(h) = ALPHA / (8 x the number of runs of h in the configuration), Bonferroni over hypotheses and runs: 0.05/16;
+H3's is half that, 0.05/32, because its score-only contradiction test ran over 0.05/16 in the calibration.
 
 The configuration (`--runs`) is frozen with the rest: `recommended` (both gpt-oss runs) is the plan. One run alone is
 allowed only after the budget stop of §2.3; the IUT and alpha_dis then follow it, and it is reported as a deviation.
@@ -185,11 +186,17 @@ def runs_of(h: str, config: str | list[str] = "recommended") -> list[str]:
     return [r for r in GPT_OSS if r in runs] if h == "H3" else runs
 
 
+# H3's contradiction is tested at half its Bonferroni level: the calibration found its score-only test (its null is
+# estimated from the run, so it has no exact model part) at 0.0037 at 0.0031 with tied samples (rho 0.5), and at 0.0020
+# at 0.0016, inside the 0.0031 that the familywise bound allots each run (docs/preregistration/2026-12-02-rerun.md §3.9).
+CONTRADICTION_SHARE = {"H3": 0.5}
+
+
 def alpha_dis(h: str, config: str | list[str] = "recommended") -> float:
     """The contradiction level: Bonferroni over the eight hypotheses and over h's runs in the configuration (0.05/16
-    with both gpt-oss runs, H3 included)."""
+    with both gpt-oss runs), halved for H3 (0.05/32)."""
     n = len(runs_of(h, config))
-    return ALPHA / (K * n) if n else float("nan")
+    return ALPHA / (K * n) * CONTRADICTION_SHARE.get(h, 1.0) if n else float("nan")
 
 
 # the recommended configuration's (kept for readers and for the default arguments)
@@ -1211,9 +1218,10 @@ def analyse(items: dict[str, dict[str, Any]], set_of: dict[str, str], runs: dict
 # --- the second-family replication (secondary; docs/preregistration/2026-12-02-rerun.md §3.10) -----------------------
 # Qwen3-14B with thinking, on the same frozen items (no knapsack), with the same statistics. Its own decisions use the
 # run-level rule with Holm over its seven hypotheses and contradictions at 0.05/7; "holds in both families" needs the
-# gpt-oss decision "confirmed" and Qwen3-14B's "supports" (an intersection-union test, no further correction). It is
-# reported separately and never changes a gpt-oss decision. Dropping the replication removes this block and nothing
-# else.
+# gpt-oss decision "confirmed" and Qwen3-14B's "supports" (an intersection-union test for each hypothesis; across the
+# seven combined statements the familywise error can approach 0.10, since a false one can come from either family's
+# Holm error at 0.05). It is reported separately and never changes a gpt-oss decision. Dropping the replication
+# removes this block and nothing else.
 
 
 def replication_decisions(rep: dict[str, dict[str, Any] | None], confirmatory: dict[str, dict[str, Any]] | None) -> dict[str, dict[str, Any]]:

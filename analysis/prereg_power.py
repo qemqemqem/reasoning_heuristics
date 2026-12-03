@@ -6,7 +6,7 @@ No API calls. For each hypothesis the simulation draws fresh data sets of the pr
 did on the pilot items (data/items/pc20, pc40; runs data/runs/2026-11-18-pc*-* and 2026-11-19-repeat-pc*-*), runs the
 confirmatory statistics of analysis/prereg_confirmatory.py on them, and applies its decision rule (Holm over the eight
 hypotheses, every run, the smallest effects of interest), in the configuration's runs (prereg_confirmatory.CONFIGS:
-`recommended`, the three runs). Reported per hypothesis:
+`recommended`, the two gpt-oss runs), with the Qwen3-14B replication's decisions from the same data sets. Reported per hypothesis:
 P(confirmed), P(disconfirmed), P(inconclusive); per run: P(supports), P(contradicts), the median estimate, and at the
 pilot's rates the median half-width of the 95% interval (from the first PRECISION_REPS data sets).
 
