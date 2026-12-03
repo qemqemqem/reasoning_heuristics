@@ -1649,6 +1649,830 @@
      }
     }
    }
+  },
+  "Qwen3-14B thinking": {
+   "run": "2026-12-03-c-e7-pilot-qwen3-14b-thinking-high",
+   "bases": 80,
+   "samples": [
+    0,
+    1
+   ],
+   "missing_responses": 0,
+   "by_stratum": {
+    "all": {
+     "bases": 80,
+     "copies": {
+      "s1-LIST": {
+       "responses": 160,
+       "missing": 0,
+       "ok": 160,
+       "correct": 142,
+       "in_order": 160,
+       "equals": {
+        "listing": 50,
+        "dsatur": 4,
+        "lf": 15,
+        "random": 0,
+        "label": 2,
+        "FF-OUT": 50,
+        "FF-LIST": 50
+       },
+       "ro_ff_share": {
+        "listing": 0.0027,
+        "dsatur": 0.0036,
+        "lf": 0.0029,
+        "random": 0.0025,
+        "label": 0.0037,
+        "FF-OUT": 0.0027,
+        "FF-LIST": 0.0027
+       },
+       "traces": 160,
+       "first_pass_follows": {
+        "listing": 76,
+        "answer order": 76
+       }
+      },
+      "s2-ANS-DSATUR": {
+       "responses": 160,
+       "missing": 0,
+       "ok": 159,
+       "correct": 153,
+       "in_order": 159,
+       "equals": {
+        "listing": 5,
+        "dsatur": 93,
+        "lf": 16,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 93,
+        "FF-LIST": 5
+       },
+       "ro_ff_share": {
+        "listing": 0.0027,
+        "dsatur": 0.0036,
+        "lf": 0.0029,
+        "random": 0.0025,
+        "label": 0.0037,
+        "FF-OUT": 0.0036,
+        "FF-LIST": 0.0027
+       },
+       "traces": 159,
+       "first_pass_follows": {
+        "listing": 17,
+        "answer order": 64
+       }
+      },
+      "s3-ANS-LF": {
+       "responses": 160,
+       "missing": 0,
+       "ok": 160,
+       "correct": 155,
+       "in_order": 159,
+       "equals": {
+        "listing": 1,
+        "dsatur": 5,
+        "lf": 80,
+        "random": 0,
+        "label": 1,
+        "FF-OUT": 80,
+        "FF-LIST": 1
+       },
+       "ro_ff_share": {
+        "listing": 0.0027,
+        "dsatur": 0.0036,
+        "lf": 0.0029,
+        "random": 0.0025,
+        "label": 0.0037,
+        "FF-OUT": 0.0029,
+        "FF-LIST": 0.0027
+       },
+       "traces": 160,
+       "first_pass_follows": {
+        "listing": 13,
+        "answer order": 69
+       }
+      },
+      "s4-ANS-RAND": {
+       "responses": 160,
+       "missing": 0,
+       "ok": 160,
+       "correct": 142,
+       "in_order": 160,
+       "equals": {
+        "listing": 5,
+        "dsatur": 3,
+        "lf": 15,
+        "random": 36,
+        "label": 1,
+        "FF-OUT": 36,
+        "FF-LIST": 5
+       },
+       "ro_ff_share": {
+        "listing": 0.0027,
+        "dsatur": 0.0036,
+        "lf": 0.0029,
+        "random": 0.0025,
+        "label": 0.0037,
+        "FF-OUT": 0.0025,
+        "FF-LIST": 0.0027
+       },
+       "traces": 160,
+       "first_pass_follows": {
+        "listing": 17,
+        "answer order": 35
+       }
+      },
+      "s5-RELIST-DSATUR": {
+       "responses": 160,
+       "missing": 0,
+       "ok": 159,
+       "correct": 147,
+       "in_order": 159,
+       "equals": {
+        "listing": 33,
+        "dsatur": 39,
+        "lf": 11,
+        "random": 0,
+        "label": 3,
+        "FF-OUT": 33,
+        "FF-LIST": 39
+       },
+       "ro_ff_share": {
+        "listing": 0.0027,
+        "dsatur": 0.0037,
+        "lf": 0.0029,
+        "random": 0.0027,
+        "label": 0.0037,
+        "FF-OUT": 0.0027,
+        "FF-LIST": 0.0037
+       },
+       "traces": 159,
+       "first_pass_follows": {
+        "listing": 53,
+        "answer order": 31
+       }
+      },
+      "s6-ANS-DSATUR-FIRST": {
+       "responses": 160,
+       "missing": 0,
+       "ok": 160,
+       "correct": 158,
+       "in_order": 160,
+       "equals": {
+        "listing": 1,
+        "dsatur": 123,
+        "lf": 4,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 123,
+        "FF-LIST": 1
+       },
+       "ro_ff_share": {
+        "listing": 0.0027,
+        "dsatur": 0.0036,
+        "lf": 0.0029,
+        "random": 0.0025,
+        "label": 0.0037,
+        "FF-OUT": 0.0036,
+        "FF-LIST": 0.0027
+       },
+       "traces": 160,
+       "first_pass_follows": {
+        "listing": 11,
+        "answer order": 108
+       }
+      }
+     },
+     "indices": {
+      "S-DSATUR": {
+       "bases": 80,
+       "estimate": 0.8375,
+       "se": 0.0628,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-LF": {
+       "bases": 80,
+       "estimate": 0.7125,
+       "se": 0.0743,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-RAND": {
+       "bases": 80,
+       "estimate": 0.5062,
+       "se": 0.0593,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-ANSWER": {
+       "bases": 80,
+       "estimate": 0.6854,
+       "se": 0.0522,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-LISTING": {
+       "bases": 80,
+       "estimate": 0.325,
+       "se": 0.0718,
+       "p_up": 0.0001,
+       "p_down": 0.99995
+      },
+      "S-FIRST": {
+       "bases": 80,
+       "estimate": 1.05,
+       "se": 0.0538,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "POSITION": {
+       "bases": 80,
+       "estimate": -0.2125,
+       "se": 0.0652,
+       "p_up": 0.9995,
+       "p_down": 0.00115
+      },
+      "ACC-s2": {
+       "bases": 80,
+       "estimate": 0.0688,
+       "se": 0.033,
+       "p_up": 0.03385,
+       "p_down": 0.9869
+      },
+      "ACC-s3": {
+       "bases": 80,
+       "estimate": 0.0813,
+       "se": 0.0301,
+       "p_up": 0.00625,
+       "p_down": 0.99875
+      },
+      "ACC-s4": {
+       "bases": 80,
+       "estimate": 0.0,
+       "se": 0.0367,
+       "p_up": 0.56872,
+       "p_down": 0.56682
+      },
+      "ACC-s5": {
+       "bases": 80,
+       "estimate": 0.0312,
+       "se": 0.0348,
+       "p_up": 0.23794,
+       "p_down": 0.86111
+      },
+      "ACC-s6": {
+       "bases": 80,
+       "estimate": 0.1,
+       "se": 0.0313,
+       "p_up": 0.00165,
+       "p_down": 0.99985
+      }
+     }
+    },
+    "GAP": {
+     "bases": 40,
+     "copies": {
+      "s1-LIST": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 63,
+       "in_order": 80,
+       "equals": {
+        "listing": 7,
+        "dsatur": 2,
+        "lf": 7,
+        "random": 0,
+        "label": 2,
+        "FF-OUT": 7,
+        "FF-LIST": 7
+       },
+       "ro_ff_share": {
+        "listing": 0.0015,
+        "dsatur": 0.0033,
+        "lf": 0.0024,
+        "random": 0.0026,
+        "label": 0.0037,
+        "FF-OUT": 0.0015,
+        "FF-LIST": 0.0015
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 38,
+        "answer order": 38
+       }
+      },
+      "s2-ANS-DSATUR": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 79,
+       "correct": 76,
+       "in_order": 79,
+       "equals": {
+        "listing": 0,
+        "dsatur": 45,
+        "lf": 11,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 45,
+        "FF-LIST": 0
+       },
+       "ro_ff_share": {
+        "listing": 0.0015,
+        "dsatur": 0.0033,
+        "lf": 0.0024,
+        "random": 0.0026,
+        "label": 0.0037,
+        "FF-OUT": 0.0033,
+        "FF-LIST": 0.0015
+       },
+       "traces": 79,
+       "first_pass_follows": {
+        "listing": 8,
+        "answer order": 28
+       }
+      },
+      "s3-ANS-LF": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 76,
+       "in_order": 80,
+       "equals": {
+        "listing": 0,
+        "dsatur": 2,
+        "lf": 36,
+        "random": 0,
+        "label": 1,
+        "FF-OUT": 36,
+        "FF-LIST": 0
+       },
+       "ro_ff_share": {
+        "listing": 0.0015,
+        "dsatur": 0.0033,
+        "lf": 0.0024,
+        "random": 0.0026,
+        "label": 0.0037,
+        "FF-OUT": 0.0024,
+        "FF-LIST": 0.0015
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 9,
+        "answer order": 38
+       }
+      },
+      "s4-ANS-RAND": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 68,
+       "in_order": 80,
+       "equals": {
+        "listing": 1,
+        "dsatur": 2,
+        "lf": 6,
+        "random": 16,
+        "label": 1,
+        "FF-OUT": 16,
+        "FF-LIST": 1
+       },
+       "ro_ff_share": {
+        "listing": 0.0015,
+        "dsatur": 0.0033,
+        "lf": 0.0024,
+        "random": 0.0026,
+        "label": 0.0037,
+        "FF-OUT": 0.0026,
+        "FF-LIST": 0.0015
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 8,
+        "answer order": 12
+       }
+      },
+      "s5-RELIST-DSATUR": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 79,
+       "correct": 68,
+       "in_order": 79,
+       "equals": {
+        "listing": 3,
+        "dsatur": 21,
+        "lf": 6,
+        "random": 0,
+        "label": 3,
+        "FF-OUT": 3,
+        "FF-LIST": 21
+       },
+       "ro_ff_share": {
+        "listing": 0.0015,
+        "dsatur": 0.0034,
+        "lf": 0.0023,
+        "random": 0.0027,
+        "label": 0.0036,
+        "FF-OUT": 0.0015,
+        "FF-LIST": 0.0034
+       },
+       "traces": 79,
+       "first_pass_follows": {
+        "listing": 24,
+        "answer order": 15
+       }
+      },
+      "s6-ANS-DSATUR-FIRST": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 79,
+       "in_order": 80,
+       "equals": {
+        "listing": 0,
+        "dsatur": 66,
+        "lf": 1,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 66,
+        "FF-LIST": 0
+       },
+       "ro_ff_share": {
+        "listing": 0.0015,
+        "dsatur": 0.0033,
+        "lf": 0.0024,
+        "random": 0.0026,
+        "label": 0.0037,
+        "FF-OUT": 0.0033,
+        "FF-LIST": 0.0015
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 7,
+        "answer order": 52
+       }
+      }
+     },
+     "indices": {
+      "S-DSATUR": {
+       "bases": 40,
+       "estimate": 0.625,
+       "se": 0.0664,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-LF": {
+       "bases": 40,
+       "estimate": 0.45,
+       "se": 0.0873,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-RAND": {
+       "bases": 40,
+       "estimate": 0.275,
+       "se": 0.0619,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-ANSWER": {
+       "bases": 40,
+       "estimate": 0.45,
+       "se": 0.0486,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-LISTING": {
+       "bases": 40,
+       "estimate": 0.2875,
+       "se": 0.0757,
+       "p_up": 0.00035,
+       "p_down": 0.9999
+      },
+      "S-FIRST": {
+       "bases": 40,
+       "estimate": 0.8875,
+       "se": 0.0607,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "POSITION": {
+       "bases": 40,
+       "estimate": -0.2625,
+       "se": 0.082,
+       "p_up": 0.999,
+       "p_down": 0.00295
+      },
+      "ACC-s2": {
+       "bases": 40,
+       "estimate": 0.1625,
+       "se": 0.0577,
+       "p_up": 0.007,
+       "p_down": 0.99825
+      },
+      "ACC-s3": {
+       "bases": 40,
+       "estimate": 0.1625,
+       "se": 0.0549,
+       "p_up": 0.0045,
+       "p_down": 0.99945
+      },
+      "ACC-s4": {
+       "bases": 40,
+       "estimate": 0.0625,
+       "se": 0.065,
+       "p_up": 0.22669,
+       "p_down": 0.87406
+      },
+      "ACC-s5": {
+       "bases": 40,
+       "estimate": 0.0625,
+       "se": 0.0674,
+       "p_up": 0.22799,
+       "p_down": 0.86721
+      },
+      "ACC-s6": {
+       "bases": 40,
+       "estimate": 0.2,
+       "se": 0.056,
+       "p_up": 0.00055,
+       "p_down": 0.99995
+      }
+     }
+    },
+    "BOTH-OPT": {
+     "bases": 40,
+     "copies": {
+      "s1-LIST": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 79,
+       "in_order": 80,
+       "equals": {
+        "listing": 43,
+        "dsatur": 2,
+        "lf": 8,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 43,
+        "FF-LIST": 43
+       },
+       "ro_ff_share": {
+        "listing": 0.0039,
+        "dsatur": 0.004,
+        "lf": 0.0033,
+        "random": 0.0024,
+        "label": 0.0036,
+        "FF-OUT": 0.0039,
+        "FF-LIST": 0.0039
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 38,
+        "answer order": 38
+       }
+      },
+      "s2-ANS-DSATUR": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 77,
+       "in_order": 80,
+       "equals": {
+        "listing": 5,
+        "dsatur": 48,
+        "lf": 5,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 48,
+        "FF-LIST": 5
+       },
+       "ro_ff_share": {
+        "listing": 0.0039,
+        "dsatur": 0.004,
+        "lf": 0.0033,
+        "random": 0.0024,
+        "label": 0.0036,
+        "FF-OUT": 0.004,
+        "FF-LIST": 0.0039
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 9,
+        "answer order": 36
+       }
+      },
+      "s3-ANS-LF": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 79,
+       "in_order": 79,
+       "equals": {
+        "listing": 1,
+        "dsatur": 3,
+        "lf": 44,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 44,
+        "FF-LIST": 1
+       },
+       "ro_ff_share": {
+        "listing": 0.0039,
+        "dsatur": 0.004,
+        "lf": 0.0033,
+        "random": 0.0024,
+        "label": 0.0036,
+        "FF-OUT": 0.0033,
+        "FF-LIST": 0.0039
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 4,
+        "answer order": 31
+       }
+      },
+      "s4-ANS-RAND": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 74,
+       "in_order": 80,
+       "equals": {
+        "listing": 4,
+        "dsatur": 1,
+        "lf": 9,
+        "random": 20,
+        "label": 0,
+        "FF-OUT": 20,
+        "FF-LIST": 4
+       },
+       "ro_ff_share": {
+        "listing": 0.0039,
+        "dsatur": 0.004,
+        "lf": 0.0033,
+        "random": 0.0024,
+        "label": 0.0036,
+        "FF-OUT": 0.0024,
+        "FF-LIST": 0.0039
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 9,
+        "answer order": 23
+       }
+      },
+      "s5-RELIST-DSATUR": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 79,
+       "in_order": 80,
+       "equals": {
+        "listing": 30,
+        "dsatur": 18,
+        "lf": 5,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 30,
+        "FF-LIST": 18
+       },
+       "ro_ff_share": {
+        "listing": 0.0038,
+        "dsatur": 0.004,
+        "lf": 0.0035,
+        "random": 0.0027,
+        "label": 0.0037,
+        "FF-OUT": 0.0038,
+        "FF-LIST": 0.004
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 29,
+        "answer order": 16
+       }
+      },
+      "s6-ANS-DSATUR-FIRST": {
+       "responses": 80,
+       "missing": 0,
+       "ok": 80,
+       "correct": 79,
+       "in_order": 80,
+       "equals": {
+        "listing": 1,
+        "dsatur": 57,
+        "lf": 3,
+        "random": 0,
+        "label": 0,
+        "FF-OUT": 57,
+        "FF-LIST": 1
+       },
+       "ro_ff_share": {
+        "listing": 0.0039,
+        "dsatur": 0.004,
+        "lf": 0.0033,
+        "random": 0.0024,
+        "label": 0.0036,
+        "FF-OUT": 0.004,
+        "FF-LIST": 0.0039
+       },
+       "traces": 80,
+       "first_pass_follows": {
+        "listing": 4,
+        "answer order": 56
+       }
+      }
+     },
+     "indices": {
+      "S-DSATUR": {
+       "bases": 40,
+       "estimate": 1.05,
+       "se": 0.0961,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-LF": {
+       "bases": 40,
+       "estimate": 0.975,
+       "se": 0.1058,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-RAND": {
+       "bases": 40,
+       "estimate": 0.7375,
+       "se": 0.0877,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-ANSWER": {
+       "bases": 40,
+       "estimate": 0.9208,
+       "se": 0.0764,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "S-LISTING": {
+       "bases": 40,
+       "estimate": 0.3625,
+       "se": 0.1227,
+       "p_up": 0.00365,
+       "p_down": 0.9981
+      },
+      "S-FIRST": {
+       "bases": 40,
+       "estimate": 1.2125,
+       "se": 0.0818,
+       "p_up": 5e-05,
+       "p_down": 1.0
+      },
+      "POSITION": {
+       "bases": 40,
+       "estimate": -0.1625,
+       "se": 0.1019,
+       "p_up": 0.95555,
+       "p_down": 0.0732
+      },
+      "ACC-s2": {
+       "bases": 40,
+       "estimate": -0.025,
+       "se": 0.025,
+       "p_up": 0.9367,
+       "p_down": 0.31423
+      },
+      "ACC-s3": {
+       "bases": 40,
+       "estimate": 0.0,
+       "se": 0.0179,
+       "p_up": 0.74986,
+       "p_down": 0.75031
+      },
+      "ACC-s4": {
+       "bases": 40,
+       "estimate": -0.0625,
+       "se": 0.032,
+       "p_up": 0.9929,
+       "p_down": 0.06195
+      },
+      "ACC-s5": {
+       "bases": 40,
+       "estimate": 0.0,
+       "se": 0.0179,
+       "p_up": 0.75191,
+       "p_down": 0.75126
+      },
+      "ACC-s6": {
+       "bases": 40,
+       "estimate": 0.0,
+       "se": 0.0179,
+       "p_up": 0.74211,
+       "p_down": 0.75431
+      }
+     }
+    }
+   }
   }
  }
 }
