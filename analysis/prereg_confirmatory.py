@@ -1211,9 +1211,10 @@ def analyse(items: dict[str, dict[str, Any]], set_of: dict[str, str], runs: dict
 # --- the second-family replication (secondary; docs/preregistration/2026-12-02-rerun.md §3.10) -----------------------
 # Qwen3-14B with thinking, on the same frozen items (no knapsack), with the same statistics. Its own decisions use the
 # run-level rule with Holm over its seven hypotheses and contradictions at 0.05/7; "holds in both families" needs the
-# gpt-oss decision "confirmed" and Qwen3-14B's "supports" (an intersection-union test, no further correction). It is
-# reported separately and never changes a gpt-oss decision. Dropping the replication removes this block and nothing
-# else.
+# gpt-oss decision "confirmed" and Qwen3-14B's "supports" (an intersection-union test for each hypothesis; across the
+# seven combined statements the familywise error can approach 0.10, since a false one can come from either family's
+# Holm error at 0.05). It is reported separately and never changes a gpt-oss decision. Dropping the replication
+# removes this block and nothing else.
 
 
 def replication_decisions(rep: dict[str, dict[str, Any] | None], confirmatory: dict[str, dict[str, Any]] | None) -> dict[str, dict[str, Any]]:
