@@ -2032,8 +2032,8 @@
     },
     "H3": {
      "confirmed": 0.0,
-     "disconfirmed": 0.71,
-     "inconclusive": 0.29
+     "disconfirmed": 0.628,
+     "inconclusive": 0.372
     },
     "H4": {
      "confirmed": 0.964,
@@ -2179,13 +2179,13 @@
     "H3": {
      "gpt-oss-20b low": {
       "supports": 0.003,
-      "contradicts": 0.495,
+      "contradicts": 0.423,
       "median_estimate": 0.000477,
       "median_ci95_half_width": null
      },
      "gpt-oss-120b low": {
       "supports": 0.004,
-      "contradicts": 0.399,
+      "contradicts": 0.32,
       "median_estimate": -0.001065,
       "median_ci95_half_width": null
      }

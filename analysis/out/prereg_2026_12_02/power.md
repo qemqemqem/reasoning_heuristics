@@ -419,7 +419,7 @@ The replication (Qwen3-14B thinking; own Holm over seven hypotheses, contradicti
 | H2a | 0.94 | 0.00 | 0.06 |
 | H2b | 0.75 | 0.00 | 0.25 |
 | H2c | 0.01 | 0.00 | 0.99 |
-| H3 | 0.00 | 0.71 | 0.29 |
+| H3 | 0.00 | 0.63 | 0.37 |
 | H4 | 0.96 | 0.00 | 0.04 |
 | H5a | 1.00 | 0.00 | 0.00 |
 | H5b | 0.77 | 0.00 | 0.23 |
@@ -450,8 +450,8 @@ The replication (Qwen3-14B thinking; own Holm over seven hypotheses, contradicti
 | H2c | gpt-oss-20b low | 0.01 | 0.00 | 0.500 | – |
 | H2c | gpt-oss-120b low | 1.00 | 0.00 | 1.000 | – |
 | H2c | Qwen3-14B thinking | 1.00 | 0.00 | 0.818 | – |
-| H3 | gpt-oss-20b low | 0.00 | 0.49 | 0.000 | – |
-| H3 | gpt-oss-120b low | 0.00 | 0.40 | -0.001 | – |
+| H3 | gpt-oss-20b low | 0.00 | 0.42 | 0.000 | – |
+| H3 | gpt-oss-120b low | 0.00 | 0.32 | -0.001 | – |
 | H4 | gpt-oss-20b low | 0.96 | 0.00 | 0.163 | – |
 | H4 | gpt-oss-120b low | 1.00 | 0.00 | 0.600 | – |
 | H4 | Qwen3-14B thinking | 0.99 | 0.00 | 0.209 | – |

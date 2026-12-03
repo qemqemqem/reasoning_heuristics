@@ -381,20 +381,32 @@ def test_decisions_confirm_disconfirm_inconclusive():
 
 def test_configurations_two_gpt_oss_runs_or_one_after_a_budget_stop():
     assert C.ALL_RUNS == C.GPT_OSS and C.REPLICATION == ["Qwen3-14B thinking"]
-    assert all(C.alpha_dis(h) == pytest.approx(0.05 / 16) for h in C.HYPOTHESES)  # H3 included: both runs answer it
+    assert all(C.alpha_dis(h) == pytest.approx(0.05 / 16) for h in C.HYPOTHESES if h != "H3")
     one = "gpt-oss-120b low"  # a subset is allowed only after §2.3's budget stop (and is reported as a deviation)
     assert C.runs_of("H1", one) == [one] and C.alpha_dis("H1", one) == pytest.approx(0.05 / 8)
     with pytest.raises(ValueError):
         C.config_runs("Qwen3-14B thinking")  # the replication is never part of a confirmatory configuration
     base = all_confirmed(one)
     d = C.decide(base, one)
-    assert all(v["decision"] == "confirmed" and v["alpha_dis"] == pytest.approx(0.05 / 8) for v in d.values())
+    assert all(v["decision"] == "confirmed" and v["alpha_dis"] == pytest.approx(C.alpha_dis(h, one)) for h, v in d.items())
     # a contradiction at 0.005 counts with one run (alpha_dis 0.00625), not with both (0.003125)
     base["H4"][one] = run_res(0.05, 1e-6, 0.005)
     assert C.decide(base, one)["H4"]["decision"] == "disconfirmed"
     both = all_confirmed()
     both["H4"][one] = run_res(0.05, 1e-6, 0.005)
     assert C.decide(both)["H4"]["decision"] == "inconclusive"
+
+
+def test_h3_contradiction_is_tested_at_half_its_bonferroni_level():
+    # the calibration found H3's contradiction test at 0.0037 at 0.05/16 with tied samples, and at 0.0020 at 0.05/32
+    assert C.alpha_dis("H3") == pytest.approx(0.05 / 32) and C.ALPHA_DIS["H3"] == pytest.approx(0.05 / 32)
+    assert C.alpha_dis("H3", "gpt-oss-20b low") == pytest.approx(0.05 / 16)
+    assert C.decide(all_confirmed())["H3"]["alpha_dis"] == pytest.approx(0.05 / 32)
+    base = all_confirmed()
+    base["H3"]["gpt-oss-20b low"] = run_res(0.03, 1e-6, 0.002)  # contradicts at 0.05/16, not at 0.05/32
+    assert C.decide(base)["H3"]["decision"] == "inconclusive"
+    base["H3"]["gpt-oss-20b low"] = run_res(0.03, 1e-6, 0.0015)
+    assert C.decide(base)["H3"]["decision"] == "disconfirmed"
 
 
 def test_the_replication_has_its_own_holm_and_never_changes_a_gpt_oss_decision():
