@@ -1,0 +1,28 @@
+{
+  "scorer_version": "scorer-1.14.0",
+  "git": {
+    "sha": "f5fc5b732b8aaa34921c098cbf45b140458255d0",
+    "dirty": false,
+    "branch": "c-e7-pilot-runs"
+  },
+  "versions": {
+    "python": "3.12.12",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "reasoning_heuristics": "0.1.0",
+    "scorer": "scorer-1.14.0",
+    "tokenizer_proxy": "regex-digit-split-v1",
+    "python-sat": "1.9.dev23",
+    "pyetr": "1.0.0",
+    "numpy": "2.5.5",
+    "networkx": "3.7",
+    "jsonschema": "4.26.0"
+  },
+  "scored_at": "2026-12-03T05:31:46Z",
+  "items_source": "working tree",
+  "records": 960,
+  "categories": {
+    "ok": 948,
+    "parse_fail": 10,
+    "partial": 2
+  }
+}
