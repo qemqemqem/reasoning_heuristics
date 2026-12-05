@@ -507,8 +507,8 @@ the control (open) and with the answer in DSATUR's order (arrow head), by kind o
 gpt-oss-120b the writing order dominates and the listing barely acts. In Qwen3-14B the answer order is the largest
 pull, and the listing acts too. In gpt-oss-20b the three pulls are about equal (S-FIRST +0.17, S-LISTING +0.19,
 POSITION +0.23), and relisting the graph in DSATUR's order raised its accuracy about as much as the answer line did
-(+0.27 against +0.29). A practical lever may follow, if it holds up: presenting the problem in a good solver's order
-made the gpt-oss models more accurate.
+(+0.27 against +0.29). A practical lever may follow, if it holds up: asking for the answer in a good solver's order
+made both gpt-oss models more accurate, and for gpt-oss-20b so did listing the graph in that order.
 
 % =====================================================================================
 \section{What it means for how these models reason}
@@ -527,8 +527,8 @@ The confirmed predictions, the replication and the pilot fit one description of 
   \item \textbf{Little revision of early choices, at least in gpt-oss.} In the evidence report's traces gpt-oss at low
     effort mostly wrote down its first pass (the answer equalled it in 401 of 427 and 337 of 404 C E2 traces whose first
     pass was complete). Qwen3 is
-    different: it revises in most traces, and it solves most graphs on which the pass fails (79\% correct on the GAP
-    controls of C E7). When it is wrong, though, its answer is often still the pass's colouring (nearly half its wrong
+    different: it revises in most traces, and it solves most graphs on which the pass fails (79\% correct on the control
+    copies of C E7's GAP graphs, where list-order first fit is not optimal). When it is wrong, though, its answer is often still the pass's colouring (nearly half its wrong
     C E2 colourings, H1), and in the evidence report most such answers came from traces that revised or restarted.
     For Qwen3, early choices survive revision when it fails, rather than going unrevised (exploratory).
   \item \textbf{A stopping rule: ``not found yet, so impossible''.} Give-ups where list-order greedy succeeds are at
