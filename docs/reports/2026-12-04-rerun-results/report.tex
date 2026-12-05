@@ -72,10 +72,11 @@ more of success against ``as few as possible''. An exploratory pilot asked for t
 algorithm visits the vertices: all three models moved towards DSATUR's exact colouring, also when that order came
 before the graph.
 
-\textbf{What it suggests.} One description fits most of this. The models build an answer in one constructive pass,
-mostly in the order they will write it. gpt-oss keeps that pass largely unrevised; Qwen3 revises more, yet its wrong
-answers are often still the pass's output. With no solution found, they may stop and answer ``impossible''. This fits
-these three models at these settings; it is not a mechanism we have shown.}
+\textbf{What it suggests.} One description fits most of this, best for gpt-oss. Wrong colourings are often the
+output of one constructive pass, mostly in the order the answer will be written. In earlier, exploratory trace coding,
+gpt-oss mostly kept that pass unrevised; Qwen3 revises more and solves most graphs on which the pass fails, yet its
+wrong answers are often still the pass's output. With no solution found, the models may stop and answer
+``impossible''. This fits these three models at these settings; it is not a mechanism we have shown.}
 
 \caveat{%
 \textbf{Read with these limits} (Section~\ref{sec:limits}).
@@ -234,7 +235,8 @@ provider and scorer version, and flagged nothing. The plan asks for a deviations
 so there is none.
 
 \textbf{Calibration.} Before the freeze every test was run on synthetic data at its null boundary and the registered
-sizes, with a prompt's second sample copying the first with probability 0, 0.5 or 0.9 (\texttt{calibration.md}). Of
+sizes, with a prompt's second sample copying the first with probability 0, 0.5 or 0.9 (also 1 for H1's chance test;
+only 0 and 0.5 for H3; \texttt{calibration.md}). Of
 238 rows (a test in a scenario) inside the nulls, 237 kept their level. H3's contradiction test rejected 0.0037 of data
 sets at 0.0031 when the second sample copied the first half the time, so its level was halved to 0.05/32, after this
 table and before any data. The plan counts \textbf{238 of 238} as passing at the levels now used; for H3 that means
@@ -362,8 +364,8 @@ under ``as few colours as possible'' (open). The split by kind of graph in (b) i
 rule, ``not found yet, so impossible'') predicts $\Delta \ge 0$. Satisficing, stopping at the first valid colouring,
 predicts $\Delta > 0$ on stuck graphs, where first fit's valid but wasteful colouring answers the ``fewest'' question. A
 default answer, or less search when IMPOSSIBLE is on offer, predicts $\Delta < 0$. In gpt-oss-120b the data rule out
-a drop of 0.10 and show a rise, so they count against the last reading there (as do Qwen3-14B's,
-Section~\ref{sec:repl}). gpt-oss-20b's floor cannot speak to it: it is rarely right under either question, and in the
+a drop of 0.10 and show a rise, so they count against the last reading there; Qwen3-14B's data also rule out a drop
+of 0.10 (Section~\ref{sec:repl}). gpt-oss-20b's floor cannot speak to it: it is rarely right under either question, and in the
 evidence report's traces its give-ups were mostly made with no attempt at a colouring, which is closer to a default
 answer. The data do not separate the first two readings. One pattern fits both (from the exploratory split): on stuck
 graphs neither gpt-oss model ever gave an optimal answer to the ``fewest'' question (0 of 160 each).
@@ -481,10 +483,10 @@ first passes follow it (68 of 157 and 64 of 159), so for them the traces say les
 \textbf{2. Not only recency.} On s6 the DSATUR-order answer line comes first, so the last vertex list before the
 question is the listing. DSATUR's colouring is still 6\%, 33\% and 77\% of responses, and S-FIRST is above 0 in every
 model (+0.17, +0.48, +1.05; Figure~\ref{fig:indices}a). Being last adds to the pull in gpt-oss (POSITION +0.23,
-+0.33). Qwen3-14B's POSITION is $-$0.21, but that sign rests on the scorer's generous pass. On s6 Qwen3-14B wrote 111
-of its 160 answers without the \texttt{ANSWER:} label (none on s2), so the s6 prompt also changed how it formatted its
-answers. Among answers that were read, DSATUR's colouring is about as common either way (43 of the 49 read strictly,
-80 of the 111 read generously). Counting the 111 as unread, as the planned strict check would, Qwen3-14B's S-FIRST
++0.33). Qwen3-14B's POSITION is $-$0.21, but that sign rests on the scorer's generous pass. On s6, 133 of Qwen3-14B's 160
+answers had no \texttt{ANSWER:} marker (1 on s2), and 111 of them could be read only by the generous pass (none on s2):
+the s6 prompt also changed how it formatted its answers. Among answers that were read, DSATUR's colouring is common
+either way (43 of the 49 read strictly, 80 of the 111 read generously). Counting the 111 as unread, as the planned strict check would, Qwen3-14B's S-FIRST
 falls to +0.56 and its POSITION becomes +0.28. So in every model the order acts when stated first, and in gpt-oss, as
 in Qwen3-14B under the strict reading, it acts more when stated last.
 
@@ -522,7 +524,8 @@ The confirmed predictions, the replication and the pilot fit one description of 
     fit in the listed order (H1, in both families). On C E1 the order the answer must be written in moves the colouring
     and beats the listing (H2a, H2c, in both families), though there it is also the last list. In the exploratory
     pilot a solver's order in the answer line moved answers towards that solver's exact colouring (24--58\% of
-    responses with the order last, 6--77\% with it first), and the listing order acted too in two of the three models.
+    responses with the order last, 6--77\% with it first, where Qwen3-14B's 77\% is 27\% if its generously read answers
+    count as unread), and the listing order acted too in two of the three models.
     On knapsack, wrong packings lean towards the greedy packing (H3, gpt-oss only).
   \item \textbf{Little revision of early choices, at least in gpt-oss.} In the evidence report's traces gpt-oss at low
     effort mostly wrote down its first pass (the answer equalled it in 401 of 427 and 337 of 404 C E2 traces whose first
@@ -530,7 +533,8 @@ The confirmed predictions, the replication and the pilot fit one description of 
     different: it revises in most traces, and it solves most graphs on which the pass fails (79\% correct on the control
     copies of C E7's GAP graphs, where list-order first fit is not optimal). When it is wrong, though, its answer is often still the pass's colouring (nearly half its wrong
     C E2 colourings, H1), and in the evidence report most such answers came from traces that revised or restarted.
-    For Qwen3, early choices survive revision when it fails, rather than going unrevised (exploratory).
+    For Qwen3 the traces are consistent with early choices surviving revision when it fails, rather than going
+    unrevised, though that has not been coded directly (exploratory).
   \item \textbf{A stopping rule: ``not found yet, so impossible''.} Give-ups where list-order greedy succeeds are at
     least four fifths as common as where it gets stuck (H5a, gpt-oss only). Asking for 3 colours does not lower success
     by 0.10 or more against ``as few as possible'' (H5b, in both families; at a floor in gpt-oss-20b). gpt-oss-20b also
@@ -580,13 +584,13 @@ Each part has precedents; the whole, as far as we found, does not. The literatur
 \end{itemize}
 \textbf{What looks new.} We found no paper that claims all the parts together; the nearest pair two or three of them
 (Chen et al.\ 2024; Hazra et al.\ 2025; Wang et al.\ 2026, on agents). The closest full statements we found are the
-project's own pre-data notes: T3's stopping rule, and the C vertical's member that stops at the first dead end, which
-the C E5 controls did not support. We found no prior study that matches reasoning models' wrong colourings exactly to
+project's own pre-data notes: T3's composite (search, stop at a self-chosen effort, then answer with a default), and
+the C vertical's member that stops at the first dead end, which the C E5 controls did not support. We found no prior study that matches reasoning models' wrong colourings exactly to
 first fit in a given vertex order against a chance level. This study now does so with a pre-registered test: confirmed
 in two gpt-oss models and supported by Qwen3-14B, a combined statement whose familywise error can approach 0.10.
 Report G found no paper showing that a pretrained model organises its reasoning in the order its answer must be
 written; C E7's exploratory result, that a solver's order in the answer line moves answers towards that solver's exact
-colouring, sits in that gap. Separating give-ups from greedy dead ends with controls is partly anticipated: Heyman \&
+colouring, bears on that gap. Separating give-ups from greedy dead ends with controls is partly anticipated: Heyman \&
 Zylberberg found errors no more frequent where randomised greedy colouring fails.
 
 \subsection{Counter-evidence: reasoning models can search}
@@ -606,8 +610,8 @@ The account describes these models at these settings. At high effort, reasoning 
   \item A rival route to false ``impossible'': many of reasoning models' false ``uncolourable'' answers follow an edge
     the model hallucinated (Heyman \& Zylberberg 2025b). It is not exclusive of a stopping rule, and our items do not
     test it. And on the pilot C E5 graphs, the evidence report found the give-ups equally consistent with an edge-order
-    greedy pass that gives up on 194 of the 200 graphs and with always answering ``impossible''. H5a rules out
-    list-order greedy as the main source, not a failed pass in another order.
+    greedy pass that gives up on 194 of the 200 graphs and with always answering ``impossible''. In gpt-oss, H5a
+    rules out list-order greedy as the main source, not a failed pass in another order.
   \item In the evidence report's traces Qwen3 revises often, so for it ``little revision'' can only mean that early
     partial choices survive revision. And the I E6 wording did not show the answer-order effect (H2b).
 \end{itemize}
@@ -657,35 +661,34 @@ Candidate steps, for Andrew to decide. The first needs no API calls.
   \item \textbf{The optional high-effort arm} (§2.4 of the plan, about \$2.1, not funded): gpt-oss at high effort on the
     C E5 graphs, to see whether more thinking replaces giving up with search on fresh graphs.
   \item \textbf{A third family}, to widen ``holds in both families'' beyond one model at one setting.
-  \item \textbf{The 43 evals answered only in the 2 December smoke test}, analysed for heuristics.
+  \item \textbf{The 41 evals answered only in the 2 December smoke test}, analysed for heuristics (A/H E8, B4/C4 E7
+    and C E6 still need runner support).
 \end{enumerate}
 The ledger leaves \$20.50 of the \$60 budget.
 
 % =====================================================================================
 \appendix
 \section{Sources, and how to rebuild this report}
+\sloppy
 
 Paths are from the repository root.
 \begin{itemize}
-  \item \textbf{The plan}: \nolinkurl{docs/preregistration/2026-12-02-rerun.md} at the tag (§1--§5, §7, §8).
-  \item \textbf{Decisions, estimates, intervals, counts, components, deviation checks, calibration and power}: the
-    \nolinkurl{confirmatory}, \nolinkurl{replication}, \nolinkurl{calibration} and \nolinkurl{power} outputs
-    (\texttt{.md} and \texttt{.json}) in \nolinkurl{analysis/out/prereg_2026_12_02/}.
-  \item \textbf{Run facts} (responses, costs, the HTTP 429s and the resume, the plumbing pass, Qwen3-14B's reasoning
-    tokens): each run's \nolinkurl{REPORT.md} and \nolinkurl{manifest.json} in \nolinkurl{data/runs/}; PRs \#101
-    (gpt-oss) and \#103 (Qwen3-14B). \textbf{Spend}: \nolinkurl{data/runs/LEDGER.md}, summed by budget tag.
+  \item \textbf{The plan}: \nolinkurl{docs/preregistration/2026-12-02-rerun.md} at the tag. \textbf{Decisions,
+    estimates, intervals, counts, deviation checks, calibration and power}: the \nolinkurl{confirmatory},
+    \nolinkurl{replication}, \nolinkurl{calibration} and \nolinkurl{power} outputs in
+    \nolinkurl{analysis/out/prereg_2026_12_02/}.
+  \item \textbf{Run facts}: each run's \nolinkurl{REPORT.md} and \nolinkurl{manifest.json} in \nolinkurl{data/runs/};
+    PRs \#101 (gpt-oss) and \#103 (Qwen3-14B). \textbf{Spend}: \nolinkurl{data/runs/LEDGER.md}, by budget tag.
   \item \textbf{C E7}: the \nolinkurl{solver_order} outputs in \nolinkurl{analysis/out/}; its design in
     \nolinkurl{generators/c_e7.py}, \nolinkurl{analysis/solver_order.py} and the E7 section of
     \nolinkurl{docs/verticals/C_constructive.md}.
-  \item \textbf{Computed and printed by} \nolinkurl{make_figures.py} from the runs' scored records and the C E7 items:
-    the generous-read counts (30, 0, 15; 111 of 160; 80 of 111, 43 of 49), Qwen3-14B's C E7 indices with those reads
-    unread (+0.56, +0.28), and IMPOSSIBLE on I E6 (254 of 320).
-  \item \textbf{Literature}: report G, \nolinkurl{docs/literature/G_greedy_single_pass.md}. \textbf{Earlier
-    findings} (traces; 799 of 808 at high effort): the evidence report, §3.4, §6, §8.
-  \item \textbf{Rebuild} (no step makes an API call): \texttt{python analysis/prereg\_confirmatory.py --runs
-    recommended} and \texttt{--runs replication}; \texttt{python analysis/solver\_order.py}; then
-    \texttt{python docs/reports/2026-12-04-rerun-results/make\_figures.py}, and \texttt{tectonic report.tex} in that
-    folder.
+  \item \textbf{Computed by} \nolinkurl{make_figures.py} from the scored records and the C E7 items: the generous-read
+    counts, Qwen3-14B's strict C E7 indices (+0.56, +0.28), and IMPOSSIBLE on I E6 (254 of 320).
+  \item \textbf{Literature}: report G, \nolinkurl{docs/literature/G_greedy_single_pass.md}. \textbf{Earlier findings}:
+    the evidence report, §3.4, §6, §8.
+  \item \textbf{Rebuild} (no API calls): \nolinkurl{analysis/prereg_confirmatory.py}, once with
+    \texttt{--runs recommended} and once with \texttt{--runs replication}; then \nolinkurl{analysis/solver_order.py};
+    then this folder's \nolinkurl{make_figures.py}; then \texttt{tectonic report.tex}.
 \end{itemize}
 
 \end{document}
