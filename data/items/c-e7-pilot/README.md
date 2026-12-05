@@ -9,7 +9,7 @@ python -m reasoning_heuristics.generate --vertical C --eval E7 --tier dev --seed
 - **Size.** 80 base graphs, 40 GAP and 40 BOTH-OPT, in six copies each: 480 items. The first five bases of each stratum are the committed dev set's ten (`data/items/dev/C_E7_dev_s1.jsonl.gz`).
 - **Checks.** Every item passes the validators (the report's `validation`). `python -m reasoning_heuristics.validate.solution_sets` agrees on every solution set.
 - **Files.** Compressed with `schema.item.compress`, as `review` does. The report's `path` field was set to the repo path.
-- **Status.** No model has answered these items. They are dev items, for exploration; nothing about C E7 is pre-registered.
+- **Status.** Answered on 2026-12-03 by gpt-oss-20b and gpt-oss-120b at low effort and Qwen3-14B with thinking, two samples each (`data/runs/2026-12-03-c-e7-pilot-*`; analysis in `analysis/out/solver_order.md`). They are dev items, for exploration; nothing about C E7 is pre-registered.
 - **Yield.** 80 bases accepted in 199 attempts. Rejected: 73 because two of the five first fits coincided, 25 with fewer than 50 optimal partitions, 20 BOTH-OPT bases after that stratum was full, and 1 on the Grundy filter. Every base has chi = 4. On the GAP bases first fit in the listing uses 5 colours (38) or 6 (2).
 - **Analysis.** `python analysis/solver_order.py` finds the runs `data/runs/*-c-e7-pilot-<model>-<condition>`.
 

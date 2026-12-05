@@ -185,7 +185,7 @@ Figure~\ref{fig:pipeline} shows the pipeline from problems to conclusions.
   \node[box, text width=2.1cm, right=of r] (f) {\textbf{Identification}\\\footnotesize mixtures, checks};
   \node[box, text width=1.7cm, right=of f, fill=paleblue] (q) {\textbf{Questions}\\\footnotesize and hypotheses};
   \foreach \a/\b in {g/i,i/m,m/r,r/f,f/q} \draw[arr] (\a) -- (\b);
-  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{good}{\Large$\bullet$} all 54 evals};
+  \node[lbl, below=2mm of g, text width=2.1cm] (sg) {\textcolor{good}{\Large$\bullet$} all 55 evals};
   \node[lbl, below=2mm of i, text width=2.2cm] {\textcolor{good}{\Large$\bullet$} stored, checked by CI};
   \node[lbl, below=2mm of m, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} runner, forced answers, budgets};
   \node[lbl, below=2mm of r, text width=2.0cm] {\textcolor{good}{\Large$\bullet$} scorer};
@@ -236,8 +236,9 @@ A cell of the grid holds the responses of one model setting to one condition's i
   \draw[arr, color=corange] (4.6,2.5,0) -- (8.2,4.2,0) node[right, lbl, text width=3.4cm, align=left, color=ink] {\textbf{one cell:} the responses of one model setting to one condition's items in one eval unit};
 \end{tikzpicture}
 \caption{The grid. Each axis is a design choice we control: which evals, which variants of the items, which
-models and settings. The runs so far use the 10 evals built first, and nine of them form the 23 eval units
-analysed; all 54 designed evals have items since 2 December. Of their 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
+models and settings. The runs analysed here use the 10 evals built first, and nine of them form the 23 eval
+units; all 55 designed evals have items since 2 December, and the runs since then are listed in
+Appendix~\ref{app:runs}. Of the 184 eval-unit by model-setting cells, 175 have answers and 24 have mixture fits
 (Section~\ref{sec:where}).}
 \label{fig:grid}
 \end{figure}
@@ -456,8 +457,8 @@ Figure~\ref{fig:coverage} shows the eval-unit by model-setting face of the grid.
 \centering
 \includegraphics[width=0.94\linewidth]{figures/coverage.pdf}
 \caption{Coverage: eval units (rows; one eval on one kind of problem) by model settings (columns). Numbers are the
-responses collected. Dark cells have mixture fits; light cells have answers only. The runs so far use the 10 evals
-built first, and nine of them make up these 23 units.}
+responses collected. Dark cells have mixture fits; light cells have answers only. The runs analysed here use the 10
+evals built first, and nine of them make up these 23 units.}
 \label{fig:coverage}
 \end{figure}
 
@@ -508,7 +509,12 @@ recur too: they come from procedures the heuristic list does not yet contain.}
 analyses chosen after seeing the data, nothing pre-registered. The full account, with worked examples, chance levels and
 the theory, is in the companion document \emph{What the first evidence says about how language models reason}
 (\href{https://qemqemqem.github.io/reasoning_heuristics/reports/2026-12-02-heuristics-evidence/report.pdf}{PDF};
-\texttt{docs/reports/2026-12-02-heuristics-evidence/}).}
+\texttt{docs/reports/2026-12-02-heuristics-evidence/}). A pre-registered rerun on fresh items has since tested the
+first four claims below (2--3 December;
+\href{https://qemqemqem.github.io/reasoning_heuristics/reports/2026-12-04-rerun-results/report.pdf}{results}). The
+counts here are scorer-1.13.0's, and the fits have not been rerun. Scorer-1.14.0 (2 December) moves a few slightly:
+Qwen3-32B's 80 of 100 below becomes 83 of 104, the controls' 49--93\% becomes 52.5--93\%, and the effort counts 542,
+190 and 4 become 545, 193 and 5.}
 
 The project's question is how transformer language models reason when a problem is too hard to solve exactly. Four
 models in two families give one strong answer and several weaker ones, ranked here by how sure we are.
@@ -586,8 +592,9 @@ pre-registered one (4 with the slip rate below its cap).
 \begin{enumerate}
   \item \textbf{Fill the grid where the primary question lives: reasoning models.}
     \begin{itemize}
-      \item Generate the remaining evals: done on 2 December, all 54 have items; none of the 44 new ones has been
-        run.
+      \item Generate the remaining evals: done on 2 December, all 55 have items. Of the 45 new ones, 41 had their
+        plain-prompt smoke items answered once on 2 December, I E6 ran in the pre-registered rerun and C E7 in its
+        pilot; B4/C4 E7 and C E6 are specs only and have not run.
       \item Raise item counts so that more units become fittable.
       \item Run the thinking settings with forced answers at a ladder of budgets.
     \end{itemize}
@@ -609,15 +616,15 @@ pre-registered one (4 with the slip rate below its cap).
 
 \begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
   \item[Eval] A designed experiment that separates particular heuristics, e.g.\ by presenting the same graph in two
-    orders. 54 are designed (the original 50, and four that the taxonomy review proposed), grouped into 7
-    verticals; all have items.
+    orders. 55 are designed (the original 50, four that the taxonomy review proposed, and C E7, which tests
+    literature report G), grouped into 7 verticals; all have items.
   \item[Vertical] A group of evals built around one family of heuristics, e.g.\ C, ``constructive / greedy''.
   \item[Eval unit] One eval on one kind of problem (colouring, SAT, knapsack, entailment). The unit of fitting.
   \item[Item] One problem instance, with its right answer and every heuristic's predicted answer.
   \item[Item condition (cell)] A controlled variant of an eval's items: original, reordered, rule inverted, with a
     dead end, and so on.
   \item[Model setting] A model, its reasoning mode (direct, thinking at low or high effort) and its token budget.
-  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 267 are coded; one procedure can have
+  \item[Heuristic (member)] A procedure that maps an item to an answer cheaply. 268 are coded; one procedure can have
     several entries, one per domain, answer format or generator branch (Appendix~\ref{app:families}).
   \item[Family] A group of heuristics that work the same way, e.g.\ C1 greedy, D truncated search.
   \item[Class] The research tradition a heuristic comes from, e.g.\ simple baselines, graph theory, operations research.
@@ -637,9 +644,11 @@ pre-registered one (4 with the slip rate below its cap).
 \section{The evals}
 \label{app:evals}
 
-Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,266 smoke and 6,330 dev
+Items exist for the evals marked \textbf{\checkmark}: every eval on main since 2 December (1,278 smoke and 6,390 dev
 items). The designs are in \texttt{docs/verticals/}; \texttt{docs/GENERATORS.md} lists each generator's deviations. A/H E10
 and D/F E9--E11 came from the taxonomy review's proposals for families the zoo lacked (\texttt{docs/HEURISTIC\_TAXONOMY.md} \S6).
+C E7 tests the account in \S4 of literature report G, that the order the answer is written in becomes the order it is
+solved in (\nolinkurl{docs/literature/G_greedy_single_pass.md}).
 
 {\footnotesize\renewcommand{\arraystretch}{0.9}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}p{0.6cm}p{10.9cm}c@{}}
@@ -673,7 +682,8 @@ C greedy & E1 & Order source: isomorphic re-orderings & \checkmark\\
  & E3 & Depth-stress gadgets & \checkmark\\
  & E4 & Threshold knees and item-level co-failure & \checkmark\\
  & E5 & Dead ends, false ``impossible'', controlled states & \checkmark\\
- & E6 & Trace faithfulness and commitment timing & \checkmark\\\midrule
+ & E6 & Trace faithfulness and commitment timing & \checkmark\\
+ & E7 & Solver-order answer lines: does the writing order become the solving order? & \checkmark\\\midrule
 D/F search & E1 & Budget-line sweep, with a density arm & \checkmark\\
  & E2 & Fitting the search budget $b$; search versus local repair & \checkmark\\
  & E3 & Backdoor size $\times$ salience $\times$ budget & \checkmark\\
@@ -720,8 +730,10 @@ A3 textbook transfer & solve the familiar version, not the one asked & textbook 
 & 6\\
 B1 propagation & follow forced consequences a few steps & unit propagation, $k$ rounds & Logic/SAT 13, LLM-specific 5
 & 18\\
-B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, ETR & Psychology 25,
-LLM-specific 2 & 27\\
+B4 restriction & reason about a subset of the possibilities & first disjunct, mental models, biconditional reading &
+Psychology 21, LLM-specific 2 & 23\\
+B4e alternative dropping & keep the alternatives a premise matches, drop the rest, and treat the question as settled &
+the erotetic theory (ETR) on entailment and on clause lists & Psychology & 5\\
 C0 one-shot scoring & set each variable from a statistic & polarity & Logic/SAT & 6\\
 C1 greedy & build the answer piece by piece, never revise & first fit in list order, ratio packing & Operations
 research 10, Graph theory 8, Logic/SAT 5, Local search 1, Simple 1 & 25\\
@@ -747,8 +759,8 @@ Null & reference answers & exact & \emph{Reference} (exact) & 10\\\bottomrule
 \end{tabularx}}
 
 \medskip
-\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 229 coded heuristics
-(267 members, less 28 noise models and 10 exact references):
+\textbf{The classes.} Noise model and Reference (in italics above) are not heuristics. Of the 230 coded heuristics
+(268 members, less 28 noise models and 10 exact references):
 
 {\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}r@{}}
@@ -768,7 +780,7 @@ Local search & hold a complete candidate and improve it by small moves & MAX-SAT
 Message passing & each variable updates a belief from its neighbours' messages, then decides & random SAT near the
 threshold & 16\\
 Psychology of reasoning & procedures proposed to explain human deduction: partial models, matching, interpretive
-readings & entailment, syllogisms & 30\\\bottomrule
+readings & entailment, syllogisms & 31\\\bottomrule
 \end{tabularx}}
 
 \medskip
@@ -780,6 +792,7 @@ answer and repairs it; and instance recall, answering a famous instance from mem
 generate-and-test now have evals: D/F E9, E11 and E10, and A/H E10 (Appendix~\ref{app:evals}).
 
 \section{Models, settings and runs}
+\label{app:runs}
 
 {\small
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
@@ -792,7 +805,11 @@ and thinking (temperature 0.6). Thinking runs have a 32,768-token cap; direct ru
 pc40 (40 per cell on C E5)\\
 \textbf{Runs} & 19 main runs (7 settings on dev, 6 each on pc20 and pc40); 33 forced-answer passes (acceptance tests, the
 budget sweep at 1k--16k tokens); one budget-notice run; 8 repeat-sample runs\\
-\textbf{Spend} & about \$30 of a \$40 budget for 18--19 November\\\bottomrule
+\textbf{Since 2 December} & gpt-oss-20b and gpt-oss-120b at low effort, now on DeepInfra bf16, and Qwen3-14B with
+thinking: a smoke run of 41 of the new evals (909 items each, one sample), the pre-registered rerun (1,780 fresh
+items, two samples each; Qwen3-14B without knapsack) and the C E7 pilot (480 items, two samples each)\\
+\textbf{Spend} & about \$30 of a \$40 budget for 18--19 November; by the ledger, \$39.50 of \$60 by 3 December
+(smoke \$2.42, rerun \$5.88, C E7 pilot \$1.96)\\\bottomrule
 \end{tabularx}}
 
 \section{Hypotheses and their status}

@@ -1,6 +1,6 @@
 # Literature Review
 
-*For [DESIGN.md](DESIGN.md). Written 2026-11-13. The full reports are in [literature/](literature/).*
+*For [DESIGN.md](DESIGN.md). Written 2026-11-13. The full reports are in [literature/](literature/). Report G (2026-12-02) is summarised in §8; §9 says where the review has been used since.*
 
 ## How this review was done
 
@@ -239,3 +239,9 @@ These two are summarised briefly here. Their content is worked into [PAPER_SKELE
 ## 8. Report G: one greedy pass, then stop? (2026-12-02)
 
 [G_greedy_single_pass.md](literature/G_greedy_single_pass.md) asks whether prior work claims what Andrew suspected after the evidence report: that first fit in the listed order, greedy packing and giving up on solvable problems are one thing, namely a single greedy pass in a fixed order that commits without backtracking, accepts the first adequate result, and reports failure when the pass fails. It found no paper that claims the whole pattern. Several pair two or three parts (Chen et al. 2024 on premise order and false refutations; Hazra et al. 2025 on 3-SAT; Wang et al. 2026 on agents), and the closest full statements are this project's own pre-data priors (the C vertical's FF-3-LIST-ABORT member and T3's composite). Each part has precedent, mostly in non-reasoning models and from accuracy or trace reading. Two studies compare reasoning models' outputs with a named greedy or myopic procedure (AlgoTrace on TSP; Chen et al. 2026 on four-in-a-row), neither against a chance level for a listed order. The counter-evidence is strong for reasoning models at full effort: R1 backtracks on 3-SAT and is optimal on 98% of EHOP's small colouring instances that largest-first greedy gets wrong, and many of R1's false "uncolourable" answers follow hallucinated edges. Our own C E5 controls already count against the strong form ("stop when the greedy pass fails"). The report's novelty section lists what looks new: exact matching to first fit in a given order against a chance level in two reasoning-model families, the answer order taken up in the reasoning (clear in one model), and give-ups separated from greedy dead ends by controls. Treating the three as one account is a proposal, not yet a tested result. A fresh agent fact-checked the report against its sources; its 8 must-fix errors were corrected.
+
+## 9. Where the review is used (pointers, 2026-12-04)
+
+- **The paper.** [PAPER_SKELETON.md](PAPER_SKELETON.md) has a short related work (§2) and a long literature review (Appendix H), written on 2026-12-02 (#94). Appendix H adapts report G, keeping its [read] and [abstract] marks, and adds this review, slices A–F and [theory/T3](theory/T3_llm_precedent.md).
+- **C E7, solver-order answer lines** (#96), is built to test report G's account that the writing order becomes the solving order (its §4). Its exploratory pilot (#102, #104) is summarised in [STATUS.md](STATUS.md#the-c-e7-pilot-2026-12-03-exploratory).
+- **The erotetic theory** (Koralus & Mascarenhas 2013; Koralus 2022) and the study this project follows on from (Richardson et al., ICLR 2026, arXiv 2506.11128) are summarised where ETR became family B4e: [HEURISTIC_TAXONOMY.md](HEURISTIC_TAXONOMY.md) §3.3, with a hypothesis relating it to the evidence report in §3.4 (#98).

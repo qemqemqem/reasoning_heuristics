@@ -88,6 +88,9 @@ Decision record: [decisions/2026-11-17-direct-answer-arm.md](decisions/2026-11-1
 
 Every live run (and probe batch) appends a row to `data/runs/LEDGER.md` with its API-reported cost. With `--budget-tag T --budget-usd B`, a run's cap is min(`--cap-usd`, B − the ledger's total for T), so a budget holds across runs.
 
+- **The Items column counts items, not responses:** the distinct items that got a response. A two-sample run books 1,780 items for its 3,560 responses.
+- **Known quirk: a resumed run's row can book a negative item count.** For a resumed run, `run.py` books the distinct items answered so far less the (item, sample) pairs that were already done when it resumed. With one sample per item that is the number of new items. With two it is wrong, and negative once more than half the pairs were done before the resume: the gpt-oss-120b rerun's resume row (2026-12-03) shows −1756, which is 1,780 items less 3,536 pairs. Its cost is right, so the totals by tag, and the caps they set, are right too. Read a resumed run's responses from its `manifest.json` (`responses`, `resumed_from`, `previous_invocations`). Not fixed yet ([STATUS.md](STATUS.md#open-follow-ups-2026-12-04)).
+
 ### The scored record
 
 One JSON object per response. The identification engine joins it to its item on `item_id` and checks `content_hash`; `content_hash` alone is not unique, because several cells present the same content.
@@ -267,11 +270,12 @@ Endpoint listings and 62 tiny calls ("What is 17 + 25?") over the SCOPE §1 mode
 | DeepSeek-R1-0528 | `siliconflow/fp8` | fp8 (its release precision) | 0.50 / 2.18 | 147,456 | rejected |
 | Qwen3-235B-A22B-thinking | `venice/fp8` | fp8 (only endpoint) | 0.45 / 3.50 | **16,384** | rejected; `/no_think` ignored |
 
-- **gpt-oss:** bf16 holds the released MXFP4 expert weights exactly. The endpoints not pinned were rejected for these reasons:
-  - DeepInfra bf16 was rate-limited upstream (HTTP 429 on all 6 attempts);
+- **gpt-oss:** bf16 holds the released MXFP4 expert weights exactly. At the 2026-11-17 probe, the endpoints not pinned were rejected for these reasons:
+  - DeepInfra bf16 was rate-limited upstream (HTTP 429 on all 6 attempts). Since 2026-12-02 it is the pin, its flex tier for gpt-oss-20b, and it served the 2026-12-02 smoke run, the pre-registered rerun and the C E7 pilot;
   - AkashML fp4 reported 0 reasoning tokens alongside reasoning text;
   - the fp8 endpoints are a lossy re-quantisation.
 - **Qwen3 hybrids are fp8-only on OpenRouter.** Phase 2 should use the official FP8 checkpoint or say how bf16 differs. DeepInfra's standard tier caps completions at 16,384 and Tenstorrent's context is 20,000, so the flex tier is pinned.
+- **Qwen3-32B's flex tier capped completions at 16,384 on 2026-12-02** (36,864 at the 2026-11-17 probe). OpenRouter then refused its 32k thinking request with HTTP 404: the context-length filter removed every DeepInfra and Tenstorrent endpoint, and the pin's no-fallback rule removed SiliconFlow fp8 (`data/runs/2026-12-02-smoke-new-qwen3-32b-thinking-high`, no responses). The 32k condition would need SiliconFlow fp8, at about 2.5 times the price, and Qwen3-32B is not in the pre-registered rerun. `models.py` still records 36,864 as its limit, so the runner does not refuse the request itself.
 - **Qwen3-235B-thinking cannot run the 32k condition on OpenRouter today.** The runner refuses a max_tokens above the pinned endpoint's completion limit.
 
 ## First live runs (smoke, 2026-11-18)
@@ -449,7 +453,7 @@ Qwen3-32B on DeepInfra (batch 05) answered 5 of 5 cut traces at max_tokens 1,024
 
 - **gpt-oss may not leave the final channel.** Its body carries `logit_bias: {"200005": -100, "200006": -100, "200007": -100}`: `<|channel|>`, `<|start|>` and `<|end|>` in tiktoken's `o200k_harmony`. `<|return|>` (200002), which ends the answer, stays allowed. Qwen3 gets no `logit_bias`.
 
-The manifest records both routings: `source.provider_routing` (the source run's) and `provider_routing` (the forced calls'). A source run not routed to its model's configured pin is refused: only traces from the pinned endpoint are forced.
+The manifest records both routings: `source.provider_routing` (the source run's) and `provider_routing` (the forced calls'). A source run not routed to its model's configured pin is refused: only traces from the pinned endpoint are forced. Since gpt-oss's pin moved to DeepInfra (2026-12-02), this check refuses the November gpt-oss runs, which ran on DekaLLM; forcing them again would need the check to accept the pin a run was made on. The forcing routes in the table are unchanged.
 
 **The raw-prompt check.** Before the first forced call of a live invocation, `force.py` checks that the forcing route passes a raw prompt through. It sends one text twice, to the forcing route, with max_tokens 8 and temperature 0: as `prompt` to `/completions`, and as the user message to `/chat/completions`. The text is the template above, filled with "Is 17 a prime number? Answer with one word, YES or NO." and a one-line thinking; for gpt-oss it is exactly the probes' prompt.
 
@@ -497,6 +501,8 @@ The manifest records both routings: `source.provider_routing` (the source run's)
 | gpt-oss-20b | 132/132 (100%) | 132/132 (100%) | 66/66 | 659/660 (99.8%) | 633/660 (95.9%) | 0 |
 | Qwen3-14B | 131/136 (96.3%) | 136/136 (100%) | 66/68 | 67/70 (95.7%) | 66/70 (94.3%) | 0 |
 | Qwen3-32B | 127/136 (93.4%) | 132/136 (97.1%) | 63/67 | 50/54 (92.6%) | 50/54 (92.6%) | 0 |
+
+The table keeps the values it was written with, which every scorer up to 1.13.0 reproduces. Re-scored with 1.14.0 (#95), `analysis/out/forcing_acceptance.json` now gives Qwen3-32B 131/138 (94.9%) for the same answer, still under the 95% bar, 136/138 (98.6%) for the same correctness and 65/69 repeatable, and gpt-oss-20b 641/660 (97.1%) cut traces parsed; 196 of the budget-notice run's 198 cut traces parse. Every other cell is unchanged.
 
 - **Forcing reproduces the model's own answers.** gpt-oss gives the natural answer every time. Qwen3's misses on "same answer" are mostly a different but equally correct colouring or assignment; Qwen3-32B has 2 genuinely wrong forced answers and 2 unparsed ones in 136.
 - **No forced call went back to reasoning.**
@@ -623,7 +629,7 @@ E8 items are specs: each continuation is built from the model's own earlier resp
 
 - **Assistant prefill exists.** The API overview says that to have a model complete a partial response you "include a message with `role: "assistant"` at the end of your messages array". That covers the visible-content channel only.
 - **Prefilling the reasoning channel is not documented.** The reasoning-tokens page documents sending `reasoning` / `reasoning_details` back on earlier assistant turns to preserve reasoning across turns, and warns that `reasoning_details` blocks must be passed back unmodified and in order. It says nothing about a final assistant message whose reasoning the model should continue. For gpt-oss (harmony format: analysis and final channels) and Qwen3 (`<think>` in the template), a content prefill would most likely land in the final answer channel, which is not what E8 means by a truncated trace.
-- **The 2026-11-18 forced-answer probes answered part of this** ([above](#forced-final-answers-at-the-cap)): a content prefill is not continued, `reasoning_details` passed back are dropped, and the raw completions endpoint takes our own chat template on DeepInfra (Qwen3's pin, and gpt-oss bf16). DekaLLM, gpt-oss's pin, wraps a raw prompt as a chat user message.
+- **The 2026-11-18 forced-answer probes answered part of this** ([above](#forced-final-answers-at-the-cap)): a content prefill is not continued, `reasoning_details` passed back are dropped, and the raw completions endpoint takes our own chat template on DeepInfra (Qwen3's pin, and gpt-oss bf16). DekaLLM, gpt-oss's pin until 2026-12-02, wraps a raw prompt as a chat user message.
 - **So E8 on OpenRouter needs a probe before it is built:** send a content prefill (`<think>…</think>` text plus the header) and an assistant message carrying `reasoning`, per pinned provider, and check whether the model continues the prefix or starts a new reply. If neither works, the options are a raw completions endpoint with the chat template applied by us (`/api/v1/completions`, if the pinned provider serves these models there), or self-hosted vLLM, where the prompt can end inside the analysis channel.
 - **Runner changes then:** materialise each spec from the source run's raw output (`ah_e8.materialise`, with the model tokenizer's offsets for the truncation point, not the proxy), send it as a continuation with max_tokens 64 (or the condition's max for mistake insertion), and score with the `sat_json` parser on the continuation text. E8 raw records would carry the source run id and the source response's cache key.
 
