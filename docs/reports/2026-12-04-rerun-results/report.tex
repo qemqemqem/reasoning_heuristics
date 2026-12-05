@@ -1,0 +1,695 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+% palette (as the 2026-11-30 and 2026-12-02 reports)
+\definecolor{accent}{HTML}{256ABF}
+\definecolor{cblue}{HTML}{2A78D6}
+\definecolor{corange}{HTML}{EB6834}
+\definecolor{caqua}{HTML}{1BAF7A}
+\definecolor{cyellow}{HTML}{EDA100}
+\definecolor{cviolet}{HTML}{6250D6}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{muted}{HTML}{8A8984}
+\definecolor{rule}{HTML}{D6D5D0}
+\definecolor{wash}{HTML}{F0EFEC}
+\definecolor{paleblue}{HTML}{EEF4FC}
+\definecolor{paleorange}{HTML}{FDF1EA}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+
+\newcommand{\keypoint}[1]{%
+  \begin{center}\begin{tikzpicture}
+    \node[fill=paleblue, rounded corners=4pt, inner sep=9pt, text width=0.9\linewidth, align=left, font=\normalsize] {#1};
+  \end{tikzpicture}\end{center}}
+\newcommand{\caveat}[1]{%
+  \begin{center}\begin{tikzpicture}
+    \node[fill=paleorange, rounded corners=4pt, inner sep=7pt, text width=0.94\linewidth, align=left, font=\small] {#1};
+  \end{tikzpicture}\end{center}}
+\newcommand{\badge}[2]{\tikz[baseline=(b.base)]\node[fill=#1, text=white, rounded corners=2pt, inner sep=2.2pt, font=\scriptsize\bfseries] (b) {#2};}
+\newcommand{\bconf}{\badge{caqua}{CONFIRMED}}
+\newcommand{\binc}{\badge{muted}{INCONCLUSIVE}}
+\newcommand{\bexpl}{\badge{cviolet}{EXPLORATORY}}
+\newcommand{\src}[1]{{\footnotesize\textcolor{muted}{[#1]}}}
+\newcommand{\q}[1]{\textit{``#1''}}
+
+\title{\textbf{Heuristics Under Hardness}\\[4pt]\Large The pre-registered rerun and the solver-order pilot\\[2pt]
+\large Results, and what they suggest about how these models reason}
+\author{Draft of 4 December 2026\\[2pt]\small Prepared by Claude for Andrew Keenan Richardson}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-8mm}
+
+\keypoint{%
+\textbf{The question.} When a problem is too hard to solve exactly, what does a transformer language model do
+instead? The project tests many candidate heuristics systematically, on items built so that they give different
+answers. This report gives the pre-registered test of the few that the evidence report of 2 December found evidence
+for, on fresh items, with the plan frozen before any model saw them.
+
+\textbf{The answer.} The frozen rule confirmed seven of eight predictions in two gpt-oss models at low effort; one
+(H2b) was inconclusive and none was disconfirmed. Qwen3-14B with thinking, from a second family, supports five of its
+seven. In both families: wrong colourings are often exactly first fit in the listed vertex order; on one eval the
+requested answer order moves the colouring and beats the listing order; the usual reading of ``either \dots\ or'' wins
+over a redefinition more often when the redefinition is not restated; and asking for 3 colours does not cost 0.10 or
+more of success against ``as few as possible''. An exploratory pilot asked for the answer in the order the DSATUR
+algorithm visits the vertices: all three models moved towards DSATUR's exact colouring, also when that order came
+before the graph.
+
+\textbf{What it suggests.} One description fits most of this, best for gpt-oss. Wrong colourings are often the
+output of one constructive pass, mostly in the order the answer will be written. In earlier, exploratory trace coding,
+gpt-oss mostly kept that pass unrevised; Qwen3 revises more and solves most graphs on which the pass fails, yet its
+wrong answers are often still the pass's output. With no solution found, the models may stop and answer
+``impossible''. This fits these three models at these settings; it is not a mechanism we have shown.}
+
+\caveat{%
+\textbf{Read with these limits} (Section~\ref{sec:limits}).
+\begin{itemize}[leftmargin=12pt, itemsep=0pt, topsep=2pt]
+  \item Fresh but development-tier items, one generated set per eval; the held-out test split is unspent.
+  \item Three models in two families, with family and setting changing together. ``Holds in both families'' joins two
+    decisions, so across those statements the familywise error can approach 0.10.
+  \item On C E1 the requested answer order is also the last vertex list before the question; only the exploratory
+    pilot separates the two.
+  \item H2b was inconclusive in both families (the second formalism, exam slots in English); H5a has one family's
+    support; gpt-oss-20b's H5b result sits at a floor.
+  \item The pilot (C E7) is exploratory: 80 graphs, not pre-registered, tests not corrected. The scorer is the generous
+    one, and its strict re-analysis has not been run.
+\end{itemize}}
+
+% =====================================================================================
+\section{What was tested, and how it was decided}
+\label{sec:plan}
+
+\textbf{The question.} How do transformer language models reason on problems too hard to solve exactly (here graph
+colouring, knapsack and logical entailment)? The project stores the answer of every candidate procedure (heuristic) on
+every item; a wrong answer counts for a candidate only if it equals that candidate's answer exactly. The evidence
+report of 2 December found evidence for a few candidates, from pilot items and analyses chosen after seeing the
+data.
+
+\textbf{The pre-registration.} The plan, \texttt{docs/preregistration/2026-12-02-rerun.md}, was merged in \#91 and
+completed by its calibration in \#99, whose merge commit (\texttt{4db57fc}) was tagged \texttt{prereg-2026-12-02}
+before any model call. The tag froze the plan, the items,
+the analysis code and its tests, and the model pins. The plan turns four of the evidence report's six claims into
+eight predictions (its SAT and effort claims are not tested). For each it fixes the statistic, the smallest effect
+worth reporting and the decision rule.
+
+\textbf{Terms.} \textbf{First fit in the listed order (FF-LIST)}: take the vertices in the order the prompt lists
+them, give each the smallest colour its already-coloured neighbours do not use, and never go back. Two colourings are
+\emph{equal} if they group the vertices the same way, whatever the colour names. \textbf{DSATUR} colours next the
+vertex whose neighbours already use the most colours; \textbf{largest first (LF)} sorts the vertices by number of
+neighbours, then runs first fit. First fit in the order DSATUR visits the vertices gives DSATUR's colouring exactly,
+and first fit in largest-first order gives LF's. A \textbf{run} is one model at one setting. An \textbf{ok} answer is
+one the scorer could read; \textbf{IMPOSSIBLE} is the answer ``this cannot be coloured with the colours allowed''.
+$\delta$ is the \textbf{smallest effect worth reporting}, $\theta_0$ the no-effect value and $\hat\theta$ a run's
+estimate. A run is \textbf{evaluable} when it has enough usable answers (Table~\ref{tab:predictions}).
+
+\textbf{The decision rule, as frozen} (§3.9 of the plan). For hypothesis $h$ and run $r$:
+\begin{itemize}
+  \item \q{$r$ supports $h$ when $h$ passes Holm (below) and $\hat\theta \ge \delta$.}
+  \item \q{$r$ contradicts $h$ when $r$ is evaluable and $p_{dis} \le \alpha_{dis}$ (for H5a: either prediction's
+    $p_{dis}$).}
+  \item \q{$h$ is confirmed when Holm rejects its hypothesis-level null and both runs are evaluable with
+    $\hat\theta \ge \delta$.}
+  \item \q{$h$ is disconfirmed when at least one evaluable run contradicts it.}
+  \item \q{$h$ is inconclusive otherwise, including when a run is missing or not evaluable.}
+\end{itemize}
+\textbf{Holm's correction} runs over the eight hypotheses at a familywise level of 0.05. Each hypothesis's $p$ is the
+larger of its two runs' $p$, since both must show the effect (an \textbf{intersection-union test}, IUT). The
+\textbf{contradiction test} asks whether a run rules out $\delta$, at $\alpha_{dis} = 0.05/16$ (H3: $0.05/32$).
+
+\begin{table}[!htb]
+\centering
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+& \textbf{Prediction, as frozen (§3 of the plan)} & \textbf{Statistic; $\theta_0$, $\delta$; evaluable if}\\\midrule
+H1 & \q{In both gpt-oss runs, wrong colourings equal FF-LIST's colouring significantly more often than random-order
+first fit would give, and the share of them is estimated at a tenth or more.} & Share of wrong colourings equal to
+FF-LIST's, tested against random-order first fit; $\delta = 0.10$; $\ge 30$ wrong colourings\\[2pt]
+H2a & \q{Holding the graph, the vertex labels and the listing fixed, changing only the requested answer order moves
+the model's colouring away from first fit in the listing order and towards first fit in the new answer order, in both
+gpt-oss runs.} & Answer-order index on C E1 ($-1.5$ to 2); 0, 0.10; $\ge 30$ graphs, half the answers colourings,
+$\ge 20$ first-fit matches\\[2pt]
+H2b & \q{Holding the statements fixed, changing only the order of the answer line moves the colouring the same way as
+in H2a, in both gpt-oss runs.} & The same kind of index on I E6; 0, 0.10; as H2a\\[2pt]
+H2c & \q{On C E1's crossed copies, among responses equal to first fit in the answer order or in the listing order,
+more than half are the answer order's, in both gpt-oss runs.} & The answer order's share of those responses; 0.5,
+0.5; $\ge 20$ such responses\\[2pt]
+H3 & \q{In both gpt-oss runs, the excess of greedy matches over the near-optimality null is at least 5\% of wrong
+packings and significantly above zero.} & (greedy matches $-$ expected) / wrong packings; 0, 0.05; $\ge 40$ wrong
+packings\\[2pt]
+H4 & \q{Told that `either A, or B' means that neither holds, models give the textbook answer (the answer under the
+usual meaning) more often than when the same redefinition is restated just before the question, in both gpt-oss
+runs.} & Textbook share without the reminder minus with it, over paired answers; 0, 0.10; $\ge 30$ pairs\\[2pt]
+H5a & \q{(i) the control graphs, where first fit in the listed order with three colours succeeds, draw IMPOSSIBLE at a
+rate $r_C$ significantly above 0.2; (ii) control give-ups are significantly more than half as common as give-ups on
+the matched graphs where that pass gets stuck (rate $r_S$), so most give-ups on stuck graphs are not due to the dead
+end.} & $r_C$ against 0.2, and $D$, the mean of $r_C - \tfrac12 r_S$ over pairs of graphs, against 0; $\ge 20$ ok
+answers on each kind of graph\\[2pt]
+H5b & \q{On the same graphs, stating the target (`use colours 1, 2, 3') does not lower the success rate by more
+than 0.10 compared with asking for as few colours as possible, in both gpt-oss runs.} & $\Delta$ = success with ``use
+3'' minus optimal with ``fewest''; $-0.10$, $-0.10$ (non-inferiority); $\ge 30$ complete pairs and no truncation
+imbalance over 0.10\\
+\bottomrule
+\end{tabularx}}
+\caption{The eight predictions as frozen at the tag (§3.1--§3.8 of the plan), with each one's statistic, smallest
+effect and evaluability floor. H5a needs both of its parts.}
+\label{tab:predictions}
+\end{table}
+
+\textbf{The replication's rule} (§3.10). Qwen3-14B with thinking answered the same items apart from knapsack, where
+it is almost never wrong, with its own Holm correction over seven hypotheses. \q{Qwen3-14B supports $h$ when Holm
+rejects $h$'s null and its estimate reaches $\delta$; it contradicts $h$ when it is evaluable and $h$'s contradiction
+test rejects at 0.05/7}. \q{`$h$ holds in both families' is said only when the gpt-oss decision on $h$ is
+`confirmed' and Qwen3-14B supports $h$.} The replication never changes a gpt-oss decision.
+
+% =====================================================================================
+\section{How it was run}
+\label{sec:method}
+
+\textbf{The items.} 1,780 items that no model had answered, from five evals (Table~\ref{tab:items}), generated with a
+new seed (20261202) on the development tier. Before the freeze they were checked against every committed item set and
+every prompt of every committed run. After 23 entailment sets were dropped (12 were old items in disguise, the same
+problem with atoms renamed or negated; 11 repeated another new set), nothing matched. Each model answered each of its
+items twice (two \textbf{samples}).
+
+\begin{table}[!htb]
+\centering
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrl@{}}
+\toprule
+\textbf{Eval} & \textbf{What the items are} & \textbf{Items} & \textbf{Tests}\\\midrule
+C E2 colouring & 16-vertex graphs, ``as few colours as possible'', answer in the listed order & 300 & H1\\
+C E2 knapsack & 10 items, a unique optimum & 600 & H3 (gpt-oss only)\\
+C E1 colouring & 80 graphs, three copies differing only in the answer order: listing (c2), label (c3), random (c4) &
+240 & H2a, H2c\\
+I E6 & 80 colouring problems as English statements about exams and slots; two cells differing only in the answer order
+& 160 & H2b\\
+A/H E5 entailment & 80 problems with ``either A or B'' redefined as neither, without (I) and with (I+R) a reminder &
+160 & H4\\
+C E5 colouring & 24-vertex 3-colourable graphs: 80 where list-order first fit gets stuck, 80 controls where it succeeds;
+each also as a ``fewest colours'' twin & 320 & H5a, H5b\\
+\bottomrule
+\end{tabularx}}
+\caption{The frozen items (\texttt{data/items/prereg-2026-12-02/}).}
+\label{tab:items}
+\end{table}
+
+\textbf{The runs}, on 3 December 2026, all from the tagged commit and scored with scorer-1.14.0. The confirmatory runs,
+one family: \textbf{gpt-oss-20b} and \textbf{gpt-oss-120b} at low effort (temperature 1, a 32,768-token cap), 3,560
+responses each, for \$0.45 and \$0.69. The replication: \textbf{Qwen3-14B with thinking} (high effort, the same cap),
+2,360 responses, \$4.72. A \textbf{plumbing pass} came first, on five items per model of the two kinds no model had
+seen (three I E6 items and two ``fewest colours'' twins); the scorer read all 15 responses in the requested format, so
+no scorer fix was needed. The rerun cost \$5.88 of its \$10 budget tag. With the C E7 pilot (\$1.96), the ledger total
+is \$39.50 of the \$60 budget.
+
+\textbf{Endpoints.} On 2 December, before the freeze, gpt-oss's pinned endpoint (DekaLLM bf16) left OpenRouter. By the
+plan's rule the cheapest endpoint with the same weights and precision replaced it, DeepInfra bf16 (flex for
+gpt-oss-20b): a change of plan made before the freeze, not a deviation. The same day Andrew dropped Qwen3-32B
+(``investigating different models is not our primary question'') and made Qwen3-14B a secondary replication.
+
+\textbf{One interruption.} gpt-oss-120b's first invocation returned 3,536 of its 3,560 responses: 24 calls failed with
+HTTP 429 (``temporarily rate-limited upstream''). The run was resumed into the same directory, which sent only the 24
+missing calls. The plan allows this (§2.2: \q{A run that stops (cap, provider failure) is resumed into the same
+directory}), and its §7 lists it as not a deviation.
+
+\textbf{Deviations: none.} The analysis script checks every run's item hashes, completeness, model, condition,
+provider and scorer version, and flagged nothing. The plan asks for a deviations file
+(\texttt{docs/preregistration/2026-12-02-rerun-deviations.md}) only when something counts as a deviation. Nothing did,
+so there is none.
+
+\textbf{Calibration.} Before the freeze every test was run on synthetic data at its null boundary and the registered
+sizes, with a prompt's second sample copying the first with probability 0, 0.5 or 0.9 (also 1 for H1's chance test;
+only 0 and 0.5 for H3; \texttt{calibration.md}). Of
+238 rows (a test in a scenario) inside the nulls, 237 kept their level. H3's contradiction test rejected 0.0037 of data
+sets at 0.0031 when the second sample copied the first half the time, so its level was halved to 0.05/32, after this
+table and before any data. The plan counts \textbf{238 of 238} as passing at the levels now used; for H3 that means
+within the 0.0031 its contradiction may spend in the familywise bound, since at 0.0016 its worst rate is 0.0020.
+
+\textbf{Power.} Simulated from the pilot runs (\texttt{power.md}), the rule was expected to confirm H1 and H5a always,
+H3 in 99.8\%, H4 in 96\% and H2a in 92\%. Without pilot data, H5b and H2b were simulated under assumed scenarios: 85\%
+if stating the target changed nothing, and 75\% if I E6's answers behaved like C E1's with 80\% colourings. H2c was
+expected to end inconclusive (96\%), since gpt-oss-20b had shown no preference in the pilot (4 against 4). H2b and H2c
+both came out the other way (Section~\ref{sec:conf}).
+
+\textbf{The scorer.} scorer-1.14.0 is ``generous'': where its strict reading fails, a second pass reads common
+variants (no \texttt{ANSWER:} label, another label, a terse fact) and flags the record. In the rerun these are 30 of
+gpt-oss-20b's 3,560 records (29 on the H4 items), none of gpt-oss-120b's and 15 of Qwen3-14B's 2,360. The strict
+re-analysis, which treats them as unread, is a planned exploratory check and has not been run.
+
+% =====================================================================================
+\section{Confirmatory results (gpt-oss)}
+\label{sec:conf}
+
+Seven predictions are \textbf{confirmed}, H2b is \textbf{inconclusive}, and none is disconfirmed
+(Table~\ref{tab:decisions}, Figure~\ref{fig:decisions}).
+
+\begin{table}[!htb]
+\centering
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l@{\hspace{5pt}}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{\hspace{4pt}}r@{\hspace{4pt}}r@{}}
+\toprule
+& \textbf{Decision} & \textbf{gpt-oss-20b, low} & \textbf{gpt-oss-120b, low} & \textbf{$p$ (IUT)} & \textbf{Holm}\\\midrule
+H1 & \textbf{confirmed} & 0.161 [0.117, 0.213] & 0.363 [0.304, 0.425] & $2\times10^{-96}$ & 0.006\\
+H2a & \textbf{confirmed} & 0.209 [0.128, 0.310] & 0.681 [0.551, 0.819] & $5\times10^{-5}$ & 0.010\\
+H2b & \textbf{inconclusive} & 0.000 [$-$0.052, 0.052], \emph{not evaluable} & 0.025 [$-$0.074, 0.128] & 1.000 & 0.050\\
+H2c & \textbf{confirmed} & 0.844 (38 against 7) & 0.964 (108 against 4) & $5\times10^{-5}$ & 0.013\\
+H3 & \textbf{confirmed} & 0.073 [0.036, 0.109] & 0.161 [0.119, 0.203] & $8\times10^{-5}$ & 0.017\\
+H4 & \textbf{confirmed} & 0.114 [0.027, 0.225] & 0.327 [0.203, 0.450] & $2\times10^{-4}$ & 0.025\\
+H5a & \textbf{confirmed} & $r_C$ 0.925 [0.844, 0.972]; $D$ 0.453 [0.377, 0.507] & $r_C$ 0.694 [0.587, 0.787]; $D$ 0.263 [0.147,
+0.367] & $4\times10^{-6}$ & 0.007\\
+H5b & \textbf{confirmed} & $-$0.006 [$-$0.044, 0.029] & 0.103 [0.049, 0.165] & $1\times10^{-5}$ & 0.008\\
+\bottomrule
+\end{tabularx}}
+\caption{The confirmatory decisions: each run's estimate with its 95\% interval, the hypothesis-level $p$ (the larger
+of the two runs') and its Holm threshold. H2c's test is a sign-flip test with no interval; its counts are answers equal
+to first fit in the answer order against first fit in the listing order.
+\src{analysis/out/prereg\_2026\_12\_02/confirmatory.\{md,json\}}}
+\label{tab:decisions}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/decisions.pdf}
+\caption{Every estimate with its 95\% interval. Dashed: the smallest effect worth reporting ($\delta$); solid grey: no
+effect, where it differs. Circles are the confirmatory gpt-oss runs, diamonds the Qwen3-14B replication
+(Section~\ref{sec:repl}). H2c has counts instead of an interval.}
+\label{fig:decisions}
+\end{figure}
+
+\subsection{H1: first fit in the listed order}
+
+Of gpt-oss-20b's 484 wrong colourings, 78 are exactly FF-LIST's (0.161); of gpt-oss-120b's 477, 173 are (0.363). They
+come from 70 and 137 graphs, against about 1.6 graphs expected if the model ran first fit in a random order. The
+pilot shares were 0.17 and 0.26. So on fresh items, about a sixth (gpt-oss-20b) and over a third (gpt-oss-120b) of
+these models' wrong colourings are the exact output of one simple procedure.
+
+\subsection{H2a, H2b, H2c: the order the answer is written in}
+
+\textbf{C E1 (H2a, H2c): confirmed.} On the control copy, where the answer is requested in the listing order, 11\%
+(gpt-oss-20b) and 36\% (gpt-oss-120b) of answers are first fit in the listing order. When only the requested answer
+order changes, that share falls to 2\% and 1\%, and 12\% and 34\% are first fit in the new answer order instead, which
+no control answer is. Every copy draws 98--100\% ok colourings, so no copy moves the index by failing more often. Where
+the two orders conflict, the answer order wins, 38 against 7 and 108 against 4: a preference gpt-oss-20b did not show
+in the pilot.
+
+\textbf{I E6 (H2b): inconclusive.} gpt-oss-20b is not evaluable. Only 21\% of its I E6 answers are colourings: it
+answered IMPOSSIBLE to 254 of the 320 prompts, although every problem has at least 20 valid colourings. Only 2 of its
+answers equal either first fit (the floor is 20). Its contradiction test would have rejected ($p_{dis} = 0.0005$), but a
+run that is not evaluable cannot contradict. gpt-oss-120b is evaluable (61\% colourings, 28 first-fit matches), but its
+index is 0.025 [$-$0.074, 0.128]: no effect shown, and none ruled out ($p_{dis} = 0.079$). Both parts of its index
+are small and positive (+0.0125 each). But on the cell where the two orders conflict, its answers equal the statement
+order's colouring 11 times and the answer order's 3 times (exploratory).
+
+\textbf{What H2 cannot tell apart.} In C E1 the requested answer order is also the last vertex list in the prompt,
+next to the question (§1 of the plan). So H2a and H2c show that the answer line moves the colouring, not why. The
+solver-order pilot (Section~\ref{sec:ce7}) was built to separate the two.
+
+\subsection{H3: greedy packing beyond near-optimality}
+
+Wrong knapsack packings equal a greedy rule's packing more often than the model's own spread of near-optimal answers
+predicts. gpt-oss-20b: 187 greedy packings among 568 wrong ones, against 145.8 expected, an excess of 0.073
+[0.036, 0.109]. gpt-oss-120b: 221 among 454, against 147.9, an excess of 0.161 [0.119, 0.203]. gpt-oss-20b's excess
+is below its pilot value (0.11) and above $\delta = 0.05$, but its interval reaches below $\delta$, so its greedy pull
+may be small. This is a claim about gpt-oss only.
+
+\subsection{H4: the textbook answer under a redefined rule}
+
+Told that ``either A, or B'' means that neither holds, both models give the usual (textbook) answer more often than
+when the redefinition is restated just before the question: by 0.114 [0.027, 0.225] of 132 paired answers
+(gpt-oss-20b) and 0.327 [0.203, 0.450] of 156 (gpt-oss-120b). The evidence report rested this claim on one run
+(gpt-oss-120b, 13 against 0 on one sample); on fresh items both runs show it. gpt-oss-20b's estimate is just above
+$\delta$ and its interval reaches down to 0.027, so its effect may be small. As the plan says, H4 cannot tell a lost
+definition from an unclear first wording, since the reminder both repeats the rule and rewords it.
+
+\subsection{H5a and H5b: giving up on solvable graphs}
+
+\textbf{H5a: confirmed.} All 160 C E5 graphs are 3-colourable. gpt-oss calls them impossible where list-order first fit
+gets stuck (150 of 159 and 138 of 160 ok answers), and nearly as often on the controls, where it succeeds (148 of 160
+and 111 of 160; Figure~\ref{fig:giveups}a). Control give-ups are 0.98 and 0.80 times as common as stuck ones. So most
+give-ups are not explained by a list-order greedy pass reaching its dead end.
+
+\textbf{H5b: confirmed, at a floor in gpt-oss-20b.} Each graph also appears as a twin that asks for as few colours as
+possible, with no IMPOSSIBLE answer on offer. Stating the target (``use colours 1, 2, 3'') did not lower success by
+0.10 or more in either run. In gpt-oss-120b it raised it, by 0.103 [0.049, 0.165]. In gpt-oss-20b, though, success is
+0--4\% under both questions, so its non-inferiority says little (Figure~\ref{fig:giveups}b). No response was missing
+or truncated in either run.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/giveups.pdf}
+\caption{(a) Give-ups where list-order first fit gets stuck (filled) and on controls where it succeeds (open); dashed:
+H5a's floor of 0.2. (b) The same graphs under two questions: correct under ``use colours 1, 2, 3'' (filled), optimal
+under ``as few colours as possible'' (open). The split by kind of graph in (b) is an exploratory reading.}
+\label{fig:giveups}
+\end{figure}
+
+\textbf{What the plan said the outcomes would mean} (§3.8). A model that stops when its own search fails (the stopping
+rule, ``not found yet, so impossible'') predicts $\Delta \ge 0$. Satisficing, stopping at the first valid colouring,
+predicts $\Delta > 0$ on stuck graphs, where first fit's valid but wasteful colouring answers the ``fewest'' question. A
+default answer, or less search when IMPOSSIBLE is on offer, predicts $\Delta < 0$. In gpt-oss-120b the data rule out
+a drop of 0.10 and show a rise, so they count against the last reading there; Qwen3-14B's data also rule out a drop
+of 0.10 (Section~\ref{sec:repl}). gpt-oss-20b's floor cannot speak to it: it is rarely right under either question, and in the
+evidence report's traces its give-ups were mostly made with no attempt at a colouring, which is closer to a default
+answer. The data do not separate the first two readings. One pattern fits both (from the exploratory split): on stuck
+graphs neither gpt-oss model ever gave an optimal answer to the ``fewest'' question (0 of 160 each).
+
+% =====================================================================================
+\section{The second-family replication (Qwen3-14B)}
+\label{sec:repl}
+
+Qwen3-14B with thinking answered the same items apart from knapsack: 2,360 responses (Table~\ref{tab:repl}). It
+\textbf{supports} H1, H2a, H2c, H4 and H5b, is \textbf{inconclusive} on H2b and H5a, and contradicts nothing. H3 was
+not tested.
+
+\begin{table}[!htb]
+\centering
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr r l l l@{}}
+\toprule
+& \textbf{Qwen3-14B estimate [95\% interval]} & \textbf{$p$} & \textbf{Holm} & \textbf{Qwen3-14B} & \textbf{gpt-oss} &
+\textbf{Both families}\\\midrule
+H1 & 0.481 [0.412, 0.551]; 178 of 370 & $4\times10^{-254}$ & 0.007 & supports & confirmed & \textbf{yes}\\
+H2a & 0.584 [0.460, 0.717] & $5\times10^{-5}$ & 0.008 & supports & confirmed & \textbf{yes}\\
+H2b & 0.056 [$-$0.034, 0.154] & 0.051 & 0.050 & inconclusive & inconclusive & no\\
+H2c & 0.901 (82 against 9) & $5\times10^{-5}$ & 0.010 & supports & confirmed & \textbf{yes}\\
+H3 & not run (knapsack) & -- & -- & -- & confirmed & --\\
+H4 & 0.231 [0.128, 0.348] & $5\times10^{-5}$ & 0.013 & supports & confirmed & \textbf{yes}\\
+H5a & $r_C$ 0.474 [0.361, 0.590]; $D$ 0.103 [$-$0.014, 0.223] & 0.042 & 0.025 & inconclusive & confirmed & no\\
+H5b & 0.097 [$-$0.007, 0.200] & $8\times10^{-5}$ & 0.017 & supports & confirmed & \textbf{yes}\\
+\bottomrule
+\end{tabularx}}
+\caption{The replication, with its own Holm correction over seven hypotheses.
+\src{analysis/out/prereg\_2026\_12\_02/replication.\{md,json\}}}
+\label{tab:repl}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Holds in both families: H1, H2a, H2c, H4 and H5b}, the predictions confirmed in gpt-oss and supported
+    by Qwen3-14B.
+  \item \textbf{H5a.} Qwen3-14B answers IMPOSSIBLE in 74\% of its ok answers on stuck graphs and 47\% on controls:
+    well above 0.2, but the contrast with half the stuck rate does not pass Holm ($p = 0.042$ against 0.025).
+  \item \textbf{H2b.} Holm is step-down, and it stopped at H5a, so it never reached H2b ($p = 0.051$). Its estimate
+    (0.056) is also below $\delta$, so it could not have supported.
+  \item \textbf{H5b.} In Qwen3-14B stating the target helps on stuck graphs: 24\% correct under ``use 3'' against 9\%
+    optimal under ``fewest'' (exploratory split; Figure~\ref{fig:giveups}b).
+\end{itemize}
+
+\caveat{\textbf{How strong ``holds in both families'' is.} Each statement joins two decisions, each with its own Holm
+correction at 0.05. Across the combined statements a false one can come from either family's correction, so their
+familywise error can approach 0.10 (§3.10 of the plan). The two families also differ in setting (gpt-oss at low
+effort, Qwen3 with thinking at high effort), so a difference between them cannot be told from a difference between
+settings. Comparing models was not the question.}
+
+% =====================================================================================
+\section{The solver-order pilot (C E7)}
+\label{sec:ce7}
+\bexpl\ \ Not pre-registered. Run after the freeze and reported separately; it changes no decision above.
+
+\textbf{Why.} H2a and H2c show that the answer line moves the colouring. They cannot say whether that is because it is
+the order the answer will be written in, or because it is the last vertex list before the question. C E7 (\#96,
+merged on 2 December) separates the two, using \emph{solver orders}: if the writing order is the solving order, an
+answer line in DSATUR's visiting order should produce DSATUR's colouring. Answer matching cannot show which procedure
+runs, though. The design names one threat: a solver's order starts with high-degree vertices, and a model that
+recognises a degree-sorted list might switch strategy rather than follow it, which would also give DSATUR's or LF's
+colouring. A random answer order (s4), which no solver uses, partly answers this.
+
+\textbf{Design.} Each base graph (16 vertices, 4 colours needed) comes in six copies with the same labels and edges
+(Table~\ref{tab:ce7}). There are 80 base graphs: 40 where list-order first fit uses too many colours and DSATUR does
+not (GAP), and 40 where both are optimal. The three models ran at the rerun's settings, two samples each, 960
+responses per model, \$1.96 in all. The indices, and what each outcome would mean, were written into
+\texttt{analysis/solver\_order.py} on 2 December, before any C E7 response existed. But nothing was frozen at a tag,
+there is no decision rule, and the $p$-values (within-graph permutation tests) are not corrected for the many indices.
+
+\begin{table}[!htb]
+\centering
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l l@{}}
+\toprule
+\textbf{Copy} & \textbf{What changes} & \textbf{Writing order predicts} & \textbf{Last list predicts}\\\midrule
+s1 & Control: listing order $\pi_L$, answer in $\pi_L$ & FF in $\pi_L$ & FF in $\pi_L$\\
+s2 & Answer in DSATUR's order & DSATUR's colouring & DSATUR's colouring\\
+s3 & Answer in largest-first order & LF's colouring & LF's colouring\\
+s4 & Answer in a random order & FF in that order & FF in that order\\
+s5 & Graph listed in DSATUR's order, answer in $\pi_L$ (s2's orders swapped) & FF in $\pi_L$ & FF in $\pi_L$\\
+s6 & As s2, with the answer line moved before the graph & DSATUR's colouring & FF in $\pi_L$\\
+\bottomrule
+\end{tabularx}}
+\caption{C E7's six copies, and what two accounts predict (FF: first fit). A third account, that the listing order
+drives construction, predicts FF in $\pi_L$ everywhere except s5, where it predicts DSATUR's colouring. Each
+\textbf{index} compares one copy with the control, in the plan's H2a form, from $-2$ to 2: positive when answers move
+from the control's first fit to the copy's predicted one. POSITION compares s2 with s6.}
+\label{tab:ce7}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/solver_copies.pdf}
+\caption{C E7, all 80 graphs: the share of responses equal to first fit in the order the answer must be written in
+(filled) and in the order the graph is listed in (open). On s2 and s6 the filled marker is DSATUR's colouring, on s3
+LF's; on s5 the open marker is DSATUR's. On s1 the two orders coincide. Shares are of all 160 responses per copy (80
+graphs, two samples). First fit in a random order would give any one of these colourings about 0.3--0.4\% of the time.
+\src{analysis/out/solver\_order.json}}
+\label{fig:copies}
+\end{figure}
+
+\textbf{1. The requested writing order moves answers to that order's greedy colouring} (Figure~\ref{fig:copies}).
+With the answer line in DSATUR's order (s2), 24\%, 51\% and 58\% of responses are DSATUR's exact colouring
+(gpt-oss-20b, gpt-oss-120b, Qwen3-14B), against 0--3\% on the control. Largest-first order gives LF's colouring
+(10\%, 29\%, 50\%; 0--9\% on the control), and a random order gives first fit in that order (10\%, 35\%, 23\%;
+0\%). The answers are written in the requested order in 97--100\% of responses on every copy. Accuracy rises with the
+DSATUR order, from 41\% to 70\%, 56\% to 79\% and 89\% to 96\% correct; Qwen3-14B's gain is small (+0.07, $p =
+0.034$, uncorrected). The gains are largest on the GAP graphs (Figure~\ref{fig:indices}b). In gpt-oss-120b's reasoning
+traces (rule-based parser, not validated on C E7), the first colouring pass on s2 follows the requested order in 132
+of 160 and the listing in none, so there the order is taken up while reasoning. In gpt-oss-20b and Qwen3-14B fewer
+first passes follow it (68 of 157 and 64 of 159), so for them the traces say less.
+
+\textbf{2. Not only recency.} On s6 the DSATUR-order answer line comes first, so the last vertex list before the
+question is the listing. DSATUR's colouring is still 6\%, 33\% and 77\% of responses, and S-FIRST is above 0 in every
+model (+0.17, +0.48, +1.05; Figure~\ref{fig:indices}a). Being last adds to the pull in gpt-oss (POSITION +0.23,
++0.33). Qwen3-14B's POSITION is $-$0.21, but that sign rests on the scorer's generous pass. On s6, 133 of Qwen3-14B's 160
+answers had no \texttt{ANSWER:} marker (1 on s2), and 111 of them could be read only by the generous pass (none on s2):
+the s6 prompt also changed how it formatted its answers. Among answers that were read, DSATUR's colouring is common
+either way (43 of the 49 read strictly, 80 of the 111 read generously). Counting the 111 as unread, as the planned strict check would, Qwen3-14B's S-FIRST
+falls to +0.56 and its POSITION becomes +0.28. So in every model the order acts when stated first, and in gpt-oss, as
+in Qwen3-14B under the strict reading, it acts more when stated last.
+
+\textbf{3. The listing also acts, in gpt-oss-20b and Qwen3.} On s5 the graph is listed in DSATUR's order and the
+answer is requested in the old order. S-LISTING is +0.19 and +0.33 ($p \le 0.0001$), against +0.05 for gpt-oss-120b
+($p = 0.24$). There gpt-oss-20b and Qwen3-14B give DSATUR's colouring (now first fit in the listing) about as often as
+first fit in the answer order (14\% and 11\%; 24\% and 21\%); gpt-oss-120b mostly follows the answer order (6\%
+against 32\%).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/solver_indices.pdf}
+\caption{C E7, exploratory. (a) Each index with $\pm 1.96$ standard errors over the 80 graphs. (b) Share correct on
+the control (open) and with the answer in DSATUR's order (arrow head), by kind of graph.
+\src{analysis/out/solver\_order.\{md,json\}}}
+\label{fig:indices}
+\end{figure}
+
+\textbf{Reading.} None of the script's pre-written readings (writing order, last list, listing) fits alone. In
+gpt-oss-120b the writing order dominates and the listing barely acts. In Qwen3-14B the answer order is the largest
+pull, and the listing acts too. In gpt-oss-20b the three pulls are about equal (S-FIRST +0.17, S-LISTING +0.19,
+POSITION +0.23), and relisting the graph in DSATUR's order raised its accuracy about as much as the answer line did
+(+0.27 against +0.29). A practical lever may follow, if it holds up: asking for the answer in a good solver's order
+made both gpt-oss models more accurate, and for gpt-oss-20b so did listing the graph in that order.
+
+% =====================================================================================
+\section{What it means for how these models reason}
+\label{sec:meaning}
+
+\subsection{One account that fits}
+
+The confirmed predictions, the replication and the pilot fit one description of how these models build an answer:
+\begin{enumerate}
+  \item \textbf{One constructive pass, mostly in the order of the answer.} Wrong colourings are often exactly first
+    fit in the listed order (H1, in both families). On C E1 the order the answer must be written in moves the colouring
+    and beats the listing (H2a, H2c, in both families), though there it is also the last list. In the exploratory
+    pilot a solver's order in the answer line moved answers towards that solver's exact colouring (24--58\% of
+    responses with the order last, 6--77\% with it first, where Qwen3-14B's 77\% is 27\% if its generously read answers
+    count as unread), and the listing order acted too in two of the three models.
+    On knapsack, wrong packings lean towards the greedy packing (H3, gpt-oss only).
+  \item \textbf{Little revision of early choices, at least in gpt-oss.} In the evidence report's traces gpt-oss at low
+    effort mostly wrote down its first pass (the answer equalled it in 401 of 427 and 337 of 404 C E2 traces whose first
+    pass was complete). Qwen3 is
+    different: it revises in most traces, and it solves most graphs on which the pass fails (79\% correct on the control
+    copies of C E7's GAP graphs, where list-order first fit is not optimal). When it is wrong, though, its answer is often still the pass's colouring (nearly half its wrong
+    C E2 colourings, H1), and in the evidence report most such answers came from traces that revised or restarted.
+    For Qwen3 the traces are consistent with early choices surviving revision when it fails, rather than going
+    unrevised, though that has not been coded directly (exploratory).
+  \item \textbf{A stopping rule: ``not found yet, so impossible''.} Give-ups where list-order greedy succeeds are at
+    least four fifths as common as where it gets stuck (H5a, gpt-oss only). Asking for 3 colours does not lower success
+    by 0.10 or more against ``as few as possible'' (H5b, in both families; at a floor in gpt-oss-20b). gpt-oss-20b also
+    answered IMPOSSIBLE to 79\% of its I E6 prompts, all solvable (descriptive). But many of gpt-oss-20b's give-ups come
+    with no attempt at all (evidence report), which is closer to a default answer than to a search that stopped.
+\end{enumerate}
+
+\textbf{This is a description, not a mechanism.} It fits gpt-oss-20b and gpt-oss-120b at low effort and, in part,
+Qwen3-14B with thinking, on graphs of 12 to 24 vertices. Matching a procedure's output shows which answer a model
+gives, not how it computes it. The account leaves out H4, where the usual reading of a phrase wins over a definition
+in the prompt, and the evidence report's SAT errors, which mostly match no listed procedure. And the pilot shows that
+more than the writing order matters: the listing order and the answer line's position act too.
+
+\textbf{Why the writing order?} Two explanations fit and are not separated here. A next-token model may compute in the
+order it writes, so a fixed writing order makes the construction greedy in that order. Or first fit in the order of
+writing may be the cheapest procedure available, since each step looks back only at neighbours already written. The
+pilot counts against a simpler story: that the model follows whichever list it read last.
+
+\subsection{What prior work says}
+
+Each part has precedents; the whole, as far as we found, does not. The literature is from report G
+(\texttt{docs/literature/G\_greedy\_single\_pass.md}), whose searches were not systematic.
+\begin{itemize}
+  \item \textbf{Greedy steps.} By accuracy, non-reasoning models default to greedy algorithms on NP-hard problems
+    (EHOP, Duchnowski et al.\ 2025; GraphArena, Tang et al.\ 2025). Annotated example traces (not counts) show GPT-4o
+    searching greedily without backtracking (Hazra et al.\ 2025). Phi-4-Reasoning often opens TSP with exactly the
+    nearest-neighbour tour from city 0 and then edits it (AlgoTrace, Lippl et al.\ 2025; compared with its base model,
+    not a chance level). A depth-one planner best predicts reasoning models' four-in-a-row moves (Chen et al.\ 2026).
+  \item \textbf{Order.} Non-reasoning models use rules in the order listed, and scrambling the order raises false
+    ``cannot be proved'' answers, though invented facts are their more common error and PaLM 2-L's false refutations
+    stay at 2\% or below (Chen et al.\ 2024). In small transformers trained from scratch the writing order is the
+    computing order: reversed digits make addition easier to learn (Lee et al.\ 2023), and Sudoku is solved far more
+    often when trained in a solver's cell order (Shah et al.\ 2024). C E7 asks the same of pretrained reasoning models
+    through the prompt alone.
+  \item \textbf{Commitment.} Models commit early and then justify their errors (Zhang et al.\ 2023), and reflections
+    after a first answer rarely change it (Kang et al.\ 2025); report G read both only at abstract level. Models trained
+    only on error-free solutions often ``know'' they erred but cannot retry (Ye et al.\ 2024).
+  \item \textbf{False impossibility.} Reasoning models call solvable colourings ``uncolourable'', many after
+    hallucinating an edge (Heyman \& Zylberberg 2025b). o1-preview sometimes calls solvable planning problems impossible
+    (11.5\% of one Blocksworld variant, 0\% of standard Blocksworld; Valmeekam et al.\ 2024). R1 \q{often terminates
+    prematurely} (Hazra et al.\ 2025). gpt-oss-120b at low effort answered ``no stable groupings'' in about 98\% of
+    its responses on two sets of stable 3-matching problems, with little checking (Heyman \& Zylberberg 2025b, App.\
+    D.4).
+  \item \textbf{People} start knapsack greedily, then search for improvements, and rarely remove items added early
+    (Murawski \& Bossaerts 2016). Colouring a drawn graph, which has no listed order, they favour high-degree vertices
+    (Dworkin \& Kearns 2015).
+\end{itemize}
+\textbf{What looks new.} We found no paper that claims all the parts together; the nearest pair two or three of them
+(Chen et al.\ 2024; Hazra et al.\ 2025; Wang et al.\ 2026, on agents). The closest full statements we found are the
+project's own pre-data notes: T3's composite (above its budget line: search, stop at a self-chosen effort, then answer with the current candidate or
+a default), and
+the C vertical's member that stops at the first dead end, which the C E5 controls did not support. We found no prior study that matches reasoning models' wrong colourings exactly to
+first fit in a given vertex order against a chance level. This study now does so with a pre-registered test: confirmed
+in two gpt-oss models and supported by Qwen3-14B, a combined statement whose familywise error can approach 0.10.
+Report G found no paper showing that a pretrained model organises its reasoning in the order its answer must be
+written; C E7's exploratory result, that a solver's order in the answer line moves answers towards that solver's exact
+colouring, bears on that gap. Separating give-ups from greedy dead ends with controls is partly anticipated: Heyman \&
+Zylberberg found errors no more frequent where randomised greedy colouring fails.
+
+\subsection{Counter-evidence: reasoning models can search}
+\label{sec:counter}
+
+The account describes these models at these settings. At high effort, reasoning models search and backtrack:
+\begin{itemize}
+  \item R1's 3-SAT traces show tree search, unit propagation, backtracking and backjumping (Hazra et al.\ 2025). On
+    small colouring instances that largest-first greedy gets wrong, R1 is optimal on 98\% (EHOP); o3-mini made no
+    errors in 2,500 trials on 8-vertex graphs (Heyman \& Zylberberg 2025b).
+  \item At a fixed number of edges, o1-mini and R1 err \emph{less} on graphs where randomised greedy colouring succeeds
+    less often, the opposite of a greedy-failure account (Heyman \& Zylberberg 2025b, App.\ A). More search predicts
+    more wins in four-in-a-row, including gpt-oss-120b at high against medium effort (Chen et al.\ 2026).
+  \item In our data, gpt-oss-20b at high effort was right on 799 of the 808 development answers it finished,
+    including graphs it had called impossible at low effort (evidence report §6, §8). Those are the easier items, and
+    its high-effort traces have not been coded for backtracking.
+  \item A rival route to false ``impossible'': many of reasoning models' false ``uncolourable'' answers follow an edge
+    the model hallucinated (Heyman \& Zylberberg 2025b). It is not exclusive of a stopping rule, and our items do not
+    test it. And on the pilot C E5 graphs, the evidence report found the give-ups equally consistent with an edge-order
+    greedy pass that gives up on 194 of the 200 graphs and with always answering ``impossible''. In gpt-oss, H5a
+    rules out list-order greedy as the main source, not a failed pass in another order.
+  \item In the evidence report's traces Qwen3 revises often, so for it ``little revision'' can only mean that early
+    partial choices survive revision. And the I E6 wording did not show the answer-order effect (H2b).
+\end{itemize}
+Nor is the pattern only a low-budget effect: Qwen3-14B spent a median of about 5,500 reasoning tokens on the C E2
+colouring items, far below its cap (3 of 600 truncated), and nearly half its wrong colourings are still FF-LIST's.
+Whether more effort replaces the single pass with search on these items is untested here (Section~\ref{sec:next}).
+
+% =====================================================================================
+\section{Limits}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Development-tier items, one item set.} Fresh, but one generated set per eval (seed 20261202). The main
+    study's held-out test split was not spent.
+  \item \textbf{Two families, three models, specific settings.} The confirmatory claims are about one family
+    (gpt-oss at low effort); the replication is one model at another setting (Qwen3-14B with thinking), so family and
+    setting are confounded. Nothing here generalises to other models or effort levels without testing.
+  \item \textbf{H2 cannot tell the writing order from the last list.} On C E1 the requested order is also the last
+    vertex list before the question; only the exploratory pilot separates them.
+  \item \textbf{H2b was inconclusive in both families}, so the answer-order effect was not shown on the exam-slot
+    wording. In gpt-oss-120b's I E6 answers the statement order matched more often (exploratory, small counts).
+  \item \textbf{H5a has one family's support}; Qwen3-14B was inconclusive.
+  \item \textbf{Three confirmations are weak in gpt-oss-20b.} H3 is 0.073 with an interval from 0.036, below
+    $\delta = 0.05$; H4 is 0.114 with an interval from 0.027, below $\delta = 0.10$; H5b holds at a floor, with success
+    of 0--4\% under both questions.
+  \item \textbf{C E7 is exploratory}: 80 base graphs from one development set (seed 1), indices written before the
+    runs but not frozen, and uncorrected $p$-values.
+  \item \textbf{The scorer is the generous scorer-1.14.0.} The strict re-analysis is a planned exploratory check, not
+    yet run. Generous reads are few in the rerun (30, 0 and 15 records) but many on Qwen3-14B's C E7 copy s6 (111 of
+    160), and the size of its S-FIRST and the sign of its POSITION depend on them.
+  \item \textbf{Choices made after the pilot.} H2a's index and every $\delta$ were set after the pilot data had been
+    seen, as the plan says; H1's floor of a tenth is below every pilot value.
+  \item \textbf{The combined statements} (``holds in both families'') carry a familywise error of up to about 0.10.
+\end{itemize}
+
+% =====================================================================================
+\section{What comes next}
+\label{sec:next}
+
+Candidate steps, for Andrew to decide. The first needs no API calls.
+\begin{enumerate}
+  \item \textbf{The plan's exploratory analyses} (§6) on the committed runs: the strict re-analysis; H2's parts,
+    including why I E6 differs; the twins by kind of graph; test-retest; trace coding of the rerun (first-pass order,
+    revisions, what precedes IMPOSSIBLE, whether a valid colouring is followed by a try with fewer colours); mixture fits
+    and the per-item likelihood; ETR on the A/H E5 items.
+  \item \textbf{A pre-registered C E7} on fresh items, so that the pilot's three readings become tests.
+  \item \textbf{The optional high-effort arm} (§2.4 of the plan, about \$2.1, not funded): gpt-oss at high effort on the
+    C E5 graphs, to see whether more thinking replaces giving up with search on fresh graphs.
+  \item \textbf{A third family}, to widen ``holds in both families'' beyond one model at one setting.
+  \item \textbf{The 41 evals answered only in the 2 December smoke test}, analysed for heuristics (A/H E8, B4/C4 E7
+    and C E6 still need runner support).
+\end{enumerate}
+The ledger leaves \$20.50 of the \$60 budget.
+
+% =====================================================================================
+\appendix
+\section{Sources, and how to rebuild this report}
+\sloppy
+
+Paths are from the repository root.
+\begin{itemize}
+  \item \textbf{The plan}: \nolinkurl{docs/preregistration/2026-12-02-rerun.md} at the tag. \textbf{Decisions,
+    estimates, intervals, counts, deviation checks, calibration and power}: the \nolinkurl{confirmatory},
+    \nolinkurl{replication}, \nolinkurl{calibration} and \nolinkurl{power} outputs in
+    \nolinkurl{analysis/out/prereg_2026_12_02/}.
+  \item \textbf{Run facts}: each run's \nolinkurl{REPORT.md} and \nolinkurl{manifest.json} in \nolinkurl{data/runs/};
+    PRs \#101 (gpt-oss) and \#103 (Qwen3-14B). \textbf{Spend}: \nolinkurl{data/runs/LEDGER.md}, by budget tag.
+  \item \textbf{C E7}: the \nolinkurl{solver_order} outputs in \nolinkurl{analysis/out/}; its design in
+    \nolinkurl{generators/c_e7.py}, \nolinkurl{analysis/solver_order.py} and the E7 section of
+    \nolinkurl{docs/verticals/C_constructive.md}.
+  \item \textbf{Computed by} \nolinkurl{make_figures.py} from the scored records and the C E7 items: the generous-read
+    counts, Qwen3-14B's strict C E7 indices (+0.56, +0.28), and IMPOSSIBLE on I E6 (254 of 320).
+  \item \textbf{Literature}: report G, \nolinkurl{docs/literature/G_greedy_single_pass.md}. \textbf{Earlier findings}:
+    the evidence report, §3.4, §6, §8.
+  \item \textbf{Rebuild} (no API calls): \nolinkurl{analysis/prereg_confirmatory.py}, once with
+    \texttt{--runs recommended} and once with \texttt{--runs replication}; then \nolinkurl{analysis/solver_order.py};
+    then this folder's \nolinkurl{make_figures.py}; then \texttt{tectonic report.tex}.
+\end{itemize}
+
+\end{document}
