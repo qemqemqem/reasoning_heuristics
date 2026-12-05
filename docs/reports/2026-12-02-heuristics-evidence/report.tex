@@ -27,6 +27,7 @@
 \definecolor{lightblue}{HTML}{CDE2FB}
 \definecolor{paleblue}{HTML}{EEF4FC}
 \definecolor{paleorange}{HTML}{FDF1EA}
+\definecolor{paleaqua}{HTML}{E8F6F0}
 \definecolor{good}{HTML}{0CA30C}
 \definecolor{warn}{HTML}{FAB219}
 
@@ -48,6 +49,10 @@
 \newcommand{\caveat}[1]{%
   \begin{center}\begin{tikzpicture}
     \node[fill=paleorange, rounded corners=4pt, inner sep=7pt, text width=0.94\linewidth, align=left, font=\small] {#1};
+  \end{tikzpicture}\end{center}}
+\newcommand{\updatebox}[1]{%
+  \begin{center}\begin{tikzpicture}
+    \node[fill=paleaqua, draw=caqua, line width=0.6pt, rounded corners=4pt, inner sep=7pt, text width=0.94\linewidth, align=left, font=\small] {#1};
   \end{tikzpicture}\end{center}}
 \newcommand{\badge}[2]{\tikz[baseline=(b.base)]\node[fill=#1, text=white, rounded corners=2pt, inner sep=2.2pt, font=\scriptsize\bfseries] (b) {#2};}
 \newcommand{\bstrong}{\badge{caqua}{STRONG}}
@@ -80,6 +85,26 @@ signals suggest that models
 check answers for validity more than for quality, and that a familiar reading of a problem can win over the one stated.
 With more thinking, gpt-oss-20b mostly stops making errors where it finishes, and runs out of tokens instead. All of
 this is preliminary.}
+
+\updatebox{%
+\textbf{Update, 4 December 2026.} Apart from this box, only statements of the project's state have changed (eval and
+member counts, what has been run, the spend); the findings and their numbers are as drafted.
+\begin{itemize}[leftmargin=12pt, itemsep=1pt, topsep=2pt]
+  \item \textbf{A pre-registered rerun has since tested the claims of Section~\ref{sec:summary}} other than SAT and
+    effort, as eight predictions frozen before any model call, on 1,780 fresh items with two samples each. In
+    gpt-oss-20b and gpt-oss-120b at low effort, seven were confirmed and one, H2b (the answer order on the
+    exam-slot version of the colouring items), was inconclusive, with none contradicted; with the Qwen3-14B
+    replication (no knapsack), five hold in both families: first fit in the listed order, the answer order moving the colouring and
+    beating the listing order, the textbook answer to a redefined rule more often than when the rule is restated, and
+    ``use 3 colours'' lowering success by less than 0.10 against ``as few as possible''. Results:
+    \href{https://qemqemqem.github.io/reasoning_heuristics/reports/2026-12-04-rerun-results/report.pdf}{the rerun's
+    report} (\texttt{docs/reports/2026-12-04-rerun-results/}).
+  \item \textbf{The scorer moved from 1.13.0 to 1.14.0} (2 December). It reads unambiguous answers the strict parse
+    left unread, which moves a few counts here slightly. First fit in the listed order accounts for 83 of Qwen3-32B's
+    190 wrong colourings, not 80 of 184. Of the dev items gpt-oss-20b got wrong at low effort, 545, not 542: at high
+    effort 193 become correct (not 190), 347 run out of tokens and 5 stay wrong (not 4). The counts and fits in this
+    document are scorer-1.13.0's; the mixture fits have not been rerun under 1.14.0.
+\end{itemize}}
 
 {\small\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.8em}}\makeatother\tableofcontents}
 
@@ -929,7 +954,7 @@ colouring it did not.
 \label{sec:next}
 
 Andrew approved the first four steps on 1 December 2026, with the budget raised to \$60, which leaves about \$30 for
-them.
+them (by 3 December the ledger showed \$39.50 spent and \$20.50 left).
 \begin{enumerate}
   \item \textbf{C E1 and the reasoning traces,} for first fit: reading order or writing order, and does the model ever
     try fewer colours. Done for the order (Section~\ref{sec:order}): the requested answer order, taken up while
@@ -940,10 +965,12 @@ them.
   \item \textbf{Targeted items} for the open questions: answer order against listing order, ``use 3 colours'' against
     ``as few as possible'' on the same graphs, and dead ends.
   \item \textbf{A pre-registered rerun on fresh items, with two samples per item.} This is what turns the counts above
-    into tests.
+    into tests. Done on 3 December (the update box at the top).
   \item \textbf{Generators for all 50 evals}, so that the findings can be checked across problems and framings.
-    Done on 2 December: all 54 evals (the original 50, and four that the taxonomy review proposed) have items. None
-    of the 44 new evals has been run.
+    Done on 2 December: all 55 evals (the original 50, four that the taxonomy review proposed, and C E7, which
+    separates the answer order from the last list in the prompt, Section~\ref{sec:order}) have items. Of the 45 new
+    evals, 41 had their plain-prompt smoke items answered once on 2 December; I E6 ran in the pre-registered rerun and
+    C E7 in its own pilot (exploratory).
 \end{enumerate}
 
 % =====================================================================================
@@ -952,7 +979,7 @@ them.
 \section{Glossary}
 
 \begin{description}[style=nextline, itemsep=1pt, font=\normalfont\bfseries]
-  \item[Member] A listed procedure (heuristic) whose answer is computed and stored for every item. 267 are coded;
+  \item[Member] A listed procedure (heuristic) whose answer is computed and stored for every item. 268 are coded;
     one procedure can have several entries, one per domain, answer format or generator branch.
   \item[Family] A group of members that work the same way: C1 greedy in a fixed order, C2 greedy in an adaptive order
     (DSATUR), C3 greedy in a random order, D truncated search, A3 textbook transfer, and so on.
