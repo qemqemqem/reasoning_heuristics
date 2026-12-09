@@ -8,6 +8,7 @@ which draws one animation, needs matplotlib and Pillow (pip install -e '.[theory
 import sys
 from pathlib import Path
 
+import networkx as nx
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
@@ -20,7 +21,6 @@ from reasoning_heuristics.heuristics import base  # noqa: E402
 from reasoning_heuristics.heuristics import etr as E  # noqa: E402
 from reasoning_heuristics.heuristics.answers import colouring_key  # noqa: E402
 from reasoning_heuristics.heuristics.knapsack import sorted_items  # noqa: E402
-from reasoning_heuristics.heuristics.tasks import ColouringTask  # noqa: E402
 from reasoning_heuristics.problems.coloring import graph as G  # noqa: E402
 from reasoning_heuristics.problems.entailment import formula as F  # noqa: E402
 
@@ -31,47 +31,57 @@ SIZE_CAP = 1_500_000  # bytes
 
 @pytest.fixture(scope="module")
 def colouring():
-    task = T.item_task(T.COLOURING_ITEM)
-    return task, task.graph
-
-
-def fewest(task) -> ColouringTask:
-    """The item's graph with C E2's question, as few colours as possible (the item itself asks for colours 1-3)."""
-    return ColouringTask(task.graph, None, (), task.answer_order)
+    task, task3 = T.colouring_tasks()
+    return task, task3, task.graph
 
 
 # --- the tracers against the members ----------------------------------------------------------------------------------
 
 
+def test_the_graph_is_a_c_eval_graph_not_a_map(colouring):
+    """A C E2 item's graph with C E2's question; 3-colourable and, like every C eval graph, not planar (on planar graphs,
+    maps, four colours always suffice)."""
+    task, task3, g = colouring
+    assert T.COLOURING_ITEM[1].startswith("C-E2-") and task.k is None and task3.k == T.K3 == 3
+    assert G.chromatic_number(g) == 3
+    gx = nx.Graph()
+    gx.add_nodes_from(g.vertices)
+    gx.add_edges_from(g.edges)
+    assert not nx.check_planarity(gx)[0]
+
+
 def test_first_fit_in_the_listed_order(colouring):
-    task, g = colouring
+    task, task3, g = colouring
     steps = T.first_fit_steps(g, list(g.vertices))
-    member = base.run("coloring", "FF", fewest(task), {"order": "LIST"})
-    assert steps[-1].colouring == member.answer
+    member = base.run("coloring", "FF", task, {"order": "LIST"})
+    assert steps[-1].colouring == member.answer == T.load_item(T.COLOURING_ITEM)["predictions"]["FF-LIST"]["answer"]
     assert [s.vertex for s in steps] == member.trace_features["commit_order"]
-    # what the animation shows: a 4th colour at the last vertex, on a graph that needs 3
-    assert steps[-1].colour == 4 and len(set(member.answer.values())) == 4 and G.chromatic_number(g) == 3
-    # with only colours 1-3 the item's own first-fit member gets stuck at that vertex
-    ff3 = base.run("coloring", "FF", task, {"order": "LIST", "k": 3, "mode": "ABORT"})
-    assert ff3.answer == "IMPOSSIBLE" and ff3.trace_features["stuck_vertex"] == steps[-1].vertex
+    # what the animation shows: one colour more than the graph needs
+    chi = G.chromatic_number(g)
+    assert len(set(member.answer.values())) == chi + 1
+    # with only colours 1-3, first fit gets stuck exactly where it first needs a 4th colour
+    first_extra = next(s.vertex for s in steps if s.colour == chi + 1)
+    ff3 = base.run("coloring", "FF", task3, {"order": "LIST", "k": T.K3, "mode": "ABORT"})
+    assert ff3.answer == "IMPOSSIBLE" and ff3.trace_features["stuck_vertex"] == first_extra
 
 
 def test_first_fit_in_dsatur_order_gives_dsatur(colouring):
-    task, g = colouring
-    ds = base.run("coloring", "DSATUR", fewest(task), {})
+    task, task3, g = colouring
+    ds = base.run("coloring", "DSATUR", task, {})
     order = ds.trace_features["commit_order"]
     steps = T.first_fit_steps(g, order)
-    explicit = base.run("coloring", "FF", fewest(task), {"order": "EXPLICIT", "sequence": order})
+    explicit = base.run("coloring", "FF", task, {"order": "EXPLICIT", "sequence": order})
     assert steps[-1].colouring == explicit.answer == ds.answer
     # a GAP graph in C E7's terms: DSATUR is optimal, first fit in the listed order is not
-    assert len(set(ds.answer.values())) == G.chromatic_number(g) == 3
-    assert len(set(T.first_fit_steps(g, list(g.vertices))[-1].colouring.values())) == 4
+    chi = G.chromatic_number(g)
+    assert len(set(ds.answer.values())) == chi
+    assert len(set(T.first_fit_steps(g, list(g.vertices))[-1].colouring.values())) == chi + 1
 
 
 def test_dsatur(colouring):
-    task, g = colouring
+    task, task3, g = colouring
     steps = T.dsatur_steps(g)
-    member = base.run("coloring", "DSATUR", fewest(task), {})
+    member = base.run("coloring", "DSATUR", task, {})
     assert steps[-1].colouring == member.answer
     assert [s.vertex for s in steps] == member.trace_features["commit_order"]
 
@@ -94,38 +104,47 @@ def test_ratio_skip():
 
 
 def test_giving_up(colouring):
-    task, g = colouring
-    run = T.search_steps(g, task.k, list(g.vertices), T.SEARCH_BUDGET)
-    member = base.run("coloring", "SEARCH", task, {"order": "LIST", "b": T.SEARCH_BUDGET, "default": "IMPOSSIBLE"})
+    task, task3, g = colouring
+    run = T.search_steps(g, T.K3, list(g.vertices), T.SEARCH_BUDGET)
+    member = base.run("coloring", "SEARCH", task3, {"order": "LIST", "b": T.SEARCH_BUDGET, "default": "IMPOSSIBLE"})
     assert run.answer == member.answer == "IMPOSSIBLE" and member.trace_features["exhausted"]
     assert run.counts == {key: member.trace_features[key] for key in run.counts}
     assert run.counts["conflicts"] >= 2  # it backtracks before the budget runs out
-    assert base.run("coloring", "EXACT", task, {}).answer == "POSSIBLE"  # on a 3-colourable graph
+    assert base.run("coloring", "EXACT", task3, {}).answer == "POSSIBLE"  # on a 3-colourable graph
+    # the budget is the one the I E1-I E4 items list for this member, not one picked for the animation
+    path, item_id, key = T.BUDGET_SOURCE
+    listed = T.load_item((path, item_id))["predictions"][key]
+    assert listed["member"] == "SEARCH" and listed["params"] == {"b": T.SEARCH_BUDGET, "order": "LIST"}
+    assert base.run("coloring", "SEARCH", task3, listed["params"]).answer == "IMPOSSIBLE"
 
 
 def test_backtracking(colouring):
-    task, g = colouring
-    run = T.search_steps(g, task.k, list(g.vertices), None)
-    member = base.run("coloring", "SEARCH", task, {"order": "LIST"})
+    task, task3, g = colouring
+    run = T.search_steps(g, T.K3, list(g.vertices), None)
+    member = base.run("coloring", "SEARCH", task3, {"order": "LIST"})
     assert run.outcome == "found" and run.answer == member.answer
     assert run.counts == {key: member.trace_features[key] for key in run.counts}
     assert not G.conflicts(g, run.colouring) and set(run.colouring.values()) <= {1, 2, 3}
     assert T.load_item(T.COLOURING_ITEM)["predictions"]["DPLL-LIST (D)"]["answer"] == member.answer
-    # the give-up animation's budget stops it exactly one node short of this colouring
-    assert run.counts["nodes"] == T.SEARCH_BUDGET + 1
+    assert run.counts["conflicts"] >= 2  # it revises at least twice
+    # the give-up animation's budget runs out before this colouring is reached
+    assert run.counts["nodes"] > T.SEARCH_BUDGET
 
 
 def test_min_conflicts(colouring):
-    task, g = colouring
+    task, task3, g = colouring
     mc = T.MIN_CONFLICTS
-    start, moves = T.min_conflicts_steps(g, task.k, mc["seed"], mc["k"], mc["init"], mc["pick"])
-    final = moves[-1].colouring
-    one = base.run("coloring", "dfb:MIN-CONFLICTS", task, {**mc, "runs": 1})
-    assert [key for key in one.distribution if key != "_other"] == [colouring_key(final)]
-    assert one.trace_features["success_rate"] == 1.0 and not T.conflicting_edges(g, final)
+    start, moves = T.min_conflicts_steps(g, T.K3, mc["seed"], mc["k"], mc["init"], mc["pick"])
+    final = moves[-1].colouring if moves else start
+    solved = not T.conflicting_edges(g, final)
+    # the drawn run is the member's first run with these settings, whatever its outcome
+    one = base.run("coloring", "dfb:MIN-CONFLICTS", task3, {**mc, "runs": 1})
+    assert one.trace_features["success_rate"] == (1.0 if solved else 0.0)
+    if solved:
+        assert [key for key in one.distribution if key != "_other"] == [colouring_key(final)]
+        many = base.run("coloring", "dfb:MIN-CONFLICTS", task3, {**mc, "runs": 100})
+        assert colouring_key(final) in many.distribution
     assert T.conflicting_edges(g, start)  # it starts from a colouring with conflicts
-    # the drawn run is the first of the member's runs with these settings, so their outcomes include it
-    assert colouring_key(final) in base.run("coloring", "dfb:MIN-CONFLICTS", task, {**mc, "runs": 100}).distribution
 
 
 def pyetr_states(view, task) -> set:
@@ -215,3 +234,15 @@ def test_make_gifs_draws_an_animation():
 
     frames, durations = make_gifs.gif_greedy_packing()
     assert len(frames) == len(durations) > 1 and frames[0].size == (make_gifs.W_PX, make_gifs.H_PX)
+
+
+def test_layout_keeps_vertices_clear_of_edges():
+    """Every box a colouring animation draws the graph in: no vertex within r + 4 px of an edge it does not touch, and
+    vertices well apart (GraphView raises otherwise)."""
+    pytest.importorskip("matplotlib")
+    pytest.importorskip("PIL")
+    import make_gifs
+
+    task, _ = T.colouring_tasks()
+    for box, r in make_gifs.GRAPH_BOXES.values():
+        make_gifs.GraphView(task.graph, box, r=r)

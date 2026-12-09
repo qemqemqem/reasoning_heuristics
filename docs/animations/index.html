@@ -47,15 +47,21 @@ problems (graph colouring, knapsack and a logic question): the one the project h
 leading candidates, and three textbook contrasts.
 Each animation is driven by the project's own code for that strategy (a <em>member</em> of its heuristic zoo) on a
 committed item, and a test checks that every animation ends on exactly the answer the member gives. Six of the eight
-use the same 12-vertex graph, so the strategies can be compared on one problem.</p>
+use the same 16-vertex graph, one of the pre-registered rerun's C E2 items, so the strategies can be compared on
+one problem.</p>
 
 <div class="note">
 <p><strong>The problems.</strong> The models get each problem as a text prompt and answer in text; the animations
 draw what each strategy would do with it.</p>
 <p><strong>Graph colouring</strong> (animations 1, 2, 4, 6, 7 and 8). The prompt lists a graph's vertices, in a
 fixed order, and its edges. Every vertex must get a colour, and the two ends of every edge must get different
-colours. In 1, 2 and 6 the question asks for as few colours as possible, as on C E2. In 4, 7 and 8 it is the
-item's own question: use colours 1, 2 and 3, or answer IMPOSSIBLE if that cannot be done (here it can).</p>
+colours. In 1, 2 and 6 the question asks for as few colours as possible, as C E2 does. In 4, 7 and 8 it is the
+question C E5 and I E4 ask: use colours 1, 2 and 3, or answer IMPOSSIBLE if that cannot be done (here it can).</p>
+<p>Deciding whether k colours suffice is NP-complete (Karp 1972), already for k = 3, and even for graphs that can be
+drawn without crossing edges, such as maps (Stockmeyer 1973; Garey, Johnson and Stockmeyer 1976); finding the fewest
+colours is NP-hard. On maps four colours always suffice (the four colour theorem; Appel and Haken 1976), so there the
+four-colour question is easy, but the three-colour question is not. The graph here, like every C eval graph, cannot
+be drawn without crossing edges: it is not a map.</p>
 <p><strong>Knapsack</strong> (animation 3). Choose items to maximise their total value without exceeding a weight
 limit; each item can be taken at most once.</p>
 <p><strong>A logic question</strong> (animation 5). Given two statements, does a conclusion follow? It follows only
@@ -78,15 +84,15 @@ if it must be true whenever both statements are true. The answer is YES or NO.</
 
 <section class="anim" id="first-fit">
 <h2>1. First fit in the listed order <span class="status">Strong</span></h2>
-<div class="frame"><img src="first_fit_listed.gif" width="720" height="540" loading="lazy" alt="Animation: the 12 vertices are coloured one at a time in the listed order, each with the lowest colour no coloured neighbour has; the last vertex needs a fourth colour although three are enough."></div>
+<div class="frame"><img src="first_fit_listed.gif" width="720" height="540" loading="lazy" alt="Animation: the 16 vertices are coloured one at a time in the listed order, each with the lowest colour no coloured neighbour has; the eighth vertex needs a fourth colour although three are enough."></div>
 <dl>
 <dt>Task</dt>
-<dd>Colour the 12 vertices so that neighbours get different colours, using as few colours as possible. The
+<dd>Colour the 16 vertices so that neighbours get different colours, using as few colours as possible. The
 <em>listed order</em> is the order in which the prompt lists the vertices.</dd>
 <dt>What it does</dt>
 <dd>Visits the vertices in the order the prompt lists them and gives each the lowest colour that none of its
-already-coloured neighbours has. It never goes back. Here it needs a fourth colour at the last vertex, on a graph
-that three colours suffice for.</dd>
+already-coloured neighbours has. It never goes back. Here it needs a fourth colour at the eighth vertex, v46, on a
+graph that three colours suffice for.</dd>
 <dt>Zoo member</dt>
 <dd><code>FF</code> (family C1, fixed-order greedy), order <code>LIST</code>, no colour limit, as on C E2 ("as
 few colours as possible").</dd>
@@ -97,9 +103,8 @@ href="../reports/2026-12-04-rerun-results/report.pdf">pre-registered rerun</a> c
 (H1): exactly first fit's colouring was 16% and 36% of the two gpt-oss models' wrong colourings and 48% of
 Qwen3-14B's, against under 1% by chance; it holds in both model families tested.</dd>
 <dt>Instance</dt>
-<dd>The graph of committed item <code>I-E4-4bdf25aa61-a2_G</code> (I E4, dev: 12 vertices, 22 edges,
-3-colourable). That item asks for colours 1–3; the animation runs first fit with no limit, as on C E2, whose
-16-vertex graphs are where the evidence comes from.</dd>
+<dd>Committed item <code>C-E2-08d1ed0571-COL_FF-vs-LF_BASE</code>, one of the pre-registered rerun's C E2 items
+(16 vertices, 35 edges, 3-colourable, not planar), with its own question.</dd>
 </dl>
 </section>
 
@@ -126,8 +131,9 @@ the models run DSATUR's adaptive rule". The pre-registered tests behind it (H2a,
 answer order moves the colouring and beats the listing order) hold in both families; there the answer order is also
 the last list before the question, which C E7 was built to separate.</dd>
 <dt>Instance</dt>
-<dd>The same I E4 graph, not a C E7 item (C E7's graphs have 16 vertices). Like C E7's GAP bases, it is a graph on
-which DSATUR is optimal and first fit in the listed order is not.</dd>
+<dd>The same C E2 graph, not a C E7 item: C E7's GAP graphs all need four colours, so none of them could also be
+the 3-colourable graph of animations 4, 7 and 8. Like C E7's GAP bases, it is a graph on which DSATUR is optimal
+and first fit in the listed order is not.</dd>
 </dl>
 </section>
 
@@ -163,20 +169,19 @@ Kleinberg and Tardos's <em>Algorithm Design</em>, in its anonymous framing. The 
 
 <section class="anim" id="giving-up">
 <h2>4. Giving up on a solvable problem <span class="status">Phenomenon, cause not identified</span></h2>
-<div class="frame"><img src="giving_up.gif" width="720" height="540" loading="lazy" alt="Animation: a backtracking search colours vertices in the listed order, hits two dead ends, backs up, runs out of its budget of six nodes and answers IMPOSSIBLE; the last frame shows a valid 3-colouring of the same graph."></div>
+<div class="frame"><img src="giving_up.gif" width="720" height="540" loading="lazy" alt="Animation: a backtracking search colours vertices in the listed order, hits six dead ends, backs up each time, runs out of its budget of 12 nodes and answers IMPOSSIBLE; the last frame shows a valid 3-colouring of the same graph."></div>
 <dl>
 <dt>Task</dt>
-<dd>Colour the 12 vertices with colours 1, 2 and 3 so that the two ends of every edge differ, or answer IMPOSSIBLE
+<dd>Colour the 16 vertices with colours 1, 2 and 3 so that the two ends of every edge differ, or answer IMPOSSIBLE
 if that cannot be done. It can be done.</dd>
 <dt>What it does</dt>
-<dd>A search with a budget: it tries colours 1–3 in the listed order, follows what each choice forces, backs up twice
-after dead ends, runs out of budget and answers IMPOSSIBLE, its default. The last frame shows that the graph is
-3-colourable: the same search reaches that colouring one node later.</dd>
+<dd>A search with a budget: it tries colours 1–3 in the listed order, follows what each choice forces, backs up
+after each of six dead ends, runs out of budget and answers IMPOSSIBLE, its default. The last frame shows that the
+graph is 3-colourable: the same search reaches that colouring three nodes later, at node 15.</dd>
 <dt>Zoo member</dt>
 <dd><code>SEARCH</code> (family D, truncated search: backtracking with forward checking), order <code>LIST</code>,
-default <code>IMPOSSIBLE</code>, budget b = 6 nodes. The items list this member with b = 20 (A/H E1–E3, E7, E10) or
-b = 12 (I E4, this item); on a 12-vertex graph those budgets finish, so the animation uses b = 6, the largest budget
-at which this run still gives up.</dd>
+default <code>IMPOSSIBLE</code>, budget b = 12 nodes, as the I E1–I E4 items list this member
+(<code>DPLL-LIST-b12</code>). The A/H items list b = 20, which this search does not use up on this graph.</dd>
 <dt>Evidence</dt>
 <dd><strong>Phenomenon, cause not identified</strong>: "a clear, repeatable pattern in the answers whose cause we
 have not identified" (<a href="../reports/2026-12-02-heuristics-evidence/report.pdf">evidence report</a>, §1 and
@@ -189,8 +194,8 @@ the pilot's reasoning runs; in the <a href="../reports/2026-12-04-rerun-results/
 And many of gpt-oss-20b's give-ups come with no attempt at all, which is closer to a default answer than to a search
 that stopped (rerun report, §6.1), so the search drawn here is one reading, not the whole story.</dd>
 <dt>Instance</dt>
-<dd>The same I E4 graph with the item's own question, colours 1–3. The evidence comes from C E5's 24-vertex
-graphs.</dd>
+<dd>The same C E2 graph, with the 3-colour question that C E5 and I E4 ask. The evidence comes from C E5's
+24-vertex graphs.</dd>
 </dl>
 </section>
 
@@ -252,14 +257,14 @@ Qwen3 against a chance level of 0.57–0.67, and 0–2 times for gpt-oss.</dd>
 
 <section class="anim" id="backtracking">
 <h2>7. Backtracking search <span class="status">Contrast</span></h2>
-<div class="frame"><img src="backtracking.gif" width="720" height="540" loading="lazy" alt="Animation: the search colours vertices in the listed order, reaches two dead ends where a vertex has no colour left, backs up, and finds a valid 3-colouring after seven nodes."></div>
+<div class="frame"><img src="backtracking.gif" width="720" height="540" loading="lazy" alt="Animation: the search colours vertices in the listed order, reaches six dead ends where a vertex has no colour left, backs up each time, and finds a valid 3-colouring after 15 nodes."></div>
 <dl>
 <dt>Task</dt>
 <dd>As in 4: colours 1, 2 and 3, or IMPOSSIBLE.</dd>
 <dt>What it does</dt>
 <dd>Complete search that revises. It colours in the listed order and follows what each choice forces (a vertex left
 with one colour takes it); when a vertex has no colour left, it backs up to the latest choice that has an untried
-colour. Here it hits two dead ends, backs up, and finds a valid 3-colouring after seven nodes.</dd>
+colour. Here it hits six dead ends and finds a valid 3-colouring after 15 nodes.</dd>
 <dt>Zoo member</dt>
 <dd><code>SEARCH</code> (family D) with no budget, listed on the item as <code>DPLL-LIST (D)</code>.</dd>
 <dt>Status</dt>
@@ -274,17 +279,18 @@ href="../reports/2026-12-04-rerun-results/report.pdf">rerun report</a>, §6.3).<
 
 <section class="anim" id="local-search">
 <h2>8. Local search: min-conflicts <span class="status">Contrast</span></h2>
-<div class="frame"><img src="local_search.gif" width="720" height="540" loading="lazy" alt="Animation: a full colouring with random colours has six conflicting edges, marked dashed; four moves recolour a vertex on a conflicting edge to its least-clashing colour until no edge conflicts."></div>
+<div class="frame"><img src="local_search.gif" width="720" height="540" loading="lazy" alt="Animation: a full colouring with random colours has eleven conflicting edges, marked dashed; ten moves recolour a vertex on a conflicting edge to its least-clashing colour until no edge conflicts."></div>
 <dl>
 <dt>Task</dt>
 <dd>As in 4: colours 1, 2 and 3, or IMPOSSIBLE.</dd>
 <dt>What it does</dt>
 <dd>Starts from a full colouring with random colours and marks the conflicting edges. Each move picks a vertex on a
 conflicting edge at random and gives it the colour that the fewest of its neighbours hold, until no edge conflicts.
-It never backtracks and cannot prove a graph impossible. Here: six conflicts, four moves.</dd>
+It never backtracks and cannot prove a graph impossible. Here: eleven conflicts at the start, ten moves.</dd>
 <dt>Zoo member</dt>
 <dd><code>dfb:MIN-CONFLICTS</code> (family F) with D/F E6's random-start settings (at most 20 moves, seed 0); the
-animation draws its first run. With these settings 32 of 100 runs end with a valid colouring on this graph.</dd>
+animation draws its first run. With these settings 16 of 100 runs end with a valid colouring on this graph, so
+this run's success is the less common outcome.</dd>
 <dt>Status</dt>
 <dd><strong>Contrast</strong>. Family F has had no targeted test yet (<a
 href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>, Table

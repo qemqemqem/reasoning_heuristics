@@ -57,18 +57,31 @@ COLOURS = {1: "#2a78d6", 2: "#eda100", 3: "#e87ba4", 4: "#008300"}  # validated 
 ON_COLOUR = {1: "#ffffff", 2: INK, 3: INK, 4: "#ffffff"}  # the number printed inside a vertex of that colour
 STEP_MS, INTRO_MS, READ_MS, FINAL_MS = 1000, 2000, 2000, 3000
 NOTES_ROOM = 122  # graphs stay above this line in every frame, so nothing moves when the final notes appear
+PX_SEARCH, PX_LOCAL = 468, 488  # left edges of the search-path and conflict panels
+# Where each colouring animation draws the graph: (box, vertex radius). tests/test_animations.py checks the layout's
+# clearance in every one.
+GRAPH_BOXES = {
+    "first_fit_listed": ((24, 150, W_PX - 24, 462), 16.0),
+    "answer_order_left": ((24, 175, 352, 445), 11.5),
+    "answer_order_right": ((368, 175, W_PX - 24, 445), 11.5),
+    "search": ((16, NOTES_ROOM - 30, PX_SEARCH - 8, 462), 15.0),
+    "dsatur": ((24, 165, W_PX - 24, 462), 16.0),
+    "local_search": ((16, NOTES_ROOM - 30, PX_LOCAL - 8, 462), 15.0),
+}
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "figure.facecolor": SURFACE, "savefig.facecolor": SURFACE})
 
-# The colouring item's graph, drawn without crossings (checked in GraphView). Hand-placed after a planarity-preserving
-# relaxation; coordinates are layout units.
-LAYOUT = {"v67": (0.00, 0.36), "v76": (0.20, 0.82), "v79": (1.42, 0.90), "v10": (1.48, 0.24), "v45": (0.33, 0.00),
-          "v86": (0.28, 0.41), "v56": (0.60, 0.39), "v82": (0.78, 0.73), "v27": (1.16, 0.72), "v31": (0.85, 0.51),
-          "v92": (1.08, 0.40), "v53": (0.89, 0.23)}
+# The colouring item's graph, in layout units. It is not planar, so some edges must cross; this layout has 8 crossings.
+# Found by a seeded search (80 spring-layout starts, annealed on the crossing count, then on vertex-edge clearance,
+# vertex separation and room for the name labels with the crossings held) and fixed here; GraphView checks clearance.
+LAYOUT = {"v84": (1.139, 0.541), "v26": (1.221, 0.792), "v35": (0.007, 0.156), "v13": (0.468, 0.165),
+          "v54": (1.500, 1.000), "v63": (0.871, 0.642), "v23": (1.069, 0.340), "v46": (1.245, 0.200),
+          "v39": (1.500, 0.000), "v80": (0.315, 0.000), "v93": (0.041, 0.381), "v57": (0.000, 0.981),
+          "v10": (0.651, 0.377), "v45": (0.546, 0.616), "v30": (0.405, 0.457), "v44": (0.419, 0.812)}
 
 # The task each animation solves, shown under every title, in the prompts' own terms.
 TASK_FEWEST = "colour every vertex so that neighbours get different colours, using as few colours as possible"  # C E2
-TASK_K3 = "colour every vertex 1, 2 or 3 so that the two ends of every edge differ, or answer IMPOSSIBLE"  # the I E4 item
+TASK_K3 = "colour every vertex 1, 2 or 3 so that the two ends of every edge differ, or answer IMPOSSIBLE"  # C E5, I E4
 TASK_ETR = "does the conclusion follow, i.e. must it be true whenever both statements are true? YES or NO"  # B4/C4 E1
 
 
@@ -162,6 +175,14 @@ def panel(fr: Frame, x0, y0, x1, y1) -> None:
 # --- graphs -----------------------------------------------------------------------------------------------------------
 
 
+def _seg_dist(p, a, b) -> float:
+    """Distance from point p to the segment a-b."""
+    (px, py), (ax, ay), (bx, by) = p, a, b
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
 def _crossings(pos, edges) -> int:
     def orient(a, b, c):
         v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
@@ -176,11 +197,15 @@ def _crossings(pos, edges) -> int:
 
 
 class GraphView:
-    """The colouring graph fitted into a box (x0, y0, x1, y1) of the frame. Each vertex's name goes in the widest gap
-    between its edges; a second label (saturation, remaining colours) in the second widest."""
+    """The colouring graph fitted into a box (x0, y0, x1, y1) of the frame. The graph is not planar, so some edges
+    cross; the layout must keep every vertex clear of the edges it does not touch, and vertices apart, or this fails
+    loudly. Each vertex's name, then its second label (saturation, remaining colours), goes at the spot round the vertex
+    that leaves it most room (see _best_spot); a name that cannot be placed nearer its own vertex than any other fails
+    loudly too."""
 
-    def __init__(self, g, box, r=15.0, name_size=8.5, num_size=10.5):
-        assert _crossings(LAYOUT, g.edges) == 0, "the layout must have no crossing edges"
+    NAME_BOX = (11.0, 5.5)  # half-width, half-height of a name label, px
+
+    def __init__(self, g, box, r=15.0, name_size=8.5, num_size=10.5, tag_box=(15.0, 7.0)):
         self.g, self.r, self.name_size, self.num_size = g, r, name_size, num_size
         xs, ys = [p[0] for p in LAYOUT.values()], [p[1] for p in LAYOUT.values()]
         x0, y0, x1, y1 = box
@@ -189,19 +214,66 @@ class GraphView:
         ox = (x0 + x1) / 2 - s * (max(xs) + min(xs)) / 2
         oy = (y0 + y1) / 2 - s * (max(ys) + min(ys)) / 2
         self.xy = {v: (ox + s * x, oy + s * y) for v, (x, y) in LAYOUT.items()}
-        self.gap1, self.gap2 = {}, {}
+        for a, b in itertools.combinations(g.vertices, 2):
+            d = math.dist(self.xy[a], self.xy[b])
+            assert d >= 2 * r + 8, f"vertices {a} and {b} are only {d:.0f}px apart"
         for v in g.vertices:
-            angs = sorted(math.atan2(self.xy[u][1] - self.xy[v][1], self.xy[u][0] - self.xy[v][0]) for u in g.adj[v])
-            gaps = sorted(((angs[(i + 1) % len(angs)] - a) % (2 * math.pi), a) for i, a in enumerate(angs))
-            (w1, a1), (w2, a2) = gaps[-1], gaps[-2]
-            self.gap1[v] = a1 + w1 / 2
-            self.gap2[v] = a2 + w2 / 2
+            for a, b in g.edges:
+                if v not in (a, b):
+                    d = _seg_dist(self.xy[v], self.xy[a], self.xy[b])
+                    assert d >= r + 4, f"vertex {v} is {d:.0f}px from edge {a}-{b}, which it does not touch"
+        placed: list[tuple[float, float, float, float]] = []  # labels so far: (x, y, half-width, half-height)
+        self.name_at, self.tag_at = {}, {}
+        crowded_first = sorted(g.vertices, key=lambda v: -len(g.adj[v]))
+        for v in crowded_first:
+            (x, y), ok = self._best_spot(v, r + 14, self.NAME_BOX, placed, margin=8)
+            assert ok, f"no spot for {v}'s name that is clearly nearer {v} than any other vertex"
+            self.name_at[v] = (x, y)
+            placed.append((x, y, *self.NAME_BOX))
+        for v in crowded_first:
+            (x, y), _ = self._best_spot(v, r + 13, tag_box, placed, margin=6)
+            self.tag_at[v] = (x, y)
+            placed.append((x, y, *tag_box))
 
-    def at(self, v, which=1, dist=None):
-        a = self.gap1[v] if which == 1 else self.gap2[v]
-        d = (self.r + 14) if dist is None else dist
+    def _best_spot(self, v, dist, half, placed, margin):
+        """The spot at distance `dist` from v, among a few angles in every gap between its edges (more in wide gaps),
+        whose worst clearance is largest: nearer v than any other vertex by `margin`, clear of other vertices, of the
+        edges and of the labels placed so far. Returns the spot and whether it is nearer v by the margin."""
         x, y = self.xy[v]
-        return x + d * math.cos(a), y + d * math.sin(a)
+        hw, hh = half
+        angs = sorted(math.atan2(self.xy[u][1] - y, self.xy[u][0] - x) for u in self.g.adj[v])
+        if len(angs) == 1:
+            options = [angs[0] + 2 * math.pi * k / 12 for k in range(1, 12)]
+        else:
+            options = []
+            for i, a in enumerate(angs):
+                w = (angs[(i + 1) % len(angs)] - a) % (2 * math.pi)
+                fracs = (0.25, 0.375, 0.5, 0.625, 0.75) if w >= 2.4 else (0.35, 0.5, 0.65) if w >= 1.0 else (0.5,)
+                options += [a + w * f for f in fracs]
+        best, best_slack, best_ok = None, -math.inf, False
+        for a in options:
+            p = (x + dist * math.cos(a), y + dist * math.sin(a))
+            own = math.dist(p, (x, y))
+            ok, slack = True, math.inf
+            for u in self.g.vertices:
+                if u != v:
+                    du = math.dist(p, self.xy[u])
+                    ok &= du >= own + margin
+                    slack = min(slack, du - own - margin, du - self.r - max(hw, hh) - 2)
+            for e0, e1 in self.g.edges:
+                (ax, ay), (bx, by) = self.xy[e0], self.xy[e1]
+                ln = math.hypot(bx - ax, by - ay)
+                across = abs(-(by - ay) / ln) * hw + abs((bx - ax) / ln) * hh  # the label's half-extent across the edge
+                slack = min(slack, _seg_dist(p, (ax, ay), (bx, by)) - across - 1)
+            for qx, qy, qw, qh in placed:  # text on text reads worse than text on a line: it counts three times over
+                gap = max(abs(p[0] - qx) - hw - qw, abs(p[1] - qy) - hh - qh) - 2
+                slack = min(slack, gap if gap >= 0 else 3 * gap)
+            if (ok, slack) > (best_ok, best_slack):
+                best, best_slack, best_ok = p, slack, ok
+        return best, best_ok
+
+    def at(self, v, which=1):
+        return self.name_at[v] if which == 1 else self.tag_at[v]
 
     def draw(self, fr: Frame, colouring: dict, *, bold=(), conflicts=(), rings=None) -> None:
         """bold: edges drawn dark (the current vertex's coloured neighbours); conflicts: edges whose ends share a
@@ -233,7 +305,7 @@ class GraphView:
 
     def tag(self, fr: Frame, v, s, color=INK2, box=False, size=8.0, weight="normal", edge=MUTED) -> None:
         """A small label beside a vertex, in its second widest gap."""
-        x, y = self.at(v, 2, self.r + 13)
+        x, y = self.at(v, 2)
         kw = dict(bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=edge, lw=0.7 if edge == MUTED else 1.4)) \
             if box else {}
         fr.ax.text(x, y, s, fontsize=size, color=color, ha="center", va="center", zorder=8, fontweight=weight, **kw)
@@ -295,7 +367,8 @@ def gif_first_fit():
     def frame(col, cur, cap, notes=()):
         fr = Frame()
         fr.header(title, sub, badge)
-        gv = GraphView(g, (24, 150, W_PX - 24, 462), r=16)
+        box, r = GRAPH_BOXES["first_fit_listed"]
+        gv = GraphView(g, box, r=r)
         bold = [(cur, u) for u in g.adj[cur] if u in col and u != cur] if cur else ()
         gv.draw(fr, col, bold=bold, rings={cur: "current"} if cur else None)
         order_strip(fr, order, col, cur, y=118, label="Listed order:")
@@ -308,8 +381,8 @@ def gif_first_fit():
         frames.append(frame(st.colouring, st.vertex, ff_caption(st)))
         durs.append(STEP_MS)
     frames.append(frame(steps[-1].colouring, None, f"First fit used {used} colours; this graph needs only {chi}",
-                        notes=["Pre-registered rerun on fresh C E2 items (16 vertices): exactly first fit's colouring "
-                               "was",
+                        notes=["This graph is one of the pre-registered rerun's C E2 items; on those, exactly first "
+                               "fit's colouring was",
                                "16% and 36% of gpt-oss's wrong colourings and 48% of Qwen3-14B's (H1; under 1% by "
                                "chance)."]))
     durs.append(FINAL_MS)
@@ -332,18 +405,20 @@ def gif_answer_order():
     sub = TASK_FEWEST
     badge = "EVIDENCE: EXPLORATORY"
     frames, durs = [], []
-    panels = [("Answer written in the listed order", listed, left, 24, 352),
-              ("Answer written in DSATUR's visiting order", ds_order, right, 368, W_PX - 24)]
+    panels = [("Answer written in the listed order", listed, left, "answer_order_left"),
+              ("Answer written in DSATUR's visiting order", ds_order, right, "answer_order_right")]
 
     def frame(t, cap, notes=(), final=False):
         fr = Frame()
         fr.header(title, sub, badge)
-        for name, order, steps, x0, x1 in panels:
+        for name, order, steps, key in panels:
+            box, r = GRAPH_BOXES[key]
+            x0, x1 = box[0], box[2]
             fr.text((x0 + x1) / 2, 452, name, size=9.5, weight="bold", ha="center", max_w=x1 - x0)
             col = steps[t - 1].colouring if t else {}
             cur = steps[t - 1].vertex if (t and not final) else None
             bold = [(cur, u) for u in steps[t - 1].neighbour_colours] if cur else ()
-            gv = GraphView(g, (x0, 175, x1, 445), r=11.5, name_size=7.5, num_size=9)
+            gv = GraphView(g, box, r=r, name_size=7.5, num_size=9)
             gv.draw(fr, col, bold=bold, rings={cur: "current"} if cur else None)
             order_strip(fr, order, col, cur, y=138, x0=x0, x1=x1, r=7.5, name_size=6.5, num_size=7)
             if final:
@@ -479,7 +554,7 @@ def gif_greedy_packing():
 
 def search_frames(budget: int | None):
     task, g = colouring_graph()
-    k = task.k
+    k = T.K3  # the 3-colour question, as C E5 and I E4 put it
     run = T.search_steps(g, k, list(g.vertices), budget)
     full = run if budget is None else T.search_steps(g, k, list(g.vertices), None)
     assert full.outcome == "found" and run.outcome == ("found" if budget is None else "budget")
@@ -494,41 +569,48 @@ def search_frames(budget: int | None):
     else:
         title = "Giving up on a solvable problem"
         badge = "PHENOMENON: CAUSE NOT IDENTIFIED"
-        intro = f"Listed order, backing up at dead ends; after {budget} nodes it stops and answers IMPOSSIBLE"
+        intro = f"Listed order, backing up at dead ends; after {budget} nodes (I E4's budget) it answers IMPOSSIBLE"
     frames, durs = [], []
-    PX = 468  # the search-path panel's left edge
+    PX = PX_SEARCH
+    max_lines = 12  # search-path lines the panel holds; earlier ones fold into a count
 
     def frame(n_shown, col, rings, cap, notes=(), domains=None, dead_end=False, end=False):
         fr = Frame()
         fr.header(title, sub, badge)
-        gv = GraphView(g, (16, NOTES_ROOM - 30, PX - 8, 462), r=15, name_size=8)
+        box, r = GRAPH_BOXES["search"]
+        gv = GraphView(g, box, r=r, name_size=8)
         gv.draw(fr, col, rings=rings)
         for v, d in (domains or {}).items():
             if v in col:
                 continue
-            if not d:
-                gv.tag(fr, v, "no colour left", color=CRITICAL, size=8, box=True)
+            if not d:  # no colour left (the caption says so): the empty set, in red, as compact as "{2,3}"
+                gv.tag(fr, v, "{ }", color=CRITICAL, size=8.5, box=True, weight="bold", edge=CRITICAL)
             elif len(d) < k:
                 gv.tag(fr, v, "{" + ",".join(map(str, d)) + "}", size=7.5)
         panel(fr, PX, NOTES_ROOM, W_PX - 24, 450)
         fr.text(PX + 12, 428, "Search path", size=10, weight="bold")
         shown = run.nodes[:n_shown]
-        for j, nd in enumerate(shown):
+        lines = shown if len(shown) <= max_lines else shown[-(max_lines - 1):]
+        y0 = 406
+        if len(lines) < len(shown):
+            fr.text(PX + 14, y0, f"⋮  {plural(len(shown) - len(lines), 'earlier node')}", size=8.5, color=INK2)
+            y0 -= 19
+        for j, nd in enumerate(lines):
             depth = len(nd.trail) - 1
-            y = 404 - 22 * j
-            cur = j == len(shown) - 1 and not end
+            cur = nd is shown[-1] and not end
             failed = nd.stuck is not None and (not cur or dead_end)
-            fr.text(PX + 14 + 16 * depth, y, ("└ " if depth else "") + f"{nd.vertex} = {nd.colour}", size=9.5,
-                    weight="bold" if cur else "normal", color=INK2 if failed else INK)
+            t = fr.text(PX + 14 + 9 * depth, y0 - 19 * j, ("└ " if depth else "") + f"{nd.vertex} = {nd.colour}",
+                        size=9, weight="bold" if cur else "normal", color=INK2 if failed else INK)
             if failed:
-                fr.text(PX + 150, y, "✗ stuck", size=9, color=CRITICAL, weight="bold")
+                fr.after(t, "✗ stuck", gap=6, size=8.5, color=CRITICAL, weight="bold")
         used = shown[-1].nodes if shown else 0
         if budget is not None:
             yb = NOTES_ROOM + 16
             fr.text(PX + 12, yb + 22, f"Budget: {used} of {budget} nodes used", size=9, color=INK2)
+            step = min(26.0, (W_PX - 24 - PX - 24) / budget)
             for i in range(budget):
-                fr.ax.add_patch(Rectangle((PX + 12 + 26 * i, yb), 20, 12, fc=INK2 if i < used else "white", ec=INK2,
-                                          lw=1, zorder=3))
+                fr.ax.add_patch(Rectangle((PX + 12 + step * i, yb), step - 5, 12, fc=INK2 if i < used else "white",
+                                          ec=INK2, lw=1, zorder=3))
         else:
             fr.text(PX + 12, NOTES_ROOM + 22, f"Nodes used: {used}", size=9, color=INK2)
         fr.caption(cap, list(notes))
@@ -546,7 +628,7 @@ def search_frames(budget: int | None):
             head = f"Every colour of {prev.vertex} failed: back up to {nd.vertex} = {nd.colour}"
         forced = [v for v, _ in nd.forced]
         if len(forced) > 3:
-            cap = f"{head}: {len(forced)} vertices are left with one colour each and take it"
+            cap = f"{head}; that forces {len(forced)} more vertices"
         elif len(forced) == 1:
             cap = f"{head}, which leaves {forced[0]} one colour, and it takes it"
         elif forced:
@@ -574,8 +656,9 @@ def search_frames(budget: int | None):
         durs.append(FINAL_MS)
     else:
         rest = [v for v in g.vertices if v not in last.colouring]
+        left = and_list(rest) if len(rest) <= 3 else f"{len(rest)} vertices"
         frames.append(frame(len(run.nodes), last.colouring, None,
-                            f"Budget used up with {and_list(rest)} still uncoloured: it answers IMPOSSIBLE",
+                            f"Budget used up with {left} still uncoloured: it answers IMPOSSIBLE",
                             domains=last.domains, end=True))
         durs.append(READ_MS)
         frames.append(frame(len(run.nodes), full.colouring, {v: "new" for v in rest},
@@ -759,7 +842,8 @@ def gif_dsatur():
         cur = steps[t - 1].vertex if t and not final else None
         sat = steps[t - 1].saturation if t else steps[0].saturation
         bold = [(cur, u) for u in steps[t - 1].neighbour_colours] if cur else ()
-        gv = GraphView(g, (24, 165, W_PX - 24, 462), r=16)
+        box, r = GRAPH_BOXES["dsatur"]
+        gv = GraphView(g, box, r=r, tag_box=(8.0, 8.0))  # the tags are boxed one-digit saturations
         gv.draw(fr, col, bold=bold, rings={cur: "current"} if cur else None)
         if badges:
             for v, s in sat.items():
@@ -789,13 +873,13 @@ def gif_dsatur():
 
 
 def gif_local_search():
-    task, g = colouring_graph()
-    k = task.k
+    _, task3 = T.colouring_tasks()
+    g, k = task3.graph, T.K3  # the 3-colour question, as C E5 and I E4 put it
     mc = T.MIN_CONFLICTS
     start, moves = T.min_conflicts_steps(g, k, mc["seed"], mc["k"], mc["init"], mc["pick"])
     final = moves[-1].colouring if moves else start
-    assert not T.conflicting_edges(g, final), "the drawing assumes a run that ends without conflicts"
-    member = base.run("coloring", "dfb:MIN-CONFLICTS", task, {**mc, "runs": 100})
+    solved = not T.conflicting_edges(g, final)  # the member's first run is drawn whatever its outcome
+    member = base.run("coloring", "dfb:MIN-CONFLICTS", task3, {**mc, "runs": 100})
     rate = member.trace_features["success_rate"]
     print(f"  MIN-CONFLICTS seed {mc['seed']}: {len(T.conflicting_edges(g, start))} conflicting edges at the start, "
           f"{len(moves)} moves; success rate over 100 runs with these settings {rate}")
@@ -803,18 +887,20 @@ def gif_local_search():
     sub = TASK_K3
     badge = "CONTRAST: NO TARGETED TEST YET"
     frames, durs = [], []
-    PX = 488  # the side panel's left edge
+    PX = PX_LOCAL
 
     def frame(col, rings, conflicts, cap, notes=(), mv=None, after=False):
         fr = Frame()
         fr.header(title, sub, badge)
-        gv = GraphView(g, (16, NOTES_ROOM - 30, PX - 8, 462), r=15, name_size=8)
+        box, r = GRAPH_BOXES["local_search"]
+        gv = GraphView(g, box, r=r, name_size=8)
         gv.draw(fr, col, conflicts=conflicts, rings=rings)
         panel(fr, PX, NOTES_ROOM, W_PX - 24, 450)
         fr.text(PX + 12, 428, "Conflicting edges", size=10, weight="bold")
-        fr.text(PX + 12, 392, str(len(conflicts)), size=24, weight="bold")
-        fr.ax.plot([PX + 58, PX + 96], [401, 401], color=CRITICAL, lw=3, ls=(0, (4, 2.5)))
-        fr.text(PX + 102, 397, "= a conflict", size=8.5, color=INK2)
+        num = fr.text(PX + 12, 392, str(len(conflicts)), size=24, weight="bold")
+        lx = PX + 12 + fr.width(num) + 14  # the legend starts after the count, however many digits it has
+        fr.ax.plot([lx, lx + 34], [401, 401], color=CRITICAL, lw=3, ls=(0, (4, 2.5)))
+        fr.text(lx + 40, 397, "= a conflict", size=8.5, color=INK2)
         if mv is not None:
             fr.text(PX + 12, 350, f"{mv.vertex}'s neighbours holding each colour:", size=8.5, color=INK2,
                     max_w=W_PX - 24 - PX - 20)
@@ -854,7 +940,12 @@ def gif_local_search():
                             mv=mv, after=True))
         durs.append(STEP_MS)
         col = mv.colouring
-    frames.append(frame(final, None, [], f"No conflicts after {len(moves)} moves: a valid 3-colouring",
+    left = T.conflicting_edges(g, final)
+    if solved:
+        end_cap = f"No conflicts after {len(moves)} moves: a valid 3-colouring"
+    else:
+        end_cap = f"Ran out of moves after {len(moves)}: {plural(len(left), 'conflicting edge')} left, so this run fails"
+    frames.append(frame(final, {v: "candidate" for e in left for v in e} or None, left, end_cap,
                         notes=[f"With these settings the member reaches a valid colouring in {round(rate * 100)} of "
                                "100 runs on this graph; it never",
                                "backtracks and cannot prove impossibility. Family F: no targeted test yet (paper "

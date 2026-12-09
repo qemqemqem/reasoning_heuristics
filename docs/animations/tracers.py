@@ -7,8 +7,11 @@ gives on the same instance (and, where the member reports them, the same trace c
 
 The instances are committed items, read from data/items (no API calls):
 
-    COLOURING  I E4 dev item I-E4-4bdf25aa61-a2_G: 12 vertices, 22 edges, 3-colourable. First fit in the listed order
-               needs a 4th colour at the last vertex; DSATUR does not (a GAP graph in C E7's terms).
+    COLOURING  C E2 item C-E2-08d1ed0571-COL_FF-vs-LF_BASE, one of the pre-registered rerun's items: 16 vertices,
+               35 edges, 3-colourable and, like every C eval graph, not planar (not a map). First fit in the listed
+               order needs a 4th colour; DSATUR does not (a GAP graph in C E7's terms). Its own question is C E2's,
+               as few colours as possible; the give-up, backtracking and local-search animations put the 3-colour
+               question that C E5 and I E4 ask (colours 1-3, or IMPOSSIBLE) to the same graph.
     KNAPSACK   A/H E10 dev item AH-E10-240d05a7f3-KNAP-KT-KNAP_original_anonymous_standard: 5 items, 11 kg.
     ETR        B4/C4 E1 dev item B4C4-E1-10eea22d0b-V-V2·DC: two "either ... or" statements, "does it follow that the
                sock is blue?"
@@ -38,21 +41,23 @@ from typing import Any
 
 import numpy as np
 
-from reasoning_heuristics.heuristics.tasks import load_task
+from reasoning_heuristics.heuristics.tasks import ColouringTask, load_task
 from reasoning_heuristics.problems.coloring.graph import Graph
 from reasoning_heuristics.problems.entailment import formula as F
 from reasoning_heuristics.problems.knapsack.knapsack import Knapsack
 
 REPO = Path(__file__).resolve().parents[2]
 
-COLOURING_ITEM = ("data/items/dev/I_E4_dev_s1.jsonl.gz", "I-E4-4bdf25aa61-a2_G")
+COLOURING_ITEM = ("data/items/prereg-2026-12-02/C_E2-COL_dev_s20261202.jsonl.gz", "C-E2-08d1ed0571-COL_FF-vs-LF_BASE")
 KNAPSACK_ITEM = ("data/items/dev/AH_E10_dev_s1.jsonl.gz", "AH-E10-240d05a7f3-KNAP-KT-KNAP_original_anonymous_standard")
 ETR_ITEM = ("data/items/dev/B4C4_E1_dev_s1.jsonl.gz", "B4C4-E1-10eea22d0b-V-V2·DC")
 
 # Parameters the animations choose, kept here so the tests run the members with the same values.
-# Giving up: SEARCH's node budget b, the largest at which this run still gives up (b = 7 finds the colouring). The items
-# list the member with b = 20 (A/H E1-E3, E7, E10) or b = 12 (I E4, this item), which finish on 12 vertices.
-SEARCH_BUDGET = 6
+K3 = 3  # the 3-colour question of C E5 and I E4, put to the colouring item's graph
+# Giving up: SEARCH's node budget b, as the I E1-I E4 items list the member (DPLL-LIST-b12). At b = 12 this search gives
+# up; without a budget it finds a colouring at node 15. A/H items list b = 20, which this search does not exhaust here.
+SEARCH_BUDGET = 12
+BUDGET_SOURCE = ("data/items/dev/I_E4_dev_s1.jsonl.gz", "I-E4-4bdf25aa61-a2_G", "DPLL-LIST-b12 (D)")
 # Local search: D/F E6's random-start settings for dfb:MIN-CONFLICTS (k = moves); the animation draws its first run.
 MIN_CONFLICTS = {"init": "RANDOM", "pick": "RANDOM", "k": 20, "seed": 0}
 
@@ -69,6 +74,13 @@ def load_item(path_and_id: tuple[str, str]) -> dict[str, Any]:
 
 def item_task(path_and_id: tuple[str, str]):
     return load_task(load_item(path_and_id)["instance"])
+
+
+def colouring_tasks() -> tuple[ColouringTask, ColouringTask]:
+    """The colouring item's own task (C E2's question, as few colours as possible) and the same graph with the
+    3-colour question (colours 1-3, or IMPOSSIBLE)."""
+    task = item_task(COLOURING_ITEM)
+    return task, ColouringTask(task.graph, K3, (), task.answer_order)
 
 
 def smallest_free(used) -> int:
