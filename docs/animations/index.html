@@ -173,7 +173,9 @@ yet, so impossible"), and it is unconfirmed. The "failed greedy pass" variant, f
 stops at its first dead end (<code>FF-3-LIST-ABORT</code>), was tested in C E5 and is not supported as the main
 source of give-ups: control graphs, where that pass succeeds, draw IMPOSSIBLE nearly as often (49–93% of controls in
 the pilot's reasoning runs; in the <a href="../reports/2026-12-04-rerun-results/report.pdf">pre-registered rerun</a>
-0.98 and 0.80 times as often as stuck graphs in gpt-oss, H5a). A failed pass in another order is not ruled out.</dd>
+0.98 and 0.80 times as often as stuck graphs in gpt-oss, H5a). A failed pass in another order is not ruled out.
+And many of gpt-oss-20b's give-ups come with no attempt at all, which is closer to a default answer than to a search
+that stopped (rerun report, §6.1), so the search drawn here is one reading, not the whole story.</dd>
 <dt>Instance</dt>
 <dd>The same I E4 graph with the item's own question, colours 1–3. The evidence comes from C E5's 24-vertex
 graphs.</dd>
@@ -189,8 +191,9 @@ graphs.</dd>
 2026 paper tested on LLMs (Richardson et al. 2026). ETR holds the alternatives that a statement leaves open; each new
 statement first answers that question, keeping only the alternatives that share the most with it, and the dropped
 ones are not reconsidered. Here the second statement mentions "sock full", so ETR drops the "bat narrow and wet"
-alternative and concludes that the sock is blue. Keeping every alternative shows that it does not follow: in 3 of the
-12 models of the two statements the sock is not blue, and in all three the bat is narrow and wet.</dd>
+alternative and concludes that the sock is blue. Keeping every alternative shows that it does not follow: of the 12
+truth assignments that make both statements true, 3 have the sock not blue, and in all three the bat is narrow and
+wet.</dd>
 <dt>Zoo member</dt>
 <dd><code>ETR-default</code> (family B4e, restriction by match): PyETR 1.0.0's default "does it follow?"
 procedure.</dd>

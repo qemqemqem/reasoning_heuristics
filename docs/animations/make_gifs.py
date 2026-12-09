@@ -711,8 +711,7 @@ def gif_etr():
     durs.append(READ_MS)
     frames.append(frame(6, "With nothing dropped, two of the four cases leave the sock's colour open"))
     durs.append(READ_MS)
-    frames.append(frame(7, f"It mattered: in all {len(counter)} models where the sock is not blue, the bat is narrow "
-                           "and wet",
+    frames.append(frame(7, "Dropped too early: whenever the sock is not blue, the bat is narrow and wet",
                         notes=["A candidate (family B4e): not yet tested in reasoning models, which barely erred on "
                                "the B4/C4 items",
                                "(paper draft, Table 14a). On A/H E5 entailment, ETR-only wrong answers came only with "
