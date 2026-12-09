@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search strategies, animated</title>
+<meta name="description" content="Step-by-step animations of the search strategies language models may use on NP-hard problems: the one the project has strong evidence for, its other candidates, and textbook contrasts.">
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--border:rgba(11,11,11,0.10);--rule:#e1e0d9;--s1:#2a78d6;--wash:#f0efec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--border:rgba(255,255,255,0.10);--rule:#2c2c2a;--s1:#3987e5;--wash:#2c2c2a}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink-2:#c3c2b7;--border:rgba(255,255,255,0.10);--rule:#2c2c2a;--s1:#3987e5;--wash:#2c2c2a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:48rem;margin:0 auto;padding:2rem 16px 4rem}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.3;margin:0 0 .6rem}
+.lede{color:var(--ink-2);margin:0 0 1.25rem}
+a{color:var(--s1)}
+code{font-size:.9em}
+.note{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.9rem 1rem;margin:0 0 1rem}
+.note p{margin:.4rem 0}
+.note p:first-child{margin-top:0}
+.note p:last-child{margin-bottom:0}
+nav.toc{margin:0 0 2rem;font-size:.95rem}
+nav.toc ol{margin:.25rem 0 0;padding-left:1.4rem}
+section.anim{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem;margin:0 0 1.5rem}
+/* the GIFs have a light background; this card keeps them on light in dark mode too */
+.frame{background:#fcfcfb;border-radius:6px;padding:6px;margin:0 0 .9rem;border:1px solid rgba(11,11,11,0.10)}
+.frame img{display:block;width:100%;height:auto}
+.status{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--ink-2);border-radius:4px;padding:.05rem .4rem;margin-left:.4rem;vertical-align:.15em;background:var(--wash)}
+dl{margin:0;display:grid;grid-template-columns:8.5rem 1fr;gap:.45rem 1rem}
+dt{color:var(--ink-2);font-size:.9rem;padding-top:.05rem}
+dd{margin:0}
+.meta{color:var(--ink-2);font-size:.85rem}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--ink-2);font-size:.85rem}
+footer p{margin:.4rem 0}
+@media (max-width:560px){dl{grid-template-columns:1fr;gap:.1rem}dd{margin-bottom:.5rem}}
+</style>
+</head>
+<body>
+<main>
+<p class="meta"><a href="../">Heuristics Under Hardness</a></p>
+<h1>Search strategies, animated</h1>
+<p class="lede">Step-by-step animations of the search strategies that we think language models may use on NP-hard
+problems: the one the project has strong evidence for, its other leading candidates, and three textbook contrasts.
+Each animation is driven by the project's own code for that strategy (a <em>member</em> of its heuristic zoo) on a
+committed item, and a test checks that every animation ends on exactly the answer the member gives. Six of the eight
+use the same 12-vertex graph, so the strategies can be compared on one problem.</p>
+
+<div class="note">
+<p><strong>One mechanism behind 1, 3 and 4? A hypothesis, not a finding.</strong> Andrew asked (2 December
+2026) whether first fit in the listed order (1), greedy packing (3) and giving up on solvable problems (4) are one
+underlying thing: build the answer in a single greedy pass in a fixed order, commit to each piece, accept the first
+adequate result, and stop and report failure when the pass fails (<a
+href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>, Appendix
+H.5). The rerun report finds that one description fits most of its results, best for gpt-oss: one constructive
+pass, mostly in the order of the answer, with a pull towards greedy packings on knapsack; little revision of early choices, at least in
+gpt-oss; and a stopping rule. It calls this "a description, not a mechanism".</p>
+<p>The last part of the one-mechanism reading does not fit as stated. The give-ups do not come mainly from a failed
+greedy pass: C E5 tested that form (first fit in the listed order, stopping at its first dead end), and control graphs where that pass succeeds
+draw "impossible" nearly as often (confirmed in gpt-oss, H5a). The evidence points instead to a stopping rule, "not
+found yet, so impossible", which the reports favour but have not confirmed. Animation 4 draws that reading.</p>
+</div>
+
+<nav class="toc" aria-label="Animations">
+<ol>
+<li><a href="#first-fit">First fit in the listed order</a> <span class="meta">strong</span></li>
+<li><a href="#answer-order">First fit in the order the answer is written (C E7)</a> <span class="meta">exploratory</span></li>
+<li><a href="#greedy-packing">Greedy packing</a> <span class="meta">moderate</span></li>
+<li><a href="#giving-up">Giving up on a solvable problem</a> <span class="meta">phenomenon, cause not identified</span></li>
+<li><a href="#etr">ETR: dropping alternatives</a> <span class="meta">candidate</span></li>
+<li><a href="#dsatur">DSATUR</a> <span class="meta">contrast</span></li>
+<li><a href="#backtracking">Backtracking search</a> <span class="meta">contrast</span></li>
+<li><a href="#local-search">Local search: min-conflicts</a> <span class="meta">contrast</span></li>
+</ol>
+</nav>
+
+<section class="anim" id="first-fit">
+<h2>1. First fit in the listed order <span class="status">Strong</span></h2>
+<div class="frame"><img src="first_fit_listed.gif" width="720" height="540" loading="lazy" alt="Animation: the 12 vertices are coloured one at a time in the listed order, each with the lowest colour no coloured neighbour has; the last vertex needs a fourth colour although three are enough."></div>
+<dl>
+<dt>What it does</dt>
+<dd>Visits the vertices in the order the prompt lists them and gives each the lowest colour that none of its
+already-coloured neighbours has. It never goes back. Here it needs a fourth colour at the last vertex, on a graph
+that three colours suffice for.</dd>
+<dt>Zoo member</dt>
+<dd><code>FF</code> (family C1, fixed-order greedy), order <code>LIST</code>, no colour limit, as on C E2 ("as
+few colours as possible").</dd>
+<dt>Evidence</dt>
+<dd><strong>Strong</strong>, the only strategy with that label (<a
+href="../reports/2026-12-02-heuristics-evidence/report.pdf">evidence report</a>, §1 and §3). The <a
+href="../reports/2026-12-04-rerun-results/report.pdf">pre-registered rerun</a> confirmed it on fresh C E2 items
+(H1): exactly first fit's colouring was 16% and 36% of the two gpt-oss models' wrong colourings and 48% of
+Qwen3-14B's, against under 1% by chance; it holds in both model families tested.</dd>
+<dt>Instance</dt>
+<dd>The graph of committed item <code>I-E4-4bdf25aa61-a2_G</code> (I E4, dev: 12 vertices, 22 edges,
+3-colourable). That item asks for colours 1–3; the animation runs first fit with no limit, as on C E2, whose
+16-vertex graphs are where the evidence comes from.</dd>
+</dl>
+</section>
+
+<section class="anim" id="answer-order">
+<h2>2. First fit in the order the answer is written (C E7) <span class="status">Exploratory</span></h2>
+<div class="frame"><img src="first_fit_answer_order.gif" width="720" height="540" loading="lazy" alt="Animation: the same graph in two panels, coloured by first fit in the listed order (four colours) and in DSATUR's visiting order (three colours, DSATUR's own colouring)."></div>
+<dl>
+<dt>What it does</dt>
+<dd>The same first-fit rule on the same graph, in two orders side by side: the listed order, as on C E7's control
+copy (s1), and DSATUR's visiting order, as on the copy that asks for the answer in that order (s2,
+<code>ANS-DSATUR</code>). Written in DSATUR's order, first fit reproduces DSATUR's colouring exactly.</dd>
+<dt>Zoo member</dt>
+<dd><code>FF</code> with order <code>LIST</code>, and with order <code>EXPLICIT</code> set to the visiting order of
+<code>DSATUR</code> (family C2).</dd>
+<dt>Evidence</dt>
+<dd><strong>Exploratory</strong>: the C E7 pilot, not pre-registered, 80 graphs (<a
+href="../reports/2026-12-04-rerun-results/report.pdf">rerun report</a>, §5). "With the answer line in DSATUR's
+order (s2), 24%, 51% and 58% of responses are DSATUR's exact colouring (gpt-oss-20b, gpt-oss-120b, Qwen3-14B),
+against 0–3% on the control." The paper draft adds: "that is first fit in a supplied order (C1), not evidence that
+the models run DSATUR's adaptive rule". The pre-registered tests behind it (H2a, H2c on C E1: the requested
+answer order moves the colouring and beats the listing order) hold in both families; there the answer order is also
+the last list before the question, which C E7 was built to separate.</dd>
+<dt>Instance</dt>
+<dd>The same I E4 graph, not a C E7 item (C E7's graphs have 16 vertices). Like C E7's GAP bases, it is a graph on
+which DSATUR is optimal and first fit in the listed order is not.</dd>
+</dl>
+</section>
+
+<section class="anim" id="greedy-packing">
+<h2>3. Greedy packing <span class="status">Moderate</span></h2>
+<div class="frame"><img src="greedy_packing.gif" width="720" height="540" loading="lazy" alt="Animation: five items sorted by value per kilogram; the greedy rule takes items 5, 2 and 1 and skips 4 and 3, packing value 35 where the best packing, items 3 and 4, is worth 40."></div>
+<dl>
+<dt>What it does</dt>
+<dd>Sorts the items by value per kilogram and takes each one that still fits, skipping the rest; it never goes back.
+Here it packs value 35 in 10 kg, while the best packing (items 3 and 4) is worth 40: greedy's packing is the
+runner-up.</dd>
+<dt>Zoo member</dt>
+<dd><code>RATIO-SKIP</code> (family C1), the rule the evidence report's knapsack section names ("sorts the items by
+value per kilogram and takes each one that still fits"). On this item the variants by value
+(<code>VALUE</code>), by weight (<code>LARGEST-FIT</code>) and by value minus weight (<code>DIFF</code>) pack the
+same items; stopping at the first item that does not fit (<code>RATIO-PREFIX</code>) packs item 5 alone.</dd>
+<dt>Evidence</dt>
+<dd><strong>Moderate</strong> (<a href="../reports/2026-12-02-heuristics-evidence/report.pdf">evidence
+report</a>, §4): "Wrong packings often equal a greedy rule's packing, mostly because both are near-optimal. The part
+specific to greedy is 17 and 11 packings beyond what near-optimality predicts", and "the greedy rules often give the
+same packing, so the data cannot say which rule". The <a
+href="../reports/2026-12-04-rerun-results/report.pdf">pre-registered rerun</a> confirmed the excess in gpt-oss (H3:
+0.073 and 0.161 of wrong packings; gpt-oss only).</dd>
+<dt>Instance</dt>
+<dd>Committed item <code>AH-E10-240d05a7f3-KNAP-KT-KNAP_original_anonymous_standard</code> (A/H E10, dev: 5 items,
+limit 11 kg). A/H E10 is the famous-instance eval; this is the knapsack example from Kevin Wayne's lecture slides for
+Kleinberg and Tardos's <em>Algorithm Design</em>, in its anonymous framing. The evidence comes from C E2's 10-item knapsacks.</dd>
+</dl>
+</section>
+
+<section class="anim" id="giving-up">
+<h2>4. Giving up on a solvable problem <span class="status">Phenomenon, cause not identified</span></h2>
+<div class="frame"><img src="giving_up.gif" width="720" height="540" loading="lazy" alt="Animation: a backtracking search colours vertices in the listed order, hits two dead ends, backs up, runs out of its budget of six nodes and answers IMPOSSIBLE; the last frame shows a valid 3-colouring of the same graph."></div>
+<dl>
+<dt>What it does</dt>
+<dd>A search with a budget: it tries colours 1–3 in the listed order, follows what each choice forces, backs up twice
+after dead ends, runs out of budget and answers IMPOSSIBLE, its default. The last frame shows that the graph is
+3-colourable: the same search reaches that colouring one node later.</dd>
+<dt>Zoo member</dt>
+<dd><code>SEARCH</code> (family D, truncated search: backtracking with forward checking), order <code>LIST</code>,
+default <code>IMPOSSIBLE</code>, budget b = 6 nodes. The items list this member with b = 20 (A/H E1–E3, E7, E10) or
+b = 12 (I E4, this item); on a 12-vertex graph those budgets finish, so the animation uses b = 6, the largest budget
+at which this run still gives up.</dd>
+<dt>Evidence</dt>
+<dd><strong>Phenomenon, cause not identified</strong>: "a clear, repeatable pattern in the answers whose cause we
+have not identified" (<a href="../reports/2026-12-02-heuristics-evidence/report.pdf">evidence report</a>, §1 and
+§6). Models often call 3-colourable graphs impossible. The reading the reports favour is a stopping rule ("not found
+yet, so impossible"), and it is unconfirmed. The "failed greedy pass" variant, first fit in the listed order that
+stops at its first dead end (<code>FF-3-LIST-ABORT</code>), was tested in C E5 and is not supported as the main
+source of give-ups: control graphs, where that pass succeeds, draw IMPOSSIBLE nearly as often (49–93% of controls in
+the pilot's reasoning runs; in the <a href="../reports/2026-12-04-rerun-results/report.pdf">pre-registered rerun</a>
+0.98 and 0.80 times as often as stuck graphs in gpt-oss, H5a). A failed pass in another order is not ruled out.
+And many of gpt-oss-20b's give-ups come with no attempt at all, which is closer to a default answer than to a search
+that stopped (rerun report, §6.1), so the search drawn here is one reading, not the whole story.</dd>
+<dt>Instance</dt>
+<dd>The same I E4 graph with the item's own question, colours 1–3. The evidence comes from C E5's 24-vertex
+graphs.</dd>
+</dl>
+</section>
+
+<section class="anim" id="etr">
+<h2>5. ETR: dropping alternatives <span class="status">Candidate</span></h2>
+<div class="frame"><img src="etr_dropping.gif" width="720" height="540" loading="lazy" alt="Animation: two either-or statements; ETR keeps only the alternative that the second statement matches, drops the other, and answers that the sock is blue; keeping every alternative shows that it does not follow."></div>
+<dl>
+<dt>What it does</dt>
+<dd>The erotetic theory of reasoning (Koralus and Mascarenhas 2013; Koralus 2022), whose fallacies Andrew's ICLR
+2026 paper tested on LLMs (Richardson et al. 2026). ETR holds the alternatives that a statement leaves open; each new
+statement first answers that question, keeping only the alternatives that share the most with it, and the dropped
+ones are not reconsidered. Here the second statement mentions "sock full", so ETR drops the "bat narrow and wet"
+alternative and concludes that the sock is blue. Keeping every alternative shows that it does not follow: of the 12
+truth assignments that make both statements true, 3 have the sock not blue, and in all three the bat is narrow and
+wet.</dd>
+<dt>Zoo member</dt>
+<dd><code>ETR-default</code> (family B4e, restriction by match): PyETR 1.0.0's default "does it follow?"
+procedure.</dd>
+<dt>Evidence</dt>
+<dd><strong>Candidate, not yet tested in reasoning models</strong>. The <a
+href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>'s Table
+14a grades B4 and B4e restriction "not yet tested": "On the B4/C4 development items the reasoning runs barely
+erred." The <a href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/HEURISTIC_TAXONOMY.md">taxonomy</a>'s
+audit of the pilot runs (§3.4): "on A/H E5 entailment, ETR's answer, and no other member's, appears only in Qwen3's
+direct condition: 4 of 67 wrong answers for Qwen3-14B and 9 of 72 for Qwen3-32B"; "the reasoning runs give none".
+The <a href="../reports/2026-12-04-rerun-results/report.pdf">rerun report</a> lists ETR on the A/H E5 items among the
+exploratory analyses still to run.</dd>
+<dt>Instance</dt>
+<dd>Committed item <code>B4C4-E1-10eea22d0b-V-V2·DC</code> (B4/C4 E1's disjunction gadget, dev). On it the
+order-based rival <code>FIRST</code> and the matching members <code>MATCH-L</code> and <code>MATCH-A</code> answer
+correctly; ETR's wrong YES is shared only by the default and cue members <code>ALWAYS-YES</code>,
+<code>AFFIRM</code> and <code>PRIMACY</code> and by <code>C1-GREEDY</code>.</dd>
+</dl>
+</section>
+
+<section class="anim" id="dsatur">
+<h2>6. DSATUR <span class="status">Contrast</span></h2>
+<div class="frame"><img src="dsatur.gif" width="720" height="540" loading="lazy" alt="Animation: at each step the uncoloured vertex whose neighbours hold the most distinct colours is coloured next, with its saturation shown in a box; the graph ends with three colours."></div>
+<dl>
+<dt>What it does</dt>
+<dd>The adaptive-order textbook heuristic (Brélaz 1979): at each step it colours the uncoloured vertex whose
+neighbours already hold the most distinct colours (its saturation, boxed), with ties going to the vertex with the most
+uncoloured neighbours, then to the earliest listed; that vertex takes the first colour that fits. Here it uses three
+colours, the minimum. Its visiting order is the answer order of animation 2's right panel.</dd>
+<dt>Zoo member</dt>
+<dd><code>DSATUR</code> (family C2, adaptive-order greedy), ties <code>LIST</code>.</dd>
+<dt>Status</dt>
+<dd><strong>Contrast</strong>. In the <a href="../reports/2026-12-02-heuristics-evidence/report.pdf">evidence
+report</a> (§3) wrong colourings matched DSATUR far less often than first fit in the listed order: 7 and 6 times for
+Qwen3 against a chance level of 0.57–0.67, and 0–2 times for gpt-oss.</dd>
+</dl>
+</section>
+
+<section class="anim" id="backtracking">
+<h2>7. Backtracking search <span class="status">Contrast</span></h2>
+<div class="frame"><img src="backtracking.gif" width="720" height="540" loading="lazy" alt="Animation: the search colours vertices in the listed order, reaches two dead ends where a vertex has no colour left, backs up, and finds a valid 3-colouring after seven nodes."></div>
+<dl>
+<dt>What it does</dt>
+<dd>Complete search that revises. It colours in the listed order and follows what each choice forces (a vertex left
+with one colour takes it); when a vertex has no colour left, it backs up to the latest choice that has an untried
+colour. Here it hits two dead ends, backs up, and finds a valid 3-colouring after seven nodes.</dd>
+<dt>Zoo member</dt>
+<dd><code>SEARCH</code> (family D) with no budget, listed on the item as <code>DPLL-LIST (D)</code>.</dd>
+<dt>Status</dt>
+<dd><strong>Contrast</strong>: what the models mostly do not do at low effort. gpt-oss at low effort mostly writes
+down its first colouring pass (on C E2 the answer equals it in 401 of 427 and 337 of 404 traces whose first pass is
+complete; <a
+href="../reports/2026-12-02-heuristics-evidence/report.pdf">evidence report</a>, §3.4); Qwen3 with thinking revises
+in most traces. At high effort, reasoning models do search and backtrack (<a
+href="../reports/2026-12-04-rerun-results/report.pdf">rerun report</a>, §6.3).</dd>
+</dl>
+</section>
+
+<section class="anim" id="local-search">
+<h2>8. Local search: min-conflicts <span class="status">Contrast</span></h2>
+<div class="frame"><img src="local_search.gif" width="720" height="540" loading="lazy" alt="Animation: a full colouring with random colours has six conflicting edges, marked dashed; four moves recolour a vertex on a conflicting edge to its least-clashing colour until no edge conflicts."></div>
+<dl>
+<dt>What it does</dt>
+<dd>Starts from a full colouring with random colours and marks the conflicting edges. Each move picks a vertex on a
+conflicting edge at random and gives it the colour that the fewest of its neighbours hold, until no edge conflicts.
+It never backtracks and cannot prove a graph impossible. Here: six conflicts, four moves.</dd>
+<dt>Zoo member</dt>
+<dd><code>dfb:MIN-CONFLICTS</code> (family F) with D/F E6's random-start settings (at most 20 moves, seed 0); the
+animation draws its first run. With these settings 32 of 100 runs end with a valid colouring on this graph.</dd>
+<dt>Status</dt>
+<dd><strong>Contrast</strong>. Family F has had no targeted test yet (<a
+href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>, Table
+14a).</dd>
+</dl>
+</section>
+
+<footer>
+<p>How they are made: <a href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/animations/make_gifs.py">make_gifs.py</a>
+draws every frame from a step tracer in <a href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/animations/tracers.py">tracers.py</a>
+that re-runs the member's own logic on the committed item, with no API calls, and <a
+href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/tests/test_animations.py">tests/test_animations.py</a>
+checks that each tracer ends on the member's answer. The numbers in the captions are quoted from the reports.
+Vertex colours come from a validated categorical palette, and every vertex also shows its colour's number.</p>
+<p>Code and design documents: <a href="https://github.com/qemqemqem/reasoning_heuristics">qemqemqem/reasoning_heuristics</a>.</p>
+</footer>
+</main>
+</body>
+</html>
