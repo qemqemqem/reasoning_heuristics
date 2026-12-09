@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-theory = ["matplotlib", "tiktoken"]
+theory = ["matplotlib", "tiktoken", "pillow"]  # pillow: docs/animations/make_gifs.py writes GIFs
 force = ["tiktoken", "tokenizers"]  # budget forcing: the models' own tokenizers (evals/tokenizer.py)
 
 [tool.setuptools.packages.find]
