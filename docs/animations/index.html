@@ -43,24 +43,23 @@ footer p{margin:.4rem 0}
 <p class="meta"><a href="../">Heuristics Under Hardness</a></p>
 <h1>Search strategies, animated</h1>
 <p class="lede">Step-by-step animations of the search strategies that we think language models may use on NP-hard
-problems: the one the project has strong evidence for, its other leading candidates, and three textbook contrasts.
+problems (graph colouring, knapsack and a logic question): the one the project has strong evidence for, its other
+leading candidates, and three textbook contrasts.
 Each animation is driven by the project's own code for that strategy (a <em>member</em> of its heuristic zoo) on a
 committed item, and a test checks that every animation ends on exactly the answer the member gives. Six of the eight
 use the same 12-vertex graph, so the strategies can be compared on one problem.</p>
 
 <div class="note">
-<p><strong>One mechanism behind 1, 3 and 4? A hypothesis, not a finding.</strong> Andrew asked (2 December
-2026) whether first fit in the listed order (1), greedy packing (3) and giving up on solvable problems (4) are one
-underlying thing: build the answer in a single greedy pass in a fixed order, commit to each piece, accept the first
-adequate result, and stop and report failure when the pass fails (<a
-href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>, Appendix
-H.5). The rerun report finds that one description fits most of its results, best for gpt-oss: one constructive
-pass, mostly in the order of the answer, with a pull towards greedy packings on knapsack; little revision of early choices, at least in
-gpt-oss; and a stopping rule. It calls this "a description, not a mechanism".</p>
-<p>The last part of the one-mechanism reading does not fit as stated. The give-ups do not come mainly from a failed
-greedy pass: C E5 tested that form (first fit in the listed order, stopping at its first dead end), and control graphs where that pass succeeds
-draw "impossible" nearly as often (confirmed in gpt-oss, H5a). The evidence points instead to a stopping rule, "not
-found yet, so impossible", which the reports favour but have not confirmed. Animation 4 draws that reading.</p>
+<p><strong>The problems.</strong> The models get each problem as a text prompt and answer in text; the animations
+draw what each strategy would do with it.</p>
+<p><strong>Graph colouring</strong> (animations 1, 2, 4, 6, 7 and 8). The prompt lists a graph's vertices, in a
+fixed order, and its edges. Every vertex must get a colour, and the two ends of every edge must get different
+colours. In 1, 2 and 6 the question asks for as few colours as possible, as on C E2. In 4, 7 and 8 it is the
+item's own question: use colours 1, 2 and 3, or answer IMPOSSIBLE if that cannot be done (here it can).</p>
+<p><strong>Knapsack</strong> (animation 3). Choose items to maximise their total value without exceeding a weight
+limit; each item can be taken at most once.</p>
+<p><strong>A logic question</strong> (animation 5). Given two statements, does a conclusion follow? It follows only
+if it must be true whenever both statements are true. The answer is YES or NO.</p>
 </div>
 
 <nav class="toc" aria-label="Animations">
@@ -74,12 +73,16 @@ found yet, so impossible", which the reports favour but have not confirmed. Anim
 <li><a href="#backtracking">Backtracking search</a> <span class="meta">contrast</span></li>
 <li><a href="#local-search">Local search: min-conflicts</a> <span class="meta">contrast</span></li>
 </ol>
+<p class="meta">At the end: <a href="#one-mechanism">one mechanism behind 1, 3 and 4?</a></p>
 </nav>
 
 <section class="anim" id="first-fit">
 <h2>1. First fit in the listed order <span class="status">Strong</span></h2>
 <div class="frame"><img src="first_fit_listed.gif" width="720" height="540" loading="lazy" alt="Animation: the 12 vertices are coloured one at a time in the listed order, each with the lowest colour no coloured neighbour has; the last vertex needs a fourth colour although three are enough."></div>
 <dl>
+<dt>Task</dt>
+<dd>Colour the 12 vertices so that neighbours get different colours, using as few colours as possible. The
+<em>listed order</em> is the order in which the prompt lists the vertices.</dd>
 <dt>What it does</dt>
 <dd>Visits the vertices in the order the prompt lists them and gives each the lowest colour that none of its
 already-coloured neighbours has. It never goes back. Here it needs a fourth colour at the last vertex, on a graph
@@ -104,6 +107,9 @@ Qwen3-14B's, against under 1% by chance; it holds in both model families tested.
 <h2>2. First fit in the order the answer is written (C E7) <span class="status">Exploratory</span></h2>
 <div class="frame"><img src="first_fit_answer_order.gif" width="720" height="540" loading="lazy" alt="Animation: the same graph in two panels, coloured by first fit in the listed order (four colours) and in DSATUR's visiting order (three colours, DSATUR's own colouring)."></div>
 <dl>
+<dt>Task</dt>
+<dd>As in 1. The prompt also says in which order the answer must list the vertices: the listed order (left), or
+DSATUR's visiting order (right).</dd>
 <dt>What it does</dt>
 <dd>The same first-fit rule on the same graph, in two orders side by side: the listed order, as on C E7's control
 copy (s1), and DSATUR's visiting order, as on the copy that asks for the answer in that order (s2,
@@ -129,6 +135,9 @@ which DSATUR is optimal and first fit in the listed order is not.</dd>
 <h2>3. Greedy packing <span class="status">Moderate</span></h2>
 <div class="frame"><img src="greedy_packing.gif" width="720" height="540" loading="lazy" alt="Animation: five items sorted by value per kilogram; the greedy rule takes items 5, 2 and 1 and skips 4 and 3, packing value 35 where the best packing, items 3 and 4, is worth 40."></div>
 <dl>
+<dt>Task</dt>
+<dd>Choose from 5 items (1 to 7 kg each) to maximise the total value without exceeding 11 kg; each item can be
+taken at most once.</dd>
 <dt>What it does</dt>
 <dd>Sorts the items by value per kilogram and takes each one that still fits, skipping the rest; it never goes back.
 Here it packs value 35 in 10 kg, while the best packing (items 3 and 4) is worth 40: greedy's packing is the
@@ -156,6 +165,9 @@ Kleinberg and Tardos's <em>Algorithm Design</em>, in its anonymous framing. The 
 <h2>4. Giving up on a solvable problem <span class="status">Phenomenon, cause not identified</span></h2>
 <div class="frame"><img src="giving_up.gif" width="720" height="540" loading="lazy" alt="Animation: a backtracking search colours vertices in the listed order, hits two dead ends, backs up, runs out of its budget of six nodes and answers IMPOSSIBLE; the last frame shows a valid 3-colouring of the same graph."></div>
 <dl>
+<dt>Task</dt>
+<dd>Colour the 12 vertices with colours 1, 2 and 3 so that the two ends of every edge differ, or answer IMPOSSIBLE
+if that cannot be done. It can be done.</dd>
 <dt>What it does</dt>
 <dd>A search with a budget: it tries colours 1–3 in the listed order, follows what each choice forces, backs up twice
 after dead ends, runs out of budget and answers IMPOSSIBLE, its default. The last frame shows that the graph is
@@ -186,6 +198,10 @@ graphs.</dd>
 <h2>5. ETR: dropping alternatives <span class="status">Candidate</span></h2>
 <div class="frame"><img src="etr_dropping.gif" width="720" height="540" loading="lazy" alt="Animation: two either-or statements; ETR keeps only the alternative that the second statement matches, drops the other, and answers that the sock is blue; keeping every alternative shows that it does not follow."></div>
 <dl>
+<dt>Task</dt>
+<dd>"1. Either the bat is narrow and the bat is wet, or the sock is full and the sock is blue. 2. Either the sock is
+full, or the vase is wide. Question: Does it follow that the sock is blue?" A conclusion follows only if it must be
+true whenever both statements are true. The correct answer is NO.</dd>
 <dt>What it does</dt>
 <dd>The erotetic theory of reasoning (Koralus and Mascarenhas 2013; Koralus 2022), whose fallacies Andrew's ICLR
 2026 paper tested on LLMs (Richardson et al. 2026). ETR holds the alternatives that a statement leaves open; each new
@@ -218,6 +234,8 @@ correctly; ETR's wrong YES is shared only by the default and cue members <code>A
 <h2>6. DSATUR <span class="status">Contrast</span></h2>
 <div class="frame"><img src="dsatur.gif" width="720" height="540" loading="lazy" alt="Animation: at each step the uncoloured vertex whose neighbours hold the most distinct colours is coloured next, with its saturation shown in a box; the graph ends with three colours."></div>
 <dl>
+<dt>Task</dt>
+<dd>As in 1: as few colours as possible.</dd>
 <dt>What it does</dt>
 <dd>The adaptive-order textbook heuristic (Brélaz 1979): at each step it colours the uncoloured vertex whose
 neighbours already hold the most distinct colours (its saturation, boxed), with ties going to the vertex with the most
@@ -236,6 +254,8 @@ Qwen3 against a chance level of 0.57–0.67, and 0–2 times for gpt-oss.</dd>
 <h2>7. Backtracking search <span class="status">Contrast</span></h2>
 <div class="frame"><img src="backtracking.gif" width="720" height="540" loading="lazy" alt="Animation: the search colours vertices in the listed order, reaches two dead ends where a vertex has no colour left, backs up, and finds a valid 3-colouring after seven nodes."></div>
 <dl>
+<dt>Task</dt>
+<dd>As in 4: colours 1, 2 and 3, or IMPOSSIBLE.</dd>
 <dt>What it does</dt>
 <dd>Complete search that revises. It colours in the listed order and follows what each choice forces (a vertex left
 with one colour takes it); when a vertex has no colour left, it backs up to the latest choice that has an untried
@@ -256,6 +276,8 @@ href="../reports/2026-12-04-rerun-results/report.pdf">rerun report</a>, §6.3).<
 <h2>8. Local search: min-conflicts <span class="status">Contrast</span></h2>
 <div class="frame"><img src="local_search.gif" width="720" height="540" loading="lazy" alt="Animation: a full colouring with random colours has six conflicting edges, marked dashed; four moves recolour a vertex on a conflicting edge to its least-clashing colour until no edge conflicts."></div>
 <dl>
+<dt>Task</dt>
+<dd>As in 4: colours 1, 2 and 3, or IMPOSSIBLE.</dd>
 <dt>What it does</dt>
 <dd>Starts from a full colouring with random colours and marks the conflicting edges. Each move picks a vertex on a
 conflicting edge at random and gives it the colour that the fewest of its neighbours hold, until no edge conflicts.
@@ -268,6 +290,22 @@ animation draws its first run. With these settings 32 of 100 runs end with a val
 href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>, Table
 14a).</dd>
 </dl>
+</section>
+
+<section class="note" id="one-mechanism">
+<h2>One mechanism behind 1, 3 and 4? A hypothesis, not a finding</h2>
+<p>Andrew asked (2 December 2026) whether first fit in the listed order (1), greedy packing (3) and giving up on
+solvable problems (4) are one underlying thing: build the answer in a single greedy pass in a fixed order, commit to
+each piece, accept the first adequate result, and stop and report failure when the pass fails (<a
+href="https://github.com/qemqemqem/reasoning_heuristics/blob/main/docs/PAPER_SKELETON.md">paper draft</a>, Appendix
+H.5). The rerun report finds that one description fits most of its results, best for gpt-oss: one constructive
+pass, mostly in the order of the answer, with a pull towards greedy packings on knapsack; little revision of early
+choices, at least in gpt-oss; and a stopping rule. It calls this "a description, not a mechanism".</p>
+<p>The last part of the one-mechanism reading does not fit as stated. The give-ups do not come mainly from a failed
+greedy pass: C E5 tested that form (first fit in the listed order, stopping at its first dead end), and control
+graphs where that pass succeeds draw "impossible" nearly as often (confirmed in gpt-oss, H5a). The evidence points
+instead to a stopping rule, "not found yet, so impossible", which the reports favour but have not confirmed.
+Animation 4 draws that reading.</p>
 </section>
 
 <footer>
