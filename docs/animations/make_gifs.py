@@ -66,6 +66,11 @@ LAYOUT = {"v67": (0.00, 0.36), "v76": (0.20, 0.82), "v79": (1.42, 0.90), "v10": 
           "v86": (0.28, 0.41), "v56": (0.60, 0.39), "v82": (0.78, 0.73), "v27": (1.16, 0.72), "v31": (0.85, 0.51),
           "v92": (1.08, 0.40), "v53": (0.89, 0.23)}
 
+# The task each animation solves, shown under every title, in the prompts' own terms.
+TASK_FEWEST = "colour every vertex so that neighbours get different colours, using as few colours as possible"  # C E2
+TASK_K3 = "colour every vertex 1, 2 or 3 so that the two ends of every edge differ, or answer IMPOSSIBLE"  # the I E4 item
+TASK_ETR = "does the conclusion follow, i.e. must it be true whenever both statements are true? YES or NO"  # B4/C4 E1
+
 
 def and_list(xs) -> str:
     xs = [str(x) for x in xs]
@@ -108,11 +113,14 @@ class Frame:
     def width(self, t) -> float:
         return t.get_window_extent(self.renderer).width
 
-    def header(self, title: str, subtitle: str, badge: str) -> None:
+    def header(self, title: str, task: str, badge: str) -> None:
+        """The strategy's name, its evidence badge, and under them the task being solved, in plain words, so that a
+        GIF shared on its own still says what problem it shows."""
         b = self.text(W_PX - 22, 510, badge, size=8.5, color=INK, weight="bold", ha="right", va="center",
                       bbox=dict(boxstyle="round,pad=0.4", fc=WASH, ec=INK2, lw=0.8))
         self.text(24, 503, title, size=15, weight="bold", max_w=W_PX - 22 - self.width(b) - 54, min_size=12.5)
-        self.text(24, 482, subtitle, size=8.5, color=INK2, max_w=W_PX - 48, min_size=8)
+        t = self.text(24, 482, "Task:", size=9, weight="bold")
+        self.after(t, task, gap=5, size=9, max_w=W_PX - 24 - (24 + self.width(t) + 5), min_size=8)
         self.ax.plot([24, W_PX - 24], [470, 470], color=RULE, lw=1)
 
     def caption(self, s: str, notes: list[str] = ()) -> None:
@@ -280,7 +288,7 @@ def gif_first_fit():
     used = len(set(steps[-1].colouring.values()))
     print(f"  first fit in the listed order uses {used} colours; chromatic number {chi}")
     title = "First fit in the listed order"
-    sub = f"Zoo member FF (family C1), order LIST, no colour limit  ·  graph of committed item {T.COLOURING_ITEM[1]}"
+    sub = TASK_FEWEST
     badge = "EVIDENCE: STRONG"
     frames, durs = [], []
 
@@ -321,12 +329,11 @@ def gif_answer_order():
     nl, nr = len(set(left[-1].colouring.values())), len(set(right[-1].colouring.values()))
     print(f"  listed order: {nl} colours; DSATUR's order {ds_order}: {nr} colours (= DSATUR's colouring)")
     title = "First fit in the order the answer is written"
-    sub = (f"Zoo member FF in two orders (C E7's copies s1, s2)  ·  graph of item {T.COLOURING_ITEM[1]}, not a C E7 "
-           "graph")
+    sub = TASK_FEWEST
     badge = "EVIDENCE: EXPLORATORY"
     frames, durs = [], []
-    panels = [("Answer in the listed order (copy s1)", listed, left, 24, 352),
-              ("Answer in DSATUR's visiting order (copy s2)", ds_order, right, 368, W_PX - 24)]
+    panels = [("Answer written in the listed order", listed, left, 24, 352),
+              ("Answer written in DSATUR's visiting order", ds_order, right, 368, W_PX - 24)]
 
     def frame(t, cap, notes=(), final=False):
         fr = Frame()
@@ -379,7 +386,7 @@ def gif_greedy_packing():
     print(f"  RATIO-SKIP packs {greedy} (value {greedy_v}); best {best} (value {best_v}); greedy's rank {rank}; "
           f"other greedy rules: {others}")
     title = "Greedy packing by value per kilogram"
-    sub = f"Zoo member RATIO-SKIP (family C1)  ·  item {T.KNAPSACK_ITEM[1]}"
+    sub = f"choose items to maximise the total value within {k.capacity} kg; each item can be taken at most once"
     badge = "EVIDENCE: MODERATE"
     frames, durs = [], []
     X_NAME, X_W, X_V, X_R, X_D = 70, 180, 270, 380, 470
@@ -442,9 +449,7 @@ def gif_greedy_packing():
         fr.caption(cap, list(notes))
         return fr.image()
 
-    frames.append(frame(list(k.names), {}, None, [],
-                        f"Choose items to maximise value within {k.capacity} kg; each item at most once",
-                        sorted_view=False))
+    frames.append(frame(list(k.names), {}, None, [], f"The {k.n} items, as the prompt lists them", sorted_view=False))
     durs.append(INTRO_MS)
     frames.append(frame(order, {}, None, [], "Greedy first sorts the items by value per kilogram, best first"))
     durs.append(READ_MS)
@@ -481,15 +486,15 @@ def search_frames(budget: int | None):
     print(f"  SEARCH b={budget}: {run.outcome} after {run.counts['nodes']} nodes "
           f"({run.counts['decisions']} decisions, {run.counts['flips']} flips); complete search finds a colouring at "
           f"node {full.counts['nodes']}")
+    sub = TASK_K3
     if budget is None:
         title = "Backtracking search"
-        sub = "Zoo member SEARCH (family D), no budget: backtracking with forward checking, listed order  ·  same graph"
         badge = "CONTRAST: COMPLETE SEARCH"
+        intro = "Vertices in the listed order; when a vertex has no colour left, back up and try again"
     else:
         title = "Giving up on a solvable problem"
-        sub = (f"Zoo member SEARCH (family D), {budget}-node budget, default answer IMPOSSIBLE  ·  same graph, "
-               "colours 1–3")
         badge = "PHENOMENON: CAUSE NOT IDENTIFIED"
+        intro = f"Listed order, backing up at dead ends; after {budget} nodes it stops and answers IMPOSSIBLE"
     frames, durs = [], []
     PX = 468  # the search-path panel's left edge
 
@@ -529,8 +534,7 @@ def search_frames(budget: int | None):
         fr.caption(cap, list(notes))
         return fr.image()
 
-    frames.append(frame(0, {}, None, "Colours 1–3, vertices in the listed order; when a vertex has no colour left, "
-                                     "back up"))
+    frames.append(frame(0, {}, None, intro))
     durs.append(INTRO_MS)
     for i, nd in enumerate(run.nodes, start=1):
         prev = run.nodes[i - 2] if i >= 2 else None
@@ -628,7 +632,7 @@ def gif_etr():
           f"{[state_text(s) for s in u2.kept]}; final {[state_text(s) for s in p.final]}; ETR-default {member}, "
           f"EXACT {exact}; {len(models)} models, {len(counter)} with the sock not blue")
     title = "ETR: dropping alternatives (erotetic theory)"
-    sub = f"Zoo member ETR-default (family B4e), PyETR 1.0.0  ·  committed item {T.ETR_ITEM[1]}"
+    sub = TASK_ETR
     badge = "CANDIDATE: NOT YET TESTED"
     statements = [ln for ln in item["prompt"].splitlines() if ln[:2] in ("1.", "2.")]
     question = "Does it follow that the sock is blue?"
@@ -742,7 +746,7 @@ def gif_dsatur():
     visit = [s.vertex for s in steps]
     print(f"  DSATUR visits {visit} and uses {used} colours")
     title = "DSATUR: the most constrained vertex next"
-    sub = "Zoo member DSATUR (family C2): ties go to the most uncoloured neighbours, then the listing  ·  same graph"
+    sub = TASK_FEWEST
     badge = "CONTRAST: TEXTBOOK"
     frames, durs = [], []
 
@@ -796,8 +800,7 @@ def gif_local_search():
     print(f"  MIN-CONFLICTS seed {mc['seed']}: {len(T.conflicting_edges(g, start))} conflicting edges at the start, "
           f"{len(moves)} moves; success rate over 100 runs with these settings {rate}")
     title = "Local search: min-conflicts repair"
-    sub = (f"Zoo member dfb:MIN-CONFLICTS (family F): random start, at most {mc['k']} moves, its first run (seed "
-           f"{mc['seed']})  ·  same graph")
+    sub = TASK_K3
     badge = "CONTRAST: NO TARGETED TEST YET"
     frames, durs = [], []
     PX = 488  # the side panel's left edge
