@@ -727,7 +727,8 @@ def gif_etr():
 def dsatur_caption(st: T.DsaturStep) -> str:
     v, s, d, c = st.vertex, st.saturation[st.vertex], st.uncoloured_degree[st.vertex], st.colour
     if len(st.saturation) == 1:
-        return f"{v} is the last uncoloured vertex; its neighbours use {s} colour{'s' if s != 1 else ''}: it takes {c}"
+        used = sorted(set(st.neighbour_colours.values()))
+        return f"{v} is the last uncoloured vertex; its neighbours use {and_list(used)}, so it takes {c}"
     if st.decided_by == "saturation":
         return f"{v} has the most distinct colours around it ({s}), so it goes next and takes {c}"
     if st.decided_by == "uncoloured neighbours":
